@@ -1528,7 +1528,7 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
       .then(response => {
         if (!active) return;
         setProfile(response);
-        setForm({ nome: response.nome || "", senha: "" });
+        setForm({ nome: response.nome || "", senha: "", senhaAtual: "" });
       })
       .catch(error => {
         if (!active) return;
@@ -1545,8 +1545,8 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
     try {
       const response = await putJson("/api/account/profile", form);
       setProfile(response);
-      setForm({ nome: response.nome, senha: "" });
-      notify("Perfil atualizado");
+      setForm({ nome: response.nome, senha: "", senhaAtual: "" });
+      notify(form.senha ? "Senha alterada. Outras sessões foram encerradas." : "Perfil atualizado");
       onAuthRefresh();
     } catch (error) {
       if (error.code === "AUTH_REQUIRED") requireLogin();
@@ -1589,6 +1589,8 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
             <label>Nova senha<input type="password" autoComplete="new-password" minLength="12"
               value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})}
               placeholder="Deixe em branco para manter" /></label>
+            ${form.senha ? html`<label>Senha atual<input type="password" autoComplete="current-password" required
+              value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}
           </fieldset>
           <button type="submit" className="lc-btn lc-btn-primary" disabled=${saving}>
             ${saving ? "Salvando…" : "Salvar alterações"}

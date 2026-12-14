@@ -326,3 +326,43 @@ test("terms and privacy pages are public and linked from signup", async ({ page 
   await page.goto("/privacidade");
   await expect(page.getByRole("heading", { name: "Política de privacidade", level: 1 })).toBeVisible();
 });
+
+test("requires the current password to change it and ends other sessions", async ({ page, browser }) => {
+  const email = "troca-senha@example.test";
+  const original = "original-profile-password";
+  const replacement = "replacement-profile-password";
+  await page.goto("/cadastro");
+  await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Troca Senha");
+  await page.getByLabel("E-mail", { exact: true }).fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill(original);
+  await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000009));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
+  await page.getByRole("button", { name: "Criar conta", exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?.*sucesso=true/);
+  await login(page, email, original, "/perfil");
+
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await login(otherPage, email, original, "/perfil");
+
+  await expect(page.getByLabel("Senha atual", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Nova senha", { exact: true }).fill(replacement);
+  await page.getByLabel("Senha atual", { exact: true }).fill("not-the-current-password");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByRole("alert")).toContainText("Senha atual incorreta.");
+
+  await page.getByLabel("Senha atual", { exact: true }).fill(original);
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByText("Senha alterada. Outras sessões foram encerradas.")).toBeVisible();
+
+  const otherResponse = await otherPage.request.get("/api/auth/me");
+  expect(JSON.stringify(await otherResponse.json().catch(() => ({})))).not.toContain(email);
+  await other.close();
+
+  const fresh = await browser.newContext();
+  const freshPage = await fresh.newPage();
+  await login(freshPage, email, replacement, "/perfil");
+  await fresh.close();
+});

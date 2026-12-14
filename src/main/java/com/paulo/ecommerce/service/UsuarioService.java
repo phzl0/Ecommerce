@@ -1,12 +1,18 @@
 package com.paulo.ecommerce.service;
 
+import com.paulo.ecommerce.config.RateLimitConfig;
 import com.paulo.ecommerce.exception.EmailJaCadastradoException;
 import com.paulo.ecommerce.exception.RecursoNaoEncontradoException;
 import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.UsuarioRepository;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 public class UsuarioService {
@@ -14,14 +20,20 @@ public class UsuarioService {
   private final UsuarioRepository usuarioRepository;
   private final PasswordEncoder passwordEncoder;
   private final EmailService emailService;
+  private final SessionRegistry sessoes;
+  private final RateLimitConfig limiteTentativas;
 
   public UsuarioService(
       UsuarioRepository usuarioRepository,
       PasswordEncoder passwordEncoder,
-      EmailService emailService) {
+      EmailService emailService,
+      SessionRegistry sessoes,
+      RateLimitConfig limiteTentativas) {
     this.usuarioRepository = usuarioRepository;
     this.passwordEncoder = passwordEncoder;
     this.emailService = emailService;
+    this.sessoes = sessoes;
+    this.limiteTentativas = limiteTentativas;
   }
 
   /**
@@ -127,19 +139,59 @@ public class UsuarioService {
     return cpf;
   }
 
+  /**
+   * Atualiza nome e, opcionalmente, a senha. Trocar a senha exige a senha atual e, depois do
+   * commit, encerra as outras sessões do usuário (a sessão {@code sessaoAtualId} continua ativa).
+   */
   @Transactional
-  public Usuario atualizarPerfil(Long id, String nome, String novaSenha) {
+  public Usuario atualizarPerfil(
+      Long id, String nome, String novaSenha, String senhaAtual, String sessaoAtualId) {
     Usuario usuario = buscarPorId(id);
+    boolean trocaSenha = novaSenha != null && !novaSenha.isBlank();
+    if (trocaSenha) {
+      String chaveLimite = "troca-senha:" + usuario.getId();
+      if (limiteTentativas.isBlockeado(chaveLimite))
+        throw new IllegalArgumentException(
+            "Muitas tentativas com a senha atual incorreta. Aguarde 15 minutos.");
+      if (senhaAtual == null
+          || senhaAtual.isBlank()
+          || !passwordEncoder.matches(senhaAtual, usuario.getSenha())) {
+        limiteTentativas.registrarTentativaFalha(chaveLimite);
+        throw new IllegalArgumentException("Senha atual incorreta.");
+      }
+      limiteTentativas.resetar(chaveLimite);
+      validarSenha(novaSenha);
+    }
     if (nome != null) {
       nome = nome.trim();
       if (nome.length() < 2 || nome.length() > 100)
         throw new IllegalArgumentException("Nome deve ter entre 2 e 100 caracteres.");
       usuario.setNome(nome);
     }
-    if (novaSenha != null && !novaSenha.isBlank()) {
-      validarSenha(novaSenha);
+    if (trocaSenha) {
       usuario.setSenha(passwordEncoder.encode(novaSenha));
+      String email = usuario.getEmail();
+      Runnable encerrarOutras = () -> encerrarOutrasSessoes(email, sessaoAtualId);
+      if (TransactionSynchronizationManager.isSynchronizationActive()) {
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+              @Override
+              public void afterCommit() {
+                encerrarOutras.run();
+              }
+            });
+      } else {
+        encerrarOutras.run();
+      }
     }
     return usuarioRepository.save(usuario);
+  }
+
+  private void encerrarOutrasSessoes(String email, String sessaoAtualId) {
+    sessoes.getAllPrincipals().stream()
+        .filter(p -> p instanceof UserDetails details && email.equals(details.getUsername()))
+        .flatMap(p -> sessoes.getAllSessions(p, false).stream())
+        .filter(sessao -> !sessao.getSessionId().equals(sessaoAtualId))
+        .forEach(SessionInformation::expireNow);
   }
 }
