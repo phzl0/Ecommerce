@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V14`). Nunca use `ddl-auto=update`. Próxima migração: `V15`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V15`). Nunca use `ddl-auto=update`. Próxima migração: `V16` (a `V15__divergencias_pagamento.sql` está na branch `fix/webhook-pagamento-conciliacao`).
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -163,7 +163,7 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 7. **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
 ### P2 — limpeza (fazer quando tocar no arquivo)
-8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma migração `V15` e remover a classe.
+8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V16` ou seguinte) e remover a classe.
 9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
 10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
 11. `System.out.println` em `DataInitializer`, `PerformanceInterceptor`, `MercadoPagoConfiguration`, `DatabaseIndexConfig`, `EmailService`. Trocar por logger (SLF4J).
