@@ -75,6 +75,38 @@ public class Usuario extends BaseEntity {
   @Column(name = "termos_aceitos_em")
   private java.time.LocalDateTime termosAceitosEm;
 
+  /** Conta bloqueada pelo admin não consegue entrar; o histórico é preservado. */
+  @Column(nullable = false)
+  private boolean bloqueado;
+
+  @Column(name = "bloqueado_em")
+  private java.time.LocalDateTime bloqueadoEm;
+
+  @Column(name = "bloqueado_por")
+  private String bloqueadoPor;
+
+  @Column(name = "bloqueio_motivo", length = 300)
+  private String bloqueioMotivo;
+
+  public boolean isBloqueado() { return bloqueado; }
+  public java.time.LocalDateTime getBloqueadoEm() { return bloqueadoEm; }
+  public String getBloqueadoPor() { return bloqueadoPor; }
+  public String getBloqueioMotivo() { return bloqueioMotivo; }
+
+  public void bloquear(String admin, String motivo) {
+    this.bloqueado = true;
+    this.bloqueadoEm = java.time.LocalDateTime.now();
+    this.bloqueadoPor = admin;
+    this.bloqueioMotivo = motivo;
+  }
+
+  public void desbloquear() {
+    this.bloqueado = false;
+    this.bloqueadoEm = null;
+    this.bloqueadoPor = null;
+    this.bloqueioMotivo = null;
+  }
+
   public String getTermosVersao() { return termosVersao; }
   public java.time.LocalDateTime getTermosAceitosEm() { return termosAceitosEm; }
 

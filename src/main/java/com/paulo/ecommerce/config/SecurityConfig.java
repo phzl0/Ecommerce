@@ -164,7 +164,10 @@ public class SecurityConfig {
                     .failureHandler(
                         (request, response, exception) -> {
                           String returnUrl = request.getParameter("returnUrl");
-                          String redirect = "/login?erro=true";
+                          String redirect =
+                              exception instanceof org.springframework.security.authentication.LockedException
+                                  ? "/login?bloqueada=true"
+                                  : "/login?erro=true";
                           if (safeReturn(returnUrl)) {
                             redirect +=
                                 "&returnUrl="

@@ -111,4 +111,16 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
         ORDER BY p.dataPedido DESC, p.id DESC
         """)
   List<Pedido> findPedidosRecentes(@Param("inicio") LocalDateTime inicio, Pageable pagina);
+
+  /** Por cliente: total de pedidos, valor pago (pedidos confirmados em diante) e último pedido. */
+  @Query(
+      """
+        SELECT p.usuario.id, COUNT(p),
+          COALESCE(SUM(CASE WHEN p.status IN (com.paulo.ecommerce.model.Pedido.Status.CONFIRMADO,
+            com.paulo.ecommerce.model.Pedido.Status.ENVIADO, com.paulo.ecommerce.model.Pedido.Status.ENTREGUE)
+            THEN p.total ELSE 0 END), 0),
+          MAX(p.dataPedido)
+        FROM Pedido p WHERE p.usuario.id IN :usuarios GROUP BY p.usuario.id
+        """)
+  List<Object[]> resumoPorCliente(@Param("usuarios") java.util.Collection<Long> usuarios);
 }

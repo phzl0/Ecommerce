@@ -71,7 +71,8 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
   };
   const tooLong = new TextEncoder().encode(form.senha).length > 72;
   const validLength = form.senha.trim().length > 0 && form.senha.length >= 12 && !tooLong;
-  const notice = feedback || (query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
+  const notice = feedback || (query.has("bloqueada") ? { error: true, text: "Esta conta está bloqueada. Fale com o atendimento." }
+    : query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
     : query.has("reset") ? { text: "Senha atualizada. Entre com sua nova senha." }
     : query.has("sucesso") ? { text: "Conta criada. Entre para continuar." }
     : query.has("logout") ? { text: "Você saiu da sua conta." } : null);
