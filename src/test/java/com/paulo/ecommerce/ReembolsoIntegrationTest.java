@@ -31,7 +31,7 @@ class ReembolsoIntegrationTest {
  @Autowired PosVendaService pos; @Autowired TrocaService trocas; @Autowired ExpedicaoService envio;
  @Autowired MockMvc mvc; @Autowired VipContaRepository contas;
  private Pedido compra(){
-  var u=new Usuario();u.setNome("Cliente reembolso");u.setEmail("refund@example.test");u.setSenha("hashed-test");usuarios.saveAndFlush(u);
+  var u=new Usuario();u.setNome("Cliente reembolso");u.setEmail("refund@example.test");u.setSenha("hashed-test");TestCpf.titular(u);usuarios.saveAndFlush(u);
   var p=new Produto();p.setNome("Camisa teste");p.setPreco(new BigDecimal("100"));p.setEstoque(10);produtos.saveAndFlush(p);
   var f=new CheckoutForm();f.setNomeDestinatario(u.getNome());f.setTelefoneContato("11999999999");f.setCep("06400000");f.setLogradouro("Rua Teste");f.setNumero("10");f.setBairro("Centro");f.setCidade("Barueri");f.setUf("SP");
   var o=pedidos.finalizarPedidoApi(u.getEmail(),f,List.of(new CheckoutItemRequest(p.getId(),2)),UUID.randomUUID().toString());pagamentos.simularAprovacao(o.getId());return o;

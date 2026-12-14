@@ -7,7 +7,7 @@ import React, {
 import { createRoot } from "https://esm.sh/react-dom@18/client";
 import htm from "https://esm.sh/htm@3.1.1";
 
-import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu } from "./experience.js";
+import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, formatCpf } from "./experience.js";
 
 const html = htm.bind(React.createElement);
 const BRAND = "LEVEL COMMERCE";
@@ -223,11 +223,14 @@ async function requestJson(url, options = {}) {
   if (!response.ok) {
     const body = await response.text();
     let message = "Não foi possível concluir a solicitação.";
+    let code = "REQUEST_FAILED";
     try {
-      message = JSON.parse(body).message || message;
+      const parsed = JSON.parse(body);
+      message = parsed.message || message;
+      code = parsed.code || code;
     } catch {}
     const error = new Error(message || "Falha ao processar a solicitacao.");
-    error.code = "REQUEST_FAILED";
+    error.code = code;
     error.status = response.status;
     throw error;
   }
@@ -1204,7 +1207,40 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
   </main>`;
 }
 
-function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
+function CompleteRegistration({ onDone, intro }) {
+  const [cpf, setCpf] = useState("");
+  const [adult, setAdult] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await putJson("/api/account/cadastro", { cpf, maioridade: adult });
+      onDone();
+    } catch (failure) {
+      if (failure.code === "AUTH_REQUIRED") requireLogin();
+      else setError(failure.message || "Não foi possível completar o cadastro.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return html`<form className="lc-checkout-card lc-complete-registration" onSubmit=${submit}
+    aria-labelledby="complete-registration-title">
+    <h2 id="complete-registration-title">Complete seu cadastro</h2>
+    <p>${intro || "Para comprar, a conta precisa estar no nome de um adulto responsável, com CPF."}</p>
+    ${error ? html`<p className="lc-form-notice error" role="alert">${error}</p>` : null}
+    <label>CPF do titular<input inputMode="numeric" autoComplete="off" required maxLength="14"
+      placeholder="000.000.000-00" value=${cpf} onChange=${event => setCpf(formatCpf(event.target.value))} /></label>
+    <label className="lc-check"><input type="checkbox" required checked=${adult}
+      onChange=${event => setAdult(event.target.checked)} />
+      Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.</label>
+    <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar e continuar"}</button>
+  </form>`;
+}
+
+function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRefresh }) {
   const [paymentConfig, setPaymentConfig] = useState(null);
   useEffect(() => {
     if (auth.authenticated)
@@ -1257,6 +1293,10 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
         requireLogin();
         return;
       }
+      if (error.code === "CADASTRO_INCOMPLETO") {
+        onAuthRefresh?.();
+        return;
+      }
       setMessage(
         error.status === 400 ? error.message : "Não foi possível iniciar o pagamento agora.",
       );
@@ -1276,6 +1316,8 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
               <p>Informe onde receber e confira as condições da compra.</p>
             </div>
           </div>
+          ${auth.authenticated && !auth.cadastroCompleto
+            ? html`<${CompleteRegistration} onDone=${() => onAuthRefresh?.()} />` : null}
           <section className="lc-checkout-card" aria-labelledby="checkout-delivery">
             <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Endereço de entrega</h2>
             ${address ? html`<button type="button" className="lc-btn lc-btn-ghost lc-use-address"
@@ -1399,7 +1441,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
               ? html`<button
                   className="lc-btn lc-btn-primary"
                   onClick=${submitCheckout}
-                  disabled=${submitting || items.length === 0}
+                  disabled=${submitting || items.length === 0 || !auth.cadastroCompleto}
                 >
                   ${submitting ? "Enviando..." : paymentConfig && !paymentConfig.enabled ? "Criar pedido de demonstração" : "Ir para pagamento"}
                 </button>`
@@ -1534,6 +1576,7 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
               <label>Nome completo<input required minLength="2" maxLength="100" autoComplete="name"
                 value=${form.nome} onChange=${event => setForm({...form, nome: event.target.value})} /></label>
               <label>E-mail<input type="email" value=${profile.email} readOnly /></label>
+              ${profile.cpfMascarado ? html`<label>CPF<input value=${profile.cpfMascarado} readOnly /></label>` : null}
             </div>
           </fieldset>
           <fieldset><legend>Segurança</legend>
@@ -1545,6 +1588,9 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
             ${saving ? "Salvando…" : "Salvar alterações"}
           </button>
         </form>
+        ${!profile.cadastroCompleto ? html`<${CompleteRegistration}
+          intro="Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."
+          onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}
         <nav className="lc-profile-shortcuts" aria-label="Atalhos da conta">
           <h2>Gerenciar conta</h2>
           <${AppLink} href="/conta/endereco">Endereço de entrega →<//>
@@ -2705,6 +2751,7 @@ function App() {
       return html`<${CheckoutPage}
         items=${immediateCheckout ? immediateItem ? [immediateItem] : [] : cart.items}
         auth=${auth}
+        onAuthRefresh=${refreshAuth}
         address=${auth.authenticated ? address : null}
         initialCoupon=${immediateCheckout ? "" : cartCoupon}
         clearCart=${immediateCheckout ? clearImmediateCheckout : () => { cart.clearCart(); setCartCoupon(""); }}

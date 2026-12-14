@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {testCpf,completeRegistration} from './titular.js';
 test('refund warnings and replacement orders complete the after-sales workflow',async({page})=>{
  test.setTimeout(150000);
  await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);
@@ -6,7 +7,7 @@ test('refund warnings and replacement orders complete the after-sales workflow',
  await expect(page).toHaveURL(/\/admin\/produtos$/);
  await page.goto('/admin/estoque');await page.getByLabel('Buscar produto').fill('Camisa pós-venda e2e');await page.getByRole('button',{name:'Buscar',exact:true}).click();const link=await page.getByRole('row').filter({hasText:'Camisa pós-venda e2e'}).getByRole('link',{name:'Gerenciar'}).getAttribute('href');const product=new URL(link,'http://localhost:8080').searchParams.get('produtoId');
  async function post(url,data){const token=decodeURIComponent((await page.context().cookies()).find(c=>c.name==='XSRF-TOKEN').value);return page.request.post(url,{headers:{'X-XSRF-TOKEN':token},data});}
- async function buy(key){const response=await post('/api/checkout/orders',{idempotencyKey:key,nome:'Admin Teste',telefone:'11999999999',cep:'06400000',endereco:'Rua Teste',numero:'10',bairro:'Centro',cidade:'Barueri',estado:'SP',pagamento:'pix',itens:[{produtoId:Number(product),quantidade:1}]});expect(response.ok()).toBeTruthy();const id=(await response.json()).pedidoId;await page.goto('/admin/pedidos/'+id);await page.getByRole('button',{name:'Simular pagamento aprovado'}).click();return id;}
+ async function buy(key){await completeRegistration(page,testCpf(200000006));const response=await post('/api/checkout/orders',{idempotencyKey:key,nome:'Admin Teste',telefone:'11999999999',cep:'06400000',endereco:'Rua Teste',numero:'10',bairro:'Centro',cidade:'Barueri',estado:'SP',pagamento:'pix',itens:[{produtoId:Number(product),quantidade:1}]});expect(response.ok()).toBeTruthy();const id=(await response.json()).pedidoId;await page.goto('/admin/pedidos/'+id);await page.getByRole('button',{name:'Simular pagamento aprovado'}).click();return id;}
  const id=await buy('refund-e2e-checkout');
  await page.getByRole('link',{name:'Solicitar reembolso',exact:true}).click();await page.getByLabel('Valor a reembolsar (R$)').fill('50');await page.getByRole('button',{name:'Calcular impacto'}).click();
  await expect(page.getByRole('status')).toContainText('serão retirados');await page.getByLabel('Motivo do reembolso').fill('Ajuste parcial acordado com o cliente');await page.getByLabel('Li o impacto no progresso e confirmo esta operação.').check();await page.getByRole('button',{name:'Registrar solicitação de reembolso'}).click();

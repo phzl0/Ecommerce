@@ -47,7 +47,7 @@ class CommerceIntegrationTest {
     var u = new Usuario();
     u.setNome("Cliente teste");
     u.setEmail("checkout@example.test");
-    u.setSenha("hashed-test-password");
+    u.setSenha("hashed-test-password");TestCpf.titular(u);
     return users.saveAndFlush(u);
   }
 
@@ -69,7 +69,9 @@ class CommerceIntegrationTest {
             .param("temaPasse", "azul")
             .param("nome", "Outra conta")
             .param("email", "nova-conta@example.test")
-            .param("senha", "uma-senha-de-teste"))
+            .param("senha", "uma-senha-de-teste")
+            .param("cpfTitular", TestCpf.novo())
+            .param("maioridade", "true"))
         .andExpect(redirectedUrl("/login?sucesso=true"));
 
     var created = users.findByEmail("nova-conta@example.test").orElseThrow();
@@ -325,7 +327,7 @@ class CommerceIntegrationTest {
     var other = new Usuario();
     other.setNome("Outro cliente");
     other.setEmail("other@example.test");
-    other.setSenha("other-test-password");
+    other.setSenha("other-test-password");TestCpf.titular(other);
     users.saveAndFlush(other);
     mvc.perform(
             get("/api/account/orders/" + order.getId())

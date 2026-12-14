@@ -5,6 +5,8 @@ public record AccountProfileResponse(
         String nome,
         String email,
         String role,
-        int totalPedidos
+        int totalPedidos,
+        String cpfMascarado,
+        boolean cadastroCompleto
 ) {
 }

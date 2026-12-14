@@ -56,7 +56,19 @@ public class AccountApiController {
         usuario.getNome(),
         usuario.getEmail(),
         usuario.getRole().name(),
-        totalPedidos);
+        totalPedidos,
+        com.paulo.ecommerce.service.Cpf.mascarar(usuario.getCpf()),
+        usuario.cadastroCompleto());
+  }
+
+  public record CompletarCadastroRequest(String cpf, boolean maioridade) {}
+
+  /** Contas antigas, criadas antes da exigência de CPF, completam o cadastro para comprar. */
+  @PutMapping("/cadastro")
+  public AccountProfileResponse completarCadastro(
+      @RequestBody CompletarCadastroRequest request, @AuthenticationPrincipal UserDetails userDetails) {
+    usuarioService.completarCadastro(userDetails.getUsername(), request.cpf(), request.maioridade());
+    return profile(userDetails);
   }
 
   @PutMapping("/profile")
@@ -71,7 +83,9 @@ public class AccountApiController {
         atualizado.getNome(),
         atualizado.getEmail(),
         atualizado.getRole().name(),
-        totalPedidos);
+        totalPedidos,
+        com.paulo.ecommerce.service.Cpf.mascarar(atualizado.getCpf()),
+        atualizado.cadastroCompleto());
   }
 
   @GetMapping("/orders")

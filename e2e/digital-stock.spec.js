@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {testCpf,completeRegistration} from './titular.js';
 async function login(page) {
  await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');
  await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();
@@ -28,6 +29,7 @@ test('stock adjustments and paid file/code delivery operate through the administ
  await page.goto('/admin/digitais');
  const license=await page.locator('#digital-product option').filter({hasText:'Código LEVEL'}).getAttribute('value');
  const token=decodeURIComponent((await page.context().cookies()).find(c=>c.name==='XSRF-TOKEN').value);
+ await completeRegistration(page,testCpf(200000005));
  const orderResponse=await page.request.post('/api/checkout/orders',{headers:{'X-XSRF-TOKEN':token},data:{
  idempotencyKey:'digital-e2e-checkout',nome:'Admin Teste',telefone:'11999999999',cep:'06400000',endereco:'Rua teste',numero:'10',bairro:'Centro',cidade:'Barueri',estado:'SP',pagamento:'pix',itens:[{produtoId:Number(id),quantidade:1},{produtoId:Number(license),quantidade:1}]}});
  expect(orderResponse.ok()).toBeTruthy();const order=await orderResponse.json();

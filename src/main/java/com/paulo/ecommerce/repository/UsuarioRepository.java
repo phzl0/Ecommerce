@@ -20,6 +20,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
   boolean existsByEmail(String email);
 
+  boolean existsByCpf(String cpf);
+
   long countByRole(Usuario.Role role);
 
   java.util.List<Usuario> findByRole(Usuario.Role role);

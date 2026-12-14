@@ -56,9 +56,27 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private String senha;
 
+  /** Somente dígitos. Único por conta; não é exibido por inteiro fora do próprio cadastro. */
+  @Column(length = 11, unique = true)
+  private String cpf;
+
+  /** Momento em que o titular declarou ter 18 anos ou mais. */
+  @Column(name = "maioridade_declarada_em")
+  private java.time.LocalDateTime maioridadeDeclaradaEm;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private Role role = Role.CLIENTE;
+
+  public String getCpf() { return cpf; }
+  public void setCpf(String cpf) { this.cpf = cpf; }
+  public java.time.LocalDateTime getMaioridadeDeclaradaEm() { return maioridadeDeclaradaEm; }
+  public void setMaioridadeDeclaradaEm(java.time.LocalDateTime quando) { this.maioridadeDeclaradaEm = quando; }
+
+  /** CPF informado e maioridade declarada: exigido para comprar. */
+  public boolean cadastroCompleto() {
+    return cpf != null && maioridadeDeclaradaEm != null;
+  }
 
   @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
   private List<Pedido> pedidos;

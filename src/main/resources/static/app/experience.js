@@ -5,6 +5,15 @@ const html = htm.bind(React.createElement);
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+/** Máscara de CPF durante a digitação: 000.000.000-00 */
+export function formatCpf(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  return digits
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+}
+
 export function Icon({ name }) {
   const paths = {
     pin: "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z",
@@ -78,7 +87,8 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     setBusy(true);
     try {
       if (type === "register") {
-        await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha });
+        await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha,
+          cpf: form.cpf || "", maioridade: !!form.maioridade });
         window.location.assign(`/login${context}&sucesso=true`);
       } else if (type === "forgot") {
         await postJson("/api/auth/password/forgot", { email: form.email });
@@ -116,6 +126,11 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 <input name="nome" autoComplete="name" required minLength="2" maxLength="100"
                   value=${form.nome} onChange=${update("nome")} />
               </label>` : null}
+              ${type === "register" ? html`<label>CPF do titular
+                <input name="cpf" inputMode="numeric" autoComplete="off" required maxLength="14"
+                  placeholder="000.000.000-00" value=${form.cpf || ""}
+                  onChange=${(event) => { setForm({ ...form, cpf: formatCpf(event.target.value) }); setFeedback(null); }} />
+              </label>` : null}
               ${type !== "reset" ? html`<label>E-mail
                 <input name="email" type="email" autoComplete=${type === "login" ? "username" : "email"}
                   maxLength="254" required value=${form.email} onChange=${update("email")} />
@@ -143,6 +158,11 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                   <input type=${visible ? "text" : "password"} aria-label="Confirme a senha" required autoComplete="new-password"
                     value=${form.confirmar} onChange=${update("confirmar")} />
                 </label>` : null}
+              ${type === "register" ? html`<label className="lc-check">
+                <input type="checkbox" name="maioridade" required checked=${!!form.maioridade}
+                  onChange=${(event) => { setForm({ ...form, maioridade: event.target.checked }); setFeedback(null); }} />
+                Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.
+              </label>` : null}
               ${type === "login" && auth.ambienteLocal ? html`<a className="lc-auth-help" href="/recuperar-senha">Esqueci minha senha</a>` : null}
               <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy || !auth.ready || !csrf}>
                 ${busy ? "Aguarde…" : type === "forgot" ? "Enviar link" : authTitles[type]}

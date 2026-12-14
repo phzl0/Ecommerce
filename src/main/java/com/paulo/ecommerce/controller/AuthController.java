@@ -51,12 +51,14 @@ public class AuthController {
 
     @PostMapping("/cadastro")
     public String cadastrar(@Valid @ModelAttribute("usuario") Usuario usuario,
-                            BindingResult result) {
+                            BindingResult result,
+                            @org.springframework.web.bind.annotation.RequestParam(name = "cpfTitular", defaultValue = "") String cpf,
+                            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean maioridade) {
         if (result.hasErrors()) {
             return "redirect:/cadastro?erro=true";
         }
         try {
-            usuarioService.cadastrar(usuario);
+            usuarioService.cadastrar(usuario, cpf, maioridade);
             return "redirect:/login?sucesso=true";
         } catch (RuntimeException e) {
             return "redirect:/cadastro?erro=true";

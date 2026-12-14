@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { testCpf } from "./titular.js";
 
 async function login(page, email, password, destination = "/conta") {
   await page.goto("/login?returnUrl=" + encodeURIComponent(destination));
@@ -18,6 +19,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await expect(page.getByRole("search")).toHaveCount(0);
   await page.screenshot({ path: "test-results/registro-mobile.png", fullPage: true });
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Evento");
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000003));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByLabel("Confirme a senha", { exact: true }).fill("outra-senha-de-teste");
@@ -275,6 +278,8 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   const replacement = "replacement-test-password";
   await page.goto("/cadastro");
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Recuperação");
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000004));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(original);
   await page.getByLabel("Confirme a senha", { exact: true }).fill(original);

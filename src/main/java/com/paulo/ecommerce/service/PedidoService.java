@@ -147,6 +147,7 @@ public class PedidoService {
   private Pedido criarPedido(
       Usuario usuario, CheckoutForm checkoutForm, List<CheckoutItemRequest> itensCarrinho) {
 
+    com.paulo.ecommerce.exception.CadastroIncompletoException.verificar(usuario);
     if (itensCarrinho.isEmpty()) {
       throw new CarrinhoVazioException();
     }

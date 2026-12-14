@@ -30,7 +30,7 @@ class PosVendaIntegrationTest {
  @Autowired PedidoMovimentacaoRepository movimentos;
  @Autowired MockMvc mvc;
  private Pedido pedido() {
-  var u=new Usuario();u.setNome("Cliente pós-venda");u.setEmail("posvenda@example.test");u.setSenha("hashed-test");usuarios.saveAndFlush(u);
+  var u=new Usuario();u.setNome("Cliente pós-venda");u.setEmail("posvenda@example.test");u.setSenha("hashed-test");TestCpf.titular(u);usuarios.saveAndFlush(u);
   var p=new Produto();p.setNome("Produto de teste");p.setPreco(BigDecimal.TEN);p.setEstoque(5);produtos.saveAndFlush(p);
   var f=new CheckoutForm();f.setNomeDestinatario(u.getNome());f.setTelefoneContato("11999999999");f.setCep("06400000");f.setLogradouro("Rua Teste");f.setNumero("10");f.setBairro("Centro");f.setCidade("Barueri");f.setUf("SP");
   var o=pedidos.finalizarPedidoApi(u.getEmail(),f,List.of(new CheckoutItemRequest(p.getId(),2)),UUID.randomUUID().toString());

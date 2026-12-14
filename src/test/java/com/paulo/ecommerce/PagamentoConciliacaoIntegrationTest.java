@@ -48,7 +48,7 @@ class PagamentoConciliacaoIntegrationTest {
     admin = new Usuario();
     admin.setNome("Admin conciliação");
     admin.setEmail("admin-conciliacao@example.test");
-    admin.setSenha("hashed-test");
+    admin.setSenha("hashed-test");TestCpf.titular(admin);
     admin.setRole(Usuario.Role.ADMIN);
     admin = usuarios.saveAndFlush(admin);
   }

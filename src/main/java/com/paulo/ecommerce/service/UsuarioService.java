@@ -24,11 +24,16 @@ public class UsuarioService {
     this.emailService = emailService;
   }
 
+  /**
+   * Cria a conta de um cliente. O titular precisa ser maior de idade (declaração) e informar um
+   * CPF válido que ainda não esteja em outra conta.
+   */
   @Transactional
-  public Usuario cadastrar(Usuario dados) {
+  public Usuario cadastrar(Usuario dados, String cpfInformado, boolean declaraMaioridade) {
     String nome = dados.getNome().trim();
     String email = dados.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
     validarSenha(dados.getSenha());
+    String cpf = validarTitular(cpfInformado, declaraMaioridade);
     if (nome.length() < 2 || nome.length() > 100)
       throw new IllegalArgumentException("Informe um nome de 2 a 100 caracteres.");
     if (email.length() > 254) throw new IllegalArgumentException("Informe um e-mail válido.");
@@ -42,6 +47,8 @@ public class UsuarioService {
     novo.setEmail(email);
     novo.setSenha(passwordEncoder.encode(dados.getSenha()));
     novo.setRole(Usuario.Role.CLIENTE);
+    novo.setCpf(cpf);
+    novo.setMaioridadeDeclaradaEm(java.time.LocalDateTime.now());
     Usuario salvo = usuarioRepository.saveAndFlush(novo);
     org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
         new org.springframework.transaction.support.TransactionSynchronization() {
@@ -69,6 +76,41 @@ public class UsuarioService {
     return usuarioRepository
         .findById(id)
         .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", id));
+  }
+
+  /**
+   * Contas criadas antes da exigência de CPF completam o cadastro aqui. O CPF, uma vez gravado,
+   * não é trocado por este caminho (correção só pelo atendimento).
+   */
+  @Transactional
+  public Usuario completarCadastro(String email, String cpfInformado, boolean declaraMaioridade) {
+    Usuario usuario =
+        usuarioRepository
+            .findLockedByEmail(email)
+            .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", 0L));
+    if (usuario.cadastroCompleto()) throw new IllegalArgumentException("Seu cadastro já está completo.");
+    if (!declaraMaioridade)
+      throw new IllegalArgumentException("A conta precisa ser de um adulto responsável (18 anos ou mais).");
+    if (usuario.getCpf() == null) {
+      String cpf = validarTitular(cpfInformado, true);
+      usuario.setCpf(cpf);
+    }
+    usuario.setMaioridadeDeclaradaEm(java.time.LocalDateTime.now());
+    try {
+      return usuarioRepository.saveAndFlush(usuario);
+    } catch (org.springframework.dao.DataIntegrityViolationException corrida) {
+      throw new IllegalArgumentException(CPF_EM_USO);
+    }
+  }
+
+  private static final String CPF_EM_USO = "Este CPF já está cadastrado em outra conta.";
+
+  private String validarTitular(String cpfInformado, boolean declaraMaioridade) {
+    if (!declaraMaioridade)
+      throw new IllegalArgumentException("A conta precisa ser de um adulto responsável (18 anos ou mais).");
+    String cpf = Cpf.normalizar(cpfInformado);
+    if (usuarioRepository.existsByCpf(cpf)) throw new IllegalArgumentException(CPF_EM_USO);
+    return cpf;
   }
 
   @Transactional

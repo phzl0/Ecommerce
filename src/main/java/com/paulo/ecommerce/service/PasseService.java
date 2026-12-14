@@ -715,6 +715,7 @@ public class PasseService {
   @Transactional
   public Long criarPedidoPremium(String email) {
     Usuario usuario = buscarUsuario(email);
+    com.paulo.ecommerce.exception.CadastroIncompletoException.verificar(usuario);
     PasseTemporada temporada = obterPasseAtual();
     if (validadePremium(usuario, temporada, LocalDateTime.now()) != null)
       throw new IllegalStateException("Seu Passe Premium já está ativo.");

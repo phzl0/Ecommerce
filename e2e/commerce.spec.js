@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { testCpf } from "./titular.js";
 test("catalog, private pass, checkout without live charges and profile", async ({
   page,
 }) => {
@@ -16,11 +17,14 @@ test("catalog, private pass, checkout without live charges and profile", async (
       nome: "Cliente navegador",
       email,
       senha: password,
+      cpfTitular: testCpf(200000001),
+      maioridade: "true",
       _csrf: decodeURIComponent(csrf),
     },
     maxRedirects: 0,
   });
   expect(signup.status()).toBe(302);
+  expect(signup.headers().location).toContain("sucesso=true");
   const login = await page.request.post("/auth/login", {
     form: { email, senha: password, _csrf: decodeURIComponent(csrf) },
     maxRedirects: 0,

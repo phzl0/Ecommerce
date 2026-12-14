@@ -27,7 +27,7 @@ class TemporadaEditorIntegrationTest {
  @Test void seasonPriceIsUsedByCheckoutAndDraftCannotBeBought(){
   var mes=YearMonth.now();var t=temporadas.findByAnoAndMes(mes.getYear(),mes.getMonthValue()).orElseThrow();
   t.setGerenciada(true);t.setPreco(new BigDecimal("89.00"));
-  var u=new Usuario();u.setNome("Cliente editor");u.setEmail("editor-season@example.test");u.setSenha("hashed");usuarios.saveAndFlush(u);
+  var u=new Usuario();u.setNome("Cliente editor");u.setEmail("editor-season@example.test");u.setSenha("hashed");TestCpf.titular(u);usuarios.saveAndFlush(u);
   var id=passes.criarPedidoPremium(u.getEmail());var pedido=pedidos.findById(id).orElseThrow();
   assertEquals(0,pedido.getTotal().compareTo(new BigDecimal("89.00")));assertEquals(0,pedido.getItens().get(0).getPrecoUnitario().compareTo(new BigDecimal("89.00")));
   fidelidade.config().precoPasse=new BigDecimal("99.00");assertEquals(0,pedido.getTotal().compareTo(new BigDecimal("89.00")));

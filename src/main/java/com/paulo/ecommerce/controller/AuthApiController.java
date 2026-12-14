@@ -33,17 +33,20 @@ public class AuthApiController {
   @GetMapping("/me")
   public AuthStatusResponse me(@AuthenticationPrincipal UserDetails userDetails) {
     if (userDetails == null) {
-      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada());
+      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false);
     }
 
     var usuario = usuarios.buscarPorEmail(userDetails.getUsername());
     return new AuthStatusResponse(true, usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getTemaPasse(),
-        usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.habilitada());
+        usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.habilitada(),
+        usuario.cadastroCompleto());
   }
 
   public record Cadastro(@NotBlank @Size(max = 100) String nome,
       @NotBlank @Email @Size(max = 254) String email,
-      @NotBlank @Size(min = 12, max = 72) String senha) {}
+      @NotBlank @Size(min = 12, max = 72) String senha,
+      @NotBlank @Size(max = 14) String cpf,
+      boolean maioridade) {}
 
   @PostMapping("/register")
   @ResponseStatus(HttpStatus.CREATED)
@@ -53,9 +56,11 @@ public class AuthApiController {
     usuario.setEmail(request.email());
     usuario.setSenha(request.senha());
     try {
-      usuarios.cadastrar(usuario);
-    } catch (EmailJaCadastradoException | DataIntegrityViolationException error) {
+      usuarios.cadastrar(usuario, request.cpf(), request.maioridade());
+    } catch (EmailJaCadastradoException error) {
       throw new IllegalArgumentException("Este e-mail já está cadastrado.");
+    } catch (DataIntegrityViolationException error) {
+      throw new IllegalArgumentException("Este e-mail ou CPF já está cadastrado.");
     }
   }
 
