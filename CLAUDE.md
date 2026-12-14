@@ -1,0 +1,281 @@
+# CLAUDE.md — LEVEL COMMERCE
+
+Contexto permanente para o Claude Code neste repositório. Leia este arquivo inteiro antes de qualquer tarefa.
+Última revisão: 14/12/2026, feita sobre a branch `develop` (commit `9931a68`).
+
+---
+
+## 1. O projeto em uma frase
+
+E-commerce gamificado: o cliente compra produtos normais e, com compras e interações, ganha XP, sobe níveis num **passe por temporada**, cumpre **missões**, participa de **eventos**, acumula **VIP** e resgata **recompensas**. O objetivo do MVP é validar com clientes reais se isso aumenta retenção e recompra.
+
+Princípio: **primeiro um e-commerce correto e confiável; a gamificação vem por cima, nunca no lugar.** Uma loja que erra pedido, estoque ou pagamento não valida nada.
+
+Fase atual: **tudo roda localmente (Docker Compose) até o MVP ficar completo e estável.** Só depois migramos para um servidor (ver seção 10).
+
+Ordem de foco:
+1. **E-commerce completo para operar** (loja, pedidos, pagamento, atendimento, administração, aspectos legais).
+2. **Depois, as novas implementações de gamificação.** Até lá, a gamificação existente só recebe correções de bugs e de segurança.
+
+**Itens que só podem ser testados com servidor real** (domínio, HTTPS público, webhook externo, provedor de e-mail real, backup em nuvem) **não bloqueiam o trabalho local.** Implemente a parte que funciona localmente, deixe o restante registrado na seção 13 com o aviso `⏳ SERVIDOR` e resolva tudo no final, junto com a migração.
+
+---
+
+## 2. Regras de trabalho (obrigatórias)
+
+1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
+2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V14`). Nunca use `ddl-auto=update`. Próxima migração: `V15`.
+4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
+5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
+6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
+7. **Nenhuma mecânica de sorte.** Nada de sorteio, roleta, caixa surpresa, "chance de ganhar" ou prêmio aleatório. No Brasil isso exige autorização prévia da SPA/Ministério da Fazenda (Lei 5.768/1971). Toda recompensa precisa ser determinística: fez X, ganha Y.
+8. **Preço, desconto, XP e estoque são sempre calculados no servidor.** Nunca confie em valor vindo do navegador.
+9. Prefira mudanças pequenas e testadas a refatorações grandes. Ao mexer em `PasseService` (1.150 linhas), extraia a parte tocada para uma classe menor, sem mudar comportamento.
+10. Ao terminar, resuma: o que mudou, como testar, e o que ficou pendente (incluindo itens `⏳ SERVIDOR` novos).
+
+---
+
+## 3. Stack e estrutura
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5, Spring Security (login por sessão + CSRF), JPA/Hibernate |
+| Banco | PostgreSQL 17, migrações Flyway (`ddl-auto=validate`) |
+| Vitrine | React 18 + `htm` em `src/main/resources/static/app/` (hoje carregado do CDN esm.sh) |
+| Admin | Thymeleaf em `src/main/resources/templates/admin/` |
+| Pagamento | Mercado Pago Checkout Pro + webhook assinado (desativado por padrão) |
+| E-mail local | Mailpit (http://localhost:8025) |
+| Testes | JUnit (H2 por padrão; PostgreSQL via `TEST_DB_*`), Playwright em `e2e/` |
+| CI | `.github/workflows/ecommerce.yml` — job `test` e job `postgres` (inclui e2e) |
+
+Pacote raiz: `com.paulo.ecommerce`
+
+```
+config/       segurança, cache, inicialização de dados, handlers de erro
+controller/   rotas web (Thymeleaf) e APIs /api/**
+service/      regras de negócio (PasseService, PedidoService, PagamentoService são os centrais)
+model/        entidades JPA
+repository/   Spring Data
+dto/api, dto/store   contratos das APIs
+resources/db/migration/   migrações SQL V1–V7
+java/db/migration/        migrações Java V8–V14
+docs/PAGAMENTOS_E_PASSE.md   regras do passe e operação de pagamentos
+```
+
+---
+
+## 4. Como rodar e testar localmente
+
+```bash
+python3 scripts/init_env.py --demo     # só na primeira vez; cria o .env
+sudo docker compose up --build -d
+sudo docker compose logs -f app        # esperar "Started EcommerceApplication"
+```
+
+- Loja: http://localhost:8080
+- Admin: http://localhost:8080/admin — `admin@level.local` / `AdminLocal123!` (só no perfil local de demonstração)
+- E-mails de teste: http://localhost:8025
+- Aprovar pagamento sem cobrar: Admin → pedido → **Simular pagamento aprovado**
+
+Testes:
+
+```bash
+sh mvnw test                 # unitários e integração (H2)
+npm install && npm run test:e2e   # precisa da stack do Compose rodando
+```
+
+---
+
+## 5. Escopo do MVP
+
+Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não existe · ⏳ depende de servidor real
+
+### Loja (cliente)
+| Item | Status | Observação |
+|---|---|---|
+| Catálogo, busca, filtros, variações (SKU), galeria | ✅ | |
+| Página de produto, avaliações (só com compra aprovada) | ✅ | |
+| Sacola e checkout com endereço | ✅ | |
+| Pagamento real (PIX/cartão via Mercado Pago) | ⚠️ ⏳ | Integrado, mas desativado; validar com credenciais de teste exige webhook público |
+| Frete | ⚠️ | Faixas fixas, não é cotação real |
+| Cadastro, login, recuperação de senha | ✅ | |
+| Cadastro de adulto responsável (CPF + 18 anos) | ❌ | Decidido na Fase 0: titular da conta deve ser maior de idade |
+| Perfil, histórico e detalhe de pedidos | ✅ | |
+| Cancelar pedido, pedir troca/devolução, falar com atendimento | ✅ | |
+| Produtos digitais (arquivo/código) após pagamento | ✅ | |
+| Notificações (sino) | ✅ | |
+| Termos de uso e política de privacidade | ❌ | Obrigatório antes de qualquer cliente real |
+
+### Gamificação (cliente)
+| Item | Status | Observação |
+|---|---|---|
+| Passe por temporada (30 níveis, trilha gratuita + Premium) | ✅ | |
+| Missões (check-in, navegação, sacola, avaliação, compra) | ✅ | |
+| Eventos semanais (ex.: XP em dobro) e selos | ✅ | |
+| VIP e Baú de recompensas (digitais e físicas) | ✅ | |
+| Cupons pessoais de uso único | ✅ | |
+| XP só após pagamento confirmado; reembolso recalcula XP | ✅ | Regra crítica, ver seção 9 |
+| Ranking | ❌ | Se entrar, sem prêmio por posição (ver regra 7 e seção 8) |
+
+### Administração
+| Item | Status | Observação |
+|---|---|---|
+| Dashboard | ⚠️ | Existe; faltam os indicadores do teste (seção 7) |
+| Produtos, categorias, imagens, variações | ✅ | |
+| Estoque com reservas e histórico auditado | ✅ | |
+| Pedidos: status, separação, envio, rastreio, entrega | ✅ | Rastreio manual |
+| Atendimento, trocas, devoluções, reembolsos | ✅ | Reembolso financeiro ainda é simulado |
+| Conciliação de pagamentos | ✅ | |
+| Temporadas: editor, prêmios, missões, prévia, publicação | ✅ | |
+| Eventos | ✅ | |
+| VIP / Baú | ✅ | |
+| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ❌ | |
+| Cupons/promoções de campanha (fora do passe) | ❌ | |
+| Relatórios e exportação (vendas, clientes, CSV) | ❌ | |
+
+---
+
+## 6. Erros e riscos encontrados (corrigir nesta ordem)
+
+Levantados por leitura do código em 14/12/2026. O build não foi executado nessa revisão; o CI do último commit da `develop` passou (jobs `test` e `postgres`). **Confirme cada item no código antes de corrigir** e escreva um teste que reproduza o problema.
+
+### P0 — corrigir antes de qualquer outra feature
+1. **Troca de senha sem pedir a senha atual.** (confirmado no código em 14/12/2026)
+   `PUT /api/account/profile` (`AccountApiController.updateProfile`) chama `UsuarioService.atualizarPerfil`, que troca a senha sem verificar a atual. Quem tiver a sessão aberta toma a conta.
+   Corrigir: exigir `senhaAtual` no `UpdateProfileRequest`, validar com o `PasswordEncoder`, e encerrar as outras sessões do usuário (`SessionRegistry`) após a troca.
+   Obs.: a branch `fix/exigir-senha-atual-ao-trocar-senha` (PR #4) aponta para o mesmo commit da `develop`; a correção nunca foi feita. Fazer numa branch nova e fechar o PR #4.
+
+2. **Webhook com pagamento aprovado fora do fluxo vira loop de 503.**
+   Em `PagamentoService.processarWebhook`, se o pedido já foi cancelado/expirou ou o valor não confere, o método lança exceção, o controller responde 503 e o Mercado Pago reenvia a notificação repetidamente. O cliente pagou e nada registra isso.
+   Corrigir: gravar o pagamento num estado de conciliação pendente, notificar o admin, aparecer na tela de conciliação e responder 200. Reservar o 503 só para falha temporária ao consultar a API do provedor.
+   Local: testar com webhook simulado e assinado (segredo de teste). A validação com o Mercado Pago real é `⏳ SERVIDOR`.
+
+3. **Perfil padrão é `local`.**
+   `application.properties` usa `spring.profiles.active=${SPRING_PROFILES_ACTIVE:local}`. Um deploy que esqueça a variável sobe com perfil de desenvolvimento.
+   Corrigir: o padrão não pode ser `local`. Sem perfil definido, falhar na inicialização ou usar um perfil seguro. O Compose já define `local` explicitamente.
+
+### P1 — corrigir antes do teste com clientes reais
+4. **Nome na fatura do cartão:** `statementDescriptor("MinhaLoja")` em `PagamentoService.criarPreferencia`. Trocar para "LEVEL" (ou o nome comercial definido) e tornar configurável.
+5. **Limite de tentativas de login burlável em produção.** O filtro em `SecurityConfig` usa `request.getRemoteAddr()`; com `server.forward-headers-strategy=framework` o IP vem do `X-Forwarded-For`, que o cliente pode forjar. Confiar só no proxy da hospedagem e somar um limite por conta (e-mail), não só por IP.
+   Local: o limite por conta. A configuração do proxy confiável é `⏳ SERVIDOR`.
+6. **React carregado do esm.sh em tempo de execução** e CSP com `'unsafe-inline'` em `script-src`. Empacotar as dependências no próprio app (servir de `/app/`), remover o esm.sh da CSP e eliminar scripts inline. Já listado como pendência no README.
+7. **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
+
+### P2 — limpeza (fazer quando tocar no arquivo)
+8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma migração `V15` e remover a classe.
+9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
+10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
+11. `System.out.println` em `DataInitializer`, `PerformanceInterceptor`, `MercadoPagoConfiguration`, `DatabaseIndexConfig`, `EmailService`. Trocar por logger (SLF4J).
+12. `PagamentoController.buildPaymentRedirect` concatena `preference_id` na URL sem codificar. Usar `UriComponentsBuilder`.
+13. `PagamentoService`: variável `PreferenceClient client` não usada; `iniciarFluxoPagamento` busca o mesmo pedido 3 vezes.
+14. `scripts/init_env.py`: `quote()` escapa com barra invertida dentro de aspas simples, mas o Compose não interpreta escapes em aspas simples. Senha com `'` ou `\` fica errada. Usar aspas duplas com o escape correto ou recusar esses caracteres.
+15. `application-prod.properties` tem comentário desatualizado ("para produção, utilizar Flyway"). Já usa.
+16. Higiene do repositório: `main` parada desde 29/10; PR #2 (`develop` → `main`) aberto; PR #4 duplicado; issue #3 sem descrição. Resolver depois dos P0.
+
+### Gamificação — riscos a corrigir quando a fase de gamificação começar
+17. `PasseService.adicionarXp` lê `xpTotal`, soma e grava sem lock nem `@Version`: duas concessões simultâneas podem perder XP.
+18. "Verificar se existe e depois inserir" nos recibos de missão depende do `UNIQUE`; em corrida, a violação vira erro 500 em vez de ser ignorada.
+19. XP de compra usa a temporada do mês da aprovação (`YearMonth.now()`), não `pedido.temporada_passe_id`. Pedido de dia 31 pago no dia 1 cai na temporada seguinte. Confirmar a regra desejada (seção 8) antes de mudar.
+
+---
+
+## 7. Métricas que o MVP precisa medir
+
+O teste existe para responder perguntas. O dashboard do admin precisa mostrar, por período:
+
+1. **Progressão sem compra:** % de clientes que sobem ao menos 3 níveis do passe só com ações gratuitas nos primeiros 30 dias.
+2. **Engajamento em eventos:** % de clientes ativos que interagem com algum evento.
+3. **Conversão de produto físico:** visualizou → iniciou checkout → pagamento aprovado, só para produtos físicos.
+4. **Recompra:** % de clientes com mais de 1 pedido aprovado em 60–90 dias.
+
+Separar sempre os números de produtos digitais e físicos. Calcular direto do banco (histórico de XP, pedidos, interações), sem ferramenta externa.
+
+---
+
+## 8. Decisões de negócio pendentes (perguntar antes de implementar)
+
+- **Nicho de lançamento:** a Fase 0 definiu recarga de jogos (ex.: Free Fire, por ID do jogador) + periféricos gamer. O catálogo atual é demonstrativo (camiseta, wallpaper, licença). Recarga por ID via API de fornecedor ainda não existe.
+- **Dropship:** a Fase 0 previa físico sem estoque próprio, com o fornecedor enviando e recebendo devoluções. O código atual separa e envia de estoque próprio. Definir o fornecedor antes de mudar o fluxo.
+- **Passe Premium pago no teste:** existe no código (preço demonstrativo R$ 79). Confirmar se entra no primeiro teste e por qual preço.
+- **Ranking:** entra no MVP? Se entrar, apenas reconhecimento ou benefício igual para faixas, nunca "só os 3 primeiros ganham".
+- **Login com Google e provedor de e-mail transacional** para produção.
+- **Canal de atendimento** além do chat do pedido (e-mail, WhatsApp).
+- **Temporada do XP de compra:** mês do pedido ou mês da aprovação do pagamento (item 19).
+
+---
+
+## 9. Regras de domínio que não podem quebrar
+
+- XP de compra só é creditado após confirmação financeira **no servidor**. Nunca pelo retorno do navegador.
+- Reembolso ou contestação recalcula XP, missões, VIP e eventos proporcionalmente.
+- Cupom é pessoal, de uso único, e guarda as condições do momento do resgate.
+- Temporada publicada não tem regras alteradas. Mudanças valem só para rascunhos e temporadas futuras.
+- Ação de missão conta uma vez por recibo (usuário + missão + período + referência).
+- Pedido guarda nome, SKU, imagem, preço e XP da compra (snapshot). Mudanças no catálogo não reescrevem pedidos antigos.
+- Código digital já liberado nunca volta à venda.
+- Nenhuma recompensa aleatória (regra 7).
+
+---
+
+## 10. Plano de migração para servidor (depois do MVP local completo)
+
+**Escolha: um servidor virtual único na AWS Lightsail rodando o mesmo Docker Compose.**
+
+Motivos: é o caminho mais barato e simples para este projeto. Preço mensal fixo, disco persistente para as imagens dos produtos e para o banco, e o mesmo `compose.yaml` que já funciona localmente. Serviços gerenciados separados (RDS, ECS, App Runner) custam mais e exigem mais configuração; só valem a pena com mais tráfego.
+
+Plano mínimo:
+1. Instância Lightsail com pelo menos **2 GB de RAM** (Java + PostgreSQL). Conferir o preço atual no site da AWS.
+2. IP estático, domínio próprio e HTTPS automático com um proxy reverso (ex.: Caddy) na frente do app.
+3. Firewall liberando só as portas 80 e 443 (e SSH restrito).
+4. Perfil `prod`, `COOKIE_SECURE=true`, sem `APP_LOCAL_DEMO_ENABLED`, sem `DEMO_DATA_ENABLED`, sem Mailpit.
+5. Backup diário do PostgreSQL (`pg_dump`) e do volume de imagens para um bucket S3, com teste de restauração.
+6. Snapshots automáticos da instância.
+7. Webhook do Mercado Pago apontando para o domínio HTTPS.
+
+Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, e a lista da seção 13 precisa estar fechada.
+
+---
+
+## 11. Ordem de trabalho sugerida
+
+### Fase A — e-commerce completo (local)
+1. P0 da seção 6 (senha, webhook, perfil padrão).
+2. Cadastro com CPF e confirmação de maioridade.
+3. Termos de uso, política de privacidade e consentimento no cadastro.
+4. Gestão de clientes no admin.
+5. Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
+6. Indicadores da seção 7 no dashboard.
+7. P1 da seção 6 (fatura, rate limit por conta, empacotar React, Dockerfile).
+8. Decisões da seção 8, uma por vez, conforme forem tomadas.
+
+### Fase B — gamificação
+9. Riscos 17–19 da seção 6.
+10. Novas mecânicas de gamificação, conforme forem decididas (respeitando regra 7 e seção 9).
+
+### Fase C — servidor (por último)
+11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).
+12. Migração para o servidor (seção 10).
+
+---
+
+## 12. Onde está o resto da documentação
+
+- `README.md` — instalação, testes e operação da beta.
+- `docs/PAGAMENTOS_E_PASSE.md` — regras do passe, variáveis e operação de pagamentos.
+- Notion, página **"LEVEL — Fase 0 (Documentação Mestra)"** — visão, orçamento, nicho, riscos e decisões de negócio. Se o Notion estiver conectado, consulte antes de decidir algo da seção 8. **Em caso de conflito, o código atual descreve o que existe; o Notion descreve o que foi decidido. Aponte o conflito em vez de escolher sozinho.**
+
+---
+
+## 13. Pendências que dependem de servidor real (`⏳ SERVIDOR`)
+
+Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acrescente-a aqui e avise no resumo da tarefa.
+
+| Pendência | Origem | O que falta |
+|---|---|---|
+| Pagamento real Mercado Pago (PIX/cartão) | Seção 5, P0.2 | Credenciais de teste + webhook em URL HTTPS pública |
+| Proxy confiável para IP do cliente | P1.5 | Configurar o proxy da hospedagem e restringir `X-Forwarded-For` a ele |
+| Cookie seguro e HTTPS | Seção 10 | Domínio + certificado; `COOKIE_SECURE=true` |
+| E-mail transacional real | Seção 8 | Provedor definido + domínio com SPF/DKIM (localmente usa Mailpit) |
+| Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
+| Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
