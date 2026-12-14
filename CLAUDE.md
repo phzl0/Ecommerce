@@ -201,13 +201,11 @@ Decididas em 14/12/2026 (não mudar sem perguntar):
 - **Dropship:** manter estoque próprio até haver fornecedor definido.
 - **Passe Premium pago:** fora do primeiro teste com clientes (só o passe gratuito). Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
 - **Ranking:** fora do MVP. Se entrar, apenas reconhecimento, sem prêmio exclusivo para posições.
-- **E-mail transacional e login com Google:** escolher o provedor de e-mail (Brevo, Resend ou Amazon SES) e configurar na Fase C (`⏳ SERVIDOR`). Login com Google depois do lançamento.
+- **E-mail transacional:** Amazon SES (AWS), configurado na Fase C (`⏳ SERVIDOR`: verificar domínio com SPF/DKIM/DMARC, sair do sandbox do SES, credenciais SMTP só em variável de ambiente). Login com Google depois do lançamento.
 - **Canal de atendimento:** um e-mail de atendimento agora (termos e rodapé, `app.empresa.email`). WhatsApp depois.
 - **Temporada do XP de compra:** mês da aprovação do pagamento (item 19), com aviso ao cliente.
 - **Divergência de pagamento:** o cliente é avisado (uma notificação por pagamento, sem o motivo interno).
 - **Deploy:** nada de deploy antecipado. Tudo local; servidor só na Fase C, mesmo que o cronograma do Notion (página 25) diga outra coisa.
-
-Pendente: qual provedor de e-mail transacional.
 
 ---
 
