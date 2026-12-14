@@ -69,7 +69,7 @@ class CommerceIntegrationTest {
             .param("temaPasse", "azul")
             .param("nome", "Outra conta")
             .param("email", "nova-conta@example.test")
-            .param("senha", "uma-senha-de-teste")
+            .param("senha", "uma-senha-de-teste-1")
             .param("cpfTitular", TestCpf.novo())
             .param("maioridade", "true")
             .param("aceiteTermos", "true"))

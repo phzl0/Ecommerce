@@ -63,10 +63,17 @@ public class UsuarioService {
     return salvo;
   }
 
+  public static final String REGRA_SENHA =
+      "Use de 8 a 72 caracteres, com letras, números e pelo menos um caractere especial (ex.: ! @ # $ %).";
+
+  /** Letras, números e um caractere especial; 8 caracteres a 72 bytes (limite do BCrypt). */
   public static void validarSenha(String senha) {
-    if (senha == null || senha.isBlank() || senha.length() < 12
-        || senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
-      throw new IllegalArgumentException("Use uma senha com pelo menos 12 caracteres e até 72 bytes.");
+    if (senha == null || senha.isBlank() || senha.codePointCount(0, senha.length()) < 8
+        || senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
+        || senha.codePoints().noneMatch(Character::isLetter)
+        || senha.codePoints().noneMatch(Character::isDigit)
+        || senha.codePoints().noneMatch(c -> !Character.isLetterOrDigit(c) && !Character.isWhitespace(c)))
+      throw new IllegalArgumentException(REGRA_SENHA);
   }
 
   public Usuario buscarPorEmail(String email) {

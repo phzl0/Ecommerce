@@ -6,6 +6,39 @@ const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: 
 const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 /** Máscara de CPF durante a digitação: 000.000.000-00 */
+/**
+ * Mesma regra do servidor (UsuarioService.validarSenha): 8+ caracteres, até 72 bytes, letras,
+ * números e um caractere especial. A força só orienta; quem decide é o servidor.
+ */
+export function passwordStrength(password = "") {
+  const chars = [...password];
+  const checks = [
+    { ok: chars.length >= 8, label: "8 caracteres ou mais" },
+    { ok: /\p{L}/u.test(password), label: "Letras" },
+    { ok: /\p{N}/u.test(password), label: "Números" },
+    { ok: /[^\p{L}\p{N}\s]/u.test(password), label: "Um caractere especial (! @ # $ %…)" },
+  ];
+  const tooLong = new TextEncoder().encode(password).length > 72;
+  const valid = checks.every(c => c.ok) && !tooLong;
+  const mixedCase = /\p{Lu}/u.test(password) && /\p{Ll}/u.test(password);
+  const specials = (password.match(/[^\p{L}\p{N}\s]/gu) || []).length;
+  const strong = valid && (chars.length >= 16 || (chars.length >= 12 && (mixedCase || specials >= 2)));
+  const level = !password ? 0 : !valid ? 1 : strong ? 3 : 2;
+  return { checks, tooLong, valid, level, label: ["", "Fraca", "Média", "Forte"][level] };
+}
+
+export function PasswordStrength({ password, id }) {
+  const s = passwordStrength(password);
+  return html`<div className="lc-password-strength" id=${id} aria-live="polite">
+    <div className=${`lc-strength-bar level-${s.level}`} aria-hidden="true"><span></span><span></span><span></span></div>
+    ${password ? html`<p className="lc-strength-label">Força da senha: <strong>${s.label}</strong></p>` : null}
+    <ul className="lc-strength-checks">
+      ${s.checks.map(c => html`<li key=${c.label} className=${c.ok ? "ok" : ""}>${c.ok ? "✓" : "•"} ${c.label}</li>`)}
+      ${s.tooLong ? html`<li>A senha ficou longa demais. Reduza o tamanho.</li>` : null}
+    </ul>
+  </div>`;
+}
+
 export function formatCpf(value) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
   return digits
@@ -69,8 +102,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     setForm({ ...form, [field]: event.target.value });
     setFeedback(null);
   };
-  const tooLong = new TextEncoder().encode(form.senha).length > 72;
-  const validLength = form.senha.trim().length > 0 && form.senha.length >= 12 && !tooLong;
+  const validLength = passwordStrength(form.senha).valid;
   const notice = feedback || (query.has("bloqueada") ? { error: true, text: "Esta conta está bloqueada. Fale com o atendimento." }
     : query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
     : query.has("reset") ? { text: "Senha atualizada. Entre com sua nova senha." }
@@ -139,7 +171,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
               ${type !== "forgot" ? html`<label>${type === "reset" ? "Nova senha" : "Senha"}
                 <span className="lc-password-field">
                   <input name="senha" aria-label=${type === "reset" ? "Nova senha" : "Senha"} type=${visible ? "text" : "password"} required
-                    minLength=${createsPassword ? 12 : undefined}
+                    minLength=${createsPassword ? 8 : undefined}
                     maxLength=${createsPassword ? 72 : undefined}
                     autoComplete=${createsPassword ? "new-password" : "current-password"}
                     aria-describedby=${createsPassword ? "password-hint" : undefined}
@@ -150,11 +182,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 </span>
               </label>` : null}
               ${createsPassword ? html`
-                <p id="password-hint" className=${validLength ? "lc-password-ok" : "lc-auth-hint"}>
-                  ${validLength ? "✓ Comprimento válido."
-                    : tooLong ? "A senha ficou longa demais. Reduza o tamanho."
-                    : "Use pelo menos 12 caracteres. Prefira uma frase que só você conheça."}
-                </p>
+                <${PasswordStrength} password=${form.senha} id="password-hint" />
                 <label>Confirme a senha
                   <input type=${visible ? "text" : "password"} aria-label="Confirme a senha" required autoComplete="new-password"
                     value=${form.confirmar} onChange=${update("confirmar")} />
