@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relatórios — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='relatorios')}"></div>
+    <main class="admin-main" th:with="t=${r.totais}">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">GESTÃO</span><h1>Relatórios</h1>
+            <p class="admin-subtitle">Vendas = pedidos pagos (confirmados, enviados ou entregues), sem recompensas e remessas de troca.</p>
+        </div></header>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <form th:action="@{/admin/relatorios}" method="get" class="admin-filter admin-table-toolbar" aria-label="Período">
+            <label>De<input type="date" name="inicio" th:value="${r.periodo.inicio}" required></label>
+            <label>Até<input type="date" name="fim" th:value="${r.periodo.fim}" required></label>
+            <button type="submit" class="admin-button">Atualizar</button>
+            <a class="btn-link" th:href="@{/admin/relatorios/pedidos.csv(inicio=${r.periodo.inicio},fim=${r.periodo.fim})}">Exportar pedidos (CSV)</a>
+            <a class="btn-link" th:href="@{/admin/relatorios/clientes.csv}">Exportar clientes (CSV)</a>
+        </form>
+
+        <section class="metrics-grid" aria-label="Totais do período">
+            <div class="metric-card"><p class="metric-label">Vendas</p><p class="metric-value" th:text="${t.pedidos}"></p></div>
+            <div class="metric-card"><p class="metric-label">Receita</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(t.receita, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Ticket médio</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(t.ticketMedio, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Descontos</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(t.descontos, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Frete</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(t.frete, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Reembolsado</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(t.reembolsado, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Produtos físicos</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(r.receitaFisicos, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Produtos digitais</p><p class="metric-value" th:text="'R$ ' + ${#numbers.formatDecimal(r.receitaDigitais, 1, 'POINT', 2, 'COMMA')}"></p></div>
+            <div class="metric-card"><p class="metric-label">Pedidos cancelados</p><p class="metric-value" th:text="${r.pedidosCancelados}"></p></div>
+        </section>
+
+        <section class="form-card" aria-labelledby="produtos-titulo">
+            <h2 id="produtos-titulo">Produtos mais vendidos</h2>
+            <p th:if="${r.produtos.isEmpty()}">Nenhuma venda no período.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Produtos mais vendidos" th:unless="${r.produtos.isEmpty()}">
+            <table class="admin-table">
+                <thead><tr><th>Produto</th><th>SKU</th><th>Tipo</th><th>Quantidade</th><th>Receita</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${r.produtos}">
+                    <td th:text="${p.nome}"></td><td th:text="${p.sku ?: '—'}"></td>
+                    <td th:text="${p.tipo.name() == 'DIGITAL'} ? 'Digital' : 'Físico'"></td>
+                    <td th:text="${p.quantidade}"></td>
+                    <td th:text="'R$ ' + ${#numbers.formatDecimal(p.receita, 1, 'POINT', 2, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="dias-titulo">
+            <h2 id="dias-titulo">Vendas por dia</h2>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Vendas por dia">
+            <table class="admin-table">
+                <thead><tr><th>Dia</th><th>Vendas</th><th>Receita</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${r.dias}">
+                    <td th:text="${#temporals.format(d.dia, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${d.pedidos}"></td>
+                    <td th:text="'R$ ' + ${#numbers.formatDecimal(d.receita, 1, 'POINT', 2, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

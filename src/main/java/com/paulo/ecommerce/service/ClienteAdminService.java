@@ -68,6 +68,20 @@ public class ClienteAdminService {
         u -> new Linha(u, Cpf.mascarar(u.getCpf()), resumos.getOrDefault(u.getId(), Resumo.VAZIO)));
   }
 
+  /** Todos os clientes resumidos, para exportação (até 50 mil, resumos em lotes de 1.000). */
+  @Transactional(readOnly = true)
+  public List<Linha> exportar() {
+    var todos =
+        usuarios.buscarClientes("", "-", false, PageRequest.of(0, 50_000, Sort.by("id"))).getContent();
+    Map<Long, Resumo> resumos = new HashMap<>();
+    for (int i = 0; i < todos.size(); i += 1000) {
+      resumos.putAll(resumos(todos.subList(i, Math.min(todos.size(), i + 1000)).stream().map(Usuario::getId).toList()));
+    }
+    return todos.stream()
+        .map(u -> new Linha(u, Cpf.mascarar(u.getCpf()), resumos.getOrDefault(u.getId(), Resumo.VAZIO)))
+        .toList();
+  }
+
   @Transactional(readOnly = true)
   public Detalhe detalhe(Long id) {
     Usuario cliente = cliente(id);

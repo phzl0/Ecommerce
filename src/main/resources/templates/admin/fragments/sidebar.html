@@ -11,6 +11,7 @@
     <div class="sidebar-group">
       <span>Operação</span>
       <a th:href="@{/admin}" th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}">Visão geral</a>
+      <a th:href="@{/admin/relatorios}" th:attr="aria-current=${activePage == 'relatorios' ? 'page' : null}">Relatórios</a>
       <a th:href="@{/admin/pedidos}" th:attr="aria-current=${activePage == 'pedidos' ? 'page' : null}">Pedidos</a>
       <a th:href="@{/admin/clientes}" th:attr="aria-current=${activePage == 'clientes' ? 'page' : null}">Clientes</a>
       <a th:href="@{/admin/expedicao}" th:attr="aria-current=${activePage == 'expedicao' ? 'page' : null}">Separação e envios</a>

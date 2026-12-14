@@ -132,4 +132,15 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
           AND p.recompensa = false AND p.pedidoOrigemId IS NULL AND p.id <> :exceto
         """)
   long comprasAnteriores(@Param("usuarioId") Long usuarioId, @Param("exceto") Long exceto);
+
+  /** Pedidos do período com cliente, itens e pagamento (relatórios; período limitado pelo serviço). */
+  @Query(
+      """
+        SELECT DISTINCT p FROM Pedido p
+        LEFT JOIN FETCH p.usuario
+        LEFT JOIN FETCH p.itens
+        WHERE p.dataPedido >= :inicio AND p.dataPedido < :fim
+        ORDER BY p.dataPedido ASC
+        """)
+  List<Pedido> doPeriodo(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
 }
