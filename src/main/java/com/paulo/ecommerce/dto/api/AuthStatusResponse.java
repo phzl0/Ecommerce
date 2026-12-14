@@ -12,4 +12,5 @@ public record AuthStatusResponse(
     boolean ambienteLocal,
     boolean cadastroCompleto,
     boolean cpfPendente,
-    boolean termosPendentes) {}
+    boolean termosPendentes,
+    String emailAtendimento) {}

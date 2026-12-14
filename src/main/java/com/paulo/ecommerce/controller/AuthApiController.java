@@ -34,13 +34,22 @@ public class AuthApiController {
   @GetMapping("/me")
   public AuthStatusResponse me(@AuthenticationPrincipal UserDetails userDetails) {
     if (userDetails == null) {
-      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false, false, false);
+      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false, false, false,
+          emailAtendimento());
     }
 
     var usuario = usuarios.buscarPorEmail(userDetails.getUsername());
     return new AuthStatusResponse(true, usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getTemaPasse(),
         usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.habilitada(),
-        titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario));
+        titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario), emailAtendimento());
+  }
+
+  @org.springframework.beans.factory.annotation.Value("${app.empresa.email:}")
+  private String emailEmpresa;
+
+  /** E-mail de atendimento configurado, ou null enquanto ainda for o marcador "[A PREENCHER...]". */
+  private String emailAtendimento() {
+    return emailEmpresa != null && emailEmpresa.matches("[^\\s@\\[]+@[^\\s@]+\\.[^\\s@]+") ? emailEmpresa : null;
   }
 
   public record Cadastro(@NotBlank @Size(max = 100) String nome,

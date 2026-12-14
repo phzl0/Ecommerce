@@ -2176,12 +2176,13 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
     <span className="lc-premium-badge"><${Icon} name=${pass?.premiumAtivo ? "shield" : "lock"} /></span>
     <div><strong>${pass?.premiumAtivo ? "Premium ativo" : "Trilha Premium bloqueada"}</strong>
       <small>${pass?.premiumAtivo ? `Acesso até ${new Date(pass.premiumValidoAte).toLocaleDateString("pt-BR")}`
-        : pass ? `${currency(pass.precoPremium)} nesta temporada · ${pass.temporadaPeriodo}${auth.ambienteLocal ? " · ativação de teste" : ""}`
+        : pass && !auth.ambienteLocal ? "O Passe Premium chega em breve. Por enquanto, aproveite a trilha gratuita."
+        : pass ? `${currency(pass.precoPremium)} nesta temporada · ${pass.temporadaPeriodo} · ativação de teste`
           : "Entre para acompanhar a trilha e resgatar prêmios."}</small></div>
     ${!pass ? html`<${AppLink} href=${buildLoginUrl()} className="lc-btn lc-neon-btn">Entrar<//>`
       : !pass.premiumAtivo && auth.ambienteLocal ? html`<button type="button" className="lc-btn lc-neon-btn"
         disabled=${busy !== null} onClick=${buyPremium}>Liberar Premium</button>` : null}
-    ${pass && !pass.premiumAtivo ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>
+    ${pass && !pass.premiumAtivo && auth.ambienteLocal ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>
       <small className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</small>` : null}
   </div>`;
 
@@ -2537,7 +2538,7 @@ function PassMissionsPage({ auth, demoProducts }) {
   </main>`;
 }
 
-function Footer() {
+function Footer({ auth }) {
   return html`<footer className="lc-footer">
     <div className="lc-footer-inner">
       <div className="lc-footer-columns">
@@ -2553,6 +2554,7 @@ function Footer() {
           <${AppLink} href="/pedidos">Acompanhar pedido<//>
           <${AppLink} href="/conta">Minha conta<//>
           <${AppLink} href="/conta/beneficios">Meu Baú<//>
+          ${auth?.emailAtendimento ? html`<a href=${`mailto:${auth.emailAtendimento}`}>Fale conosco: ${auth.emailAtendimento}</a>` : null}
         </nav>
         <section aria-labelledby="footer-contact">
           <h2 id="footer-contact">Contato</h2>
@@ -2839,7 +2841,7 @@ function App() {
         auth=${auth}
       />
       ${currentScreen}
-      <${Footer} />
+      <${Footer} auth=${auth} />
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}
       </div>

@@ -69,7 +69,8 @@ class TermosAceiteIntegrationTest {
     mvc.perform(get("/api/auth/me").with(cliente))
         .andExpect(jsonPath("$.cadastroCompleto").value(false))
         .andExpect(jsonPath("$.cpfPendente").value(false))
-        .andExpect(jsonPath("$.termosPendentes").value(true));
+        .andExpect(jsonPath("$.termosPendentes").value(true))
+        .andExpect(jsonPath("$.emailAtendimento").doesNotExist());  // marcador [A PREENCHER] não vai ao rodapé
     assertThrows(com.paulo.ecommerce.exception.CadastroIncompletoException.class,
         () -> passes.criarPedidoPremium(u.getEmail()));
 
