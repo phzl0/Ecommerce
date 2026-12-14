@@ -17,7 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 class ProfileRegressionTest {
   private static final String ORIGINAL = "a-long-original-password";
-  private static final String NOVA = "another-long-password";
+  private static final String NOVA = "another-long-password-1";
 
   private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
   private UsuarioRepository repo;
@@ -100,5 +100,17 @@ class ProfileRegressionTest {
     sessions.registerNewSession("outro-dispositivo", principal);
     service.atualizarPerfil(1L, "Nome", null, null, "atual");
     assertFalse(sessions.getSessionInformation("outro-dispositivo").isExpired());
+  }
+
+  @org.junit.jupiter.api.Test
+  void passwordNeedsLettersNumbersAndASpecialCharacter() {
+    for (String fraca : new String[] {"abcdefgh", "abc12345", "abc!@#$%", "12345!@#", "ab1!", "senha 123"})
+      assertEquals(UsuarioService.REGRA_SENHA,
+          org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+              () -> UsuarioService.validarSenha(fraca)).getMessage(), fraca);
+    UsuarioService.validarSenha("abc123!x");
+    UsuarioService.validarSenha("Ção-forte-2026");
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+        () -> UsuarioService.validarSenha("a1!" + "x".repeat(70)));
   }
 }

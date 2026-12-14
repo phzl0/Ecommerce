@@ -12,7 +12,7 @@ async function login(page, email, password, destination = "/conta") {
 test("registers, earns event XP from a local purchase and claims a badge", async ({ page, browser }) => {
   test.setTimeout(150_000);
   const email = "evento@example.test";
-  const password = "a-memorable-test-password";
+  const password = "a-memorable-test-password-1";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/cadastro");
   await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
@@ -275,8 +275,8 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   const mailpit = process.env.TEST_MAILPIT_URL;
   test.skip(!mailpit, "This journey requires the Compose mail inbox.");
   const email = "recuperacao@example.test";
-  const original = "original-test-password";
-  const replacement = "replacement-test-password";
+  const original = "original-test-password-1";
+  const replacement = "replacement-test-password-1";
   await page.goto("/cadastro");
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Recuperação");
   await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000004));
@@ -329,8 +329,8 @@ test("terms and privacy pages are public and linked from signup", async ({ page 
 
 test("requires the current password to change it and ends other sessions", async ({ page, browser }) => {
   const email = "troca-senha@example.test";
-  const original = "original-profile-password";
-  const replacement = "replacement-profile-password";
+  const original = "original-profile-password-1";
+  const replacement = "replacement-profile-password-1";
   await page.goto("/cadastro");
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Troca Senha");
   await page.getByLabel("E-mail", { exact: true }).fill(email);

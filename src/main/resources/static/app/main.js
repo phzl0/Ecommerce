@@ -7,7 +7,7 @@ import React, {
 import { createRoot } from "https://esm.sh/react-dom@18/client";
 import htm from "https://esm.sh/htm@3.1.1";
 
-import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, formatCpf } from "./experience.js";
+import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
 const html = htm.bind(React.createElement);
 const BRAND = "LEVEL COMMERCE";
@@ -1586,9 +1586,11 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
             </div>
           </fieldset>
           <fieldset><legend>Segurança</legend>
-            <label>Nova senha<input type="password" autoComplete="new-password" minLength="12"
+            <label>Nova senha<input type="password" autoComplete="new-password" minLength="8" maxLength="72"
+              aria-describedby="profile-password-strength"
               value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})}
               placeholder="Deixe em branco para manter" /></label>
+            ${form.senha ? html`<${PasswordStrength} password=${form.senha} id="profile-password-strength" />` : null}
             ${form.senha ? html`<label>Senha atual<input type="password" autoComplete="current-password" required
               value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}
           </fieldset>

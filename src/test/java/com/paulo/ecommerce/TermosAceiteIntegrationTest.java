@@ -39,7 +39,7 @@ class TermosAceiteIntegrationTest {
 
   @Test
   void signupRequiresTermsAcceptanceAndRecordsVersion() throws Exception {
-    String sem = "{\"nome\":\"Sem aceite\",\"email\":\"sem-aceite@example.test\",\"senha\":\"uma-senha-bem-longa\","
+    String sem = "{\"nome\":\"Sem aceite\",\"email\":\"sem-aceite@example.test\",\"senha\":\"uma-senha-bem-longa-1\","
         + "\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":true,\"aceiteTermos\":false}";
     mvc.perform(post("/api/auth/register").with(csrf()).contentType("application/json").content(sem))
         .andExpect(status().isBadRequest())

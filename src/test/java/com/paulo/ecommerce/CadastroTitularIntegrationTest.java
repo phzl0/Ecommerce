@@ -28,7 +28,7 @@ class CadastroTitularIntegrationTest {
 
   private String cadastro(String email, String cpf, boolean maioridade) {
     return "{\"nome\":\"Cliente titular\",\"email\":\"" + email
-        + "\",\"senha\":\"uma-senha-bem-longa\",\"cpf\":\"" + cpf + "\",\"maioridade\":" + maioridade + ",\"aceiteTermos\":true}";
+        + "\",\"senha\":\"uma-senha-bem-longa-1\",\"cpf\":\"" + cpf + "\",\"maioridade\":" + maioridade + ",\"aceiteTermos\":true}";
   }
 
   private org.springframework.test.web.servlet.ResultActions registrar(String json) throws Exception {
@@ -111,7 +111,7 @@ class CadastroTitularIntegrationTest {
   void legacyFormSignupAlsoRequiresCpfAndAdulthood() throws Exception {
     mvc.perform(post("/auth/cadastro").with(csrf())
             .param("nome", "Sem CPF").param("email", "form-sem-cpf@example.test")
-            .param("senha", "uma-senha-de-teste"))
+            .param("senha", "uma-senha-de-teste-1"))
         .andExpect(redirectedUrl("/cadastro?erro=true"));
     assertTrue(usuarios.findByEmail("form-sem-cpf@example.test").isEmpty());
   }

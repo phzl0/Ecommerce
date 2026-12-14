@@ -11,7 +11,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   )?.value;
   expect(csrf).toBeTruthy();
   const email = "browser@example.test",
-    password = "disposable-browser-password";
+    password = "disposable-browser-password-1";
   const signup = await page.request.post("/auth/cadastro", {
     form: {
       nome: "Cliente navegador",
