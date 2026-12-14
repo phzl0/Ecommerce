@@ -123,4 +123,13 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
         FROM Pedido p WHERE p.usuario.id IN :usuarios GROUP BY p.usuario.id
         """)
   List<Object[]> resumoPorCliente(@Param("usuarios") java.util.Collection<Long> usuarios);
+
+  /** Compras anteriores que não foram canceladas (ignora recompensas, trocas e o próprio pedido). */
+  @Query(
+      """
+        SELECT COUNT(p) FROM Pedido p WHERE p.usuario.id = :usuarioId
+          AND p.status <> com.paulo.ecommerce.model.Pedido.Status.CANCELADO
+          AND p.recompensa = false AND p.pedidoOrigemId IS NULL AND p.id <> :exceto
+        """)
+  long comprasAnteriores(@Param("usuarioId") Long usuarioId, @Param("exceto") Long exceto);
 }

@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PedidoService {
   @org.springframework.beans.factory.annotation.Autowired private CadastroTitular titular;
+  @org.springframework.beans.factory.annotation.Autowired private CupomCampanhaService cuponsCampanha;
   @org.springframework.beans.factory.annotation.Autowired private ProdutoService catalogo;
 
   @org.springframework.beans.factory.annotation.Autowired private PasseService passes;
@@ -136,7 +137,9 @@ public class PedidoService {
       } else {
         var usuario = usuarioRepository.findByEmail(email).orElseThrow();
         try {
-          desconto = passes.consultarDescontoCupom(usuario, cupom, subtotal);
+          desconto = cuponsCampanha.ehCampanha(cupom)
+              ? cuponsCampanha.consultar(usuario, cupom, subtotal)
+              : passes.consultarDescontoCupom(usuario, cupom, subtotal);
         } catch (IllegalArgumentException | IllegalStateException erro) {
           cupomErro = erro.getMessage();
         }
@@ -205,7 +208,10 @@ public class PedidoService {
     for(var entry : totais.entrySet()) estoque.reservar(produtoRepository.findLockedById(entry.getKey()).orElseThrow(),entry.getValue(),"PEDIDO:"+salvo.getId());
     digitais.reservar(salvo);
     if (checkoutForm.getCupom() != null && !checkoutForm.getCupom().isBlank()) {
-      salvo.setDesconto(passes.usarCupom(usuario, checkoutForm.getCupom(), salvo));
+      String cupom = checkoutForm.getCupom();
+      salvo.setDesconto(cuponsCampanha.ehCampanha(cupom)
+          ? cuponsCampanha.aplicar(usuario, cupom, salvo)
+          : passes.usarCupom(usuario, cupom, salvo));
       salvo.setTotal(salvo.getSubtotal().add(salvo.getFrete()).subtract(salvo.getDesconto()));
       salvo = pedidoRepository.save(salvo);
     }

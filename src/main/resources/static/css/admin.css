@@ -237,3 +237,7 @@
 .admin-details { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; margin: 0; }
 .admin-details dt { font-weight: 600; }
 .admin-details dd { margin: 0; }
+
+/* Formulários em grade (cupons) */
+.admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1rem; align-items: end; }
+.admin-form-grid label { display: grid; gap: .3rem; }
