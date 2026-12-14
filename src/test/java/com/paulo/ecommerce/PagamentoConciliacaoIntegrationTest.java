@@ -12,6 +12,13 @@ import com.paulo.ecommerce.repository.NotificacaoRepository;
 import com.paulo.ecommerce.repository.PagamentoDivergenciaRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
 import com.paulo.ecommerce.service.PagamentoService;
+import com.paulo.ecommerce.service.PedidoService;
+import com.paulo.ecommerce.dto.CheckoutForm;
+import com.paulo.ecommerce.dto.api.CheckoutItemRequest;
+import com.paulo.ecommerce.model.Produto;
+import com.paulo.ecommerce.repository.ProdutoRepository;
+import java.util.List;
+import java.util.UUID;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -39,6 +46,8 @@ class PagamentoConciliacaoIntegrationTest {
   @Autowired PagamentoDivergenciaRepository divergencias;
   @Autowired NotificacaoRepository notificacoes;
   @Autowired UsuarioRepository usuarios;
+  @Autowired PedidoService pedidos;
+  @Autowired ProdutoRepository produtos;
   @MockitoBean PagamentoService pagamentos;
 
   private Usuario admin;
@@ -122,5 +131,40 @@ class PagamentoConciliacaoIntegrationTest {
     webhook("888").andExpect(status().isOk());
     verify(pagamentos).processarWebhook("888", "payment");
     assertTrue(divergencias.findByMpPaymentId("888").isEmpty());
+  }
+
+  @Test
+  void customerIsToldOnceWithoutInternalReason() throws Exception {
+    var cliente = new Usuario();
+    cliente.setNome("Cliente divergência");
+    cliente.setEmail("cliente-divergencia@example.test");
+    cliente.setSenha("hashed-test");
+    TestCpf.titular(cliente);
+    cliente = usuarios.saveAndFlush(cliente);
+    var produto = new Produto();
+    produto.setNome("Produto divergência " + UUID.randomUUID());
+    produto.setPreco(new BigDecimal("40.00"));
+    produto.setEstoque(5);
+    produtos.saveAndFlush(produto);
+    var f = new CheckoutForm();
+    f.setNomeDestinatario("Cliente");f.setTelefoneContato("11999999999");f.setCep("06400000");
+    f.setLogradouro("Rua Teste");f.setNumero("10");f.setBairro("Centro");f.setCidade("Barueri");f.setUf("SP");
+    var pedido = pedidos.finalizarPedidoApi(cliente.getEmail(), f,
+        List.of(new CheckoutItemRequest(produto.getId(), 1)), UUID.randomUUID().toString());
+    doThrow(new PagamentoDivergenteException(
+            "Valor do pagamento difere do pedido.", "999", pedido.getId(), "approved",
+            new BigDecimal("10.00"), "BRL"))
+        .when(pagamentos).processarWebhook("999", "payment");
+
+    webhook("999").andExpect(status().isOk());
+    webhook("999").andExpect(status().isOk());
+
+    Long clienteId = cliente.getId();
+    var avisos = notificacoes.findAll().stream()
+        .filter(n -> clienteId.equals(n.usuarioId) && "Pagamento em conferência".equals(n.titulo))
+        .toList();
+    assertEquals(1, avisos.size(), "o cliente é avisado uma vez por pagamento");
+    assertTrue(avisos.get(0).mensagem.contains("Não pague de novo"));
+    assertFalse(avisos.get(0).mensagem.contains("Valor do pagamento"), "o motivo interno não vai para o cliente");
   }
 }

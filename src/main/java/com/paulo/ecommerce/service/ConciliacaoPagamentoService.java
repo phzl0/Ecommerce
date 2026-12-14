@@ -4,6 +4,7 @@ import com.paulo.ecommerce.exception.PagamentoDivergenteException;
 import com.paulo.ecommerce.model.PagamentoDivergencia;
 import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.PagamentoDivergenciaRepository;
+import com.paulo.ecommerce.repository.PedidoRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,6 +40,7 @@ public class ConciliacaoPagamentoService {
   private final UsuarioRepository usuarios;
   private final NotificacaoService notificacoes;
   private final TransactionTemplate transacao;
+  @org.springframework.beans.factory.annotation.Autowired private PedidoRepository pedidos;
 
   public ConciliacaoPagamentoService(
       PagamentoService pagamentos,
@@ -101,6 +103,26 @@ public class ConciliacaoPagamentoService {
     }
     divergencias.saveAndFlush(d);
     if (nova || reaberta) avisarAdmins(d);
+    if (nova) avisarCliente(d);
+  }
+
+  /**
+   * Avisa o dono do pedido uma única vez por pagamento, sem expor o motivo interno. Se o pedido não
+   * foi encontrado, não há a quem avisar.
+   */
+  private void avisarCliente(PagamentoDivergencia d) {
+    if (d.pedidoId == null) return;
+    var pedido = pedidos.findById(d.pedidoId).orElse(null);
+    if (pedido == null || pedido.getUsuario() == null) return;
+    String numero = pedido.getNumero() == null ? "#" + pedido.getId() : pedido.getNumero();
+    String mensagem =
+        "approved".equals(d.statusProvedor)
+            ? "Recebemos seu pagamento do pedido " + numero + ", mas ele precisa de uma conferência"
+                + " da nossa equipe. Não pague de novo: vamos verificar e te avisar por aqui."
+            : "Recebemos uma atualização do pagamento do pedido " + numero + " que precisa de uma"
+                + " conferência da nossa equipe. Vamos verificar e te avisar por aqui.";
+    notificacoes.registrar(
+        pedido.getUsuario().getId(), "Pagamento em conferência", mensagem, "/pedidos/" + pedido.getId());
   }
 
   private void avisarAdmins(PagamentoDivergencia d) {

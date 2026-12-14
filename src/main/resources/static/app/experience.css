@@ -267,3 +267,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-check { display: flex; gap: .6rem; align-items: flex-start; line-height: 1.4; }
 .lc-check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; margin-top: .15rem; flex: none; }
 .lc-complete-registration { display: grid; gap: .75rem; }
+
+/* Regra do XP de compras: destaque na compra do Premium, nota discreta para os demais */
+.lc-pass-xp-rule { display: block; margin-top: .4rem; }
+.lc-pass-footnote { margin-top: 1rem; opacity: .7; font-size: .85em; }

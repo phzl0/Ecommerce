@@ -2181,7 +2181,8 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
     ${!pass ? html`<${AppLink} href=${buildLoginUrl()} className="lc-btn lc-neon-btn">Entrar<//>`
       : !pass.premiumAtivo && auth.ambienteLocal ? html`<button type="button" className="lc-btn lc-neon-btn"
         disabled=${busy !== null} onClick=${buyPremium}>Liberar Premium</button>` : null}
-    ${pass && !pass.premiumAtivo ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>` : null}
+    ${pass && !pass.premiumAtivo ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>
+      <small className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</small>` : null}
   </div>`;
 
   return html`<section id="trilha-do-passe" className=${`lc-level-trail ${standalone ? "lc-page" : ""}`} aria-label=${standalone ? undefined : "Trilha de recompensas"}
@@ -2223,6 +2224,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
           <span>${item.descricao}</span><strong>+${item.xpGanho} XP</strong>
         </div>`)}
       </details>` : null}
+      ${standalone && pass && !pass.premiumAtivo ? html`<p className="lc-pass-footnote"><small>XP de compras conta na temporada do mês em que o pagamento é aprovado.</small></p>` : null}
   </section>`;
 }
 
