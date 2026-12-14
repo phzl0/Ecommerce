@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PedidoService {
+  @org.springframework.beans.factory.annotation.Autowired private CadastroTitular titular;
   @org.springframework.beans.factory.annotation.Autowired private ProdutoService catalogo;
 
   @org.springframework.beans.factory.annotation.Autowired private PasseService passes;
@@ -147,7 +148,7 @@ public class PedidoService {
   private Pedido criarPedido(
       Usuario usuario, CheckoutForm checkoutForm, List<CheckoutItemRequest> itensCarrinho) {
 
-    com.paulo.ecommerce.exception.CadastroIncompletoException.verificar(usuario);
+    titular.verificar(usuario);
     if (itensCarrinho.isEmpty()) {
       throw new CarrinhoVazioException();
     }

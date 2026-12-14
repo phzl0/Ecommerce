@@ -68,12 +68,27 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private Role role = Role.CLIENTE;
 
+  /** Versão dos termos de uso/política de privacidade aceita pelo titular, e quando. */
+  @Column(name = "termos_versao", length = 40)
+  private String termosVersao;
+
+  @Column(name = "termos_aceitos_em")
+  private java.time.LocalDateTime termosAceitosEm;
+
+  public String getTermosVersao() { return termosVersao; }
+  public java.time.LocalDateTime getTermosAceitosEm() { return termosAceitosEm; }
+
+  public void aceitarTermos(String versao) {
+    this.termosVersao = versao;
+    this.termosAceitosEm = java.time.LocalDateTime.now();
+  }
+
   public String getCpf() { return cpf; }
   public void setCpf(String cpf) { this.cpf = cpf; }
   public java.time.LocalDateTime getMaioridadeDeclaradaEm() { return maioridadeDeclaradaEm; }
   public void setMaioridadeDeclaradaEm(java.time.LocalDateTime quando) { this.maioridadeDeclaradaEm = quando; }
 
-  /** CPF informado e maioridade declarada: exigido para comprar. */
+  /** CPF informado e maioridade declarada (sem considerar os termos; ver CadastroTitular). */
   public boolean cadastroCompleto() {
     return cpf != null && maioridadeDeclaradaEm != null;
   }

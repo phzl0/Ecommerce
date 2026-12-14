@@ -21,6 +21,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Evento");
   await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000003));
   await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByLabel("Confirme a senha", { exact: true }).fill("outra-senha-de-teste");
@@ -280,6 +281,7 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Recuperação");
   await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000004));
   await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(original);
   await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
@@ -312,4 +314,15 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   await setPassword();
   await expect(page.getByRole("alert")).toContainText("expirou ou já foi usado");
   await login(page, email, replacement);
+});
+
+test("terms and privacy pages are public and linked from signup", async ({ page }) => {
+  await page.goto("/cadastro");
+  const terms = page.getByRole("link", { name: "Termos de uso" }).first();
+  await expect(terms).toHaveAttribute("href", "/termos");
+  await page.goto("/termos");
+  await expect(page.getByRole("heading", { name: "Termos de uso", level: 1 })).toBeVisible();
+  await expect(page.getByText("18 anos ou mais").first()).toBeVisible();
+  await page.goto("/privacidade");
+  await expect(page.getByRole("heading", { name: "Política de privacidade", level: 1 })).toBeVisible();
 });

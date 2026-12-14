@@ -71,7 +71,8 @@ class CommerceIntegrationTest {
             .param("email", "nova-conta@example.test")
             .param("senha", "uma-senha-de-teste")
             .param("cpfTitular", TestCpf.novo())
-            .param("maioridade", "true"))
+            .param("maioridade", "true")
+            .param("aceiteTermos", "true"))
         .andExpect(redirectedUrl("/login?sucesso=true"));
 
     var created = users.findByEmail("nova-conta@example.test").orElseThrow();

@@ -27,7 +27,7 @@ test("premium reward enters the chest and ships as a normal free order", async (
     const token = (await page.context().cookies()).find(c => c.name === "XSRF-TOKEN").value;
     const email = "bau@example.test", password = "disposable-chest-password";
     const signup = await page.request.post("/auth/cadastro", {
-      form: { nome: "Cliente Baú", email, senha: password, cpfTitular: testCpf(200000002), maioridade: "true",
+      form: { nome: "Cliente Baú", email, senha: password, cpfTitular: testCpf(200000002), maioridade: "true", aceiteTermos: "true",
         _csrf: decodeURIComponent(token) },
       maxRedirects: 0,
     });

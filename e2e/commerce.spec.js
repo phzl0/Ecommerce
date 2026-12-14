@@ -19,6 +19,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
       senha: password,
       cpfTitular: testCpf(200000001),
       maioridade: "true",
+      aceiteTermos: "true",
       _csrf: decodeURIComponent(csrf),
     },
     maxRedirects: 0,

@@ -6,6 +6,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** CPFs válidos e únicos para clientes de teste, que agora precisam deles para comprar. */
 public final class TestCpf {
+  /** Igual a app.legal.versao em src/test/resources/application.properties. */
+  public static final String VERSAO_TERMOS = "teste-1";
+
   private static final AtomicInteger SEQUENCIA = new AtomicInteger(100_000_001);
 
   private TestCpf() {}
@@ -20,6 +23,7 @@ public final class TestCpf {
   public static Usuario titular(Usuario usuario) {
     usuario.setCpf(novo());
     usuario.setMaioridadeDeclaradaEm(LocalDateTime.now());
+    usuario.aceitarTermos(VERSAO_TERMOS);
     return usuario;
   }
 

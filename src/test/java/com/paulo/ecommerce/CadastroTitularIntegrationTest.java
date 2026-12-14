@@ -28,7 +28,7 @@ class CadastroTitularIntegrationTest {
 
   private String cadastro(String email, String cpf, boolean maioridade) {
     return "{\"nome\":\"Cliente titular\",\"email\":\"" + email
-        + "\",\"senha\":\"uma-senha-bem-longa\",\"cpf\":\"" + cpf + "\",\"maioridade\":" + maioridade + "}";
+        + "\",\"senha\":\"uma-senha-bem-longa\",\"cpf\":\"" + cpf + "\",\"maioridade\":" + maioridade + ",\"aceiteTermos\":true}";
   }
 
   private org.springframework.test.web.servlet.ResultActions registrar(String json) throws Exception {
@@ -89,15 +89,15 @@ class CadastroTitularIntegrationTest {
     assertEquals(5, produtos.findById(p.getId()).orElseThrow().getEstoque());
 
     mvc.perform(put("/api/account/cadastro").with(comoCliente).with(csrf())
-            .contentType("application/json").content("{\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":false}"))
+            .contentType("application/json").content("{\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":false,\"aceiteTermos\":true}"))
         .andExpect(status().isBadRequest());
     String cpf = TestCpf.novo();
     mvc.perform(put("/api/account/cadastro").with(comoCliente).with(csrf())
-            .contentType("application/json").content("{\"cpf\":\"" + cpf + "\",\"maioridade\":true}"))
+            .contentType("application/json").content("{\"cpf\":\"" + cpf + "\",\"maioridade\":true,\"aceiteTermos\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.cadastroCompleto").value(true));
     mvc.perform(put("/api/account/cadastro").with(comoCliente).with(csrf())
-            .contentType("application/json").content("{\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":true}"))
+            .contentType("application/json").content("{\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":true,\"aceiteTermos\":true}"))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("Seu cadastro já está completo."));
     assertEquals(cpf, usuarios.findByEmail(antigo.getEmail()).orElseThrow().getCpf());

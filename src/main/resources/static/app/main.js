@@ -1207,9 +1207,10 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
   </main>`;
 }
 
-function CompleteRegistration({ onDone, intro }) {
+function CompleteRegistration({ onDone, intro, askCpf = true }) {
   const [cpf, setCpf] = useState("");
   const [adult, setAdult] = useState(false);
+  const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(event) {
@@ -1217,7 +1218,7 @@ function CompleteRegistration({ onDone, intro }) {
     setBusy(true);
     setError("");
     try {
-      await putJson("/api/account/cadastro", { cpf, maioridade: adult });
+      await putJson("/api/account/cadastro", { cpf, maioridade: adult, aceiteTermos: terms });
       onDone();
     } catch (failure) {
       if (failure.code === "AUTH_REQUIRED") requireLogin();
@@ -1229,13 +1230,18 @@ function CompleteRegistration({ onDone, intro }) {
   return html`<form className="lc-checkout-card lc-complete-registration" onSubmit=${submit}
     aria-labelledby="complete-registration-title">
     <h2 id="complete-registration-title">Complete seu cadastro</h2>
-    <p>${intro || "Para comprar, a conta precisa estar no nome de um adulto responsável, com CPF."}</p>
+    <p>${intro || (askCpf ? "Para comprar, a conta precisa estar no nome de um adulto responsável, com CPF."
+      : "Nossos termos de uso ou a política de privacidade mudaram. Confira e aceite para continuar comprando.")}</p>
     ${error ? html`<p className="lc-form-notice error" role="alert">${error}</p>` : null}
-    <label>CPF do titular<input inputMode="numeric" autoComplete="off" required maxLength="14"
-      placeholder="000.000.000-00" value=${cpf} onChange=${event => setCpf(formatCpf(event.target.value))} /></label>
+    ${askCpf ? html`<label>CPF do titular<input inputMode="numeric" autoComplete="off" required maxLength="14"
+      placeholder="000.000.000-00" value=${cpf} onChange=${event => setCpf(formatCpf(event.target.value))} /></label>` : null}
     <label className="lc-check"><input type="checkbox" required checked=${adult}
       onChange=${event => setAdult(event.target.checked)} />
       Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.</label>
+    <label className="lc-check"><input type="checkbox" required checked=${terms}
+      onChange=${event => setTerms(event.target.checked)} />
+      <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+      <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
     <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar e continuar"}</button>
   </form>`;
 }
@@ -1317,7 +1323,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRe
             </div>
           </div>
           ${auth.authenticated && !auth.cadastroCompleto
-            ? html`<${CompleteRegistration} onDone=${() => onAuthRefresh?.()} />` : null}
+            ? html`<${CompleteRegistration} askCpf=${auth.cpfPendente} onDone=${() => onAuthRefresh?.()} />` : null}
           <section className="lc-checkout-card" aria-labelledby="checkout-delivery">
             <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Endereço de entrega</h2>
             ${address ? html`<button type="button" className="lc-btn lc-btn-ghost lc-use-address"
@@ -1588,8 +1594,8 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
             ${saving ? "Salvando…" : "Salvar alterações"}
           </button>
         </form>
-        ${!profile.cadastroCompleto ? html`<${CompleteRegistration}
-          intro="Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."
+        ${!profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
+          intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}
           onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}
         <nav className="lc-profile-shortcuts" aria-label="Atalhos da conta">
           <h2>Gerenciar conta</h2>
@@ -2537,9 +2543,8 @@ function Footer() {
           <h2 id="footer-about">Institucional</h2>
           <p><strong>${BRAND}</strong></p>
           <p>Loja com missões, XP e recompensas.</p>
-          <details><summary>Privacidade</summary>
-            <p>O endereço salvo preenche a entrega. A sacola e a preferência de tema são guardadas no navegador.</p>
-          </details>
+          <a href="/termos">Termos de uso</a>
+          <a href="/privacidade">Política de privacidade</a>
         </section>
         <nav aria-labelledby="footer-support">
           <h2 id="footer-support">Suporte</h2>

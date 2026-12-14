@@ -53,12 +53,13 @@ public class AuthController {
     public String cadastrar(@Valid @ModelAttribute("usuario") Usuario usuario,
                             BindingResult result,
                             @org.springframework.web.bind.annotation.RequestParam(name = "cpfTitular", defaultValue = "") String cpf,
-                            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean maioridade) {
+                            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean maioridade,
+                            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean aceiteTermos) {
         if (result.hasErrors()) {
             return "redirect:/cadastro?erro=true";
         }
         try {
-            usuarioService.cadastrar(usuario, cpf, maioridade);
+            usuarioService.cadastrar(usuario, cpf, maioridade, aceiteTermos);
             return "redirect:/login?sucesso=true";
         } catch (RuntimeException e) {
             return "redirect:/cadastro?erro=true";

@@ -88,7 +88,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     try {
       if (type === "register") {
         await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha,
-          cpf: form.cpf || "", maioridade: !!form.maioridade });
+          cpf: form.cpf || "", maioridade: !!form.maioridade, aceiteTermos: !!form.aceiteTermos });
         window.location.assign(`/login${context}&sucesso=true`);
       } else if (type === "forgot") {
         await postJson("/api/auth/password/forgot", { email: form.email });
@@ -162,6 +162,12 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 <input type="checkbox" name="maioridade" required checked=${!!form.maioridade}
                   onChange=${(event) => { setForm({ ...form, maioridade: event.target.checked }); setFeedback(null); }} />
                 Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.
+              </label>` : null}
+              ${type === "register" ? html`<label className="lc-check">
+                <input type="checkbox" name="aceiteTermos" required checked=${!!form.aceiteTermos}
+                  onChange=${(event) => { setForm({ ...form, aceiteTermos: event.target.checked }); setFeedback(null); }} />
+                <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+                  <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span>
               </label>` : null}
               ${type === "login" && auth.ambienteLocal ? html`<a className="lc-auth-help" href="/recuperar-senha">Esqueci minha senha</a>` : null}
               <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy || !auth.ready || !csrf}>

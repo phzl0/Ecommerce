@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/account")
 public class AccountApiController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ProdutoService catalogo;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CadastroTitular titular;
 
   private static final DateTimeFormatter DATE_TIME_FORMATTER =
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -58,16 +59,17 @@ public class AccountApiController {
         usuario.getRole().name(),
         totalPedidos,
         com.paulo.ecommerce.service.Cpf.mascarar(usuario.getCpf()),
-        usuario.cadastroCompleto());
+        titular.completo(usuario));
   }
 
-  public record CompletarCadastroRequest(String cpf, boolean maioridade) {}
+  public record CompletarCadastroRequest(String cpf, boolean maioridade, boolean aceiteTermos) {}
 
   /** Contas antigas, criadas antes da exigência de CPF, completam o cadastro para comprar. */
   @PutMapping("/cadastro")
   public AccountProfileResponse completarCadastro(
       @RequestBody CompletarCadastroRequest request, @AuthenticationPrincipal UserDetails userDetails) {
-    usuarioService.completarCadastro(userDetails.getUsername(), request.cpf(), request.maioridade());
+    usuarioService.completarCadastro(
+        userDetails.getUsername(), request.cpf(), request.maioridade(), request.aceiteTermos());
     return profile(userDetails);
   }
 
@@ -85,7 +87,7 @@ public class AccountApiController {
         atualizado.getRole().name(),
         totalPedidos,
         com.paulo.ecommerce.service.Cpf.mascarar(atualizado.getCpf()),
-        atualizado.cadastroCompleto());
+        titular.completo(atualizado));
   }
 
   @GetMapping("/orders")

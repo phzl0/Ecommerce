@@ -18,7 +18,7 @@ export async function completeRegistration(page, cpf) {
   const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === "XSRF-TOKEN").value);
   const response = await page.request.put("/api/account/cadastro", {
     headers: { "X-XSRF-TOKEN": token },
-    data: { cpf, maioridade: true },
+    data: { cpf, maioridade: true, aceiteTermos: true },
   });
   if (!response.ok()) expect(await response.text()).toContain("já está completo");
 }

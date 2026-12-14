@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthApiController {
   private final UsuarioService usuarios;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CadastroTitular titular;
   private final RecuperacaoSenhaService recuperacao;
   private final Cache<String, Integer> tentativas = CacheBuilder.newBuilder()
       .maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(15)).build();
@@ -33,20 +34,21 @@ public class AuthApiController {
   @GetMapping("/me")
   public AuthStatusResponse me(@AuthenticationPrincipal UserDetails userDetails) {
     if (userDetails == null) {
-      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false);
+      return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false, false, false);
     }
 
     var usuario = usuarios.buscarPorEmail(userDetails.getUsername());
     return new AuthStatusResponse(true, usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getTemaPasse(),
         usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.habilitada(),
-        usuario.cadastroCompleto());
+        titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario));
   }
 
   public record Cadastro(@NotBlank @Size(max = 100) String nome,
       @NotBlank @Email @Size(max = 254) String email,
       @NotBlank @Size(min = 12, max = 72) String senha,
       @NotBlank @Size(max = 14) String cpf,
-      boolean maioridade) {}
+      boolean maioridade,
+      boolean aceiteTermos) {}
 
   @PostMapping("/register")
   @ResponseStatus(HttpStatus.CREATED)
@@ -56,7 +58,7 @@ public class AuthApiController {
     usuario.setEmail(request.email());
     usuario.setSenha(request.senha());
     try {
-      usuarios.cadastrar(usuario, request.cpf(), request.maioridade());
+      usuarios.cadastrar(usuario, request.cpf(), request.maioridade(), request.aceiteTermos());
     } catch (EmailJaCadastradoException error) {
       throw new IllegalArgumentException("Este e-mail já está cadastrado.");
     } catch (DataIntegrityViolationException error) {

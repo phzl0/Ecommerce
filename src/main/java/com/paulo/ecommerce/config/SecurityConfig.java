@@ -104,7 +104,9 @@ public class SecurityConfig {
                         "/eventos",
                         "/pagamento/retorno",
                         "/passe",
-                        "/passe/missoes")
+                        "/passe/missoes",
+                        "/termos",
+                        "/privacidade")
                     .permitAll()
                     .requestMatchers(
                         "/auth/**",
