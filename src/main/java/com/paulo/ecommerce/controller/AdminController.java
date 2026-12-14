@@ -21,6 +21,7 @@ public class AdminController {
   @org.springframework.beans.factory.annotation.Autowired
   private com.paulo.ecommerce.service.PagamentoService payments;
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ConciliacaoPagamentoService conciliacao;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoExpedicaoRepository expedicoes;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoAtendimentoRepository atendimentos;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoDevolucaoRepository devolucoes;
@@ -229,6 +230,8 @@ public class AdminController {
     model.addAttribute("pagamentoOpcoes", Pagamento.StatusPagamento.values());
     model.addAttribute("envio", envio);
     model.addAttribute("statusOpcoes", Pedido.Status.values());
+    model.addAttribute("divergencias", conciliacao.abertas());
+    model.addAttribute("totalDivergencias", conciliacao.totalAbertas());
     return "admin/pedidos/lista";
   }
 
@@ -237,14 +240,32 @@ public class AdminController {
     if (!paymentId.matches("[0-9]{1,20}"))
       throw new IllegalArgumentException("ID de pagamento inválido.");
     try {
-      payments.processarWebhook(paymentId, "payment");
-      flash.addFlashAttribute("msg", "Pagamento consultado e conciliado com o provedor.");
+      if (conciliacao.processar(paymentId)
+          == com.paulo.ecommerce.service.ConciliacaoPagamentoService.Resultado.DIVERGENTE)
+        flash.addFlashAttribute(
+            "erro", "O pagamento não pôde ser aplicado ao pedido e foi registrado como divergência abaixo.");
+      else flash.addFlashAttribute("msg", "Pagamento consultado e conciliado com o provedor.");
     } catch (RuntimeException error) {
       flash.addFlashAttribute(
           "erro",
           "Não foi possível conciliar. Confira conta, valor, ambiente e configuração no provedor.");
     }
     return "redirect:/admin/pedidos";
+  }
+
+  @PostMapping("/pagamentos/divergencias/{id}/resolver")
+  public String resolverDivergencia(
+      @PathVariable Long id,
+      @RequestParam(defaultValue = "") String observacao,
+      java.security.Principal admin,
+      RedirectAttributes flash) {
+    try {
+      conciliacao.resolver(id, admin.getName(), observacao);
+      flash.addFlashAttribute("msg", "Divergência marcada como resolvida.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("erro", error.getMessage());
+    }
+    return "redirect:/admin/pedidos#conciliacao";
   }
 
   @GetMapping("/pedidos/{id}")
