@@ -61,10 +61,18 @@ public class AccountApiController {
 
   @PutMapping("/profile")
   public AccountProfileResponse updateProfile(
-      @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal UserDetails userDetails) {
+      @RequestBody UpdateProfileRequest request,
+      @AuthenticationPrincipal UserDetails userDetails,
+      jakarta.servlet.http.HttpServletRequest http) {
     Usuario usuario = usuarioService.buscarPorEmail(userDetails.getUsername());
+    var sessao = http.getSession(false);
     Usuario atualizado =
-        usuarioService.atualizarPerfil(usuario.getId(), request.nome(), request.senha());
+        usuarioService.atualizarPerfil(
+            usuario.getId(),
+            request.nome(),
+            request.senha(),
+            request.senhaAtual(),
+            sessao == null ? null : sessao.getId());
     int totalPedidos = pedidoService.listarPorUsuario(atualizado.getEmail()).size();
     return new AccountProfileResponse(
         atualizado.getId(),
