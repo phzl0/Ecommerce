@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V15`). Nunca use `ddl-auto=update`. Próxima migração: `V16` (a `V15__divergencias_pagamento.sql` está na branch `fix/webhook-pagamento-conciliacao`).
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V20` (V15–V19 estão nas branches empilhadas de webhook, CPF, termos, clientes e cupons).
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -163,7 +163,7 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 7. **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
 ### P2 — limpeza (fazer quando tocar no arquivo)
-8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V16` ou seguinte) e remover a classe.
+8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
 9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
 10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
 11. `System.out.println` em `DataInitializer`, `PerformanceInterceptor`, `MercadoPagoConfiguration`, `DatabaseIndexConfig`, `EmailService`. Trocar por logger (SLF4J).
@@ -176,7 +176,7 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 ### Gamificação — riscos a corrigir quando a fase de gamificação começar
 17. `PasseService.adicionarXp` lê `xpTotal`, soma e grava sem lock nem `@Version`: duas concessões simultâneas podem perder XP.
 18. "Verificar se existe e depois inserir" nos recibos de missão depende do `UNIQUE`; em corrida, a violação vira erro 500 em vez de ser ignorada.
-19. XP de compra usa a temporada do mês da aprovação (`YearMonth.now()`), não `pedido.temporada_passe_id`. Pedido de dia 31 pago no dia 1 cai na temporada seguinte. Confirmar a regra desejada (seção 8) antes de mudar.
+19. ✅ Decidido (14/12/2026): XP de compra entra na temporada do mês da **aprovação do pagamento** — é o comportamento atual (`YearMonth.now()` no momento da aprovação). Não trocar por `pedido.temporada_passe_id`. O cliente é avisado na compra do Premium, numa nota discreta na página do passe e nos termos.
 
 ---
 
@@ -193,15 +193,21 @@ Separar sempre os números de produtos digitais e físicos. Calcular direto do b
 
 ---
 
-## 8. Decisões de negócio pendentes (perguntar antes de implementar)
+## 8. Decisões de negócio
 
-- **Nicho de lançamento:** a Fase 0 definiu recarga de jogos (ex.: Free Fire, por ID do jogador) + periféricos gamer. O catálogo atual é demonstrativo (camiseta, wallpaper, licença). Recarga por ID via API de fornecedor ainda não existe.
-- **Dropship:** a Fase 0 previa físico sem estoque próprio, com o fornecedor enviando e recebendo devoluções. O código atual separa e envia de estoque próprio. Definir o fornecedor antes de mudar o fluxo.
-- **Passe Premium pago no teste:** existe no código (preço demonstrativo R$ 79). Confirmar se entra no primeiro teste e por qual preço.
-- **Ranking:** entra no MVP? Se entrar, apenas reconhecimento ou benefício igual para faixas, nunca "só os 3 primeiros ganham".
-- **Login com Google e provedor de e-mail transacional** para produção.
-- **Canal de atendimento** além do chat do pedido (e-mail, WhatsApp).
-- **Temporada do XP de compra:** mês do pedido ou mês da aprovação do pagamento (item 19).
+Decididas em 14/12/2026 (não mudar sem perguntar):
+
+- **Nicho de lançamento:** começar com periféricos gamer e códigos digitais com estoque de chaves (já suportados). Recarga por ID do jogador fica para quando houver fornecedor com API fechado.
+- **Dropship:** manter estoque próprio até haver fornecedor definido.
+- **Passe Premium pago:** fora do primeiro teste com clientes (só o passe gratuito). Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
+- **Ranking:** fora do MVP. Se entrar, apenas reconhecimento, sem prêmio exclusivo para posições.
+- **E-mail transacional e login com Google:** escolher o provedor de e-mail (Brevo, Resend ou Amazon SES) e configurar na Fase C (`⏳ SERVIDOR`). Login com Google depois do lançamento.
+- **Canal de atendimento:** um e-mail de atendimento agora (termos e rodapé, `app.empresa.email`). WhatsApp depois.
+- **Temporada do XP de compra:** mês da aprovação do pagamento (item 19), com aviso ao cliente.
+- **Divergência de pagamento:** o cliente é avisado (uma notificação por pagamento, sem o motivo interno).
+- **Deploy:** nada de deploy antecipado. Tudo local; servidor só na Fase C, mesmo que o cronograma do Notion (página 25) diga outra coisa.
+
+Pendente: qual provedor de e-mail transacional.
 
 ---
 
@@ -247,7 +253,7 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 5. Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
 6. Indicadores da seção 7 no dashboard.
 7. P1 da seção 6 (fatura, rate limit por conta, empacotar React, Dockerfile).
-8. Decisões da seção 8, uma por vez, conforme forem tomadas.
+8. Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
 
 ### Fase B — gamificação
 9. Riscos 17–19 da seção 6.
