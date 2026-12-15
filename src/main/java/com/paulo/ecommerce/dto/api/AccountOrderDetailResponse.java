@@ -23,6 +23,7 @@ public record AccountOrderDetailResponse(
         String pagamentoStatus,
         String metodoPagamento,
         String pagoEm,
-        List<AccountOrderItemResponse> itens
+        List<AccountOrderItemResponse> itens,
+        String previsaoEntrega
 ) {
 }

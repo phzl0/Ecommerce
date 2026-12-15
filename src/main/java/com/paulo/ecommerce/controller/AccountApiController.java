@@ -173,7 +173,9 @@ public class AccountApiController {
         pagamento == null || pagamento.getPagoEm() == null
             ? null
             : pagamento.getPagoEm().format(DATE_TIME_FORMATTER),
-        toItems(pedido));
+        toItems(pedido),
+        com.paulo.ecommerce.service.FreteService.previsao(pedido.getPrazoEntregaMin(), pedido.getPrazoEntregaMax(),
+            pagamento == null || pagamento.getPagoEm() == null ? null : pagamento.getPagoEm().toLocalDate()));
   }
 
   private List<AccountOrderItemResponse> toItems(Pedido pedido) {

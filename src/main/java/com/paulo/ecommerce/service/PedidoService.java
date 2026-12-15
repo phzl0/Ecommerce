@@ -46,6 +46,7 @@ public class PedidoService {
   private final UsuarioRepository usuarioRepository;
   private final CarrinhoService carrinhoService;
   private final EmailService emailService;
+  private final FreteService freteService;
 
   public PedidoService(
       PedidoRepository pedidoRepository,
@@ -53,7 +54,9 @@ public class PedidoService {
       ProdutoRepository produtoRepository,
       UsuarioRepository usuarioRepository,
       CarrinhoService carrinhoService,
-      EmailService emailService) {
+      EmailService emailService,
+      FreteService freteService) {
+    this.freteService = freteService;
     this.pedidoRepository = pedidoRepository;
     this.movimentacoes = movimentacoes;
     this.produtoRepository = produtoRepository;
@@ -106,17 +109,25 @@ public class PedidoService {
   }
 
   public record Cotacao(BigDecimal subtotal, BigDecimal frete, BigDecimal desconto, BigDecimal total,
-      Map<Long, BigDecimal> precos, String cupomErro, int xpExtra) {}
+      Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
+      Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf) {}
 
-  @Transactional(readOnly = true)
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
+    return cotar(email, cupom, itens, null);
+  }
+
+  /** {@code uf} da entrega: sem ela, pedidos com item físico ainda não têm frete (precisaUf). */
+  @Transactional(readOnly = true)
+  public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens, String uf) {
     Map<Long, Integer> quantidades = new HashMap<>();
     for (var item : itens) quantidades.merge(item.produtoId(), item.quantidade(), Integer::sum);
     Map<Long, BigDecimal> precos = new HashMap<>();
     BigDecimal subtotal = BigDecimal.ZERO;
     int xpExtra = 0;
+    List<FreteService.Item> paraFrete = new ArrayList<>();
     for (var produto : produtoRepository.findAllById(quantidades.keySet())) {
       int quantidade = quantidades.get(produto.getId());
+      paraFrete.add(new FreteService.Item(produto, quantidade));
       validarDisponibilidade(produto, quantidade);
       precos.put(produto.getId(), produto.getPreco());
       xpExtra = Math.addExact(xpExtra, Math.multiplyExact(produto.xpExtraAtual(), quantidade));
@@ -126,9 +137,9 @@ public class PedidoService {
       throw new IllegalArgumentException("Um produto da sacola não está mais disponível.");
     }
     validarSubtotal(subtotal);
-    boolean fisico = produtoRepository.findAllById(quantidades.keySet()).stream()
-        .anyMatch(p -> p.getTipo() == Produto.Tipo.FISICO);
-    BigDecimal frete = fisico ? calcularFrete(subtotal) : BigDecimal.ZERO;
+    var cotacaoFrete = freteService.cotar(uf, paraFrete, subtotal);
+    boolean precisaUf = cotacaoFrete.valor() == null;
+    BigDecimal frete = precisaUf ? BigDecimal.ZERO : cotacaoFrete.valor();
     BigDecimal desconto = BigDecimal.ZERO;
     String cupomErro = null;
     if (cupom != null && !cupom.isBlank()) {
@@ -145,7 +156,8 @@ public class PedidoService {
         }
       }
     }
-    return new Cotacao(subtotal, frete, desconto, subtotal.add(frete).subtract(desconto), precos, cupomErro, xpExtra);
+    return new Cotacao(subtotal, frete, desconto, subtotal.add(frete).subtract(desconto), precos, cupomErro, xpExtra,
+        cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(), cotacaoFrete.gratis(), precisaUf);
   }
 
   private Pedido criarPedido(
@@ -198,8 +210,10 @@ public class PedidoService {
             .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
     validarSubtotal(subtotal);
     pedido.setSubtotal(subtotal);
-    pedido.setFrete(itens.stream().anyMatch(i -> i.getProduto().getTipo() == Produto.Tipo.FISICO)
-        ? calcularFrete(subtotal) : BigDecimal.ZERO);
+    var frete = freteService.cotar(pedido.getEstadoEntrega(),
+        itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), subtotal);
+    pedido.setFrete(frete.valor());
+    pedido.setPrazoEntrega(frete.prazoMin(), frete.prazoMax());
     pedido.setTotal(subtotal.add(pedido.getFrete()));
     pedido.setItens(itens);
     Pedido salvo = pedidoRepository.saveAndFlush(pedido);
@@ -436,13 +450,4 @@ public class PedidoService {
     }
   }
 
-  private java.math.BigDecimal calcularFrete(java.math.BigDecimal subtotal) {
-    if (subtotal.compareTo(new java.math.BigDecimal("299.00")) >= 0) {
-      return java.math.BigDecimal.ZERO;
-    }
-    if (subtotal.compareTo(new java.math.BigDecimal("149.00")) >= 0) {
-      return new java.math.BigDecimal("14.90");
-    }
-    return new java.math.BigDecimal("24.90");
-  }
 }

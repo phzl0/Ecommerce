@@ -27,6 +27,7 @@
   </table>
   <p th:if="${endereco != null}" style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#5b665e;">
     <strong style="color:#1d241f;">Entrega em:</strong> <span th:text="${endereco}">Endereço</span>
+    <br th:if="${previsao != null}"><span th:if="${previsao != null}" th:text="${previsao} + '.'">Previsão</span>
   </p>
 </div>
 

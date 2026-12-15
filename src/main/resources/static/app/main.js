@@ -1087,10 +1087,12 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
   `;
 }
 
-function useCheckoutQuote(items, coupon) {
+function useCheckoutQuote(items, coupon, uf) {
+  const estado = /^[A-Za-z]{2}$/.test((uf || "").trim()) ? uf.trim().toUpperCase() : undefined;
   const body = JSON.stringify({
     itens: items.map(item => ({ produtoId: item.id, quantidade: item.quantity })),
     cupom: coupon.trim(),
+    uf: estado,
   });
   const [state, setState] = useState(null);
   const hasItems = items.length > 0;
@@ -1118,7 +1120,8 @@ function PurchaseTotals({ quote, loading, error }) {
   </p>`;
   return html`
     <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(quote.subtotal)}</strong></div>
-    <div className="lc-summary-line"><span>Frete</span><strong>${Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
+    <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "Informe o endereço" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
+    ${quote.prazoMin ? html`<p className="lc-checkout-note lc-delivery-estimate">Chega em ${quote.prazoMin}${quote.prazoMax !== quote.prazoMin ? ` a ${quote.prazoMax}` : ""} dias úteis após a aprovação do pagamento.</p>` : null}
     ${Number(quote.desconto) > 0 ? html`<div className="lc-summary-line lc-summary-discount">
       <span>Desconto</span><strong>− ${currency(quote.desconto)}</strong>
     </div>` : null}
@@ -1127,7 +1130,7 @@ function PurchaseTotals({ quote, loading, error }) {
 
 function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, setCoupon }) {
   const [draft, setDraft] = useState(coupon);
-  const { quote, loading, error } = useCheckoutQuote(items, coupon);
+  const { quote, loading, error } = useCheckoutQuote(items, coupon, address?.estado);
   const addressHref = "/conta/endereco?voltar=sacola";
 
   return html`<main className="lc-page lc-cart-page">
@@ -1257,7 +1260,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRe
   const [form, setForm] = useState(() => ({ ...initialCheckoutForm(), ...address, cupom: initialCoupon }));
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom);
+  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom, form.estado);
 
   const checkoutAttempt = useRef(null);
   const requestInProgress = useRef(false);
@@ -1876,6 +1879,8 @@ function OrderDetailPage({ orderId, route, notify }) {
                 <small>Total</small><strong>${currency(order.total)}</strong>
               </div>
             </div>
+            ${order.previsaoEntrega && !["ENTREGUE", "CANCELADO"].includes(order.status)
+              ? html`<p className="lc-checkout-note lc-delivery-estimate">${order.previsaoEntrega}.</p>` : null}
           </div>
 
           <div className="lc-checkout-card">
