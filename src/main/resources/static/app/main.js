@@ -1677,6 +1677,48 @@ function OrdersPage() {
 }
 
 const operationLabels = { NA_FILA: "Aguardando separação", SEPARANDO: "Em separação", CONFERIDO: "Conferido para envio", ENVIADO: "Enviado", ENTREGUE: "Entregue", PENDENTE: "Aguardando pagamento", CANCELADO: "Cancelado", SEM_ENVIO: "Não exige entrega física", SOLICITADA: "Em análise", AUTORIZADA: "Retorno autorizado", RECEBIDA: "Recebido e conferido", CONCLUIDA: "Atendimento concluído", RECUSADA: "Solicitação recusada" };
+const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");
+
+/** "Não recebi meu pedido": aparece quando a previsão de entrega já passou. */
+function NotReceived({ data, url, notify, refresh }) {
+  const [open, setOpen] = useState(false);
+  const [relato, setRelato] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const key = useRef(crypto.randomUUID());
+  const aberta = data.reclamacoes?.find(r => r.estado === "ABERTA");
+  const ultima = data.reclamacoes?.find(r => r.estado === "RESOLVIDA");
+  async function send(event) {
+    event.preventDefault(); if (busy) return; setBusy(true); setError("");
+    try {
+      await postJson(`${url}/not-received`, { relato, chave: key.current });
+      key.current = crypto.randomUUID(); setRelato(""); setOpen(false);
+      await refresh(); notify("Reclamação aberta. A loja vai responder pelo atendimento do pedido.");
+    } catch (e) { setError(e.message || "Não foi possível abrir a reclamação."); }
+    finally { setBusy(false); }
+  }
+  if (aberta) return html`<div className="lc-claim lc-claim-open" role="status">
+    <strong>Reclamação aberta: pedido não recebido</strong>
+    <p>A loja responde até ${new Date(aberta.responderAte).toLocaleDateString("pt-BR")}. Se o pacote chegar antes, toque em "Recebi o pedido".</p>
+  </div>`;
+  return html`<div>
+    ${data.entregaAte && !data.podeReclamarNaoRecebido && ["ENVIADO", "NA_FILA", "SEPARANDO", "CONFERIDO"].includes(data.rastreio.etapa)
+      ? html`<p className="lc-checkout-note">Previsão de entrega: até ${dataBr(data.entregaAte)}. Se não chegar até lá, você poderá avisar aqui.</p>` : null}
+    ${ultima ? html`<p className="lc-checkout-note">Reclamação encerrada: <strong>${ultima.resolucao}</strong>${ultima.resposta ? ` — ${ultima.resposta}` : ""}</p>` : null}
+    ${data.podeReclamarNaoRecebido ? html`<div className="lc-claim">
+      <p><strong>Seu pedido ainda não chegou?</strong> A previsão era até ${dataBr(data.entregaAte)}.</p>
+      ${open ? html`<form className="lc-operation-form" onSubmit=${send}>
+        ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+        <label>Conte o que aconteceu<textarea required minLength="10" maxLength="1000" value=${relato}
+          placeholder="Ex.: o rastreio parou há 5 dias e nada foi entregue."
+          onChange=${e => setRelato(e.target.value)}></textarea></label>
+        <p className="lc-checkout-note">A loja tem 2 dias úteis para responder: reenviar o pedido, reembolsar ou mostrar a comprovação da entrega.</p>
+        <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar reclamação</button>
+      </form>` : html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setOpen(true)}>Não recebi meu pedido</button>`}
+    </div>` : null}
+  </div>`;
+}
+
 function OrderOperation({ order, notify, onChanged }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -1735,6 +1777,7 @@ function OrderOperation({ order, notify, onChanged }) {
           <p>Já chegou? Confirme o recebimento para concluir o pedido.</p>
           <button type="button" className="lc-btn lc-btn-primary" disabled=${busy} onClick=${confirmReceipt}>Recebi o pedido</button>
         </div>` : null}
+        <${NotReceived} data=${data} url=${url} notify=${notify} refresh=${refresh} />
         ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>

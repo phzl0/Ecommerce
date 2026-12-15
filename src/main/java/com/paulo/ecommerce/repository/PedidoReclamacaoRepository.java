@@ -1,0 +1,13 @@
+package com.paulo.ecommerce.repository;
+
+import com.paulo.ecommerce.model.PedidoReclamacao;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PedidoReclamacaoRepository extends JpaRepository<PedidoReclamacao, Long> {
+  Optional<PedidoReclamacao> findByPedidoIdAndChave(Long pedidoId, String chave);
+  Optional<PedidoReclamacao> findFirstByPedidoIdAndEstado(Long pedidoId, String estado);
+  List<PedidoReclamacao> findByPedidoIdOrderByIdDesc(Long pedidoId);
+  List<PedidoReclamacao> findTop100ByEstadoOrderByResponderAteAsc(String estado);
+}
