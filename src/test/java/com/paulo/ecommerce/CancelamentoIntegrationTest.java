@@ -54,7 +54,7 @@ class CancelamentoIntegrationTest {
   }
 
   @Test
-  void customerCancelsPaidOrderBeforeShippingAndRefundCancelsIt() throws Exception {
+  void orderNotYetSeparatedIsRefundedAndCancelledRightAway() throws Exception {
     var p = compra("cancela@example.test");
     String email = p.getUsuario().getEmail();
     assertEquals(Pedido.Status.CONFIRMADO, p.getStatus());
@@ -75,38 +75,58 @@ class CancelamentoIntegrationTest {
               .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
           .andExpect(status().isOk());
 
-    var pendentes = reembolso.pendentes(p.getId());
-    assertEquals(1, pendentes.size(), "idempotente");
-    assertEquals(0, p.getTotal().compareTo(refunds.findById(pendentes.get(0)).orElseThrow().valor));
-    assertNotNull(p.getCancelamentoSolicitadoEm());
+    var lista = refunds.findByPedidoIdOrderByIdDesc(p.getId());
+    assertEquals(1, lista.size(), "idempotente");
+    assertEquals("CONFIRMADO", lista.get(0).estado);
+    assertEquals(ReembolsoService.AUTOMATICO, lista.get(0).confirmadoPor);
+    assertNotNull(lista.get(0).aprovadoAutomaticoEm);
+    assertEquals(0, p.getTotal().compareTo(lista.get(0).valor));
+    assertEquals(Pedido.Status.CANCELADO, pedidos.buscarPorId(p.getId()).getStatus());
+    assertEquals(10, produtos.findById(produto.getId()).orElseThrow().getEstoque(), "estoque volta");
     assertFalse(postagem.prazos().containsKey(p.getId()), "sai do alerta de postagem");
+    assertTrue(cancelamentos.aguardandoReembolso().isEmpty());
+  }
+
+  @Test
+  void separatedOrderWaitsForTheStoreAndIsApprovedWhenTheDeadlinePasses() {
+    var p = compra("cancela3@example.test");
+    String email = p.getUsuario().getEmail();
+    envio.iniciar(p.getId());
+    var a = cancelamentos.prever(p.getId(), email);
+    Long id = cancelamentos.solicitar(p.getId(), email, "Achei mais barato", "cancel-key-003", a.token(), true);
+    assertEquals(List.of(id), reembolso.pendentes(p.getId()), "separação começou: a loja decide");
+    var s = cancelamentos.situacao(p);
+    assertNotNull(s.confirmarAte());
+    assertFalse(s.aprovado());
     assertEquals(1, cancelamentos.aguardandoReembolso().size());
 
     // A loja não consegue enviar enquanto o cancelamento está pedido.
-    envio.iniciar(p.getId());
     envio.conferir(p.getId(), Map.of(p.getItens().get(0).getId(), 2), "operador");
     var erro = assertThrows(IllegalStateException.class,
         () -> envio.enviar(p.getId(), "Transportadora", "COD-1", null));
     assertTrue(erro.getMessage().contains("cancelamento"));
 
-    var a = impactos.prever(p, p.getTotal());
-    reembolso.confirmarSimulado(p.getId(), pendentes.get(0), a.token(), true, "admin@example.test");
+    assertEquals(0, cancelamentos.aprovarVencido(p.getId()), "dentro do prazo nada acontece");
+    assertFalse(cancelamentos.prazoVencido().contains(p.getId()));
+    p.setCancelamentoSolicitado(java.time.LocalDateTime.now().minusDays(10), p.getCancelamentoMotivo());
+    assertTrue(cancelamentos.prazoVencido().contains(p.getId()));
+    assertEquals(1, cancelamentos.aprovarVencido(p.getId()));
     assertEquals(Pedido.Status.CANCELADO, pedidos.buscarPorId(p.getId()).getStatus());
     assertEquals(10, produtos.findById(produto.getId()).orElseThrow().getEstoque(), "estoque volta");
-    assertTrue(cancelamentos.aguardandoReembolso().isEmpty());
+    assertEquals(0, cancelamentos.aprovarVencido(p.getId()), "idempotente");
   }
 
   @Test
   void shippedOrderCannotBeCancelledAndRefusedRefundReturnsToQueue() {
     var p = compra("cancela2@example.test");
     String email = p.getUsuario().getEmail();
+    envio.iniciar(p.getId());
     var a = cancelamentos.prever(p.getId(), email);
     Long id = cancelamentos.solicitar(p.getId(), email, "", "cancel-key-002", a.token(), true);
     reembolso.cancelar(p.getId(), id, "admin@example.test");
     assertNull(p.getCancelamentoSolicitadoEm(), "loja recusou: volta para a fila");
     assertTrue(postagem.prazos().containsKey(p.getId()));
 
-    envio.iniciar(p.getId());
     envio.conferir(p.getId(), Map.of(p.getItens().get(0).getId(), 2), "operador");
     envio.enviar(p.getId(), "Transportadora", "COD-2", null);
     var s = cancelamentos.situacao(pedidos.buscarPorId(p.getId()));

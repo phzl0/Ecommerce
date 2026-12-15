@@ -31,6 +31,7 @@ class ReclamacaoIntegrationTest {
   @Autowired ReclamacaoService reclamacoes;
   @Autowired PedidoReclamacaoRepository repo;
   @Autowired PedidoReembolsoRepository reembolsos;
+  @Autowired ReembolsoService reembolsoService;
   @Autowired PedidoAtendimentoRepository mensagens;
   @Autowired MockMvc mvc;
 
@@ -106,5 +107,33 @@ class ReclamacaoIntegrationTest {
     Long id2 = reclamacoes.abrir(outro.getId(), outro.getUsuario().getEmail(), "Não chegou e o rastreio não atualiza", "reclamacao-11");
     reclamacoes.resolver(outro.getId(), id2, "ENTREGUE", "A transportadora registrou a entrega com assinatura.", "admin");
     assertEquals(Pedido.Status.ENTREGUE, pedidos.buscarPorId(outro.getId()).getStatus());
+  }
+
+  @Test
+  void unansweredClaimIsRefundedAutomaticallyAfterTheDeadline() {
+    var p = enviado(30);
+    String email = p.getUsuario().getEmail();
+    Long id = reclamacoes.abrir(p.getId(), email, "Não chegou e o rastreio não atualiza", "reclamacao-20");
+    assertFalse(reclamacoes.semRespostaVencidas().contains(id), "ainda no prazo");
+    assertFalse(reclamacoes.reembolsarSemResposta(id));
+
+    var r = repo.findById(id).orElseThrow();
+    r.responderAte = LocalDateTime.now().minusDays(2);
+    repo.saveAndFlush(r);
+    assertTrue(reclamacoes.semRespostaVencidas().contains(id));
+    assertTrue(reclamacoes.reembolsarSemResposta(id));
+    assertFalse(reclamacoes.reembolsarSemResposta(id), "idempotente");
+
+    var fechada = repo.findById(id).orElseThrow();
+    assertEquals("RESOLVIDA", fechada.estado);
+    assertEquals("REEMBOLSO", fechada.resolucao);
+    assertEquals(ReembolsoService.AUTOMATICO, fechada.resolvidaPor);
+    // Sem a demonstração local o estorno fica pendente para o admin, já aprovado e sem volta.
+    var lista = reembolsos.findByPedidoIdOrderByIdDesc(p.getId());
+    assertEquals(1, lista.size());
+    assertEquals("PENDENTE", lista.get(0).estado);
+    assertNotNull(lista.get(0).aprovadoAutomaticoEm);
+    assertEquals(0, p.getTotal().compareTo(lista.get(0).valor));
+    assertThrows(IllegalStateException.class, () -> reembolsoService.cancelar(p.getId(), lista.get(0).id, "admin"));
   }
 }

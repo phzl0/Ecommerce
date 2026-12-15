@@ -30,6 +30,14 @@
                     <input type="number" name="reclamacaoDiasResposta" min="1" max="10" required th:value="${loja.reclamacaoDiasResposta}">
                     <small>Aparece para o cliente, nos termos e na fila de atendimento.</small>
                 </label>
+                <label>Reembolso automático se a loja não responder (dias após o prazo acima)
+                    <input type="number" name="reclamacaoDiasReembolsoAuto" min="0" max="10" required th:value="${loja.reclamacaoDiasReembolsoAuto}">
+                    <small>0 = assim que o prazo vence. O cliente recebe o valor total de volta e a reclamação fecha.</small>
+                </label>
+                <label>Prazo para confirmar cancelamento já em separação (dias úteis)
+                    <input type="number" name="cancelamentoDiasConfirmar" min="1" max="10" required th:value="${loja.cancelamentoDiasConfirmar}">
+                    <small>Se a separação ainda não começou, o reembolso é aprovado na hora. Depois deste prazo, também é aprovado automaticamente.</small>
+                </label>
                 <label>Previsão para pedidos antigos sem prazo gravado (dias após o envio)
                     <input type="number" name="reclamacaoDiasSemPrevisao" min="5" max="60" required th:value="${loja.reclamacaoDiasSemPrevisao}">
                 </label>

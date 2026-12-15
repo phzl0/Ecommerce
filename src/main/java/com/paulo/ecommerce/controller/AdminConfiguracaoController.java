@@ -30,11 +30,9 @@ public class AdminConfiguracaoController {
   }
 
   @PostMapping("/loja")
-  public String salvarLoja(@RequestParam(required = false) String emailAlertas, @RequestParam int reclamacaoDiasResposta,
-      @RequestParam int reclamacaoDiasSemPrevisao, @RequestParam int perguntasMaxPendentes,
-      Principal admin, RedirectAttributes flash) {
+  public String salvarLoja(@ModelAttribute ConfiguracaoService.Prazos prazos, Principal admin, RedirectAttributes flash) {
     try {
-      configuracoes.salvarLoja(emailAlertas, reclamacaoDiasResposta, reclamacaoDiasSemPrevisao, perguntasMaxPendentes, admin.getName());
+      configuracoes.salvarLoja(prazos, admin.getName());
       flash.addFlashAttribute("msg", "Prazos e alertas salvos.");
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("erro", e.getMessage());

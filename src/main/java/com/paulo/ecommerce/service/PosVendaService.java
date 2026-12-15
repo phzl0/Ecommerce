@@ -125,7 +125,7 @@ public class PosVendaService {
   mapa.put("podeConfirmarRecebimento",p.getStatus()==Pedido.Status.ENVIADO);
   var rec=reclamacoes.resumo(p);
   mapa.put("prazoRespostaDias",reclamacoes.diasParaResponder());mapa.put("entregaAte",rec.entregaAte());mapa.put("podeReclamarNaoRecebido",rec.podeAbrir());
-  mapa.put("reclamacoes",rec.historico().stream().map(r->{var v=new LinkedHashMap<String,Object>();v.put("id",r.id);v.put("estado",r.estado);v.put("relato",r.relato);v.put("abertaEm",r.abertaEm);v.put("responderAte",r.responderAte);v.put("resolucao",r.resolucao==null?null:ReclamacaoService.rotulos().get(r.resolucao));v.put("resposta",r.resposta);return v;}).toList());
+  mapa.put("reclamacoes",rec.historico().stream().map(r->{var v=new LinkedHashMap<String,Object>();v.put("id",r.id);v.put("estado",r.estado);v.put("relato",r.relato);v.put("abertaEm",r.abertaEm);v.put("responderAte",r.responderAte);v.put("reembolsoAutomaticoEm",reclamacoes.reembolsoAutomaticoEm(r));v.put("resolucao",r.resolucao==null?null:ReclamacaoService.rotulos().get(r.resolucao));v.put("resposta",r.resposta);return v;}).toList());
   mapa.put("avaliacoes",avaliacoes.doPedido(p));
   mapa.put("cancelamento",cancelamentos.situacao(p));
   boolean dentroDeAlgumPrazo=entregue==null || LocalDateTime.now().isBefore(entregue.plusDays(DIAS_GARANTIA));

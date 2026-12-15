@@ -42,12 +42,15 @@
         <li>O frete e a previsão de entrega (em dias úteis após a aprovação do pagamento) são calculados pelo endereço
             e mostrados antes da compra. O rastreio aparece em "Meus pedidos" quando disponível.</li>
         <li>Se o pedido não chegar até o fim da previsão, você pode abrir a reclamação "Não recebi meu pedido" no detalhe
-            do pedido. Respondemos em até <span th:text="${diasRespostaReclamacao}">2</span> dias úteis com reenvio, reembolso ou a comprovação de entrega da transportadora.</li>
+            do pedido. Respondemos em até <span th:text="${diasRespostaReclamacao}">2</span> dias úteis com reenvio, reembolso ou a comprovação de entrega da transportadora. Se não respondermos
+            nesse prazo, o reembolso total é aprovado automaticamente.</li>
         <li>Enquanto o pedido não for enviado, você pode cancelar a compra pelo detalhe do pedido e receber de volta
-            tudo o que pagou, inclusive o frete, na mesma forma de pagamento.</li>
+            tudo o que pagou, inclusive o frete, na mesma forma de pagamento. Se a separação ainda não começou, o reembolso
+            é aprovado na hora; se já começou, confirmamos em poucos dias úteis ou ele é aprovado automaticamente.</li>
         <li>Você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento, sem justificativa
-            (Código de Defesa do Consumidor, art. 49), com reembolso integral.</li>
-        <li>Produto com defeito pode ser trocado em até <strong>90 dias</strong> após o recebimento (CDC, art. 26).</li>
+            (Código de Defesa do Consumidor, art. 49), com reembolso integral. O frete da devolução é pago pela loja.</li>
+        <li>Produto com defeito pode ser trocado em até <strong>90 dias</strong> após o recebimento (CDC, art. 26),
+            também com o frete de volta pago pela loja.</li>
         <li>Trocas e devoluções são solicitadas pelo detalhe do pedido. Ao receber, confirme o recebimento em "Meus pedidos":
             os prazos acima contam a partir dessa confirmação ou da confirmação de entrega da transportadora.</li>
     </ul>
