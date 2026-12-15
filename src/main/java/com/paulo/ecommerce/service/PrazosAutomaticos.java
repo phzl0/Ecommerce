@@ -6,19 +6,23 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Prazos do pós-venda que vencem sozinhos (decisões de 15/12/2026): reclamação "não recebi" sem
- * resposta da loja e cancelamento não confirmado viram reembolso aprovado. Cada item roda na
- * própria transação; uma falha não impede os outros e é tentada de novo na próxima rodada.
+ * Rotinas do pós-venda que dependem de prazo (decisões de 15/12/2026): reclamação "não recebi" sem
+ * resposta da loja e cancelamento não confirmado viram reembolso aprovado; e-mails extras de
+ * avaliação. Cada item roda na própria transação; uma falha não impede os outros e é tentada de
+ * novo na próxima rodada.
  */
 @Component
 public class PrazosAutomaticos {
   private static final Logger log = LoggerFactory.getLogger(PrazosAutomaticos.class);
   private final ReclamacaoService reclamacoes;
   private final CancelamentoService cancelamentos;
+  private final AvaliacaoLembreteService avaliacoes;
 
-  public PrazosAutomaticos(ReclamacaoService reclamacoes, CancelamentoService cancelamentos) {
+  public PrazosAutomaticos(ReclamacaoService reclamacoes, CancelamentoService cancelamentos,
+      AvaliacaoLembreteService avaliacoes) {
     this.reclamacoes = reclamacoes;
     this.cancelamentos = cancelamentos;
+    this.avaliacoes = avaliacoes;
   }
 
   @Scheduled(fixedDelay = 15 * 60_000, initialDelay = 120_000)
@@ -35,6 +39,19 @@ public class PrazosAutomaticos {
         cancelamentos.aprovarVencido(id);
       } catch (RuntimeException e) {
         log.warn("Cancelamento do pedido {} sem aprovação automática: {}", id, e.getMessage());
+      }
+    }
+  }
+
+  @Scheduled(fixedDelay = 60 * 60_000, initialDelay = 300_000)
+  public void enviarAvaliacoes() {
+    var ids = new java.util.LinkedHashSet<>(avaliacoes.lembretesDevidos());
+    ids.addAll(avaliacoes.digitaisDevidos());
+    for (Long id : ids) {
+      try {
+        avaliacoes.enviar(id);
+      } catch (RuntimeException e) {
+        log.warn("Pedido {} sem e-mail de avaliação: {}", id, e.getMessage());
       }
     }
   }

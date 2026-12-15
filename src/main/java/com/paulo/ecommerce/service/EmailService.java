@@ -117,6 +117,27 @@ public class EmailService {
         "Você perguntou: " + pergunta + "\n\nResposta da loja: " + resposta);
   }
 
+  // ── Avaliação ───────────────────────────────────────
+
+  /** Lembrete após a entrega (físico) ou pedido de avaliação de pedido só digital. */
+  public void enviarPedidoAvaliacao(Pedido pedido, List<String> produtos, boolean digital) {
+    despachar(pedidoAvaliacao(pedido, produtos, digital));
+  }
+
+  EmailMensagem pedidoAvaliacao(Pedido pedido, List<String> produtos, boolean digital) {
+    String numero = pedido.getNumero();
+    var m = basePedido(pedido, digital ? "O que achou da sua compra?" : "Já deu para testar?",
+        "Sua avaliação ajuda outros clientes a escolher.", digital ? "avaliacao-digital" : "avaliacao-lembrete");
+    m.put("produtosAvaliar", produtos);
+    m.put("produto", produtos.isEmpty() ? null : produtos.get(0));
+    m.put("botaoTexto", "Avaliar minha compra");
+    m.put("botaoUrl", appUrl + "/pedidos/" + pedido.getId() + "?avaliar=1");
+    return render(m, "Como foi o pedido " + numero + "? Conte para a gente",
+        (digital ? "Seus produtos digitais do pedido " + numero + " já estão com você há alguns dias."
+            : "Faz alguns dias que o pedido " + numero + " chegou.")
+            + " Falta avaliar: " + String.join(", ", produtos) + ". Dê uma nota de 1 a 5 e, se quiser, um comentário.");
+  }
+
   // ── Alertas para a loja (vão para o e-mail de atendimento) ─────
 
   /** Alerta operacional para a própria loja; sem e-mail de atendimento válido, não envia. */

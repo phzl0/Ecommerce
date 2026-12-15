@@ -16,6 +16,10 @@ public class LojaConfig {
   @Column(name = "reclamacao_dias_reembolso_auto", nullable = false) public int reclamacaoDiasReembolsoAuto = 1;
   /** Dias úteis para a loja confirmar um cancelamento cuja separação já começou. */
   @Column(name = "cancelamento_dias_confirmar", nullable = false) public int cancelamentoDiasConfirmar = 2;
+  /** Dias após a entrega para lembrar de avaliar (só se ainda faltar avaliação). */
+  @Column(name = "avaliacao_lembrete_dias", nullable = false) public int avaliacaoLembreteDias = 7;
+  /** Dias após liberar o código para pedir a avaliação de pedido só digital. */
+  @Column(name = "avaliacao_digital_dias", nullable = false) public int avaliacaoDigitalDias = 3;
   @Column(name = "atualizado_em") public LocalDateTime atualizadoEm;
   @Column(name = "atualizado_por", length = 254) public String atualizadoPor;
 
@@ -25,6 +29,8 @@ public class LojaConfig {
   public int getPerguntasMaxPendentes() { return perguntasMaxPendentes; }
   public int getReclamacaoDiasReembolsoAuto() { return reclamacaoDiasReembolsoAuto; }
   public int getCancelamentoDiasConfirmar() { return cancelamentoDiasConfirmar; }
+  public int getAvaliacaoLembreteDias() { return avaliacaoLembreteDias; }
+  public int getAvaliacaoDigitalDias() { return avaliacaoDigitalDias; }
   public LocalDateTime getAtualizadoEm() { return atualizadoEm; }
   public String getAtualizadoPor() { return atualizadoPor; }
 }

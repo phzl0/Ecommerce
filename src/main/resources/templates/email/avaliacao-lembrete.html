@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Faz alguns dias que seu pedido chegou. Já deu para testar?</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">
+    Dê uma nota de 1 a 5 e, se quiser, deixe um comentário. Leva menos de um minuto e ajuda outros clientes a escolher.
+  </p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f7f6;border-radius:10px;margin:0 0 16px;">
+    <tr><td style="padding:14px 16px;font-size:14px;line-height:1.6;">
+      <strong>Falta avaliar:</strong><br>
+      <span th:each="nome : ${produtosAvaliar}">• <span th:text="${nome}">Produto</span><br></span>
+    </td></tr>
+  </table>
+</div>
+</body></html>
