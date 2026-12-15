@@ -1808,7 +1808,7 @@ function NotReceived({ data, url, notify, refresh }) {
         <label>Conte o que aconteceu<textarea required minLength="10" maxLength="1000" value=${relato}
           placeholder="Ex.: o rastreio parou há 5 dias e nada foi entregue."
           onChange=${e => setRelato(e.target.value)}></textarea></label>
-        <p className="lc-checkout-note">A loja tem 2 dias úteis para responder: reenviar o pedido, reembolsar ou mostrar a comprovação da entrega.</p>
+        <p className="lc-checkout-note">A loja tem ${data.prazoRespostaDias} ${data.prazoRespostaDias === 1 ? "dia útil" : "dias úteis"} para responder: reenviar o pedido, reembolsar ou mostrar a comprovação da entrega.</p>
         <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar reclamação</button>
       </form>` : html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setOpen(true)}>Não recebi meu pedido</button>`}
     </div>` : null}

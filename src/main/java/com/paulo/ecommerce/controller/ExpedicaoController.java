@@ -39,7 +39,7 @@ public class ExpedicaoController {
   var page=devolucoes.fila(estado,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),20));
   model.addAttribute("solicitacoes",page.getContent());model.addAttribute("pagina",page);model.addAttribute("estado",estado);
   model.addAttribute("mensagens",mensagens.findTop50ByClienteTrueOrderByIdDesc());
-  model.addAttribute("reclamacoes",reclamacoes.abertas());return "admin/atendimento";
+  model.addAttribute("reclamacoes",reclamacoes.abertas());model.addAttribute("diasRespostaReclamacao",reclamacoes.diasParaResponder());return "admin/atendimento";
  }
  private String executar(Long id,RedirectAttributes flash,Runnable tarefa,String sucesso) {
   try{tarefa.run();flash.addFlashAttribute("msg",sucesso);}catch(IllegalArgumentException|IllegalStateException e){flash.addFlashAttribute("erro",e.getMessage());}

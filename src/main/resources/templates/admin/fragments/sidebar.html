@@ -36,6 +36,7 @@
     </div>
     <div class="sidebar-group">
       <span>Configuração</span>
+      <a th:href="@{/admin/configuracoes}" th:attr="aria-current=${activePage == 'configuracoes' ? 'page' : null}">Configurações</a>
       <a th:href="@{/admin/integracoes}" th:attr="aria-current=${activePage == 'integracoes' ? 'page' : null}">Integrações</a>
     </div>
     <div class="sidebar-group sidebar-footer">
