@@ -7,6 +7,7 @@ import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.PedidoExpedicaoRepository;
 import com.paulo.ecommerce.service.email.EmailEnvio;
 import com.paulo.ecommerce.service.email.EmailMensagem;
+import com.paulo.ecommerce.service.email.EmailTipo;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
@@ -40,6 +41,7 @@ public class EmailService {
   @Autowired private ITemplateEngine templates;
   @Autowired private EmailEnvio envio;
   @Autowired(required = false) private PedidoExpedicaoRepository expedicoes;
+  @Autowired(required = false) private ConfiguracaoService configuracoes;
 
   @Value("${app.url:http://localhost:8080}")
   private String appUrl;
@@ -124,8 +126,10 @@ public class EmailService {
   }
 
   EmailMensagem alertaLoja(String titulo, String mensagem, String botaoTexto, String caminho) {
-    if (!emailValido(emailAtendimento)) return null;
-    var m = base(emailAtendimento, "equipe LEVEL", titulo, mensagem, "alerta-loja");
+    String destino = configuracoes == null ? null : configuracoes.loja().emailAlertas;
+    if (!emailValido(destino)) destino = emailAtendimento;
+    if (!emailValido(destino)) return null;
+    var m = base(destino, "equipe LEVEL", titulo, mensagem, "alerta-loja");
     m.put("mensagem", mensagem);
     m.put("botaoTexto", botaoTexto);
     m.put("botaoUrl", appUrl + caminho);
@@ -262,6 +266,7 @@ public class EmailService {
     m.put("para", para);
     m.put("paraMascarado", mascarar(para));
     m.put("saudacao", nome == null || nome.isBlank() ? "Olá!" : "Olá, " + primeiroNome(nome) + "!");
+    m.put("primeiroNome", nome == null || nome.isBlank() ? null : primeiroNome(nome));
     m.put("titulo", titulo);
     m.put("preheader", preheader);
     m.put("corpo", corpo);
@@ -271,7 +276,21 @@ public class EmailService {
     return m;
   }
 
+  /** Aplica o que o admin configurou (desligado → null; assunto e texto principal trocados). */
   private EmailMensagem render(Map<String, Object> modelo, String assunto, String resumo) {
+    var tipo = EmailTipo.daChave((String) modelo.get("corpo"));
+    if (tipo != null && configuracoes != null) {
+      var cfg = configuracoes.email(tipo);
+      if (!cfg.ativo()) return null;
+      String nome = (String) modelo.get("primeiroNome"), pedido = (String) modelo.get("numero");
+      String produto = (String) modelo.get("produto");
+      if (cfg.assunto() != null) assunto = ConfiguracaoService.aplicar(cfg.assunto(), nome, pedido, produto);
+      if (cfg.intro() != null) {
+        String intro = ConfiguracaoService.aplicar(cfg.intro(), nome, pedido, produto);
+        modelo.put("introPersonalizada", intro);
+        resumo = intro + "\n\n" + resumo;
+      }
+    }
     var ctx = new Context(PT_BR);
     ctx.setVariables(modelo);
     ctx.setVariable("assunto", assunto);
@@ -285,6 +304,7 @@ public class EmailService {
 
   /** Entrega depois do commit (se houver transação); antes disso o pedido pode ainda ser desfeito. */
   private void despachar(EmailMensagem mensagem) {
+    if (mensagem == null) return; // e-mail desligado no admin
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
       TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
         @Override

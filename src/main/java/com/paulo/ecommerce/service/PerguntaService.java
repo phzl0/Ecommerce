@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class PerguntaService {
-  /** Evita enxurrada: no máximo estas perguntas sem resposta por cliente. */
-  public static final int MAX_PENDENTES_POR_CLIENTE = 5;
+  /** Limite de perguntas sem resposta por cliente (evita enxurrada); editável no admin. */
+  @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
 
   public record Publica(Long id, String pergunta, String resposta, LocalDateTime respondidaEm) {}
   public record Minha(Long id, String pergunta, LocalDateTime criadaEm) {}
@@ -54,8 +54,9 @@ public class PerguntaService {
     var produto = produtos.findById(produtoId).filter(p -> p.isAtivo())
         .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", produtoId));
     String pergunta = limpar(texto, 10, 500, "Escreva a pergunta com 10 a 500 caracteres.");
-    if (perguntas.countByUsuarioIdAndEstado(u.getId(), "PENDENTE") >= MAX_PENDENTES_POR_CLIENTE)
-      throw new IllegalStateException("Você já tem " + MAX_PENDENTES_POR_CLIENTE
+    int limite = configuracoes.loja().perguntasMaxPendentes;
+    if (perguntas.countByUsuarioIdAndEstado(u.getId(), "PENDENTE") >= limite)
+      throw new IllegalStateException("Você já tem " + limite
           + " perguntas aguardando resposta. Assim que a loja responder, você pode enviar outras.");
     var p = new ProdutoPergunta();
     p.produtoId = produtoId; p.usuarioId = u.getId(); p.pergunta = pergunta; p.chave = chave;

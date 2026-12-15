@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"><body>
 <div th:fragment="conteudo">
   <div th:replace="~{email/partes :: etapas}"></div>
-  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Seu pedido foi entregue. Esperamos que goste!</p>
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Seu pedido foi entregue. Esperamos que goste!</p>
   <p th:if="${pedirAvaliacao}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">
     <strong>Como foi a sua compra?</strong> Dê uma nota aos produtos pelo botão abaixo. Leva menos de um minuto e ajuda outros clientes a escolher.
   </p>

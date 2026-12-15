@@ -35,7 +35,10 @@ public class LegalController {
     model.addAttribute("endereco", endereco);
     model.addAttribute("email", email);
     model.addAttribute("encarregado", encarregado);
+    model.addAttribute("diasRespostaReclamacao", configuracoes.loja().reclamacaoDiasResposta);
   }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ConfiguracaoService configuracoes;
 
   @GetMapping("/termos")
   public String termos(Model model) {

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configurações — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='configuracoes')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">CONFIGURAÇÃO</span><h1>Configurações da loja</h1>
+            <p class="admin-subtitle">O que a loja faz sozinha, ajustável aqui: e-mails automáticos, prazos, limites e alertas. As mudanças valem na hora.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="cfg-prazos">
+            <h2 id="cfg-prazos">Prazos, limites e alertas</h2>
+            <form class="lc-admin-event-form" method="post" th:action="@{/admin/configuracoes/loja}">
+                <label>E-mail que recebe os alertas da loja
+                    <input type="email" name="emailAlertas" maxlength="254" th:value="${loja.emailAlertas}"
+                           th:placeholder="${emailAtendimento != null ? 'Padrão: ' + emailAtendimento : 'ex.: operacao@sualoja.com.br'}">
+                    <small th:text="${emailAtendimento != null ? 'Em branco, usa o e-mail de atendimento.' : 'Em branco e sem e-mail de atendimento configurado, os alertas só aparecem no sino.'}"></small>
+                </label>
+                <label>Prazo para responder "Não recebi meu pedido" (dias úteis)
+                    <input type="number" name="reclamacaoDiasResposta" min="1" max="10" required th:value="${loja.reclamacaoDiasResposta}">
+                    <small>Aparece para o cliente, nos termos e na fila de atendimento.</small>
+                </label>
+                <label>Previsão para pedidos antigos sem prazo gravado (dias após o envio)
+                    <input type="number" name="reclamacaoDiasSemPrevisao" min="5" max="60" required th:value="${loja.reclamacaoDiasSemPrevisao}">
+                </label>
+                <label>Perguntas aguardando resposta por cliente
+                    <input type="number" name="perguntasMaxPendentes" min="1" max="50" required th:value="${loja.perguntasMaxPendentes}">
+                    <small>Evita enxurrada de perguntas de uma mesma conta.</small>
+                </label>
+                <button class="admin-button">Salvar prazos e alertas</button>
+            </form>
+            <p class="table-subtext" th:if="${loja.atualizadoEm != null}" th:text="${'Última alteração: ' + #temporals.format(loja.atualizadoEm,'dd/MM/yyyy HH:mm') + ' por ' + loja.atualizadoPor}"></p>
+            <ul class="admin-subtitle">
+                <li>Prazo para postar, frete grátis e tabela de frete: <a href="/admin/frete">Frete e prazos</a>.</li>
+                <li>Quando avisar que os códigos digitais estão acabando: "estoque mínimo" de cada produto em <a href="/admin/estoque">Estoque</a>.</li>
+                <li>Devolução em 7 dias e troca por defeito em 90 dias são prazos do Código de Defesa do Consumidor e não mudam aqui.</li>
+            </ul>
+        </section>
+
+        <section class="form-card" aria-labelledby="cfg-emails">
+            <h2 id="cfg-emails">E-mails automáticos</h2>
+            <p class="admin-subtitle">Ligue ou desligue cada e-mail e, se quiser, troque o assunto e o texto principal. Em branco = texto padrão da loja.
+                Marcadores aceitos: <code th:text="${marcadores}"></code>. Resumo do pedido, botão e aviso de segurança continuam sempre no e-mail.</p>
+            <details class="admin-service-entry" th:each="e : ${emails}" th:id="${'email-' + e.tipo.chave}">
+                <summary>
+                    <strong th:text="${e.tipo.nome}"></strong> ·
+                    <span th:text="${e.ativo ? 'Ligado' : 'Desligado'}" th:class="${e.ativo ? 'status-badge status-confirmado' : 'status-badge status-cancelado'}"></span>
+                    <span th:if="${e.assunto != null or e.intro != null}" class="status-badge status-pendente">Texto personalizado</span>
+                </summary>
+                <p class="table-subtext" th:text="${e.tipo.quando}"></p>
+                <form class="lc-admin-event-form" method="post" th:action="@{/admin/configuracoes/emails/{t}(t=${e.tipo.chave})}">
+                    <label th:if="${!e.tipo.obrigatorio}"><span><input type="checkbox" name="ativo" value="true" th:checked="${e.ativo}"> Enviar este e-mail</span></label>
+                    <p th:if="${e.tipo.obrigatorio}" class="lc-admin-full"><input type="hidden" name="ativo" value="true">Sempre ligado: protege a conta do cliente.</p>
+                    <th:block th:if="${e.tipo.editavel}">
+                        <label class="lc-admin-full">Assunto <input name="assunto" maxlength="150" th:value="${e.assunto}" placeholder="Em branco = assunto padrão"></label>
+                        <label class="lc-admin-full">Texto principal
+                            <textarea name="intro" maxlength="1000" rows="3" th:text="${e.intro}" th:placeholder="${'Padrão: ' + e.tipo.textoPadrao}"></textarea>
+                        </label>
+                    </th:block>
+                    <p th:unless="${e.tipo.editavel}" class="lc-admin-full table-subtext">O texto deste e-mail é gerado por cada alerta.</p>
+                    <button class="admin-button">Salvar</button>
+                </form>
+                <form th:if="${e.tipo.editavel and (e.assunto != null or e.intro != null or !e.ativo)}" method="post"
+                      th:action="@{/admin/configuracoes/emails/{t}(t=${e.tipo.chave})}" data-confirm="Voltar este e-mail ao padrão (ligado, texto original)?">
+                    <input type="hidden" name="restaurar" value="true">
+                    <button class="admin-button secondary">Restaurar padrão</button>
+                </form>
+            </details>
+        </section>
+    </main>
+</div>
+</body>
+</html>

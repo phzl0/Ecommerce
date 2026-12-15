@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest @AutoConfigureMockMvc @Transactional
 class PerguntaIntegrationTest {
   @Autowired PerguntaService perguntas;
+  @Autowired ConfiguracaoService configuracoes;
   @Autowired ProdutoRepository produtos;
   @Autowired UsuarioRepository usuarios;
   @Autowired NotificacaoRepository notificacoes;
@@ -84,7 +85,7 @@ class PerguntaIntegrationTest {
     var cliente = usuario("qa-limite@example.test", Usuario.Role.CLIENTE);
     var p = produto();
     assertThrows(IllegalArgumentException.class, () -> perguntas.perguntar(p.getId(), cliente.getEmail(), "curta", "question-key-x0"));
-    for (int i = 1; i <= PerguntaService.MAX_PENDENTES_POR_CLIENTE; i++)
+    for (int i = 1; i <= configuracoes.loja().perguntasMaxPendentes; i++)
       perguntas.perguntar(p.getId(), cliente.getEmail(), "Pergunta número " + i + " sobre o produto", "question-key-x" + i);
     assertThrows(IllegalStateException.class,
         () -> perguntas.perguntar(p.getId(), cliente.getEmail(), "Mais uma pergunta sobre o produto", "question-key-x9"));

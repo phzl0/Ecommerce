@@ -27,10 +27,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class ReclamacaoService {
-  /** Dias úteis para a loja responder (sugestão; o Mercado Livre usa poucos dias). */
-  public static final int DIAS_UTEIS_PARA_RESPONDER = 2;
-  /** Sem previsão gravada (pedidos antigos): dias corridos após o envio. */
-  static final int DIAS_SEM_PREVISAO = 15;
+  /**
+   * Prazos editáveis em /admin/configuracoes: dias úteis para a loja responder e, para pedidos
+   * sem previsão gravada (antigos), dias corridos após o envio.
+   */
+  @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
+
+  public int diasParaResponder() { return configuracoes.loja().reclamacaoDiasResposta; }
 
   public record Resumo(LocalDate entregaAte, boolean podeAbrir, PedidoReclamacao aberta, List<PedidoReclamacao> historico) {}
 
@@ -63,7 +66,7 @@ public class ReclamacaoService {
     if (p.getPrazoEntregaMax() != null && pg != null && pg.getPagoEm() != null)
       return FreteService.somarDiasUteis(pg.getPagoEm().toLocalDate(), p.getPrazoEntregaMax());
     var envio = expedicoes.findById(p.getId()).orElse(null);
-    if (envio != null && envio.enviadoEm != null) return envio.enviadoEm.toLocalDate().plusDays(DIAS_SEM_PREVISAO);
+    if (envio != null && envio.enviadoEm != null) return envio.enviadoEm.toLocalDate().plusDays(configuracoes.loja().reclamacaoDiasSemPrevisao);
     return null;
   }
 
@@ -99,7 +102,7 @@ public class ReclamacaoService {
     r.pedidoId = pedidoId;
     r.relato = relato.strip();
     r.chave = chave;
-    r.responderAte = FreteService.somarDiasUteis(LocalDate.now(), DIAS_UTEIS_PARA_RESPONDER).atTime(LocalTime.of(23, 59));
+    r.responderAte = FreteService.somarDiasUteis(LocalDate.now(), diasParaResponder()).atTime(LocalTime.of(23, 59));
     reclamacoes.save(r);
     mensagem(p, "Reclamação aberta: não recebi o pedido.\n" + r.relato, "REC:" + r.id + ":ABERTA", "Cliente", true);
     notificacoes.registrar(p.getUsuario().getId(), "Reclamação recebida",

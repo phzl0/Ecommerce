@@ -1,0 +1,54 @@
+package com.paulo.ecommerce.service.email;
+
+/** Os e-mails automáticos da loja, na ordem em que aparecem no admin. A chave é o nome do template. */
+public enum EmailTipo {
+  BOAS_VINDAS("boas-vindas", "Boas-vindas", "Ao criar a conta.", false, true,
+      "Sua conta foi criada. A partir de agora, tudo fica em um só lugar:"),
+  RECUPERACAO_SENHA("recuperacao-senha", "Recuperação de senha", "Quando o cliente pede para redefinir a senha.", true, true,
+      "Recebemos um pedido para redefinir a senha da sua conta. Use o botão abaixo para criar uma nova senha."),
+  SENHA_ALTERADA("senha-alterada", "Senha alterada", "Depois que a senha é trocada (aviso de segurança).", true, true,
+      "A senha da sua conta foi alterada. Por segurança, as outras sessões abertas foram encerradas."),
+  PEDIDO_RECEBIDO("pedido-recebido", "Pedido recebido", "Pedido criado, aguardando pagamento.", false, true,
+      "Recebemos seu pedido. Falta só o pagamento: os itens ficam reservados por 24 horas."),
+  PEDIDO_CONFIRMADO("pedido-confirmado", "Pagamento aprovado", "Quando o pagamento é aprovado.", false, true,
+      "Pagamento aprovado! Agora vamos separar e conferir seus itens."),
+  PEDIDO_ENVIADO("pedido-enviado", "Pedido enviado", "Ao registrar o envio com rastreio.", false, true,
+      "Seu pedido saiu para entrega."),
+  PEDIDO_ENTREGUE("pedido-entregue", "Pedido entregue", "Na entrega; traz os prazos de devolução e o pedido de avaliação.", false, true,
+      "Seu pedido foi entregue. Esperamos que goste!"),
+  PEDIDO_CANCELADO("pedido-cancelado", "Pedido cancelado", "Quando o pedido é cancelado.", false, true,
+      "O pedido foi cancelado e a reserva dos itens foi liberada."),
+  CANCELAMENTO_SOLICITADO("pedido-cancelamento-solicitado", "Cancelamento solicitado",
+      "Cliente cancelou uma compra paga antes do envio.", false, true,
+      "Recebemos o seu pedido de cancelamento. O pedido não será enviado."),
+  PERGUNTA_RESPONDIDA("pergunta-respondida", "Pergunta respondida", "Quando a loja responde uma pergunta sobre produto.", false, true,
+      "A loja respondeu sua pergunta sobre {produto}."),
+  ALERTA_LOJA("alerta-loja", "Alertas para a loja", "Vai para o e-mail de alertas (ex.: códigos digitais acabando).", false, false,
+      "Texto gerado pelo alerta.");
+
+  private final String chave;
+  private final String nome;
+  private final String quando;
+  private final boolean obrigatorio;
+  private final boolean editavel;
+  private final String textoPadrao;
+
+  EmailTipo(String chave, String nome, String quando, boolean obrigatorio, boolean editavel, String textoPadrao) {
+    this.chave = chave; this.nome = nome; this.quando = quando;
+    this.obrigatorio = obrigatorio; this.editavel = editavel; this.textoPadrao = textoPadrao;
+  }
+
+  public String getChave() { return chave; }
+  public String getNome() { return nome; }
+  public String getQuando() { return quando; }
+  /** Segurança da conta: não pode ser desligado. */
+  public boolean isObrigatorio() { return obrigatorio; }
+  /** Assunto e texto podem ser trocados. */
+  public boolean isEditavel() { return editavel; }
+  public String getTextoPadrao() { return textoPadrao; }
+
+  public static EmailTipo daChave(String chave) {
+    for (var t : values()) if (t.chave.equals(chave)) return t;
+    return null;
+  }
+}
