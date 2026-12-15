@@ -157,6 +157,12 @@ public class EmailService {
         m.put("trocaAte", entregue.plusDays(PosVendaService.DIAS_GARANTIA).format(DATA));
         texto = "O pedido " + numero + " foi entregue. Devolução por arrependimento até " + m.get("devolucaoAte")
             + "; troca por defeito até " + m.get("trocaAte") + ", pelo detalhe do pedido.";
+        if (AvaliacaoService.podePedirAvaliacao(pedido)) {
+          m.put("pedirAvaliacao", true);
+          m.put("botaoTexto", "Avaliar minha compra");
+          m.put("botaoUrl", appUrl + "/pedidos/" + pedido.getId() + "?avaliar=1");
+          texto += " Conte o que achou: sua avaliação ajuda outros clientes a escolher.";
+        }
       }
       case CANCELADO -> {
         titulo = "Pedido cancelado";

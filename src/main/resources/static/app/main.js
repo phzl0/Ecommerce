@@ -1764,7 +1764,60 @@ function NotReceived({ data, url, notify, refresh }) {
   </div>`;
 }
 
-function OrderOperation({ order, notify, onChanged }) {
+const starLabel = n => `${n} ${n === 1 ? "estrela" : "estrelas"}`;
+
+/** Um produto do pedido: estrelas + comentário opcional; usa a mesma API da página do produto. */
+function OrderReviewItem({ item, notify, refresh }) {
+  const [nota, setNota] = useState(item.nota || 0);
+  const [comentario, setComentario] = useState(item.comentario || "");
+  const [editing, setEditing] = useState(!item.nota);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function send(event) {
+    event.preventDefault(); if (busy) return;
+    if (!nota) { setError("Escolha de 1 a 5 estrelas."); return; }
+    setBusy(true); setError("");
+    try {
+      await postJson(`/api/store/products/${item.produtoId}/reviews`, { nota, comentario: comentario.trim() || null });
+      setEditing(false); await refresh(); notify("Avaliação enviada. Obrigado!");
+    } catch (e) { setError(e.message || "Não foi possível enviar a avaliação."); }
+    finally { setBusy(false); }
+  }
+  return html`<article className="lc-order-review">
+    ${item.imagem ? html`<img src=${item.imagem} alt="" loading="lazy" />` : null}
+    <div>
+      <strong>${item.nome}</strong>
+      ${!editing ? html`<p className="lc-order-review-done"><span aria-label=${starLabel(item.nota)}>${"★".repeat(item.nota)}${"☆".repeat(5 - item.nota)}</span>
+          ${item.comentario ? html` · ${item.comentario}` : null}
+          <button type="button" className="lc-link-button" onClick=${() => setEditing(true)}>Editar</button></p>`
+        : html`<form onSubmit=${send}>
+          <div className="lc-stars" role="radiogroup" aria-label=${`Nota para ${item.nome}`}>
+            ${[1, 2, 3, 4, 5].map(n => html`<button type="button" key=${n} role="radio" aria-checked=${nota === n}
+              aria-label=${starLabel(n)} className=${n <= nota ? "on" : ""} onClick=${() => setNota(n)}>★</button>`)}
+          </div>
+          <label>Comentário (opcional)<textarea maxLength="500" value=${comentario}
+            placeholder="O que achou? Qualidade, tamanho, se chegou como esperado…" onChange=${e => setComentario(e.target.value)}></textarea></label>
+          ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+          <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar avaliação</button>
+        </form>`}
+    </div>
+  </article>`;
+}
+
+/** Pedido de avaliação depois da entrega (ou da liberação do digital). */
+function OrderReviews({ items, notify, refresh, focus }) {
+  const ref = useRef(null);
+  useEffect(() => { if (focus && ref.current) { ref.current.scrollIntoView({ block: "start" }); ref.current.focus({ preventScroll: true }); } }, [focus]);
+  if (!items?.length) return null;
+  const faltam = items.filter(i => !i.nota).length;
+  return html`<div className="lc-checkout-card lc-order-reviews" id="avaliar" ref=${ref} tabIndex="-1">
+    <h3>${faltam ? "Avalie sua compra" : "Suas avaliações"}</h3>
+    ${faltam ? html`<p className="lc-checkout-note">Sua nota aparece na página do produto e ajuda outros clientes a escolher. Avaliar também conta nas missões do passe.</p>` : null}
+    ${items.map(i => html`<${OrderReviewItem} key=${i.produtoId} item=${i} notify=${notify} refresh=${refresh} />`)}
+  </div>`;
+}
+
+function OrderOperation({ order, notify, onChanged, focusReview }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -1826,6 +1879,7 @@ function OrderOperation({ order, notify, onChanged }) {
         ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>
+      <${OrderReviews} items=${data.avaliacoes} notify=${notify} refresh=${refresh} focus=${focusReview} />
       <details className="lc-checkout-card"><summary>Troca ou devolução de produto físico</summary>
         <p>A solicitação será analisada pela loja. Aguarde as orientações de retorno antes de enviar o produto.</p>
         ${data.podeSolicitar && available.length ? html`<form className="lc-operation-form" onSubmit=${e => submit(e,"requests")}>
@@ -1993,7 +2047,7 @@ function OrderDetailPage({ orderId, route, notify }) {
             </div>
           </div>
 
-          <${OrderOperation} order=${order} notify=${notify} onChanged=${loadOrder} />
+          <${OrderOperation} order=${order} notify=${notify} onChanged=${loadOrder} focusReview=${params.get("avaliar") === "1"} />
           <div className="lc-checkout-card">
             <h3>${order.itens.some(i=>i.tipo === "FISICO") ? "Endereço de entrega" : "Dados do pedido"}</h3>
             <div className="lc-order-card-grid">
