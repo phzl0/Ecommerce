@@ -103,6 +103,21 @@ class PosVendaIntegrationTest {
   assertThrows(IllegalArgumentException.class,()->atendimento.solicitar(p.getId(),email,item.getId(),1,"TROCA","Produto chegou com defeito","late-exchange-02"));
   assertEquals(false,atendimento.acompanhar(p.getId(),email).get("podeSolicitar"));
  }
+ @SuppressWarnings("unchecked")
+ @Test void deliveredOrderAsksForReviewOfEachProduct() throws Exception {
+  var p=pedido();String email=p.getUsuario().getEmail();Long produtoId=p.getItens().get(0).getProduto().getId();
+  assertTrue(((List<?>)atendimento.acompanhar(p.getId(),email).get("avaliacoes")).isEmpty(),"antes da entrega");
+  despachar(p);
+  assertTrue(((List<?>)atendimento.acompanhar(p.getId(),email).get("avaliacoes")).isEmpty(),"enviado, ainda não entregue");
+  atendimento.confirmarRecebimento(p.getId(),email);
+  var lista=(List<AvaliacaoService.ItemAvaliacao>)atendimento.acompanhar(p.getId(),email).get("avaliacoes");
+  assertEquals(1,lista.size());assertEquals(produtoId,lista.get(0).produtoId());assertNull(lista.get(0).nota());
+  mvc.perform(post("/api/store/products/"+produtoId+"/reviews").with(user(email).roles("CLIENTE")).with(csrf())
+    .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{\"nota\":4,\"comentario\":\"Chegou certinho\"}"))
+   .andExpect(status().isOk());
+  lista=(List<AvaliacaoService.ItemAvaliacao>)atendimento.acompanhar(p.getId(),email).get("avaliacoes");
+  assertEquals(4,lista.get(0).nota());assertEquals("Chegou certinho",lista.get(0).comentario());
+ }
  @Test void boletoIsNotOffered(@Autowired PagamentoService pagamentosService) {
   var erro=assertThrows(IllegalArgumentException.class,()->pagamentosService.mapearMetodo("boleto"));
   assertTrue(erro.getMessage().contains("Pix ou cartão"));

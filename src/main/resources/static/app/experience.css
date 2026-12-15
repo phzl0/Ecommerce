@@ -289,3 +289,17 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-claim { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--lc-line, #d7e0d7); border-radius: 10px; }
 .lc-claim p { margin: 0 0 8px; }
 .lc-claim-open { border-color: var(--lc-green, #087230); }
+
+/* Pedido de avaliação no detalhe do pedido */
+.lc-order-review{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.lc-order-review:first-of-type{border-top:0}
+.lc-order-review img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
+.lc-order-review>div{flex:1;min-width:0}
+.lc-order-review form{display:grid;gap:8px;margin-top:6px}
+.lc-order-review textarea{min-height:64px}
+.lc-order-review-done{margin:4px 0 0;color:#ffd257}
+.lc-stars{display:flex;gap:4px}
+.lc-stars button{background:none;border:0;padding:2px;font-size:28px;line-height:1;color:rgba(255,255,255,.25);cursor:pointer}
+.lc-stars button.on{color:#ffd257}
+.lc-stars button:focus-visible{outline:2px solid #79ff57;outline-offset:2px;border-radius:4px}
+.lc-order-review-done .lc-link-button{margin-left:8px}

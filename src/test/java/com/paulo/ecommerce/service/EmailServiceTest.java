@@ -118,6 +118,8 @@ class EmailServiceTest {
       pedidos.atualizarStatusOperacional(o.getId(), Pedido.Status.ENTREGUE);
       var entregue = emails.atualizacaoStatus(pedidos.buscarPorId(o.getId()));
       assertTrue(entregue.html().contains("devolução por arrependimento até"));
+      assertTrue(entregue.html().contains("Avaliar minha compra"));
+      assertTrue(entregue.html().contains("/pedidos/" + o.getId() + "?avaliar=1"));
       s.setRollbackOnly();
     });
   }
