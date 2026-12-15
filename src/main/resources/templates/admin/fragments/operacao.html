@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"><body><div th:fragment="operacao">
 <section class="form-card" th:if="${!itensFisicos.empty}"><div class="admin-section-heading"><h2>Separação e rastreamento</h2><a class="btn-link" href="/admin/expedicao">Fila de envios</a></div>
+<p th:if="${prazoPostagem != null}" th:classappend="${prazoPostagem.situacao.name() != 'NO_PRAZO'} ? 'admin-impact-notice'" th:text="${(prazoPostagem.situacao.name() == 'ATRASADO' ? 'ATRASADO há ' + prazoPostagem.diasAtraso + ' dia(s) · ' : (prazoPostagem.situacao.name() == 'VENCE_HOJE' ? 'Vence hoje · ' : '')) + 'Postar até ' + #temporals.format(prazoPostagem.postarAte,'dd/MM/yyyy')}"></p>
 <p th:if="${expedicao == null}">Aguardando início da separação. Confira somente os itens físicos.</p><p th:if="${expedicao != null}" th:text="${'Etapa: ' + expedicao.etapa}"></p>
 <form th:if="${expedicao == null and pedido.status.name() == 'CONFIRMADO'}" method="post" th:action="@{/admin/pedidos/{id}/separar(id=${pedido.id})}"><button class="admin-button">Iniciar separação</button></form>
 <form th:if="${expedicao != null and expedicao.etapa == 'SEPARANDO' and pedido.status.name() == 'CONFIRMADO'}" class="lc-admin-event-form" method="post" th:action="@{/admin/pedidos/{id}/conferir(id=${pedido.id})}">

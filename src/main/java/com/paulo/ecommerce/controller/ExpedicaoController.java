@@ -14,6 +14,7 @@ public class ExpedicaoController {
  @org.springframework.beans.factory.annotation.Autowired private PedidoDevolucaoRepository devolucoes;
  @org.springframework.beans.factory.annotation.Autowired private PedidoAtendimentoRepository mensagens;
  @org.springframework.beans.factory.annotation.Autowired private ReclamacaoService reclamacoes;
+ @org.springframework.beans.factory.annotation.Autowired private PostagemService postagem;
  private final ExpedicaoService expedicao;
  private final PosVendaService posVenda;
  private final PedidoRepository pedidos;
@@ -21,7 +22,12 @@ public class ExpedicaoController {
  public ExpedicaoController(ExpedicaoService e,PosVendaService v,PedidoRepository p,PedidoExpedicaoRepository r) {expedicao=e;posVenda=v;pedidos=p;envios=r;}
  public record Fila(Pedido pedido,String etapa) {}
  @GetMapping("/expedicao")
- public String fila(Model model,@RequestParam(defaultValue="NA_FILA") String etapa,@RequestParam(defaultValue="0") int pagina) {
+ public String fila(Model model,@RequestParam(defaultValue="NA_FILA") String etapa,@RequestParam(defaultValue="0") int pagina,@RequestParam(defaultValue="false") boolean urgentes) {
+  model.addAttribute("prazos",postagem.prazos());model.addAttribute("postagem",postagem.resumo());model.addAttribute("urgentes",urgentes);
+  if(urgentes){
+   model.addAttribute("fila",postagem.urgentes().stream().map(p->new Fila(p,envios.findById(p.getId()).map(e->e.etapa).orElse("NA_FILA"))).toList());
+   model.addAttribute("pagina",org.springframework.data.domain.Page.empty());model.addAttribute("etapa","");return "admin/expedicao";
+  }
   if(!Set.of("NA_FILA","SEPARANDO","CONFERIDO","ENVIADO","ENTREGUE","").contains(etapa))throw new IllegalArgumentException("Etapa inválida.");
   var page=pedidos.filaExpedicao(etapa,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),20,org.springframework.data.domain.Sort.by("dataPedido","id")));
   model.addAttribute("fila",page.getContent().stream().map(p->new Fila(p,envios.findById(p.getId()).map(e->e.etapa).orElse("NA_FILA"))).toList());

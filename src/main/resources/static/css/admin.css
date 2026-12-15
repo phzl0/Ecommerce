@@ -79,6 +79,7 @@
 .admin-priorities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .admin-priorities a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px;border:1px solid var(--admin-line);border-radius:6px;color:#3c444d}
 .admin-priorities a:hover{background:#f8faf9;border-color:#9cb9aa}
+.admin-priorities a.admin-priority-alert{border-color:#c0392b;background:#fdf1ef;color:#8a1f12}
 .admin-priorities strong{font-size:18px;color:#087443}
 
 .admin-filter{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:16px;margin-bottom:16px}
