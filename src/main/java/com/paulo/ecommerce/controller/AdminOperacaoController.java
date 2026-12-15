@@ -18,6 +18,7 @@ public class AdminOperacaoController {
  private final DigitalConfigRepository configs;
  private final DigitalEntregaRepository entregas;
  private final DigitalCodigoRepository codigos;
+ @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CodigosAlertaService codigosAlerta;
  private final EstoqueService estoque;
  private final DigitalService digitais;
  public AdminOperacaoController(ProdutoRepository p,EstoqueReservaRepository r,EstoqueMovimentoRepository m,
@@ -47,6 +48,7 @@ public class AdminOperacaoController {
   model.addAttribute("selecionado",produtoId==null?null:produtos.findById(produtoId).orElseThrow());
   model.addAttribute("config",produtoId==null?null:configs.findById(produtoId).orElse(null));
   model.addAttribute("codigosLivres",produtoId==null?0:codigos.countByProdutoIdAndEstado(produtoId,"DISPONIVEL"));
+  model.addAttribute("codigosBaixos",codigosAlerta.baixos());
   model.addAttribute("entregas",entregas.findTop100ByOrderByIdDesc());return "admin/digitais";
  }
  @PostMapping("/digitais/{id}/arquivo")
