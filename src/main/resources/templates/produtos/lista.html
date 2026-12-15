@@ -69,7 +69,7 @@
                         <img th:src="${produto.imagemUrl != null ? produto.imagemUrl : '/images/sem-foto.png'}"
                              th:alt="${produto.nome}" class="produto-img">
                         <div class="produto-info">
-                            <span class="produto-marca" th:text="${produto.marca != null ? produto.marca : 'MinhaLoja'}"></span>
+                            <span class="produto-marca" th:text="${produto.marca != null ? produto.marca : 'LEVEL COMMERCE'}"></span>
                             <h3 th:text="${produto.nome}">Nome</h3>
                             <p class="produto-resumo"
                                th:text="${produto.descricaoCurta != null ? produto.descricaoCurta : 'Produto pronto para compor seu mix comercial.'}"></p>

@@ -65,13 +65,7 @@ public class UsuarioService {
     novo.setMaioridadeDeclaradaEm(java.time.LocalDateTime.now());
     novo.aceitarTermos(titular.versaoTermos());
     Usuario salvo = usuarioRepository.saveAndFlush(novo);
-    org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
-        new org.springframework.transaction.support.TransactionSynchronization() {
-          @Override
-          public void afterCommit() {
-            emailService.enviarBoasVindas(salvo);
-          }
-        });
+    emailService.enviarBoasVindas(salvo); // enviado após o commit
     return salvo;
   }
 

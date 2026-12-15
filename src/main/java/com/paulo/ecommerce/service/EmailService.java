@@ -1,203 +1,284 @@
 package com.paulo.ecommerce.service;
 
+import com.paulo.ecommerce.model.ItemPedido;
 import com.paulo.ecommerce.model.Pedido;
+import com.paulo.ecommerce.model.Produto;
 import com.paulo.ecommerce.model.Usuario;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import com.paulo.ecommerce.repository.PedidoExpedicaoRepository;
+import com.paulo.ecommerce.service.email.EmailEnvio;
+import com.paulo.ecommerce.service.email.EmailMensagem;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.thymeleaf.ITemplateEngine;
+import org.thymeleaf.context.Context;
 
+/**
+ * E-mails da LEVEL COMMERCE. O conteúdo é montado na hora, na thread de quem chama (com o pedido
+ * ainda consistente e o Thymeleaf escapando tudo), e a entrega só acontece depois do commit.
+ * Links apontam sempre para o domínio da loja; todo e-mail leva o aviso de segurança.
+ */
 @Service
 public class EmailService {
+  private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+  private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-  @Autowired(required = false)
-  private JavaMailSender mailSender;
+  public record Linha(String nome, int quantidade, String valor) {}
 
-  @Value("${app.mail.remetente:no-reply@localhost}")
-  private String remetente;
+  public record Etapa(String nome, boolean feita, boolean atual) {}
+
+  @Autowired private ITemplateEngine templates;
+  @Autowired private EmailEnvio envio;
+  @Autowired(required = false) private PedidoExpedicaoRepository expedicoes;
 
   @Value("${app.url:http://localhost:8080}")
   private String appUrl;
 
-  @Async
+  @Value("${app.empresa.razao-social:}")
+  private String razaoSocial;
+
+  @Value("${app.empresa.cnpj:}")
+  private String cnpj;
+
+  @Value("${app.empresa.email:}")
+  private String emailAtendimento;
+
+  // ── Conta ──────────────────────────────────────────────
+
   public void enviarBoasVindas(Usuario usuario) {
-    String assunto = "Bem-vindo a MinhaLoja!";
-    String corpo =
-        """
-            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-              <h2 style="color:#6c63ff;">Ola, %s!</h2>
-              <p>Sua conta foi criada com sucesso.</p>
-              <p>Agora voce pode explorar nossos produtos e fazer suas compras.</p>
-              <a href="%s/produtos"
-                 style="display:inline-block;background:#6c63ff;color:#fff;
-                        padding:12px 24px;border-radius:6px;text-decoration:none;
-                        margin-top:16px;">
-                Ver produtos
-              </a>
-              <p style="margin-top:24px;color:#999;font-size:12px;">
-                MinhaLoja - obrigado por se cadastrar!
-              </p>
-            </div>
-            """
-            .formatted(usuario.getNome(), appUrl);
-
-    enviar(usuario.getEmail(), assunto, corpo);
+    despachar(boasVindas(usuario));
   }
 
-  @Async
-  public void enviarConfirmacaoPedido(Pedido pedido) {
-    String assunto = "Pedido " + pedido.getNumero() + " recebido";
-
-    StringBuilder itensHtml = new StringBuilder();
-    pedido
-        .getItens()
-        .forEach(
-            item ->
-                itensHtml.append(
-                    """
-                <tr>
-                  <td style="padding:8px;border-bottom:1px solid #eee;">%s</td>
-                  <td style="padding:8px;border-bottom:1px solid #eee;
-                             text-align:center;">%d</td>
-                  <td style="padding:8px;border-bottom:1px solid #eee;
-                             text-align:right;">R$ %.2f</td>
-                </tr>
-                """
-                        .formatted(
-                            org.springframework.web.util.HtmlUtils.htmlEscape(item.getNomeSnapshot()),
-                            item.getQuantidade(),
-                            item.getSubtotal())));
-
-    String corpo =
-        """
-            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-              <h2 style="color:#6c63ff;">Pedido recebido — aguardando pagamento</h2>
-              <p>Ola, <strong>%s</strong>! Seu pedido foi recebido.</p>
-
-              <div style="background:#f9f9f9;border-radius:8px;padding:16px;margin:16px 0;">
-                <p style="margin:0;font-size:13px;color:#999;">Pedido</p>
-                <p style="margin:4px 0;font-size:18px;font-weight:700;">%s</p>
-              </div>
-
-              <table style="width:100%%;border-collapse:collapse;">
-                <thead>
-                  <tr style="background:#f5f5f5;">
-                    <th style="padding:8px;text-align:left;">Produto</th>
-                    <th style="padding:8px;text-align:center;">Qtd</th>
-                    <th style="padding:8px;text-align:right;">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>%s</tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="2"
-                        style="padding:12px 8px;font-weight:700;">Total</td>
-                    <td style="padding:12px 8px;font-weight:700;
-                               text-align:right;color:#6c63ff;">
-                      R$ %.2f
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-
-              <p style="margin-top:16px;">
-                <strong>Endereco de entrega:</strong><br>
-                %s
-              </p>
-
-              <a href="%s/pedidos/%d"
-                 style="display:inline-block;background:#6c63ff;color:#fff;
-                        padding:12px 24px;border-radius:6px;text-decoration:none;
-                        margin-top:16px;">
-                Acompanhar pedido
-              </a>
-            </div>
-            """
-            .formatted(
-                pedido.getUsuario().getNome(),
-                pedido.getNumero(),
-                itensHtml.toString(),
-                pedido.getTotal(),
-                pedido.getEnderecoEntrega(),
-                appUrl,
-                pedido.getId());
-
-    enviar(pedido.getUsuario().getEmail(), assunto, corpo);
+  EmailMensagem boasVindas(Usuario usuario) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Sua conta LEVEL está pronta",
+        "Conta criada. Veja como acompanhar pedidos e ganhar XP.", "boas-vindas");
+    m.put("botaoTexto", "Ir para a loja");
+    m.put("botaoUrl", appUrl + "/");
+    return render(m, "Sua conta LEVEL está pronta",
+        "Sua conta foi criada. Seus pedidos, rastreios e produtos digitais ficam em Minha conta.");
   }
 
-  @Async
-  public void enviarAtualizacaoStatus(Pedido pedido) {
-    String assunto = "Pedido " + pedido.getNumero() + " - Status atualizado";
-    String corpo =
-        """
-            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
-              <h2 style="color:#6c63ff;">Status do seu pedido atualizado</h2>
-              <p>Ola, <strong>%s</strong>!</p>
-              <p>O status do seu pedido <strong>%s</strong>
-                 foi atualizado para:</p>
-              <div style="background:#f0efff;border-radius:8px;padding:16px;
-                          margin:16px 0;text-align:center;">
-                <span style="font-size:20px;font-weight:700;color:#6c63ff;">
-                  %s
-                </span>
-              </div>
-              <a href="%s/pedidos/%d"
-                 style="display:inline-block;background:#6c63ff;color:#fff;
-                        padding:12px 24px;border-radius:6px;text-decoration:none;">
-                Ver pedido
-              </a>
-            </div>
-            """
-            .formatted(
-                pedido.getUsuario().getNome(),
-                pedido.getNumero(),
-                pedido.getStatus(),
-                appUrl,
-                pedido.getId());
-
-    enviar(pedido.getUsuario().getEmail(), assunto, corpo);
-  }
-
-  @Async
   public void enviarRecuperacaoSenha(String destinatario, String token) {
-    if (mailSender == null) return;
-    try {
-      var mensagem = new org.springframework.mail.SimpleMailMessage();
-      mensagem.setFrom(remetente);
-      mensagem.setTo(destinatario);
-      mensagem.setSubject("Redefina sua senha | LEVEL COMMERCE");
-      mensagem.setText("Abra o link em até 15 minutos para redefinir sua senha:\n"
-          + appUrl + "/redefinir-senha#token=" + token);
-      mailSender.send(mensagem);
-    } catch (org.springframework.mail.MailException error) {
-      org.slf4j.LoggerFactory.getLogger(EmailService.class)
-          .warn("Falha ao enviar mensagem de recuperação: {}", error.getClass().getSimpleName());
+    despachar(recuperacaoSenha(destinatario, token));
+  }
+
+  EmailMensagem recuperacaoSenha(String destinatario, String token) {
+    var m = base(destinatario, null, "Redefina sua senha",
+        "Link válido por 15 minutos. Se não foi você, ignore este e-mail.", "recuperacao-senha");
+    m.put("botaoTexto", "Criar nova senha");
+    m.put("botaoUrl", appUrl + "/redefinir-senha#token=" + token);
+    return render(m, "Redefina sua senha",
+        "Recebemos um pedido para redefinir a senha da sua conta. O link vale por 15 minutos e só funciona"
+            + " uma vez. Se não foi você, ignore este e-mail: sua senha continua a mesma.");
+  }
+
+  public void enviarSenhaAlterada(Usuario usuario) {
+    despachar(senhaAlterada(usuario));
+  }
+
+  EmailMensagem senhaAlterada(Usuario usuario) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Sua senha foi alterada",
+        "Se não foi você, fale com a gente agora.", "senha-alterada");
+    m.put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm")));
+    m.put("botaoTexto", "Entrar na minha conta");
+    m.put("botaoUrl", appUrl + "/login");
+    return render(m, "Sua senha foi alterada",
+        "A senha da sua conta foi alterada em " + m.get("quando") + " e as outras sessões foram encerradas."
+            + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
+  }
+
+  // ── Pedidos ────────────────────────────────────────────
+
+  public void enviarConfirmacaoPedido(Pedido pedido) {
+    despachar(pedidoRecebido(pedido));
+  }
+
+  EmailMensagem pedidoRecebido(Pedido pedido) {
+    var m = basePedido(pedido, "Recebemos seu pedido " + pedido.getNumero(),
+        "Falta só o pagamento. A reserva dos itens vale por 24 horas.", "pedido-recebido");
+    m.put("botaoTexto", "Ver pedido e pagar");
+    return render(m, "Recebemos seu pedido " + pedido.getNumero() + " — aguardando pagamento",
+        "Recebemos seu pedido " + pedido.getNumero() + " (total " + moeda(pedido.getTotal()) + ")."
+            + " Pague em até 24 horas pelo site: depois disso a reserva dos itens expira.");
+  }
+
+  public void enviarAtualizacaoStatus(Pedido pedido) {
+    if (pedido.getStatus() == Pedido.Status.PENDENTE) return;
+    despachar(atualizacaoStatus(pedido));
+  }
+
+  EmailMensagem atualizacaoStatus(Pedido pedido) {
+    boolean fisico = temFisico(pedido);
+    boolean digital = pedido.getItens() != null
+        && pedido.getItens().stream().anyMatch(i -> i.getTipo() == Produto.Tipo.DIGITAL);
+    String numero = pedido.getNumero();
+    String titulo, preheader, texto;
+    Map<String, Object> m;
+    switch (pedido.getStatus()) {
+      case CONFIRMADO -> {
+        titulo = "Pagamento aprovado";
+        preheader = digital && !fisico ? "Seus produtos digitais já estão na sua conta."
+            : "Agora vamos separar e enviar seu pedido.";
+        m = basePedido(pedido, titulo, preheader, "pedido-confirmado");
+        texto = "O pagamento do pedido " + numero + " foi aprovado."
+            + (digital ? " Os produtos digitais já estão em Minha conta > Produtos digitais." : "")
+            + (fisico ? " Vamos separar e enviar; você recebe o código de rastreio por e-mail." : "");
+      }
+      case ENVIADO -> {
+        titulo = "Seu pedido está a caminho";
+        preheader = "Pedido " + numero + " enviado. Acompanhe a entrega pelo site.";
+        m = basePedido(pedido, titulo, preheader, "pedido-enviado");
+        var envio = expedicoes == null ? null : expedicoes.findById(pedido.getId()).orElse(null);
+        m.put("transportadora", envio == null ? null : envio.transportadora);
+        m.put("codigoRastreio", envio == null ? null : envio.codigo);
+        m.put("botaoTexto", "Acompanhar entrega");
+        texto = "O pedido " + numero + " foi enviado"
+            + (envio != null && envio.transportadora != null
+                ? " por " + envio.transportadora + " (código " + envio.codigo + ")" : "")
+            + ". Quando chegar, confirme o recebimento em Meus pedidos.";
+      }
+      case ENTREGUE -> {
+        titulo = "Pedido entregue";
+        preheader = "Algo errado? Você tem 7 dias para devolver por arrependimento.";
+        m = basePedido(pedido, titulo, preheader, "pedido-entregue");
+        var envio = expedicoes == null ? null : expedicoes.findById(pedido.getId()).orElse(null);
+        LocalDateTime entregue = envio == null || envio.entregueEm == null ? LocalDateTime.now() : envio.entregueEm;
+        m.put("devolucaoAte", entregue.plusDays(PosVendaService.DIAS_ARREPENDIMENTO).format(DATA));
+        m.put("trocaAte", entregue.plusDays(PosVendaService.DIAS_GARANTIA).format(DATA));
+        texto = "O pedido " + numero + " foi entregue. Devolução por arrependimento até " + m.get("devolucaoAte")
+            + "; troca por defeito até " + m.get("trocaAte") + ", pelo detalhe do pedido.";
+      }
+      case CANCELADO -> {
+        titulo = "Pedido cancelado";
+        preheader = "O pedido " + numero + " foi cancelado.";
+        m = basePedido(pedido, titulo, preheader, "pedido-cancelado");
+        texto = "O pedido " + numero + " foi cancelado e a reserva dos itens foi liberada."
+            + " Se houve pagamento aprovado, o reembolso aparece no detalhe do pedido.";
+      }
+      default -> throw new IllegalStateException("Status sem e-mail: " + pedido.getStatus());
+    }
+    return render(m, titulo + " · pedido " + numero, texto);
+  }
+
+  // ── Montagem ───────────────────────────────────────────
+
+  private Map<String, Object> basePedido(Pedido pedido, String titulo, String preheader, String corpo) {
+    var m = base(pedido.getUsuario().getEmail(), pedido.getUsuario().getNome(), titulo, preheader, corpo);
+    m.put("numero", pedido.getNumero());
+    List<Linha> linhas = new ArrayList<>();
+    if (pedido.getItens() != null)
+      for (ItemPedido i : pedido.getItens())
+        linhas.add(new Linha(i.getNomeSnapshot(), i.getQuantidade(),
+            moeda(i.getPrecoUnitario().multiply(BigDecimal.valueOf(i.getQuantidade())))));
+    m.put("itens", linhas);
+    m.put("subtotal", moeda(pedido.getSubtotal()));
+    m.put("frete", pedido.getFrete() == null || pedido.getFrete().signum() == 0 ? null : moeda(pedido.getFrete()));
+    m.put("desconto", pedido.getDesconto() == null || pedido.getDesconto().signum() == 0 ? null : moeda(pedido.getDesconto()));
+    m.put("total", moeda(pedido.getTotal()));
+    boolean fisico = temFisico(pedido);
+    m.put("endereco", fisico ? pedido.getEnderecoEntrega() : null);
+    m.put("etapas", etapas(pedido.getStatus(), fisico));
+    m.put("botaoTexto", "Ver pedido");
+    m.put("botaoUrl", appUrl + "/pedidos/" + pedido.getId());
+    return m;
+  }
+
+  private Map<String, Object> base(String para, String nome, String titulo, String preheader, String corpo) {
+    var m = new java.util.HashMap<String, Object>();
+    m.put("para", para);
+    m.put("paraMascarado", mascarar(para));
+    m.put("saudacao", nome == null || nome.isBlank() ? "Olá!" : "Olá, " + primeiroNome(nome) + "!");
+    m.put("titulo", titulo);
+    m.put("preheader", preheader);
+    m.put("corpo", corpo);
+    m.put("appUrl", appUrl);
+    m.put("empresa", preenchido(razaoSocial) && preenchido(cnpj) ? razaoSocial + " · CNPJ " + cnpj : null);
+    m.put("atendimento", emailValido(emailAtendimento) ? emailAtendimento : null);
+    return m;
+  }
+
+  private EmailMensagem render(Map<String, Object> modelo, String assunto, String resumo) {
+    var ctx = new Context(PT_BR);
+    ctx.setVariables(modelo);
+    ctx.setVariable("assunto", assunto);
+    String html = templates.process("email/base", ctx);
+    String link = modelo.get("botaoUrl") == null ? "" : "\n\n" + modelo.get("botaoTexto") + ": " + modelo.get("botaoUrl");
+    String texto = modelo.get("saudacao") + "\n\n" + resumo + link
+        + "\n\n— LEVEL COMMERCE\n\nSegurança: a LEVEL nunca pede senha, código de verificação ou pagamento"
+        + " por e-mail, WhatsApp ou telefone. Na dúvida, digite o endereço da loja no navegador em vez de clicar em links.";
+    return new EmailMensagem((String) modelo.get("para"), assunto, html, texto);
+  }
+
+  /** Entrega depois do commit (se houver transação); antes disso o pedido pode ainda ser desfeito. */
+  private void despachar(EmailMensagem mensagem) {
+    if (TransactionSynchronizationManager.isSynchronizationActive()) {
+      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+          envio.enviar(mensagem);
+        }
+      });
+    } else {
+      envio.enviar(mensagem);
     }
   }
 
-  private void enviar(String destinatario, String assunto, String corpo) {
-    if (mailSender == null) {
-      System.out.println("Email desativado - JavaMailSender não configurado");
-      return;
-    }
+  static List<Etapa> etapas(Pedido.Status status, boolean fisico) {
+    if (status == Pedido.Status.CANCELADO) return List.of();
+    List<String> nomes = fisico
+        ? List.of("Pedido recebido", "Pagamento aprovado", "Enviado", "Entregue")
+        : List.of("Pedido recebido", "Pagamento aprovado", "Disponível na conta");
+    int atual = switch (status) {
+      case PENDENTE -> 0;
+      case CONFIRMADO -> fisico ? 1 : 2;
+      case ENVIADO -> 2;
+      case ENTREGUE -> fisico ? 3 : 2;
+      default -> 0;
+    };
+    List<Etapa> etapas = new ArrayList<>();
+    for (int i = 0; i < nomes.size(); i++) etapas.add(new Etapa(nomes.get(i), i <= atual, i == atual));
+    return etapas;
+  }
 
-    try {
-      MimeMessage message = mailSender.createMimeMessage();
-      MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+  private static boolean temFisico(Pedido pedido) {
+    return pedido.getTemporadaPasseId() == null && pedido.getItens() != null
+        && pedido.getItens().stream().anyMatch(i -> i.getTipo() == Produto.Tipo.FISICO);
+  }
 
-      helper.setFrom(remetente);
-      helper.setTo(destinatario);
-      helper.setSubject(assunto);
-      helper.setText(corpo, true);
+  static String moeda(BigDecimal valor) {
+    return NumberFormat.getCurrencyInstance(PT_BR).format(valor == null ? BigDecimal.ZERO : valor);
+  }
 
-      mailSender.send(message);
+  static String primeiroNome(String nome) {
+    String n = nome.strip();
+    int espaco = n.indexOf(' ');
+    return espaco > 0 ? n.substring(0, espaco) : n;
+  }
 
-    } catch (MessagingException e) {
-      System.err.println("Erro ao enviar e-mail: " + e.getMessage());
-    }
+  /** "paulo@gmail.com" → "p***o@gmail.com": mostra para quem foi, sem expor o endereço inteiro. */
+  static String mascarar(String email) {
+    if (email == null || !email.contains("@")) return "";
+    String usuario = email.substring(0, email.indexOf('@'));
+    String dominio = email.substring(email.indexOf('@'));
+    if (usuario.length() <= 2) return usuario.charAt(0) + "***" + dominio;
+    return usuario.charAt(0) + "***" + usuario.charAt(usuario.length() - 1) + dominio;
+  }
+
+  private static boolean preenchido(String v) {
+    return v != null && !v.isBlank() && !v.startsWith("[");
+  }
+
+  public static boolean emailValido(String v) {
+    return v != null && v.matches("[^\\s@\\[]+@[^\\s@]+\\.[^\\s@]+");
   }
 }

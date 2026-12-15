@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <div th:replace="~{email/partes :: etapas}"></div>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Seu pedido foi entregue. Esperamos que goste!</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f7f6;border-radius:10px;margin:0 0 16px;">
+    <tr><td style="padding:14px 16px;font-size:14px;line-height:1.6;">
+      <strong>Algo errado?</strong> Pelo detalhe do pedido você pode pedir:<br>
+      • devolução por arrependimento até <strong th:text="${devolucaoAte}">data</strong>;<br>
+      • troca por defeito até <strong th:text="${trocaAte}">data</strong>.
+    </td></tr>
+  </table>
+  <div th:replace="~{email/partes :: resumo}"></div>
+</div>
+</body></html>
