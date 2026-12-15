@@ -16,6 +16,14 @@ services:
     image: axllent/mailpit:v1.27.4
     restart: unless-stopped
     ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+  # O app roda sem root (UID 10001). Volumes criados por versões antigas ficaram com dono root:
+  # este passo, de uma vez só, devolve a pasta de imagens ao usuário do app antes de ele subir.
+  storage-permissions:
+    image: alpine:3.20
+    user: root
+    command: ["chown", "-R", "10001:10001", "/app/storage"]
+    volumes: [product_storage:/app/storage]
+    restart: "no"
   app:
     build: .
     restart: unless-stopped
@@ -38,6 +46,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      storage-permissions:
+        condition: service_completed_successfully
 volumes:
   postgres_data:
   product_storage:
