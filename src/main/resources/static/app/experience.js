@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "https://esm.sh/react@18";
-import htm from "https://esm.sh/htm@3.1.1";
+import React, { useEffect, useState, htm } from "./vendor/react-bundle.js";
 
 const html = htm.bind(React.createElement);
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
