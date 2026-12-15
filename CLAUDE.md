@@ -156,11 +156,11 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
    Corrigir: o padrão não pode ser `local`. Sem perfil definido, falhar na inicialização ou usar um perfil seguro. O Compose já define `local` explicitamente.
 
 ### P1 — corrigir antes do teste com clientes reais
-4. **Nome na fatura do cartão:** `statementDescriptor("MinhaLoja")` em `PagamentoService.criarPreferencia`. Trocar para "LEVEL" (ou o nome comercial definido) e tornar configurável.
-5. **Limite de tentativas de login burlável em produção.** O filtro em `SecurityConfig` usa `request.getRemoteAddr()`; com `server.forward-headers-strategy=framework` o IP vem do `X-Forwarded-For`, que o cliente pode forjar. Confiar só no proxy da hospedagem e somar um limite por conta (e-mail), não só por IP.
+4. ✅ (PR #18) **Nome na fatura do cartão:** `statementDescriptor("MinhaLoja")` em `PagamentoService.criarPreferencia`. Trocar para "LEVEL" (ou o nome comercial definido) e tornar configurável.
+5. ✅ parte local (PR #19) **Limite de tentativas de login burlável em produção.** O filtro em `SecurityConfig` usa `request.getRemoteAddr()`; com `server.forward-headers-strategy=framework` o IP vem do `X-Forwarded-For`, que o cliente pode forjar. Confiar só no proxy da hospedagem e somar um limite por conta (e-mail), não só por IP.
    Local: o limite por conta. A configuração do proxy confiável é `⏳ SERVIDOR`.
-6. **React carregado do esm.sh em tempo de execução** e CSP com `'unsafe-inline'` em `script-src`. Empacotar as dependências no próprio app (servir de `/app/`), remover o esm.sh da CSP e eliminar scripts inline. Já listado como pendência no README.
-7. **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
+6. ✅ (PR #21) **React carregado do esm.sh em tempo de execução** e CSP com `'unsafe-inline'` em `script-src`. Empacotar as dependências no próprio app (servir de `/app/`), remover o esm.sh da CSP e eliminar scripts inline. Já listado como pendência no README.
+7. ✅ (PR #20) **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
 ### P2 — limpeza (fazer quando tocar no arquivo)
 8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
@@ -249,8 +249,8 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 3. Termos de uso, política de privacidade e consentimento no cadastro.
 4. Gestão de clientes no admin.
 5. Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
-6. Indicadores da seção 7 no dashboard.
-7. P1 da seção 6 (fatura, rate limit por conta, empacotar React, Dockerfile).
+6. ✅ Indicadores da seção 7 (/admin/relatorios/indicadores, PR #17).
+7. ✅ P1 da seção 6 (PRs #18–#21). Senha com letras, números e especial + indicador de força (PR #16).
 8. Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
 
 ### Fase B — gamificação
