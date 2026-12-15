@@ -51,7 +51,16 @@ public class ReembolsoService {
   historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Reembolso simulado confirmado #"+id+" · R$ "+r.valor+" · "+autor));
   notificacoes.registrar(p.getUsuario().getId(),"Reembolso simulado confirmado","Foram retirados "+aviso.xp()+" XP, "+aviso.vip()+" pontos VIP e os pontos dos eventos indicados no pedido. Consulte os detalhes.","/pedidos/"+pedidoId);
  }
- public void cancelar(Long pedidoId,Long id,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);if("CANCELADO".equals(r.estado))return;if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Só solicitações pendentes podem ser canceladas.");r.estado="CANCELADO";historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Solicitação de reembolso cancelada #"+id+" · "+autor));}
+ public void cancelar(Long pedidoId,Long id,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);if("CANCELADO".equals(r.estado))return;if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Só solicitações pendentes podem ser canceladas.");r.estado="CANCELADO";historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Solicitação de reembolso cancelada #"+id+" · "+autor));
+  // Cancelamento pedido pelo cliente sem reembolso pendente: o pedido volta à fila de envio.
+  if(p.getCancelamentoSolicitadoEm()!=null&&pendentes(pedidoId).isEmpty()){
+   p.setCancelamentoSolicitado(null,p.getCancelamentoMotivo());repo.save(p);
+   historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Cancelamento não realizado pela loja · "+autor));
+   notificacoes.registrar(p.getUsuario().getId(),"Cancelamento não realizado","Pedido "+p.getNumero()+". Veja a resposta no atendimento do pedido.","/pedidos/"+pedidoId);
+  }
+ }
+ /** Ids dos reembolsos ainda pendentes do pedido, do mais recente ao mais antigo. */
+ public List<Long> pendentes(Long pedidoId){return reembolsos.findByPedidoIdOrderByIdDesc(pedidoId).stream().filter(r->"PENDENTE".equals(r.estado)).map(r->r.id).toList();}
  public void analisar(Long pedidoId,Long id,String resolucao,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);validar(resolucao,10,1500);if(!r.analiseBeneficios||!"CONFIRMADO".equals(r.estado))throw new IllegalStateException("Sem análise de benefícios pendente.");if(r.analisadoEm!=null)return;r.resolucaoAnalise=resolucao.strip();r.analisadoPor=autor;r.analisadoEm=LocalDateTime.now();historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Análise de benefícios registrada para reembolso #"+id+" · "+autor));}
  private PedidoReembolso obter(Long pedidoId,Long id){var r=reembolsos.findById(id).orElseThrow();if(!r.pedidoId.equals(pedidoId))throw new IllegalArgumentException("Reembolso não pertence ao pedido.");return r;}
  private void confirmarAviso(ImpactoReembolsoService.Aviso a,String token,boolean ciente){if(!ciente)throw new IllegalArgumentException("Confirme a leitura do impacto no progresso.");if(!a.token().equals(token))throw new IllegalStateException("O progresso mudou. Revise o impacto antes de confirmar.");}

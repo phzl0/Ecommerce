@@ -866,6 +866,7 @@ function ProductTrust({ product, address }) {
     </div>` : null}
     <ul className="lc-trust-list">
       ${fisico ? html`
+        <li><strong>Cancelamento grátis</strong> enquanto o pedido não é enviado, com reembolso total.</li>
         <li><strong>Devolução em até 7 dias</strong> após receber, por arrependimento.</li>
         <li><strong>Troca por defeito em até 90 dias</strong> após receber.</li>
         <li><strong>Não recebeu?</strong> Passou a previsão, você avisa no pedido e a loja reenvia ou reembolsa.</li>`
@@ -1762,6 +1763,50 @@ function NotReceived({ data, url, notify, refresh }) {
   </div>`;
 }
 
+/** Cancelar compra paga antes do envio: reembolso total em análise, envio bloqueado. */
+function CancelPaid({ info, url, notify, refresh, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [impact, setImpact] = useState(null);
+  const [motivo, setMotivo] = useState("");
+  const [ciente, setCiente] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const key = useRef(crypto.randomUUID());
+  if (!info) return null;
+  if (info.solicitadoEm) return html`<div className="lc-claim lc-claim-open" role="status">
+    <strong>Cancelamento solicitado em ${dataBr(info.solicitadoEm.slice(0, 10))}</strong>
+    <p>O pedido não será enviado. O reembolso de ${currency(info.valor)} está em análise e volta para a mesma forma de pagamento.</p>
+  </div>`;
+  if (!info.podeCancelar) return info.bloqueio && info.bloqueio.startsWith("Códigos") ? html`<p className="lc-checkout-note">${info.bloqueio}</p>` : null;
+  async function start() {
+    setOpen(true); setError(""); setImpact(null);
+    try { setImpact(await getJson(`${url}/cancel-impact`)); }
+    catch (e) { setError(e.message || "Não foi possível calcular o reembolso."); }
+  }
+  async function send(event) {
+    event.preventDefault(); if (busy || !impact || !ciente) return; setBusy(true); setError("");
+    try {
+      await postJson(`${url}/cancel`, { motivo, chave: key.current, token: impact.token, ciente });
+      setOpen(false); await refresh(); onChanged?.(); notify("Cancelamento solicitado. Você recebe um e-mail quando o reembolso for concluído.");
+    } catch (e) { setError(e.message || "Não foi possível cancelar."); key.current = crypto.randomUUID(); start(); }
+    finally { setBusy(false); }
+  }
+  return html`<div className="lc-claim">
+    <p><strong>Desistiu?</strong> Enquanto o pedido não é enviado, você pode cancelar e receber ${currency(info.valor)} de volta.</p>
+    ${open ? html`<form className="lc-operation-form" onSubmit=${send}>
+      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+      <label>Motivo (opcional)<select value=${motivo} onChange=${e => setMotivo(e.target.value)}>
+        <option value="">Prefiro não dizer</option><option>Comprei por engano</option><option>Encontrei mais barato</option>
+        <option>Demora na entrega</option><option>Não preciso mais</option></select></label>
+      ${impact ? html`<div className="lc-impact-notice" role="status"><p>Reembolso: <strong>${currency(impact.valor)}</strong>, na mesma forma de pagamento.</p><p>${impact.mensagem}</p></div>`
+        : !error ? html`<p role="status">Calculando reembolso…</p>` : null}
+      <label className="lc-impact-check"><input type="checkbox" required checked=${ciente} onChange=${e => setCiente(e.target.checked)} />Entendi: o pedido não será enviado e o progresso ganho com ele será retirado quando o reembolso for confirmado.</label>
+      <div className="lc-inline-actions"><button className="lc-btn lc-btn-primary" disabled=${busy || !impact || !ciente}>Confirmar cancelamento</button>
+      <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setOpen(false)}>Voltar</button></div>
+    </form>` : html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${start}>Cancelar compra</button>`}
+  </div>`;
+}
+
 const starLabel = n => `${n} ${n === 1 ? "estrela" : "estrelas"}`;
 
 /** Um produto do pedido: estrelas + comentário opcional; usa a mesma API da página do produto. */
@@ -1874,6 +1919,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
           <button type="button" className="lc-btn lc-btn-primary" disabled=${busy} onClick=${confirmReceipt}>Recebi o pedido</button>
         </div>` : null}
         <${NotReceived} data=${data} url=${url} notify=${notify} refresh=${refresh} />
+        <${CancelPaid} info=${data.cancelamento} url=${url} notify=${notify} refresh=${refresh} onChanged=${onChanged} />
         ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>

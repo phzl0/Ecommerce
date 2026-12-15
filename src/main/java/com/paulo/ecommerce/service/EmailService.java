@@ -112,6 +112,23 @@ public class EmailService {
             + " Pague em até 24 horas pelo site: depois disso a reserva dos itens expira.");
   }
 
+  public void enviarCancelamentoSolicitado(Pedido pedido) {
+    despachar(cancelamentoSolicitado(pedido));
+  }
+
+  EmailMensagem cancelamentoSolicitado(Pedido pedido) {
+    var m = basePedido(pedido, "Cancelamento solicitado",
+        "Seu pedido não será enviado. O reembolso está em análise.", "pedido-cancelamento-solicitado");
+    var saldo = pedido.getTotal().subtract(pedido.getValorReembolsado());
+    m.put("valorReembolso", moeda(saldo));
+    m.put("previsao", null);
+    m.put("botaoTexto", "Acompanhar reembolso");
+    return render(m, "Cancelamento do pedido " + pedido.getNumero() + " solicitado",
+        "Recebemos o pedido de cancelamento do pedido " + pedido.getNumero() + ". Ele não será enviado."
+            + " O reembolso de " + moeda(saldo) + " volta para a mesma forma de pagamento usada na compra;"
+            + " acompanhe pelo detalhe do pedido.");
+  }
+
   public void enviarAtualizacaoStatus(Pedido pedido) {
     if (pedido.getStatus() == Pedido.Status.PENDENTE) return;
     despachar(atualizacaoStatus(pedido));
