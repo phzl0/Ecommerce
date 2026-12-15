@@ -286,3 +286,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 /* Confirmação de recebimento do pedido */
 .lc-receive-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
 .lc-receive-confirm p { margin: 0; }
+.lc-claim { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--lc-line, #d7e0d7); border-radius: 10px; }
+.lc-claim p { margin: 0 0 8px; }
+.lc-claim-open { border-color: var(--lc-green, #087230); }

@@ -27,6 +27,7 @@ public class AdminController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoDevolucaoRepository devolucoes;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoReembolsoRepository reembolsos;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.ProdutoRepository produtosTroca;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ReclamacaoService reclamacoes;
   private final AdminService adminService;
   private final ProdutoService produtoService;
   private final CategoriaService categoriaService;
@@ -278,6 +279,8 @@ public class AdminController {
     model.addAttribute("atendimentos", atendimentos.findTop100ByPedidoIdOrderByIdDesc(id));
     model.addAttribute("devolucoes", devolucoes.findByPedidoIdOrderByIdDesc(id));
     model.addAttribute("reembolsos", reembolsos.findByPedidoIdOrderByIdDesc(id));
+    model.addAttribute("reclamacoes", reclamacoes.resumo(pedido));
+    model.addAttribute("rotulosReclamacao", com.paulo.ecommerce.service.ReclamacaoService.rotulos());
     model.addAttribute("produtosTroca", produtosTroca.findByTipoOrderByNomeAsc(Produto.Tipo.FISICO).stream().filter(Produto::isAtivo).toList());
     model.addAttribute("notaChave", java.util.UUID.randomUUID().toString());
     model.addAttribute("historico", pedidoService.historico(id));

@@ -23,6 +23,17 @@
 <label class="admin-check lc-admin-full"><input type="checkbox" name="ciente" value="true" required>Conferi produto, quantidade, endereço e condições da troca.</label><button class="admin-button">Gerar pedido de troca</button></form>
 </article>
 </section>
+<section class="form-card" th:if="${!reclamacoes.historico.empty}"><h2>Reclamação: não recebido</h2>
+<p class="admin-subtitle">O cliente diz que o pedido não chegou depois da previsão de entrega. Confira o rastreio e resolva: reenvio (registre o novo rastreio), reembolso (registre o reembolso antes) ou entrega comprovada pela transportadora.</p>
+<article class="admin-service-entry" th:each="r : ${reclamacoes.historico}">
+<h3 th:text="${'Reclamação #' + r.id + ' · ' + (r.estado == 'ABERTA' ? 'Aberta' : 'Resolvida: ' + rotulosReclamacao[r.resolucao])}"></h3>
+<p class="admin-preserve-lines" th:text="${r.relato}"></p>
+<p th:if="${r.estado == 'ABERTA'}" th:classappend="${r.atrasada} ? 'admin-impact-notice'" th:text="${(r.atrasada ? 'ATRASADA · ' : '') + 'Responder até ' + #temporals.format(r.responderAte,'dd/MM/yyyy HH:mm')}"></p>
+<p th:if="${r.resposta != null}" th:text="${r.resposta + ' — ' + r.resolvidaPor}"></p>
+<form th:if="${r.estado == 'ABERTA'}" method="post" class="lc-admin-event-form" th:action="@{/admin/pedidos/{id}/reclamacoes/{r}(id=${pedido.id},r=${r.id})}">
+<div class="form-group"><label th:for="${'rec-res-' + r.id}">Resolução</label><select th:id="${'rec-res-' + r.id}" name="resolucao"><option value="REENVIO">Reenviar o pedido</option><option value="REEMBOLSO">Reembolso (já registrado)</option><option value="ENTREGUE">Entrega comprovada pela transportadora</option></select></div>
+<label class="lc-admin-full">Resposta ao cliente<textarea name="resposta" minlength="10" maxlength="1000" required></textarea></label><button class="admin-button">Encerrar reclamação</button></form>
+</article></section>
 <section class="form-card"><div class="admin-section-heading"><h2>Reembolsos e benefícios</h2><a href="/admin/reembolsos">Ver pendências</a></div>
 <p th:text="${'Total reembolsado: R$ ' + pedido.valorReembolsado}"></p><p th:if="${pedido.pedidoOrigemId != null}"><a th:href="@{/admin/pedidos/{id}(id=${pedido.pedidoOrigemId})}">Ver pedido original da troca</a></p>
 <a class="admin-button" th:if="${pedido.pagamento != null and pedido.pagamento.status.name() == 'APROVADO'}" th:href="@{/admin/pedidos/{id}/reembolso(id=${pedido.id})}">Solicitar reembolso</a>

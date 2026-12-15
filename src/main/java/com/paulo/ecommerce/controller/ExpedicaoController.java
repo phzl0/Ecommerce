@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ExpedicaoController {
  @org.springframework.beans.factory.annotation.Autowired private PedidoDevolucaoRepository devolucoes;
  @org.springframework.beans.factory.annotation.Autowired private PedidoAtendimentoRepository mensagens;
+ @org.springframework.beans.factory.annotation.Autowired private ReclamacaoService reclamacoes;
  private final ExpedicaoService expedicao;
  private final PosVendaService posVenda;
  private final PedidoRepository pedidos;
@@ -31,7 +32,8 @@ public class ExpedicaoController {
   if(!Set.of("SOLICITADA","AUTORIZADA","RECEBIDA","CONCLUIDA","RECUSADA","").contains(estado))throw new IllegalArgumentException("Estado inválido.");
   var page=devolucoes.fila(estado,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),20));
   model.addAttribute("solicitacoes",page.getContent());model.addAttribute("pagina",page);model.addAttribute("estado",estado);
-  model.addAttribute("mensagens",mensagens.findTop50ByClienteTrueOrderByIdDesc());return "admin/atendimento";
+  model.addAttribute("mensagens",mensagens.findTop50ByClienteTrueOrderByIdDesc());
+  model.addAttribute("reclamacoes",reclamacoes.abertas());return "admin/atendimento";
  }
  private String executar(Long id,RedirectAttributes flash,Runnable tarefa,String sucesso) {
   try{tarefa.run();flash.addFlashAttribute("msg",sucesso);}catch(IllegalArgumentException|IllegalStateException e){flash.addFlashAttribute("erro",e.getMessage());}
@@ -54,6 +56,8 @@ public class ExpedicaoController {
  public String entregar(@PathVariable Long id,RedirectAttributes f){return executar(id,f,()->expedicao.entregar(id),"Entrega registrada.");}
  @PostMapping("/pedidos/{id}/atendimento")
  public String nota(@PathVariable Long id,@RequestParam String mensagem,@RequestParam String chave,@RequestParam(defaultValue="false") boolean publico,Principal autor,RedirectAttributes f){return executar(id,f,()->posVenda.mensagemAdmin(id,autor.getName(),mensagem,chave,publico),publico?"Resposta enviada ao atendimento do cliente.":"Observação interna registrada.");}
+ @PostMapping("/pedidos/{id}/reclamacoes/{reclamacao}")
+ public String reclamacao(@PathVariable Long id,@PathVariable Long reclamacao,@RequestParam String resolucao,@RequestParam String resposta,Principal autor,RedirectAttributes f){return executar(id,f,()->reclamacoes.resolver(id,reclamacao,resolucao,resposta,autor.getName()),"Reclamação encerrada e cliente avisado.");}
  @PostMapping("/pedidos/{id}/solicitacoes/{solicitacao}")
  public String solicitacao(@PathVariable Long id,@PathVariable Long solicitacao,@RequestParam String acao,@RequestParam(defaultValue="0") int repor,@RequestParam String resposta,Principal autor,RedirectAttributes f){return executar(id,f,()->posVenda.atualizar(id,solicitacao,acao,repor,resposta,autor.getName()),"Solicitação atualizada.");}
 }
