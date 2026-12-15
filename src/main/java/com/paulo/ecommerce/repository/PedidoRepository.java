@@ -32,9 +32,13 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     and (p.recompensa=true or p.pedidoOrigemId is not null or pg.status='APROVADO')
     and exists(select i.id from ItemPedido i where i.pedido=p and i.tipo='FISICO')
     and coalesce(e.etapa,'NA_FILA') not in ('ENVIADO','ENTREGUE')
+    and p.cancelamentoSolicitadoEm is null
     order by p.dataPedido asc
     """)
   java.util.List<Pedido> aguardandoEnvio(Pageable limite);
+
+  /** Pagos com cancelamento pedido pelo cliente, ainda não cancelados (reembolso a confirmar). */
+  java.util.List<Pedido> findTop100ByCancelamentoSolicitadoEmIsNotNullAndStatusNotOrderByCancelamentoSolicitadoEmAsc(Pedido.Status status);
 
   java.util.Optional<Pedido> findByUsuarioIdAndCheckoutKey(Long usuarioId, String checkoutKey);
 

@@ -334,6 +334,8 @@ public class PedidoService {
       throw new IllegalStateException("Transição de pedido inválida.");
     if (status == Pedido.Status.ENVIADO && pedido.getStatus() != Pedido.Status.CONFIRMADO)
       throw new IllegalStateException("Confirme o pagamento antes do envio.");
+    if (status == Pedido.Status.ENVIADO && pedido.getCancelamentoSolicitadoEm() != null)
+      throw new IllegalStateException("O cliente pediu o cancelamento. Confirme o reembolso em vez de enviar.");
     if (status == Pedido.Status.ENTREGUE && pedido.getStatus() != Pedido.Status.ENVIADO)
       throw new IllegalStateException("O pedido ainda não foi enviado.");
     if (status == Pedido.Status.CONFIRMADO

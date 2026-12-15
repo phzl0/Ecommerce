@@ -15,6 +15,10 @@ public class PosVendaApiController {
  public record Reclamacao(@NotBlank @Size(min=10,max=1000) String relato,@NotBlank @Size(min=8,max=80) String chave) {}
  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ReclamacaoService reclamacoes;
  @PostMapping("/not-received") public Map<String,Long> naoRecebi(@PathVariable Long id,Principal u,@Valid @RequestBody Reclamacao r){return Map.of("id",reclamacoes.abrir(id,u.getName(),r.relato(),r.chave()));}
+ @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CancelamentoService cancelamentos;
+ public record Cancelamento(@Size(max=500) String motivo,@NotBlank @Size(min=8,max=80) String chave,@NotBlank String token,boolean ciente) {}
+ @GetMapping("/cancel-impact") public com.paulo.ecommerce.service.ImpactoReembolsoService.Aviso impactoCancelamento(@PathVariable Long id,Principal u){return cancelamentos.prever(id,u.getName());}
+ @PostMapping("/cancel") public Map<String,Object> cancelar(@PathVariable Long id,Principal u,@Valid @RequestBody Cancelamento r){var reembolso=cancelamentos.solicitar(id,u.getName(),r.motivo(),r.chave(),r.token(),r.ciente());return reembolso==null?Map.of("ok",true):Map.of("ok",true,"reembolsoId",reembolso);}
  @PostMapping("/received") public Map<String,Boolean> recebido(@PathVariable Long id,Principal u){service.confirmarRecebimento(id,u.getName());return Map.of("ok",true);}
  @PostMapping("/messages") public Map<String,Boolean> mensagem(@PathVariable Long id,Principal u,@Valid @RequestBody Mensagem r){service.mensagemCliente(id,u.getName(),r.mensagem(),r.chave());return Map.of("ok",true);}
  public record Solicitacao(@NotNull Long itemId,@Min(1) int quantidade,@NotBlank String tipo,@NotBlank @Size(min=10,max=1000) String motivo,@NotBlank @Size(min=8,max=80) String chave,@NotBlank String token,boolean ciente) {}

@@ -29,6 +29,12 @@ public class Pedido extends BaseEntity {
   private Long pedidoOrigemId;
   public BigDecimal getValorReembolsado() { return valorReembolsado; }
   public void setValorReembolsado(BigDecimal valor) { valorReembolsado=valor; }
+  private java.time.LocalDateTime cancelamentoSolicitadoEm;
+  @Column(length=500)
+  private String cancelamentoMotivo;
+  public java.time.LocalDateTime getCancelamentoSolicitadoEm() { return cancelamentoSolicitadoEm; }
+  public String getCancelamentoMotivo() { return cancelamentoMotivo; }
+  public void setCancelamentoSolicitado(java.time.LocalDateTime quando, String motivo) { cancelamentoSolicitadoEm=quando; cancelamentoMotivo=motivo; }
   public Long getPedidoOrigemId() { return pedidoOrigemId; }
   public void setPedidoOrigemId(Long valor) { pedidoOrigemId=valor; }
   public BigDecimal valorElegivel() { return valorElegivel(valorReembolsado); }

@@ -303,3 +303,4 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-stars button.on{color:#ffd257}
 .lc-stars button:focus-visible{outline:2px solid #79ff57;outline-offset:2px;border-radius:4px}
 .lc-order-review-done .lc-link-button{margin-left:8px}
+.lc-inline-actions{display:flex;flex-wrap:wrap;gap:8px}

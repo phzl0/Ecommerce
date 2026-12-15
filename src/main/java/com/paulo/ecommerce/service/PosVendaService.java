@@ -15,6 +15,7 @@ public class PosVendaService {
  @org.springframework.beans.factory.annotation.Autowired private ImpactoReembolsoService impactos;
  @org.springframework.beans.factory.annotation.Autowired private ReclamacaoService reclamacoes;
  @org.springframework.beans.factory.annotation.Autowired private AvaliacaoService avaliacoes;
+ @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private CancelamentoService cancelamentos;
  public ImpactoReembolsoService.Aviso preverSolicitacao(Long id,String email,Long itemId,int quantidade) {
   var p=pedidos.buscarPorIdDoUsuario(id,email);
   var item=p.getItens().stream().filter(i->i.getId().equals(itemId)).findFirst().orElseThrow(()->new IllegalArgumentException("Item não pertence ao pedido."));
@@ -126,6 +127,7 @@ public class PosVendaService {
   mapa.put("entregaAte",rec.entregaAte());mapa.put("podeReclamarNaoRecebido",rec.podeAbrir());
   mapa.put("reclamacoes",rec.historico().stream().map(r->{var v=new LinkedHashMap<String,Object>();v.put("id",r.id);v.put("estado",r.estado);v.put("relato",r.relato);v.put("abertaEm",r.abertaEm);v.put("responderAte",r.responderAte);v.put("resolucao",r.resolucao==null?null:ReclamacaoService.rotulos().get(r.resolucao));v.put("resposta",r.resposta);return v;}).toList());
   mapa.put("avaliacoes",avaliacoes.doPedido(p));
+  mapa.put("cancelamento",cancelamentos.situacao(p));
   boolean dentroDeAlgumPrazo=entregue==null || LocalDateTime.now().isBefore(entregue.plusDays(DIAS_GARANTIA));
   mapa.put("podeSolicitar",e!=null && Set.of("ENVIADO","ENTREGUE").contains(e.etapa) && dentroDeAlgumPrazo);return mapa;
  }
