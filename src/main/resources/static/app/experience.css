@@ -282,3 +282,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-strength-label { margin: 4px 0 2px; }
 .lc-strength-checks { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .lc-strength-checks li.ok { color: var(--lc-green-dark, #2f9e5b); }
+
+/* Confirmação de recebimento do pedido */
+.lc-receive-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
+.lc-receive-confirm p { margin: 0; }
