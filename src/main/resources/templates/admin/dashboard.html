@@ -53,6 +53,12 @@
                 <a th:href="@{/admin/pedidos(status='CONFIRMADO',envio=true)}">
                     <span>Pedidos para envio</span><strong th:text="${pedidosParaEnvio}">0</strong>
                 </a>
+                <a th:href="@{/admin/expedicao(urgentes=true)}" th:classappend="${postagem.atrasados > 0} ? 'admin-priority-alert'">
+                    <span>Envios atrasados</span><strong th:text="${postagem.atrasados}">0</strong>
+                </a>
+                <a th:href="@{/admin/expedicao(urgentes=true)}">
+                    <span>Postar hoje</span><strong th:text="${postagem.venceHoje}">0</strong>
+                </a>
                 <a th:href="@{/admin/produtos(semEstoque=true)}">
                     <span>Produtos sem estoque</span><strong th:text="${produtosSemEstoque}">0</strong>
                 </a>

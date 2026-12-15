@@ -24,6 +24,18 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     """)
   Page<Pedido> filaExpedicao(String etapa,Pageable pagina);
 
+  /** Pedidos físicos liberados para envio que ainda não saíram (para o alerta de postagem). */
+  @EntityGraph(attributePaths={"usuario","pagamento"})
+  @Query("""
+    select p from Pedido p left join PedidoExpedicao e on e.pedidoId=p.id left join p.pagamento pg
+    where p.status='CONFIRMADO' and p.temporadaPasseId is null
+    and (p.recompensa=true or p.pedidoOrigemId is not null or pg.status='APROVADO')
+    and exists(select i.id from ItemPedido i where i.pedido=p and i.tipo='FISICO')
+    and coalesce(e.etapa,'NA_FILA') not in ('ENVIADO','ENTREGUE')
+    order by p.dataPedido asc
+    """)
+  java.util.List<Pedido> aguardandoEnvio(Pageable limite);
+
   java.util.Optional<Pedido> findByUsuarioIdAndCheckoutKey(Long usuarioId, String checkoutKey);
 
   java.util.Optional<Pedido> findFirstByUsuarioIdAndPasseMensalTrueAndStatusAndDataPedidoAfterOrderByIdDesc(

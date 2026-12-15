@@ -28,6 +28,7 @@ public class AdminController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoReembolsoRepository reembolsos;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.ProdutoRepository produtosTroca;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ReclamacaoService reclamacoes;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PostagemService postagem;
   private final AdminService adminService;
   private final ProdutoService produtoService;
   private final CategoriaService categoriaService;
@@ -67,6 +68,7 @@ public class AdminController {
     model.addAttribute("eventosAtivos", adminService.eventosAtivos());
     model.addAttribute("pedidosPendentes", adminService.pedidosPendentes());
     model.addAttribute("pedidosParaEnvio", adminService.pedidosParaEnvio());
+    model.addAttribute("postagem", postagem.resumo());
     model.addAttribute("ambienteDeTeste", payments.simulacaoDisponivel());
     return "admin/dashboard";
   }
@@ -280,6 +282,7 @@ public class AdminController {
     model.addAttribute("devolucoes", devolucoes.findByPedidoIdOrderByIdDesc(id));
     model.addAttribute("reembolsos", reembolsos.findByPedidoIdOrderByIdDesc(id));
     model.addAttribute("reclamacoes", reclamacoes.resumo(pedido));
+    model.addAttribute("prazoPostagem", postagem.prazos().get(id));
     model.addAttribute("rotulosReclamacao", com.paulo.ecommerce.service.ReclamacaoService.rotulos());
     model.addAttribute("produtosTroca", produtosTroca.findByTipoOrderByNomeAsc(Produto.Tipo.FISICO).stream().filter(Produto::isAtivo).toList());
     model.addAttribute("notaChave", java.util.UUID.randomUUID().toString());
