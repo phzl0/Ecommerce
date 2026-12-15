@@ -197,6 +197,12 @@ Separar sempre os números de produtos digitais e físicos. Calcular direto do b
 
 Decididas em 14/12/2026 (não mudar sem perguntar):
 
+- **Referência operacional:** o modelo do Mercado Livre (compra, envio, confirmação, devolução). Melhorias próprias vêm depois.
+- **Boleto:** fora por enquanto (só Pix e cartão). Volta só com reserva de pedido compatível com a compensação.
+- **Entrega:** o pedido vira Entregue quando o cliente confirma o recebimento; no futuro, também pela confirmação da transportadora (API). Prazos de devolução (7 dias) e troca por defeito (90 dias) contam da entrega.
+- **Frete:** tabela própria por região e peso agora; Melhor Envio (cotação, etiqueta e rastreio) na Fase C (`⏳ SERVIDOR`).
+- **Empresa:** MEI. Nota fiscal para pessoa física em geral dispensada; confirmar com contador e limite anual de faturamento.
+
 - **Nicho de lançamento:** começar com periféricos gamer e códigos digitais com estoque de chaves (já suportados). Recarga por ID do jogador fica para quando houver fornecedor com API fechado.
 - **Dropship:** manter estoque próprio até haver fornecedor definido.
 - **Passe Premium pago:** fora do primeiro teste com clientes (só o passe gratuito). Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
