@@ -73,6 +73,19 @@ class OperacaoIntegrationTest {
   assertEquals("REVOGADO",e.estado);assertEquals(1,p.getEstoque());assertEquals(1,codigos.countByProdutoIdAndEstado(p.getId(),"INUTILIZADO"));
   assertThrows(org.springframework.security.access.AccessDeniedException.class,()->digitais.revelar(u.getEmail(),e.id));
  }
+ @Test void storeIsWarnedOnceWhenCodesReachMinimumAndAgainWhenSoldOut(@Autowired CodigosAlertaService alertas,
+   @Autowired NotificacaoRepository notificacoes) {
+  var admin=cliente("codes-admin@example.test");admin.setRole(Usuario.Role.ADMIN);usuarios.saveAndFlush(admin);
+  var u=cliente("codes-low@example.test");var p=produto(Produto.Tipo.DIGITAL,0);p.setEstoqueMinimo(2);produtos.saveAndFlush(p);
+  assertEquals(4,digitais.importarCodigos(p.getId(),"K1\nK2\nK3\nK4","teste"));
+  java.util.function.Supplier<List<String>> avisos=()->notificacoes.findTop30ByUsuarioIdOrderByIdDesc(admin.getId()).stream().map(n->n.titulo).filter(t->t.startsWith("Códigos")).toList();
+  comprar(u,p);assertTrue(avisos.get().isEmpty(),"4 → 3: acima do mínimo");
+  assertTrue(alertas.baixos().stream().noneMatch(s->s.produtoId().equals(p.getId())));
+  comprar(u,p);assertEquals(1,avisos.get().size(),"3 → 2: cruzou o mínimo");assertTrue(avisos.get().get(0).startsWith("Códigos acabando"));
+  comprar(u,p);assertEquals(1,avisos.get().size(),"2 → 1: já avisado");
+  assertEquals(1,alertas.baixos().stream().filter(s->s.produtoId().equals(p.getId())).findFirst().orElseThrow().livres());
+  comprar(u,p);assertEquals(2,avisos.get().size());assertTrue(avisos.get().get(0).startsWith("Códigos esgotados"));
+ }
  @Test void customerCannotAdjustStockAndExpiryRestoresOnlyOnce() throws Exception {
   var u=cliente("expiry-digital@example.test");var p=produto(Produto.Tipo.FISICO,5);var order=comprar(u,p);
   estoque.ajustar(p.getId(),2,3,"Recebimento do fornecedor","teste");assertEquals(6,p.getEstoque());

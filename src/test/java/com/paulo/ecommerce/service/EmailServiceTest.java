@@ -46,6 +46,24 @@ class EmailServiceTest {
   }
 
   @Test
+  void storeAlertGoesToSupportAddressAndEscapesProductName() {
+    Object antes = org.springframework.test.util.ReflectionTestUtils.getField(emails, "emailAtendimento");
+    try {
+      org.springframework.test.util.ReflectionTestUtils.setField(emails, "emailAtendimento", "");
+      assertNull(emails.alertaLoja("t", "m", "b", "/admin"), "sem e-mail de atendimento não envia");
+      org.springframework.test.util.ReflectionTestUtils.setField(emails, "emailAtendimento", "loja@example.test");
+      var m = emails.alertaLoja("Códigos acabando: <b>Gift</b>", "Restam 2 código(s) de <b>Gift</b>.",
+          "Importar códigos", "/admin/digitais?produtoId=7");
+      assertEquals("loja@example.test", m.para());
+      assertTrue(m.assunto().startsWith("[Alerta da loja]"));
+      assertFalse(m.html().contains("<b>Gift</b>"));
+      assertTrue(m.html().contains("/admin/digitais?produtoId=7"));
+    } finally {
+      org.springframework.test.util.ReflectionTestUtils.setField(emails, "emailAtendimento", antes);
+    }
+  }
+
+  @Test
   void accountEmailsAreBrandedEscapedAndMasked() {
     var u = new Usuario();
     u.setNome("<script>alert(1)</script> Hacker");

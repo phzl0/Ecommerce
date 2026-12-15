@@ -97,6 +97,23 @@ public class EmailService {
             + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
   }
 
+  // ── Alertas para a loja (vão para o e-mail de atendimento) ─────
+
+  /** Alerta operacional para a própria loja; sem e-mail de atendimento válido, não envia. */
+  public void enviarAlertaLoja(String titulo, String mensagem, String botaoTexto, String caminho) {
+    var m = alertaLoja(titulo, mensagem, botaoTexto, caminho);
+    if (m != null) despachar(m);
+  }
+
+  EmailMensagem alertaLoja(String titulo, String mensagem, String botaoTexto, String caminho) {
+    if (!emailValido(emailAtendimento)) return null;
+    var m = base(emailAtendimento, "equipe LEVEL", titulo, mensagem, "alerta-loja");
+    m.put("mensagem", mensagem);
+    m.put("botaoTexto", botaoTexto);
+    m.put("botaoUrl", appUrl + caminho);
+    return render(m, "[Alerta da loja] " + titulo, mensagem);
+  }
+
   // ── Pedidos ────────────────────────────────────────────
 
   public void enviarConfirmacaoPedido(Pedido pedido) {
