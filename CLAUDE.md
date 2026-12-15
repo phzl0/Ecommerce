@@ -201,6 +201,7 @@ Decididas em 14/12/2026 (não mudar sem perguntar):
 - **Boleto:** fora por enquanto (só Pix e cartão). Volta só com reserva de pedido compatível com a compensação.
 - **Entrega:** o pedido vira Entregue quando o cliente confirma o recebimento; no futuro, também pela confirmação da transportadora (API). Prazos de devolução (7 dias) e troca por defeito (90 dias) contam da entrega.
 - **Frete:** tabela própria por região e peso agora; Melhor Envio (cotação, etiqueta e rastreio) na Fase C (`⏳ SERVIDOR`).
+- **Parcelamento no cartão:** juros por conta do cliente (a loja não assume "sem juros").
 - **Empresa:** MEI. Nota fiscal para pessoa física em geral dispensada; confirmar com contador e limite anual de faturamento.
 
 - **Nicho de lançamento:** começar com periféricos gamer e códigos digitais com estoque de chaves (já suportados). Recarga por ID do jogador fica para quando houver fornecedor com API fechado.
