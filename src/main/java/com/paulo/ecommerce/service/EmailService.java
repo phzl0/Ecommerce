@@ -187,6 +187,12 @@ public class EmailService {
     m.put("total", moeda(pedido.getTotal()));
     boolean fisico = temFisico(pedido);
     m.put("endereco", fisico ? pedido.getEnderecoEntrega() : null);
+    boolean aCaminho = pedido.getStatus() == Pedido.Status.PENDENTE || pedido.getStatus() == Pedido.Status.CONFIRMADO
+        || pedido.getStatus() == Pedido.Status.ENVIADO;
+    var pago = pedido.getPagamento() == null || pedido.getPagamento().getPagoEm() == null ? null
+        : pedido.getPagamento().getPagoEm().toLocalDate();
+    m.put("previsao", fisico && aCaminho
+        ? FreteService.previsao(pedido.getPrazoEntregaMin(), pedido.getPrazoEntregaMax(), pago) : null);
     m.put("etapas", etapas(pedido.getStatus(), fisico));
     m.put("botaoTexto", "Ver pedido");
     m.put("botaoUrl", appUrl + "/pedidos/" + pedido.getId());

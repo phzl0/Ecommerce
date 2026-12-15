@@ -95,6 +95,13 @@ public class Pedido extends BaseEntity {
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal frete = BigDecimal.ZERO;
 
+  /** Previsão em dias úteis após a aprovação do pagamento (só pedidos com item físico). */
+  @Column(name = "prazo_entrega_min") private Integer prazoEntregaMin;
+  @Column(name = "prazo_entrega_max") private Integer prazoEntregaMax;
+  public Integer getPrazoEntregaMin() { return prazoEntregaMin; }
+  public Integer getPrazoEntregaMax() { return prazoEntregaMax; }
+  public void setPrazoEntrega(Integer min, Integer max) { prazoEntregaMin = min; prazoEntregaMax = max; }
+
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal desconto = BigDecimal.ZERO;
 

@@ -105,7 +105,7 @@ class CommerceIntegrationTest {
     assertEquals(3, products.findById(p.getId()).orElseThrow().getEstoque());
     assertEquals(
         0,
-        new BigDecimal("214.90")
+        new BigDecimal("219.90") // 2 × 100,00 + frete Sudeste até 1 kg (19,90)
             .compareTo(orders.findByUsuarioIdOrderByDataPedidoDesc(u.getId()).get(0).getTotal()));
   }
 
@@ -180,9 +180,18 @@ class CommerceIntegrationTest {
             .contentType("application/json").content(payload))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.subtotal").value(100))
-        .andExpect(jsonPath("$.frete").value(24.9))
+        .andExpect(jsonPath("$.frete").value(0))
+        .andExpect(jsonPath("$.precisaUf").value(true))
         .andExpect(jsonPath("$.desconto").value(10))
-        .andExpect(jsonPath("$.total").value(114.9));
+        .andExpect(jsonPath("$.total").value(90));
+    // Com a UF, entra o frete da região (Nordeste, até 1 kg) e o prazo.
+    mvc.perform(post("/api/checkout/quote").with(user(u.getEmail()).roles("CLIENTE")).with(csrf())
+            .contentType("application/json").content(payload.replace("}],", "}],\"uf\":\"ba\",")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.frete").value(29.9))
+        .andExpect(jsonPath("$.prazoMin").value(6))
+        .andExpect(jsonPath("$.prazoMax").value(11))
+        .andExpect(jsonPath("$.total").value(119.9));
     assertEquals(5, products.findById(produto.getId()).orElseThrow().getEstoque());
 
     var order = new Pedido();

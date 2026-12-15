@@ -38,12 +38,13 @@ public class CheckoutApiController {
 
   public record CotacaoRequest(
       @NotEmpty @Size(max = 100) List<@NotNull @Valid CheckoutItemRequest> itens,
-      @Size(max = 60) String cupom) {}
+      @Size(max = 60) String cupom,
+      @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z]{2}") String uf) {}
 
   @PostMapping("/quote")
   public PedidoService.Cotacao cotar(
       @Valid @RequestBody CotacaoRequest request, @AuthenticationPrincipal UserDetails user) {
-    return pedidoService.cotar(user == null ? null : user.getUsername(), request.cupom(), request.itens());
+    return pedidoService.cotar(user == null ? null : user.getUsername(), request.cupom(), request.itens(), request.uf());
   }
 
   @PostMapping("/orders")

@@ -97,6 +97,7 @@ class EmailServiceTest {
       assertTrue(recebido.html().contains("Mouse Gamer &lt;b&gt;RGB&lt;/b&gt;"), "nome do produto escapado");
       assertTrue(recebido.html().contains("R$"));
       assertTrue(recebido.html().contains("24 horas"));
+      assertTrue(recebido.html().contains("dias úteis após a aprovação do pagamento"), "prazo de entrega");
       assertTrue(recebido.html().contains("/pedidos/" + o.getId()));
 
       var pg = new Pagamento(); pg.setPedido(o); pg.setStatus(Pagamento.StatusPagamento.APROVADO);
