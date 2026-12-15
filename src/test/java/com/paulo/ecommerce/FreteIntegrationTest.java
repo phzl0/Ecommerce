@@ -14,8 +14,28 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 class FreteIntegrationTest {
   @Autowired FreteService frete;
+  @Autowired org.springframework.test.web.servlet.MockMvc mvc;
+  @Autowired com.paulo.ecommerce.repository.ProdutoRepository produtos;
+
+  @Test
+  void productPageQuotesOneUnitWithoutLogin() throws Exception {
+    var p = new Produto(); p.setNome("Mousepad"); p.setPreco(new BigDecimal("80.00")); p.setEstoque(3);
+    p.setPesoKg(new BigDecimal("0.400")); produtos.saveAndFlush(p);
+    var get = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/store/products/" + p.getId() + "/shipping");
+    var json = org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.valor");
+    var ok = org.springframework.test.web.servlet.result.MockMvcResultMatchers.status();
+    mvc.perform(get.param("uf", "ba")).andExpect(ok.isOk()).andExpect(json.value(29.9))
+        .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.prazoMax").value(11))
+        .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.uf").value("BA"));
+    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+        .get("/api/store/products/" + p.getId() + "/shipping").param("uf", "XX")).andExpect(ok.isBadRequest());
+    p.setAtivo(false); produtos.saveAndFlush(p);
+    mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+        .get("/api/store/products/" + p.getId() + "/shipping").param("uf", "SP")).andExpect(ok.isNotFound());
+  }
 
   private static Produto produto(Produto.Tipo tipo, String pesoKg) {
     var p = new Produto();
