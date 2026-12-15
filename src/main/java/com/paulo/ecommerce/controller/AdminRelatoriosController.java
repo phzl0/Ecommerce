@@ -1,6 +1,7 @@
 package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.service.ClienteAdminService;
+import com.paulo.ecommerce.service.IndicadoresService;
 import com.paulo.ecommerce.service.RelatorioService;
 import com.paulo.ecommerce.service.RelatorioService.Periodo;
 import java.nio.charset.StandardCharsets;
@@ -21,10 +22,27 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AdminRelatoriosController {
   private final RelatorioService relatorios;
   private final ClienteAdminService clientes;
+  private final IndicadoresService indicadores;
 
-  public AdminRelatoriosController(RelatorioService relatorios, ClienteAdminService clientes) {
+  public AdminRelatoriosController(
+      RelatorioService relatorios, ClienteAdminService clientes, IndicadoresService indicadores) {
     this.relatorios = relatorios;
     this.clientes = clientes;
+    this.indicadores = indicadores;
+  }
+
+  @GetMapping("/indicadores")
+  public String indicadores(
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
+      Model model) {
+    try {
+      model.addAttribute("i", indicadores.calcular(periodo(inicio, fim)));
+    } catch (IllegalArgumentException e) {
+      model.addAttribute("erro", e.getMessage());
+      model.addAttribute("i", indicadores.calcular(Periodo.ultimosDias(30)));
+    }
+    return "admin/indicadores";
   }
 
   private static Periodo periodo(LocalDate inicio, LocalDate fim) {

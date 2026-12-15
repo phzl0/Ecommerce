@@ -37,4 +37,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
       @org.springframework.data.repository.query.Param("cpf") String cpf,
       @org.springframework.data.repository.query.Param("somenteBloqueados") boolean somenteBloqueados,
       org.springframework.data.domain.Pageable pagina);
+
+  /** Clientes cadastrados no intervalo: id e data de cadastro. */
+  @org.springframework.data.jpa.repository.Query("select u.id, u.criadoEm from Usuario u where u.role = com.paulo.ecommerce.model.Usuario.Role.CLIENTE"
+      + " and u.criadoEm >= :inicio and u.criadoEm < :fim")
+  java.util.List<Object[]> clientesCadastrados(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio, @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
 }

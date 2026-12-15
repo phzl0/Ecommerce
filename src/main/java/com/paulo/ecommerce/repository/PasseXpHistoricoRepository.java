@@ -17,4 +17,13 @@ public interface PasseXpHistoricoRepository extends JpaRepository<PasseXpHistori
 
   List<PasseXpHistorico> findTop10ByUsuarioIdAndTemporadaIdOrderByCriadoEmDesc(
       Long usuarioId, Long temporadaId);
+
+  /** XP de missões (ações gratuitas) dos clientes: usuário, XP por nível da temporada, ganho, estorno, data. */
+  @org.springframework.data.jpa.repository.Query("select h.usuario.id, h.temporada.xpPorNivel, h.temporada.id, h.xpGanho, h.xpEstornado, h.estornado, h.criadoEm"
+      + " from PasseXpHistorico h where h.origemTipo = com.paulo.ecommerce.model.PasseOrigemXpTipo.MISSION"
+      + " and h.usuario.id in :ids")
+  List<Object[]> xpGratuito(@org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids);
+
+  @org.springframework.data.jpa.repository.Query("select distinct h.usuario.id from PasseXpHistorico h where h.criadoEm >= :inicio and h.criadoEm < :fim")
+  List<Long> usuariosComXp(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio, @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
 }
