@@ -60,12 +60,7 @@ public class RecuperacaoSenhaService {
     registro.hash = hash(token);
     registro.expiraEm = agora.plusMinutes(15);
     tokens.save(registro);
-    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-      @Override
-      public void afterCommit() {
-        email.enviarRecuperacaoSenha(usuario.getEmail(), token);
-      }
-    });
+    email.enviarRecuperacaoSenha(usuario.getEmail(), token); // enviado após o commit
   }
 
   @Transactional
@@ -81,6 +76,7 @@ public class RecuperacaoSenhaService {
       throw linkInvalido();
     usuario.setSenha(encoder.encode(senha));
     tokens.delete(registro);
+    email.enviarSenhaAlterada(usuario); // enviado após o commit
     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
       @Override
       public void afterCommit() {

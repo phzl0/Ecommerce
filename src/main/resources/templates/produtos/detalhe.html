@@ -70,7 +70,7 @@
                     <img th:src="${rel.imagemUrl != null ? rel.imagemUrl : '/images/sem-foto.png'}"
                          th:alt="${rel.nome}" class="produto-img">
                     <div class="produto-info">
-                        <span class="produto-marca" th:text="${rel.marca != null ? rel.marca : 'MinhaLoja'}"></span>
+                        <span class="produto-marca" th:text="${rel.marca != null ? rel.marca : 'LEVEL COMMERCE'}"></span>
                         <h3 th:text="${rel.nome}">Nome</h3>
                         <p class="produto-preco"
                            th:text="'R$ ' + ${#numbers.formatDecimal(rel.preco, 1, 'POINT', 2, 'COMMA')}">
