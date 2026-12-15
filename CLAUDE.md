@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V20` (V15–V19 estão nas branches empilhadas de webhook, CPF, termos, clientes e cupons).
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V25` (V15–V24 estão nas branches empilhadas de `integracao/fase-a`).
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -212,6 +212,14 @@ Decididas em 14/12/2026 (não mudar sem perguntar):
 - **Canal de atendimento:** um e-mail de atendimento agora (termos e rodapé, `app.empresa.email`). WhatsApp depois.
 - **Temporada do XP de compra:** mês da aprovação do pagamento (item 19), com aviso ao cliente.
 - **Divergência de pagamento:** o cliente é avisado (uma notificação por pagamento, sem o motivo interno).
+
+Pós-venda, decididas em 15/12/2026 (prazos ajustáveis em Admin → Configurações):
+
+- **"Não recebi meu pedido":** a loja responde em até 2 dias úteis. Sem resposta no prazo, o reembolso é aprovado automaticamente alguns dias depois (número de dias configurável).
+- **Cancelamento de pedido pago antes do envio:** se a separação ainda não começou, o reembolso é aprovado na hora. Se já começou, a loja tem 2 dias úteis para confirmar; depois disso, é aprovado automaticamente.
+- **Devolução por arrependimento (7 dias):** a loja paga o frete da volta.
+- **Avaliação:** um único lembrete por e-mail 7 dias após a entrega, se o cliente ainda não avaliou (liga/desliga no admin). Pedidos só digitais recebem o pedido de avaliação 3 dias após a liberação do código.
+- **Tabela de frete:** os valores atuais são exemplos; revisar com os custos reais antes do deploy (seção 13).
 - **Deploy:** nada de deploy antecipado. Tudo local; servidor só na Fase C, mesmo que o cronograma do Notion (página 25) diga outra coisa.
 
 ---
@@ -290,3 +298,10 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | E-mail transacional real | Seção 8 | Provedor definido + domínio com SPF/DKIM (localmente usa Mailpit) |
 | Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
 | Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
+| Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |
+
+### Antes do deploy (não depende de servidor, mas precisa ser revisto)
+
+| Item | O que fazer |
+|---|---|
+| Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |
