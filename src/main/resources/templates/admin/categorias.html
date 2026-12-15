@@ -57,7 +57,7 @@
                         <td>
                             <form th:action="@{/admin/categorias/{id}/deletar(id=${cat.id})}"
                                   method="post"
-                                  onsubmit="return confirm('Remover categoria?')">
+                                  data-confirm="Remover categoria?">
                                 <button type="submit" class="btn-link danger">Remover</button>
                             </form>
                         </td>

@@ -3,9 +3,9 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from "https://esm.sh/react@18";
-import { createRoot } from "https://esm.sh/react-dom@18/client";
-import htm from "https://esm.sh/htm@3.1.1";
+  createRoot,
+  htm,
+} from "./vendor/react-bundle.js";
 
 import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
