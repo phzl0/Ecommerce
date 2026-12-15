@@ -46,9 +46,12 @@ public class SecurityConfig {
               jakarta.servlet.FilterChain chain)
               throws java.io.IOException, jakarta.servlet.ServletException {
             if ("POST".equals(request.getMethod())
-                && "/auth/login".equals(request.getServletPath())
-                && rateLimit.isBlockeado(request.getRemoteAddr())) {
-              response.sendError(429, "Muitas tentativas. Aguarde antes de tentar novamente.");
+                && (request.getContextPath() + "/auth/login").equals(request.getRequestURI())
+                && (rateLimit.isBlockeado(request.getRemoteAddr())
+                    || rateLimit.contaBloqueada(request.getParameter("email")))) {
+              // Volta para o login com aviso, sem dizer se o bloqueio é do IP ou da conta.
+              response.setStatus(303);
+              response.setHeader("Location", "/login?tentativas=true");
               return;
             }
             chain.doFilter(request, response);

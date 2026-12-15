@@ -104,6 +104,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
   };
   const validLength = passwordStrength(form.senha).valid;
   const notice = feedback || (query.has("bloqueada") ? { error: true, text: "Esta conta está bloqueada. Fale com o atendimento." }
+    : query.has("tentativas") ? { error: true, text: "Muitas tentativas de entrar. Aguarde 15 minutos e tente de novo." }
     : query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
     : query.has("reset") ? { text: "Senha atualizada. Entre com sua nova senha." }
     : query.has("sucesso") ? { text: "Conta criada. Entre para continuar." }

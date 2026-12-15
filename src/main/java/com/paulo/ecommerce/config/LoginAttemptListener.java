@@ -19,11 +19,13 @@ public class LoginAttemptListener {
   @EventListener
   public void onSucesso(AuthenticationSuccessEvent event) {
     rateLimitConfig.resetar(getIp());
+    rateLimitConfig.resetarConta(event.getAuthentication().getName());
   }
 
   @EventListener
   public void onFalha(AbstractAuthenticationFailureEvent event) {
     rateLimitConfig.registrarTentativaFalha(getIp());
+    rateLimitConfig.registrarFalhaConta(event.getAuthentication().getName());
   }
 
   private String getIp() {
