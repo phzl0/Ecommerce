@@ -20,6 +20,11 @@ public class ConfiguracaoService {
   public static final List<String> MARCADORES = List.of("{nome}", "{pedido}", "{produto}");
   private static final Pattern MARCADOR = Pattern.compile("\\{[^}]*}");
 
+  /** Valores da seção "Prazos, limites e alertas". */
+  public record Prazos(String emailAlertas, int reclamacaoDiasResposta, int reclamacaoDiasSemPrevisao,
+      int reclamacaoDiasReembolsoAuto, int cancelamentoDiasConfirmar, int perguntasMaxPendentes,
+      int avaliacaoLembreteDias, int avaliacaoDigitalDias) {}
+
   public record EmailView(EmailTipo tipo, boolean ativo, String assunto, String intro) {}
 
   private final LojaConfigRepository lojas;
@@ -36,16 +41,23 @@ public class ConfiguracaoService {
     return lojas.findById((short) 1).orElseGet(LojaConfig::new);
   }
 
-  public void salvarLoja(String emailAlertas, int diasResposta, int diasSemPrevisao, int maxPerguntas, String admin) {
-    String alertas = emailAlertas == null || emailAlertas.isBlank() ? null : emailAlertas.strip();
+  public void salvarLoja(Prazos v, String admin) {
+    String alertas = v.emailAlertas() == null || v.emailAlertas().isBlank() ? null : v.emailAlertas().strip();
     if (alertas != null && !EmailService.emailValido(alertas))
       throw new IllegalArgumentException("Informe um e-mail de alertas válido ou deixe em branco.");
-    faixa(diasResposta, 1, 10, "Prazo de resposta da reclamação: de 1 a 10 dias úteis.");
-    faixa(diasSemPrevisao, 5, 60, "Previsão para pedidos sem prazo gravado: de 5 a 60 dias.");
-    faixa(maxPerguntas, 1, 50, "Perguntas aguardando resposta por cliente: de 1 a 50.");
+    faixa(v.reclamacaoDiasResposta(), 1, 10, "Prazo de resposta da reclamação: de 1 a 10 dias úteis.");
+    faixa(v.reclamacaoDiasSemPrevisao(), 5, 60, "Previsão para pedidos sem prazo gravado: de 5 a 60 dias.");
+    faixa(v.reclamacaoDiasReembolsoAuto(), 0, 10, "Reembolso automático da reclamação: de 0 a 10 dias após o prazo.");
+    faixa(v.cancelamentoDiasConfirmar(), 1, 10, "Prazo para confirmar cancelamento: de 1 a 10 dias úteis.");
+    faixa(v.perguntasMaxPendentes(), 1, 50, "Perguntas aguardando resposta por cliente: de 1 a 50.");
+    faixa(v.avaliacaoLembreteDias(), 1, 30, "Lembrete de avaliação: de 1 a 30 dias após a entrega.");
+    faixa(v.avaliacaoDigitalDias(), 0, 30, "Avaliação de pedido digital: de 0 a 30 dias após liberar o código.");
     var c = lojas.findById((short) 1).orElseGet(LojaConfig::new);
-    c.emailAlertas = alertas; c.reclamacaoDiasResposta = diasResposta; c.reclamacaoDiasSemPrevisao = diasSemPrevisao;
-    c.perguntasMaxPendentes = maxPerguntas; c.atualizadoEm = LocalDateTime.now(); c.atualizadoPor = admin;
+    c.emailAlertas = alertas; c.reclamacaoDiasResposta = v.reclamacaoDiasResposta();
+    c.reclamacaoDiasSemPrevisao = v.reclamacaoDiasSemPrevisao(); c.reclamacaoDiasReembolsoAuto = v.reclamacaoDiasReembolsoAuto();
+    c.cancelamentoDiasConfirmar = v.cancelamentoDiasConfirmar(); c.perguntasMaxPendentes = v.perguntasMaxPendentes();
+    c.avaliacaoLembreteDias = v.avaliacaoLembreteDias(); c.avaliacaoDigitalDias = v.avaliacaoDigitalDias();
+    c.atualizadoEm = LocalDateTime.now(); c.atualizadoPor = admin;
     lojas.save(c);
   }
 

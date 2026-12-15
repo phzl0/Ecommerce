@@ -916,7 +916,7 @@ function ProductTrust({ product, address }) {
     <ul className="lc-trust-list">
       ${fisico ? html`
         <li><strong>Cancelamento grátis</strong> enquanto o pedido não é enviado, com reembolso total.</li>
-        <li><strong>Devolução em até 7 dias</strong> após receber, por arrependimento.</li>
+        <li><strong>Devolução grátis em até 7 dias</strong> após receber, por arrependimento: a loja paga o frete de volta.</li>
         <li><strong>Troca por defeito em até 90 dias</strong> após receber.</li>
         <li><strong>Não recebeu?</strong> Passou a previsão, você avisa no pedido e a loja reenvia ou reembolsa.</li>`
       : html`
@@ -1796,6 +1796,7 @@ function NotReceived({ data, url, notify, refresh }) {
   if (aberta) return html`<div className="lc-claim lc-claim-open" role="status">
     <strong>Reclamação aberta: pedido não recebido</strong>
     <p>A loja responde até ${new Date(aberta.responderAte).toLocaleDateString("pt-BR")}. Se o pacote chegar antes, toque em "Recebi o pedido".</p>
+    ${aberta.reembolsoAutomaticoEm ? html`<p>Sem resposta até ${new Date(aberta.reembolsoAutomaticoEm).toLocaleDateString("pt-BR")}, o reembolso total é aprovado automaticamente.</p>` : null}
   </div>`;
   return html`<div>
     ${data.entregaAte && !data.podeReclamarNaoRecebido && ["ENVIADO", "NA_FILA", "SEPARANDO", "CONFERIDO"].includes(data.rastreio.etapa)
@@ -1827,7 +1828,9 @@ function CancelPaid({ info, url, notify, refresh, onChanged }) {
   if (!info) return null;
   if (info.solicitadoEm) return html`<div className="lc-claim lc-claim-open" role="status">
     <strong>Cancelamento solicitado em ${dataBr(info.solicitadoEm.slice(0, 10))}</strong>
-    <p>O pedido não será enviado. O reembolso de ${currency(info.valor)} está em análise e volta para a mesma forma de pagamento.</p>
+    ${info.aprovado
+      ? html`<p>O pedido não será enviado. O reembolso de ${currency(info.valor)} foi aprovado e volta para a mesma forma de pagamento.</p>`
+      : html`<p>O pedido não será enviado. O reembolso de ${currency(info.valor)} está em análise e volta para a mesma forma de pagamento.${info.confirmarAte ? ` Se a loja não responder até ${dataBr(info.confirmarAte)}, ele é aprovado automaticamente.` : ""}</p>`}
   </div>`;
   if (!info.podeCancelar) return info.bloqueio && info.bloqueio.startsWith("Códigos") ? html`<p className="lc-checkout-note">${info.bloqueio}</p>` : null;
   async function start() {
@@ -1972,7 +1975,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
         </div>` : null}
         <${NotReceived} data=${data} url=${url} notify=${notify} refresh=${refresh} />
         <${CancelPaid} info=${data.cancelamento} url=${url} notify=${notify} refresh=${refresh} onChanged=${onChanged} />
-        ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}.</p>` : null}
+        ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}. O frete de volta é por nossa conta: depois de aprovar o pedido, enviamos as instruções de postagem.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>
       <${OrderReviews} items=${data.avaliacoes} notify=${notify} refresh=${refresh} focus=${focusReview} />

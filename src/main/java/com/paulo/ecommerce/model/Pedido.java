@@ -35,6 +35,10 @@ public class Pedido extends BaseEntity {
   public java.time.LocalDateTime getCancelamentoSolicitadoEm() { return cancelamentoSolicitadoEm; }
   public String getCancelamentoMotivo() { return cancelamentoMotivo; }
   public void setCancelamentoSolicitado(java.time.LocalDateTime quando, String motivo) { cancelamentoSolicitadoEm=quando; cancelamentoMotivo=motivo; }
+  /** Lembrete (físico) ou pedido de avaliação (só digital) já tratado: um por pedido. */
+  private java.time.LocalDateTime avaliacaoLembradaEm;
+  public java.time.LocalDateTime getAvaliacaoLembradaEm() { return avaliacaoLembradaEm; }
+  public void setAvaliacaoLembradaEm(java.time.LocalDateTime quando) { avaliacaoLembradaEm=quando; }
   public Long getPedidoOrigemId() { return pedidoOrigemId; }
   public void setPedidoOrigemId(Long valor) { pedidoOrigemId=valor; }
   public BigDecimal valorElegivel() { return valorElegivel(valorReembolsado); }

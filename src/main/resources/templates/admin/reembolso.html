@@ -8,6 +8,7 @@
 <input type="hidden" name="token" th:value="${aviso.token}"><input type="hidden" name="chave" th:value="${chave}"><input type="hidden" name="valor" th:value="${valor}">
 <label th:if="${reembolso == null}" class="lc-admin-full">Motivo do reembolso<textarea name="motivo" minlength="5" maxlength="1000" required></textarea></label>
 <p th:if="${reembolso != null}" th:text="${'Confirmar R$ ' + valor + ' · ' + reembolso.motivo}"></p>
+<p th:if="${reembolso != null and reembolso.aprovadoAutomaticoEm != null}" class="admin-impact-notice" role="status">Aprovado automaticamente pelo prazo da loja: não pode ser recusado. Faça o estorno no meio de pagamento e confirme aqui.</p>
 <label class="admin-check lc-admin-full"><input name="ciente" value="true" type="checkbox" required>Li o impacto no progresso e confirmo esta operação.</label>
 <button class="admin-button" th:disabled="${reembolso != null and !local}" th:text="${reembolso == null ? 'Registrar solicitação de reembolso' : 'Confirmar reembolso simulado'}"></button>
 </form></div></section></main></div></body></html>

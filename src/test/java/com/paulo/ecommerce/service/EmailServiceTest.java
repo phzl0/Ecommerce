@@ -138,6 +138,14 @@ class EmailServiceTest {
       assertTrue(entregue.html().contains("devolução por arrependimento até"));
       assertTrue(entregue.html().contains("Avaliar minha compra"));
       assertTrue(entregue.html().contains("/pedidos/" + o.getId() + "?avaliar=1"));
+
+      var lembrete = emails.pedidoAvaliacao(pedidos.buscarPorId(o.getId()), List.of("Mouse <i>RGB</i>"), false);
+      seguro(lembrete);
+      assertTrue(lembrete.html().contains("Já deu para testar?"));
+      assertTrue(lembrete.html().contains("Mouse &lt;i&gt;RGB&lt;/i&gt;"), "produto escapado");
+      assertTrue(lembrete.html().contains("/pedidos/" + o.getId() + "?avaliar=1"));
+      assertTrue(lembrete.texto().contains("Falta avaliar"));
+      assertTrue(emails.pedidoAvaliacao(o, List.of("Gift card"), true).html().contains("produtos digitais"));
       s.setRollbackOnly();
     });
   }

@@ -14,6 +14,23 @@ import org.springframework.data.repository.query.Param;
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
   java.util.List<Pedido> findByPedidoOrigemId(Long pedidoOrigemId);
 
+  /** Pedidos físicos entregues na janela [de, ate] que ainda não receberam o lembrete de avaliação. */
+  @Query("""
+    select p.id from Pedido p, PedidoExpedicao e where e.pedidoId = p.id
+    and p.status = com.paulo.ecommerce.model.Pedido.Status.ENTREGUE and p.avaliacaoLembradaEm is null
+    and e.entregueEm between :de and :ate order by p.id""")
+  List<Long> paraLembreteAvaliacao(LocalDateTime de, LocalDateTime ate, Pageable page);
+
+  /** Pedidos só digitais com todos os códigos liberados, o último na janela [de, ate], sem pedido de avaliação. */
+  @Query("""
+    select d.pedidoId from DigitalEntrega d, Pedido p where p.id = d.pedidoId
+    and p.status = com.paulo.ecommerce.model.Pedido.Status.CONFIRMADO and p.avaliacaoLembradaEm is null
+    and not exists (select i.id from ItemPedido i where i.pedido = p and i.tipo = com.paulo.ecommerce.model.Produto.Tipo.FISICO)
+    group by d.pedidoId
+    having sum(case when d.estado = 'LIBERADO' then 0 else 1 end) = 0 and max(d.liberadoEm) between :de and :ate
+    order by d.pedidoId""")
+  List<Long> paraAvaliacaoDigital(LocalDateTime de, LocalDateTime ate, Pageable page);
+
   @EntityGraph(attributePaths={"usuario","pagamento"})
   @Query("""
     select p from Pedido p left join PedidoExpedicao e on e.pedidoId=p.id left join p.pagamento pg

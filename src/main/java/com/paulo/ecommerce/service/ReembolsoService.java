@@ -11,6 +11,10 @@ import org.springframework.core.env.Environment;
 @Transactional
 public class ReembolsoService {
  @org.springframework.beans.factory.annotation.Autowired private PedidoRepository repo;
+ @org.springframework.beans.factory.annotation.Autowired private UsuarioRepository usuarios;
+ @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private EmailService email;
+ /** Autor registrado quando a regra da loja aprova o reembolso sozinha. */
+ public static final String AUTOMATICO="Automático (prazo da loja)";
  private final PedidoService pedidos;
  private final PedidoReembolsoRepository reembolsos;
  private final ImpactoReembolsoService impactos;
@@ -43,15 +47,40 @@ public class ReembolsoService {
   if("CONFIRMADO".equals(r.estado))return;
   if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Reembolso não está pendente.");
   elegivel(p);
-  if(p.getPagamento().getMpPaymentId()!=null||p.getPagamento().getMpPreferenceId()!=null)throw new IllegalStateException("Um pagamento do provedor não pode ser estornado por simulação.");
-  var aviso=impactos.prever(p,r.valor);confirmarAviso(aviso,token,ciente);impactos.aplicar(p,r.valor,token);
+  if(doProvedor(p))throw new IllegalStateException("Um pagamento do provedor não pode ser estornado por simulação.");
+  var aviso=impactos.prever(p,r.valor);confirmarAviso(aviso,token,ciente);efetivar(p,r,aviso,autor);
+ }
+ private static boolean doProvedor(Pedido p){return p.getPagamento().getMpPaymentId()!=null||p.getPagamento().getMpPreferenceId()!=null;}
+ private void efetivar(Pedido p,PedidoReembolso r,ImpactoReembolsoService.Aviso aviso,String autor){
+  Long pedidoId=p.getId(),id=r.id;String token=aviso.token();impactos.aplicar(p,r.valor,token);
   p.setValorReembolsado(p.getValorReembolsado().add(r.valor));
   if(p.getValorReembolsado().compareTo(p.getTotal())==0){p.getPagamento().setStatus(Pagamento.StatusPagamento.REEMBOLSADO);pedidos.atualizarStatus(pedidoId,Pedido.Status.CANCELADO);}
   r.estado="CONFIRMADO";r.confirmadoPor=autor;r.confirmadoEm=LocalDateTime.now();r.impacto=aviso.mensagem().replace("Caso seu reembolso seja confirmado, serão retirados", "Reembolso confirmado. Foram retirados");r.analiseBeneficios=aviso.analisarBeneficios();
   historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Reembolso simulado confirmado #"+id+" · R$ "+r.valor+" · "+autor));
   notificacoes.registrar(p.getUsuario().getId(),"Reembolso simulado confirmado","Foram retirados "+aviso.xp()+" XP, "+aviso.vip()+" pontos VIP e os pontos dos eventos indicados no pedido. Consulte os detalhes.","/pedidos/"+pedidoId);
  }
- public void cancelar(Long pedidoId,Long id,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);if("CANCELADO".equals(r.estado))return;if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Só solicitações pendentes podem ser canceladas.");r.estado="CANCELADO";historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Solicitação de reembolso cancelada #"+id+" · "+autor));
+ /**
+  * Aprovação pela regra da loja (prazo vencido ou pedido ainda não separado), sem ação do admin.
+  * Na demonstração local o estorno é simulado na hora. Com pagamento real o reembolso continua
+  * pendente até o estorno no provedor (⏳ SERVIDOR) e o admin recebe um alerta. Idempotente.
+  * @return true se aprovou agora
+  */
+ public boolean aprovarAutomatico(Long pedidoId,Long id,String motivo){
+  var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);
+  if(!"PENDENTE".equals(r.estado)||r.aprovadoAutomaticoEm!=null)return false;
+  elegivel(p);
+  r.aprovadoAutomaticoEm=LocalDateTime.now();
+  historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Reembolso #"+id+" aprovado automaticamente · "+motivo));
+  if(simulacaoDisponivel()&&!doProvedor(p)){efetivar(p,r,impactos.prever(p,r.valor),AUTOMATICO);return true;}
+  notificacoes.registrar(p.getUsuario().getId(),"Reembolso aprovado","Pedido "+p.getNumero()+": o valor de R$ "+r.valor+" volta na mesma forma de pagamento.","/pedidos/"+pedidoId);
+  String titulo="Reembolso aprovado automaticamente · "+p.getNumero();
+  String msg=(motivo+". Faça o estorno de R$ "+r.valor+" no meio de pagamento e confirme o reembolso no pedido.");
+  if(msg.length()>300)msg=msg.substring(0,300);
+  for(Usuario admin:usuarios.findByRole(Usuario.Role.ADMIN))notificacoes.registrar(admin.getId(),titulo,msg,"/admin/pedidos/"+pedidoId+"/reembolso?confirmar="+id);
+  email.enviarAlertaLoja(titulo,msg,"Abrir o reembolso","/admin/pedidos/"+pedidoId+"/reembolso?confirmar="+id);
+  return false;
+ }
+ public void cancelar(Long pedidoId,Long id,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);if("CANCELADO".equals(r.estado))return;if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Só solicitações pendentes podem ser canceladas.");if(r.aprovadoAutomaticoEm!=null)throw new IllegalStateException("Este reembolso foi aprovado automaticamente pelo prazo da loja e não pode mais ser recusado.");r.estado="CANCELADO";historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Solicitação de reembolso cancelada #"+id+" · "+autor));
   // Cancelamento pedido pelo cliente sem reembolso pendente: o pedido volta à fila de envio.
   if(p.getCancelamentoSolicitadoEm()!=null&&pendentes(pedidoId).isEmpty()){
    p.setCancelamentoSolicitado(null,p.getCancelamentoMotivo());repo.save(p);

@@ -33,7 +33,53 @@ public class ReclamacaoService {
    */
   @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
 
+  @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private ReembolsoService reembolsoService;
+  @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private ImpactoReembolsoService impactos;
+
   public int diasParaResponder() { return configuracoes.loja().reclamacaoDiasResposta; }
+
+  /** Quando o reembolso é aprovado sozinho, se a loja não responder (prazo + dias configurados). */
+  public LocalDateTime reembolsoAutomaticoEm(PedidoReclamacao r) {
+    return r.responderAte.plusDays(configuracoes.loja().reclamacaoDiasReembolsoAuto);
+  }
+
+  /** Reclamações abertas que já passaram do prazo do reembolso automático. */
+  @Transactional(readOnly = true)
+  public List<Long> semRespostaVencidas() {
+    var limite = LocalDateTime.now().minusDays(configuracoes.loja().reclamacaoDiasReembolsoAuto);
+    return reclamacoes.findTop100ByEstadoAndResponderAteBeforeOrderByResponderAteAsc("ABERTA", limite)
+        .stream().map(r -> r.id).toList();
+  }
+
+  /**
+   * A loja não respondeu no prazo (decisão de 15/12/2026): o saldo do pedido é reembolsado
+   * automaticamente e a reclamação fecha como "Reembolso". Idempotente.
+   * @return true se fechou a reclamação agora
+   */
+  public boolean reembolsarSemResposta(Long id) {
+    var atual = reclamacoes.findById(id).orElse(null);
+    if (atual == null || !"ABERTA".equals(atual.estado)) return false;
+    var p = pedidos.bloquearPedidoParaConciliacao(atual.pedidoId);
+    var r = reclamacoes.findById(id).orElseThrow();
+    if (!"ABERTA".equals(r.estado) || reembolsoAutomaticoEm(r).isAfter(LocalDateTime.now())) return false;
+    var pg = p.getPagamento();
+    if (p.isRecompensa() || p.getPedidoOrigemId() != null || pg == null
+        || pg.getStatus() != com.paulo.ecommerce.model.Pagamento.StatusPagamento.APROVADO) return false;
+    var pendentes = reembolsos.findByPedidoIdOrderByIdDesc(p.getId()).stream().filter(x -> "PENDENTE".equals(x.estado)).toList();
+    var restante = p.getTotal().subtract(p.getValorReembolsado())
+        .subtract(pendentes.stream().map(x -> x.valor).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add));
+    var ids = new java.util.ArrayList<>(pendentes.stream().map(x -> x.id).toList());
+    if (restante.signum() > 0) {
+      var aviso = impactos.prever(p, restante);
+      ids.add(reembolsoService.solicitar(p.getId(), restante, "Reclamação #" + id + " (não recebi) sem resposta da loja no prazo",
+          "reclamacao-auto-" + id, aviso.token(), true, ReembolsoService.AUTOMATICO));
+    }
+    for (Long reembolso : ids)
+      reembolsoService.aprovarAutomatico(p.getId(), reembolso, "Reclamação \"não recebi\" #" + id + " sem resposta no prazo");
+    fechar(p, r, "REEMBOLSO", "A loja não respondeu dentro do prazo. O reembolso total foi aprovado automaticamente "
+        + "e o valor volta na mesma forma de pagamento.", ReembolsoService.AUTOMATICO);
+    return true;
+  }
 
   public record Resumo(LocalDate entregaAte, boolean podeAbrir, PedidoReclamacao aberta, List<PedidoReclamacao> historico) {}
 

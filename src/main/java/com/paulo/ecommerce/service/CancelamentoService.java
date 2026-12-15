@@ -12,14 +12,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Cancelamento pedido pelo cliente depois do pagamento e antes do envio (padrão de marketplace).
- * O pedido sai da fila de envio, o reembolso total fica em análise e, quando o admin confirma o
- * reembolso, o pedido é cancelado e o estoque volta (ver {@link ReembolsoService}).
+ * O pedido sai da fila de envio e o reembolso total é pedido. Se a separação ainda não começou, o
+ * reembolso é aprovado na hora; se já começou, a loja tem um prazo (dias úteis, em Configurações)
+ * para confirmar ou recusar e, sem resposta, ele é aprovado automaticamente (decisão de 15/12/2026).
+ * Com o reembolso confirmado o pedido é cancelado e o estoque volta (ver {@link ReembolsoService}).
  */
 @Service
 @Transactional
 public class CancelamentoService {
 
-  public record Situacao(boolean podeCancelar, String bloqueio, BigDecimal valor, LocalDateTime solicitadoEm) {}
+  /**
+   * @param confirmarAte último dia para a loja responder antes da aprovação automática
+   * @param aprovado reembolso já aprovado (aguardando só o estorno no meio de pagamento)
+   */
+  public record Situacao(boolean podeCancelar, String bloqueio, BigDecimal valor, LocalDateTime solicitadoEm,
+      java.time.LocalDate confirmarAte, boolean aprovado) {
+    Situacao(boolean podeCancelar, String bloqueio, BigDecimal valor) { this(podeCancelar, bloqueio, valor, null, null, false); }
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
+  @org.springframework.beans.factory.annotation.Autowired private PedidoReembolsoRepository pedidosReembolso;
 
   private final PedidoService pedidos;
   private final ReembolsoService reembolsos;
@@ -40,10 +52,13 @@ public class CancelamentoService {
   /** O que o cliente vê no pedido: pode cancelar, por que não, quanto volta. */
   @Transactional(readOnly = true)
   public Situacao situacao(Pedido p) {
-    if (p.getCancelamentoSolicitadoEm() != null && p.getStatus() != Pedido.Status.CANCELADO)
-      return new Situacao(false, null, saldo(p), p.getCancelamentoSolicitadoEm());
-    if (p.getStatus() != Pedido.Status.CONFIRMADO) return new Situacao(false, null, null, null);
-    return new Situacao(bloqueio(p) == null, bloqueio(p), saldo(p), null);
+    if (p.getCancelamentoSolicitadoEm() != null && p.getStatus() != Pedido.Status.CANCELADO) {
+      boolean aprovado = pedidosReembolso.findByPedidoIdOrderByIdDesc(p.getId()).stream()
+          .anyMatch(r -> "PENDENTE".equals(r.estado) && r.aprovadoAutomaticoEm != null);
+      return new Situacao(false, null, saldo(p), p.getCancelamentoSolicitadoEm(), aprovado ? null : confirmarAte(p), aprovado);
+    }
+    if (p.getStatus() != Pedido.Status.CONFIRMADO) return new Situacao(false, null, null);
+    return new Situacao(bloqueio(p) == null, bloqueio(p), saldo(p));
   }
 
   /** Motivo para não aceitar o cancelamento, ou null se pode. */
@@ -92,8 +107,35 @@ public class CancelamentoService {
     p.setCancelamentoSolicitado(LocalDateTime.now(), texto);
     repo.save(p);
     historico.save(new PedidoMovimentacao(id, p.getStatus(), "Cancelamento solicitado pelo cliente"));
-    email.enviarCancelamentoSolicitado(p);
+    // Separação ainda não começou: nada a desfazer no estoque físico, o reembolso é aprovado na hora.
+    if (!expedicoes.existsById(id)) reembolsos.aprovarAutomatico(id, reembolso, "Cancelamento antes da separação");
+    // Se já foi cancelado (estorno simulado), o e-mail de pedido cancelado substitui o de solicitação.
+    if (p.getStatus() != Pedido.Status.CANCELADO) email.enviarCancelamentoSolicitado(p);
     return reembolso;
+  }
+
+  /** Último dia útil para a loja responder; depois disso o reembolso é aprovado automaticamente. */
+  java.time.LocalDate confirmarAte(Pedido p) {
+    return FreteService.somarDiasUteis(p.getCancelamentoSolicitadoEm().toLocalDate(),
+        configuracoes.loja().cancelamentoDiasConfirmar);
+  }
+
+  /** Pedidos com cancelamento pedido cujo prazo da loja já venceu. */
+  @Transactional(readOnly = true)
+  public List<Long> prazoVencido() {
+    var hoje = java.time.LocalDate.now();
+    return aguardandoReembolso().stream().filter(p -> hoje.isAfter(confirmarAte(p))).map(Pedido::getId).toList();
+  }
+
+  /** A loja não confirmou nem recusou no prazo: aprova os reembolsos pendentes do cancelamento. */
+  public int aprovarVencido(Long id) {
+    var p = pedidos.bloquearPedidoParaConciliacao(id);
+    if (p.getCancelamentoSolicitadoEm() == null || p.getStatus() == Pedido.Status.CANCELADO
+        || !java.time.LocalDate.now().isAfter(confirmarAte(p))) return 0;
+    int aprovados = 0;
+    for (Long r : reembolsos.pendentes(id))
+      if (reembolsos.aprovarAutomatico(id, r, "Cancelamento sem resposta da loja no prazo")) aprovados++;
+    return aprovados;
   }
 
   @Transactional(readOnly = true)
