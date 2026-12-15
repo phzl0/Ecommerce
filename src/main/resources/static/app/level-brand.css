@@ -1063,3 +1063,17 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-trust-cep input { width: 9.5rem; padding: 8px 10px; border: 1px solid var(--lc-line, #cfd8cf); border-radius: 8px; font: inherit; }
 .lc-trust-list { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
 .lc-trust-terms { font-size: .82rem; color: var(--lc-green-dark); }
+
+/* Perguntas e respostas do produto */
+.lc-product-questions{display:grid;gap:14px}
+.lc-question-form{display:grid;gap:8px;max-width:720px}
+.lc-question-form textarea{min-height:72px}
+.lc-question-mine{border:1px dashed rgba(121,255,87,.35);border-radius:10px;padding:10px 14px}
+.lc-question-mine h3{margin:0 0 6px;font-size:.95rem}
+.lc-question-mine p{margin:4px 0;opacity:.85}
+.lc-question-filter{display:grid;gap:4px;max-width:360px}
+.lc-question-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lc-question-list li{border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.lc-question-q{margin:0;font-weight:600}
+.lc-question-a{margin:4px 0 0;opacity:.85;white-space:pre-line}
+.lc-question-a time{font-size:.8rem;opacity:.7;margin-left:6px}

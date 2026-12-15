@@ -836,6 +836,55 @@ function CatalogPage({ route }) {
 }
 
 /** Frete por CEP e políticas da compra, à vista antes de comprar (como no Mercado Livre). */
+/** Perguntas e respostas: respondidas são públicas e sem nome; as suas pendentes só você vê. */
+function ProductQuestions({ productId, auth }) {
+  const [data, setData] = useState(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("");
+  const key = useRef(crypto.randomUUID());
+  useEffect(() => {
+    let active = true; setData(null);
+    getJson(`/api/store/products/${productId}/questions`).then(d => { if (active) setData(d); }).catch(() => { if (active) setData({ respondidas: [], minhasPendentes: [] }); });
+    return () => { active = false; };
+  }, [productId, auth.authenticated]);
+  async function send(event) {
+    event.preventDefault(); if (busy) return; setBusy(true); setError("");
+    try {
+      setData(await postJson(`/api/store/products/${productId}/questions`, { pergunta: text.trim(), chave: key.current }));
+      key.current = crypto.randomUUID(); setText("");
+    } catch (e) {
+      if (e.code === "AUTH_REQUIRED") { requireLogin(`/produto/${productId}`); return; }
+      setError(e.message || "Não foi possível enviar a pergunta.");
+    } finally { setBusy(false); }
+  }
+  const termo = filter.trim().toLowerCase();
+  const respondidas = (data?.respondidas || []).filter(q => !termo || (q.pergunta + " " + q.resposta).toLowerCase().includes(termo));
+  return html`<section className="lc-section lc-product-questions" aria-labelledby="perguntas-titulo">
+    <h2 id="perguntas-titulo">Perguntas e respostas</h2>
+    ${auth.authenticated ? html`<form className="lc-question-form" onSubmit=${send}>
+        <label>Pergunte à loja<textarea required minLength="10" maxLength="500" value=${text} onChange=${e => setText(e.target.value)}
+          placeholder="Ex.: é compatível com PS5? Qual o tamanho do cabo?"></textarea></label>
+        <p className="lc-checkout-note">A resposta aparece aqui para todos, sem o seu nome, e você é avisado por e-mail. Não escreva dados pessoais.</p>
+        ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+        <button className="lc-btn lc-btn-primary" disabled=${busy || text.trim().length < 10}>Perguntar</button>
+      </form>`
+      : html`<p className="lc-checkout-note">Tem alguma dúvida? <${AppLink} href=${buildLoginUrl(`/produto/${productId}`)}>Entre na sua conta<//> para perguntar à loja.</p>`}
+    ${data?.minhasPendentes?.length ? html`<div className="lc-question-mine"><h3>Suas perguntas aguardando resposta</h3>
+      ${data.minhasPendentes.map(q => html`<p key=${q.id}>${q.pergunta}</p>`)}</div>` : null}
+    ${data === null ? html`<p role="status">Carregando perguntas…</p>`
+      : data.respondidas.length ? html`
+        ${data.respondidas.length > 4 ? html`<label className="lc-question-filter">Buscar nas perguntas<input type="search" value=${filter} onChange=${e => setFilter(e.target.value)} placeholder="Ex.: garantia, tamanho" /></label>` : null}
+        <ul className="lc-question-list">${respondidas.map(q => html`<li key=${q.id}>
+          <p className="lc-question-q">${q.pergunta}</p>
+          <p className="lc-question-a">↳ ${q.resposta} <time>${dataBr(q.respondidaEm.slice(0, 10))}</time></p>
+        </li>`)}</ul>
+        ${!respondidas.length ? html`<p className="lc-checkout-note">Nenhuma pergunta encontrada para “${filter}”.</p>` : null}`
+      : html`<p className="lc-checkout-note">Ainda não há perguntas sobre este produto.</p>`}
+  </section>`;
+}
+
 function ProductTrust({ product, address }) {
   const fisico = product.tipo !== "DIGITAL";
   const [cep, setCep] = useState("");
@@ -1112,6 +1161,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
           }
         </div>
       </section>
+      <${ProductQuestions} productId=${productId} auth=${auth} />
       <section className="lc-section">
         <${SectionHeader}
           title="Produtos relacionados"
