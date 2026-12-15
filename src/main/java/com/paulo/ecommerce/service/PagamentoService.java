@@ -41,6 +41,30 @@ public class PagamentoService {
   @Value("${mercadopago.access-token:}")
   private String accessToken;
 
+  private String nomeNaFatura = "LEVEL";
+
+  /** Nome que aparece na fatura do cartão (P1.4). Configurável por PAYMENT_STATEMENT_DESCRIPTOR. */
+  @Value("${app.payments.statement-descriptor:LEVEL}")
+  void setNomeNaFatura(String valor) {
+    nomeNaFatura = nomeNaFatura(valor);
+  }
+
+  /**
+   * As bandeiras exibem até 22 caracteres; usamos só letras sem acento, números, espaço, ponto e
+   * hífen para não ser recusado ou cortado de forma estranha. Valor inválido impede a subida.
+   */
+  public static String nomeNaFatura(String valor) {
+    String v = valor == null ? "" : valor.strip().toUpperCase(java.util.Locale.ROOT);
+    if (!v.matches("[A-Z0-9][A-Z0-9 .-]{0,21}"))
+      throw new IllegalStateException(
+          "app.payments.statement-descriptor precisa ter de 1 a 22 caracteres: letras sem acento, números, espaço, ponto ou hífen.");
+    return v;
+  }
+
+  public String getNomeNaFatura() {
+    return nomeNaFatura;
+  }
+
   public PagamentoService(
       PagamentoRepository pagamentoRepository,
       PedidoService pedidoService,
@@ -145,7 +169,7 @@ public class PagamentoService {
             .autoReturn("approved")
             .externalReference(String.valueOf(pedidoId))
             .notificationUrl(appUrl + "/pagamento/webhook")
-            .statementDescriptor("MinhaLoja")
+            .statementDescriptor(nomeNaFatura)
             .build();
 
     PreferenceClient client = new PreferenceClient();
