@@ -157,6 +157,15 @@ public class PagamentoService {
                     .mode("not_specified")
                     .cost(pedido.getFrete())
                     .build())
+            // Boleto fora por enquanto (decisão de 14/12/2026): compensa em até 3 dias úteis e a
+            // reserva do pedido dura 24 h. Só Pix e cartão.
+            .paymentMethods(
+                PreferencePaymentMethodsRequest.builder()
+                    .excludedPaymentTypes(
+                        List.of(
+                            PreferencePaymentTypeRequest.builder().id("ticket").build(),
+                            PreferencePaymentTypeRequest.builder().id("atm").build()))
+                    .build())
             .expires(true)
             .expirationDateTo(
                 pedido
@@ -403,7 +412,7 @@ public class PagamentoService {
 
     return switch (pagamento.toLowerCase()) {
       case "cartao", "credito", "cartao_credito" -> MetodoPagamento.CARTAO_CREDITO;
-      case "boleto" -> MetodoPagamento.BOLETO;
+      case "boleto" -> throw new IllegalArgumentException("Boleto indisponível no momento. Pague com Pix ou cartão.");
       default -> MetodoPagamento.PIX;
     };
   }

@@ -1402,7 +1402,6 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRe
               ${[
                 ["pix", "Pix"],
                 ["cartao", "Cartão de crédito"],
-                ["boleto", "Boleto bancario"],
               ].map(
                 ([value, label]) => html`
                   <button
@@ -1675,7 +1674,7 @@ function OrdersPage() {
 }
 
 const operationLabels = { NA_FILA: "Aguardando separação", SEPARANDO: "Em separação", CONFERIDO: "Conferido para envio", ENVIADO: "Enviado", ENTREGUE: "Entregue", PENDENTE: "Aguardando pagamento", CANCELADO: "Cancelado", SEM_ENVIO: "Não exige entrega física", SOLICITADA: "Em análise", AUTORIZADA: "Retorno autorizado", RECEBIDA: "Recebido e conferido", CONCLUIDA: "Atendimento concluído", RECUSADA: "Solicitação recusada" };
-function OrderOperation({ order, notify }) {
+function OrderOperation({ order, notify, onChanged }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -1712,6 +1711,14 @@ function OrderOperation({ order, notify }) {
     } catch(e) { setError(e.message || "Não foi possível enviar. Tente novamente."); if(kind === "requests") setImpactVersion(v=>v+1); }
     finally { setBusy(false); }
   }
+  async function confirmReceipt() {
+    if (busy) return;
+    if (!window.confirm("Confirma que recebeu todos os itens deste pedido?")) return;
+    setBusy(true); setError("");
+    try { await postJson(`${url}/received`, {}); await refresh(); notify("Recebimento confirmado. Obrigado!"); onChanged?.(); }
+    catch (e) { setError(e.message || "Não foi possível confirmar o recebimento."); }
+    finally { setBusy(false); }
+  }
   const available = data?.itens.filter(i => i.disponivel > 0) || [];
   const selected = available.find(i => String(i.id) === request.itemId);
   return html`<section className="lc-order-operation" aria-label="Acompanhamento e atendimento">
@@ -1721,6 +1728,11 @@ function OrderOperation({ order, notify }) {
         <p><strong>${operationLabels[data.rastreio.etapa] || data.rastreio.etapa}</strong></p>
         ${data.rastreio.transportadora ? html`<p>${data.rastreio.transportadora} · <strong>${data.rastreio.codigo}</strong></p>` : null}
         ${data.rastreio.url ? html`<a className="lc-btn lc-btn-ghost" href=${data.rastreio.url} target="_blank" rel="noopener noreferrer">Rastrear entrega ↗</a>` : null}
+        ${data.podeConfirmarRecebimento ? html`<div className="lc-receive-confirm">
+          <p>Já chegou? Confirme o recebimento para concluir o pedido.</p>
+          <button type="button" className="lc-btn lc-btn-primary" disabled=${busy} onClick=${confirmReceipt}>Recebi o pedido</button>
+        </div>` : null}
+        ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>
       <details className="lc-checkout-card"><summary>Troca ou devolução de produto físico</summary>
@@ -1809,9 +1821,7 @@ function OrderDetailPage({ orderId, route, notify }) {
         `/api/account/orders/${orderId}/payment`,
         {
           pagamento:
-            order.metodoPagamento === "BOLETO"
-              ? "boleto"
-              : order.metodoPagamento === "CARTAO_CREDITO"
+            order.metodoPagamento === "CARTAO_CREDITO"
                 ? "cartao"
                 : "pix",
         },
@@ -1890,7 +1900,7 @@ function OrderDetailPage({ orderId, route, notify }) {
             </div>
           </div>
 
-          <${OrderOperation} order=${order} notify=${notify} />
+          <${OrderOperation} order=${order} notify=${notify} onChanged=${loadOrder} />
           <div className="lc-checkout-card">
             <h3>${order.itens.some(i=>i.tipo === "FISICO") ? "Endereço de entrega" : "Dados do pedido"}</h3>
             <div className="lc-order-card-grid">

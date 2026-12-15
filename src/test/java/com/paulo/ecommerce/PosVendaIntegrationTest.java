@@ -78,4 +78,35 @@ class PosVendaIntegrationTest {
    assertThrows(IllegalArgumentException.class,()->ExpedicaoService.urlSegura(url));
   assertEquals("https://example.com/rastreio?q=123",ExpedicaoService.urlSegura("https://example.com/rastreio?q=123"));
  }
+ @Test void customerConfirmsReceiptAndDeadlinesCountFromDelivery() throws Exception {
+  var p=pedido();String email=p.getUsuario().getEmail();var item=p.getItens().get(0);
+  assertThrows(IllegalStateException.class,()->atendimento.confirmarRecebimento(p.getId(),email),"antes do envio");
+  despachar(p);
+  assertEquals(true,atendimento.acompanhar(p.getId(),email).get("podeConfirmarRecebimento"));
+  assertThrows(org.springframework.security.access.AccessDeniedException.class,()->atendimento.confirmarRecebimento(p.getId(),"outra@example.test"));
+  mvc.perform(post("/api/account/orders/"+p.getId()+"/operation/received").with(user(email).roles("CLIENTE")).with(csrf()))
+   .andExpect(status().isOk());
+  atendimento.confirmarRecebimento(p.getId(),email);
+  assertEquals(Pedido.Status.ENTREGUE,pedidos.buscarPorId(p.getId()).getStatus());
+  var envioSalvo=expedicoes.findById(p.getId()).orElseThrow();
+  assertNotNull(envioSalvo.entregueEm);
+  var mapa=atendimento.acompanhar(p.getId(),email);
+  assertEquals(false,mapa.get("podeConfirmarRecebimento"));
+  assertEquals(envioSalvo.entregueEm.plusDays(7),mapa.get("prazoDevolucaoAte"));
+
+  // Entregue há 10 dias: devolução por arrependimento fechou, troca por defeito segue aberta.
+  envioSalvo.entregueEm=java.time.LocalDateTime.now().minusDays(10);expedicoes.saveAndFlush(envioSalvo);
+  var fora=assertThrows(IllegalArgumentException.class,()->atendimento.solicitar(p.getId(),email,item.getId(),1,"DEVOLUCAO","Não quero mais o produto","late-return-001"));
+  assertTrue(fora.getMessage().contains("7 dias"));
+  assertNotNull(atendimento.solicitar(p.getId(),email,item.getId(),1,"TROCA","Produto chegou com defeito","late-exchange-01"));
+  envioSalvo.entregueEm=java.time.LocalDateTime.now().minusDays(91);expedicoes.saveAndFlush(envioSalvo);
+  assertThrows(IllegalArgumentException.class,()->atendimento.solicitar(p.getId(),email,item.getId(),1,"TROCA","Produto chegou com defeito","late-exchange-02"));
+  assertEquals(false,atendimento.acompanhar(p.getId(),email).get("podeSolicitar"));
+ }
+ @Test void boletoIsNotOffered(@Autowired PagamentoService pagamentosService) {
+  var erro=assertThrows(IllegalArgumentException.class,()->pagamentosService.mapearMetodo("boleto"));
+  assertTrue(erro.getMessage().contains("Pix ou cartão"));
+  assertEquals(Pagamento.MetodoPagamento.PIX,pagamentosService.mapearMetodo("pix"));
+  assertEquals(Pagamento.MetodoPagamento.CARTAO_CREDITO,pagamentosService.mapearMetodo("cartao"));
+ }
 }

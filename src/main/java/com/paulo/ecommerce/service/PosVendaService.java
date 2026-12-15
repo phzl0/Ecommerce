@@ -64,6 +64,7 @@ public class PosVendaService {
   var envio=expedicoes.findById(pedido).orElse(null);
   if(item.getTipo()!=Produto.Tipo.FISICO || envio==null || !Set.of("ENVIADO","ENTREGUE").contains(envio.etapa))
     throw new IllegalArgumentException("Solicitações de produtos físicos ficam disponíveis após o envio. Para outros casos, use o atendimento.");
+  verificarPrazo(tipo,envio.entregueEm,LocalDateTime.now());
   if(quantidade<1 || quantidade>item.getQuantidade()-devolucoes.quantidadeSolicitada(itemId))
     throw new IllegalArgumentException("Quantidade excede os itens disponíveis para solicitação.");
   var d=new PedidoDevolucao();d.pedidoId=pedido;d.itemId=itemId;d.quantidade=quantidade;d.tipo=tipo;d.motivo=motivo.strip();d.chave=chave;devolucoes.save(d);
@@ -115,6 +116,34 @@ public class PosVendaService {
   mapa.put("trocas",pedidoRepo.findByPedidoOrigemId(id).stream().map(o->Map.of("id",o.getId(),"numero",o.getNumero(),"status",o.getStatus())).toList());
   mapa.put("valorReembolsado",p.getValorReembolsado());
   mapa.put("reembolsos",reembolsos.findByPedidoIdOrderByIdDesc(id).stream().map(r->Map.of("id",r.id,"valor",r.valor,"estado",r.estado,"impacto",r.impacto,"analiseBeneficios",r.analiseBeneficios&&r.analisadoEm==null)).toList());
-  mapa.put("podeSolicitar",e!=null && Set.of("ENVIADO","ENTREGUE").contains(e.etapa));return mapa;
+  LocalDateTime entregue=e==null?null:e.entregueEm;
+  mapa.put("prazoDevolucaoAte",entregue==null?null:entregue.plusDays(DIAS_ARREPENDIMENTO));
+  mapa.put("prazoTrocaAte",entregue==null?null:entregue.plusDays(DIAS_GARANTIA));
+  mapa.put("podeConfirmarRecebimento",p.getStatus()==Pedido.Status.ENVIADO);
+  boolean dentroDeAlgumPrazo=entregue==null || LocalDateTime.now().isBefore(entregue.plusDays(DIAS_GARANTIA));
+  mapa.put("podeSolicitar",e!=null && Set.of("ENVIADO","ENTREGUE").contains(e.etapa) && dentroDeAlgumPrazo);return mapa;
+ }
+
+ /** Arrependimento (CDC art. 49) e garantia legal de produto durável (CDC art. 26, II), contados da entrega. */
+ public static final int DIAS_ARREPENDIMENTO=7;
+ public static final int DIAS_GARANTIA=90;
+
+ /** Antes da entrega confirmada não há prazo correndo; depois, devolução vale 7 dias e troca 90. */
+ static void verificarPrazo(String tipo,LocalDateTime entregueEm,LocalDateTime agora){
+  if(entregueEm==null)return;
+  if("DEVOLUCAO".equals(tipo) && agora.isAfter(entregueEm.plusDays(DIAS_ARREPENDIMENTO)))
+   throw new IllegalArgumentException("O prazo de devolução por arrependimento (7 dias após a entrega) terminou. Se o produto tem defeito, peça troca ou fale com o atendimento.");
+  if("TROCA".equals(tipo) && agora.isAfter(entregueEm.plusDays(DIAS_GARANTIA)))
+   throw new IllegalArgumentException("O prazo de troca por defeito (90 dias após a entrega) terminou. Fale com o atendimento.");
+ }
+
+ /** O cliente confirma que recebeu o pedido (padrão de marketplace): o pedido vira Entregue. */
+ @org.springframework.cache.annotation.CacheEvict(value={"produto","produtos","metricas"},allEntries=true)
+ public void confirmarRecebimento(Long id,String email){
+  var p=cliente(id,email);
+  if(p.getStatus()==Pedido.Status.ENTREGUE)return;
+  if(p.getStatus()!=Pedido.Status.ENVIADO)
+   throw new IllegalStateException("Você pode confirmar o recebimento depois que o pedido for enviado.");
+  pedidos.atualizarStatusOperacional(id,Pedido.Status.ENTREGUE);
  }
 }
