@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">A loja respondeu sua pergunta sobre <strong th:text="${produto}">produto</strong>.</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f7f6;border-radius:10px;margin:0 0 16px;">
+    <tr><td style="padding:14px 16px;font-size:14px;line-height:1.6;">
+      <div style="color:#5b635c;">Você perguntou:</div>
+      <div style="margin:0 0 10px;white-space:pre-line;" th:text="${pergunta}">pergunta</div>
+      <div style="color:#5b635c;">Resposta da loja:</div>
+      <div style="white-space:pre-line;"><strong th:text="${resposta}">resposta</strong></div>
+    </td></tr>
+  </table>
+  <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#5b635c;">A pergunta e a resposta ficam visíveis na página do produto, sem o seu nome.</p>
+</div>
+</body></html>

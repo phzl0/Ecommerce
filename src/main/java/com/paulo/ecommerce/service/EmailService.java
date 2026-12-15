@@ -97,6 +97,24 @@ public class EmailService {
             + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
   }
 
+  // ── Perguntas sobre produtos ─────────────────────────
+
+  public void enviarPerguntaRespondida(Usuario usuario, String produto, Long produtoId, String pergunta, String resposta) {
+    despachar(perguntaRespondida(usuario, produto, produtoId, pergunta, resposta));
+  }
+
+  EmailMensagem perguntaRespondida(Usuario usuario, String produto, Long produtoId, String pergunta, String resposta) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Sua pergunta foi respondida",
+        "A loja respondeu sua pergunta sobre " + produto + ".", "pergunta-respondida");
+    m.put("produto", produto);
+    m.put("pergunta", pergunta);
+    m.put("resposta", resposta);
+    m.put("botaoTexto", "Ver produto");
+    m.put("botaoUrl", appUrl + "/produto/" + produtoId);
+    return render(m, "Sua pergunta sobre " + produto + " foi respondida",
+        "Você perguntou: " + pergunta + "\n\nResposta da loja: " + resposta);
+  }
+
   // ── Alertas para a loja (vão para o e-mail de atendimento) ─────
 
   /** Alerta operacional para a própria loja; sem e-mail de atendimento válido, não envia. */

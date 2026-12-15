@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perguntas — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='perguntas')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ATENDIMENTO</span><h1>Perguntas sobre produtos</h1>
+            <p class="admin-subtitle">A resposta aparece na página do produto para todos, sem o nome de quem perguntou, e o cliente é avisado por e-mail e no sino.
+                Responda rápido: pergunta sem resposta costuma ser venda perdida. Não coloque dados pessoais na resposta.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="perguntas-pendentes">
+            <h2 id="perguntas-pendentes" th:text="${'Aguardando resposta (' + pendentes.size() + ')'}">Aguardando resposta</h2>
+            <p th:if="${pendentes.empty}">Nenhuma pergunta aguardando resposta.</p>
+            <article class="admin-service-entry" th:each="q : ${pendentes}">
+                <h3><a th:href="@{/produto/{id}(id=${q.pergunta.produtoId})}" target="_blank" rel="noopener" th:text="${q.produto}"></a></h3>
+                <p class="table-subtext" th:text="${'Perguntada em ' + #temporals.format(q.pergunta.criadaEm,'dd/MM/yyyy HH:mm')}"></p>
+                <p style="white-space:pre-line" th:text="${q.pergunta.pergunta}"></p>
+                <form class="lc-admin-event-form" method="post" th:action="@{/admin/perguntas/{id}/responder(id=${q.pergunta.id})}">
+                    <label class="lc-admin-full">Resposta<textarea name="resposta" required minlength="2" maxlength="1000" rows="3"></textarea></label>
+                    <button class="admin-button">Publicar resposta</button>
+                </form>
+                <form method="post" th:action="@{/admin/perguntas/{id}/ocultar(id=${q.pergunta.id})}" data-confirm="Ocultar esta pergunta da loja?">
+                    <button class="admin-button secondary">Ocultar (spam ou ofensiva)</button>
+                </form>
+            </article>
+        </section>
+
+        <section class="form-card" aria-labelledby="perguntas-respondidas">
+            <h2 id="perguntas-respondidas">Respondidas recentemente</h2>
+            <p th:if="${respondidas.empty}">Nenhuma resposta publicada ainda.</p>
+            <details class="admin-service-entry" th:each="q : ${respondidas}">
+                <summary><strong th:text="${q.produto}"></strong> · <span th:text="${q.pergunta.pergunta}"></span></summary>
+                <p class="table-subtext" th:text="${'Respondida por ' + q.pergunta.respondidaPor + ' em ' + #temporals.format(q.pergunta.respondidaEm,'dd/MM/yyyy HH:mm')}"></p>
+                <form class="lc-admin-event-form" method="post" th:action="@{/admin/perguntas/{id}/responder(id=${q.pergunta.id})}">
+                    <label class="lc-admin-full">Corrigir resposta<textarea name="resposta" required minlength="2" maxlength="1000" rows="3" th:text="${q.pergunta.resposta}"></textarea></label>
+                    <button class="admin-button">Salvar correção</button>
+                </form>
+                <form method="post" th:action="@{/admin/perguntas/{id}/ocultar(id=${q.pergunta.id})}">
+                    <button class="admin-button secondary">Ocultar da loja</button>
+                </form>
+            </details>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -31,6 +31,7 @@ public class AdminController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PostagemService postagem;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CancelamentoService cancelamentos;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CodigosAlertaService codigosAlerta;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PerguntaService perguntas;
   private final AdminService adminService;
   private final ProdutoService produtoService;
   private final CategoriaService categoriaService;
@@ -73,6 +74,7 @@ public class AdminController {
     model.addAttribute("postagem", postagem.resumo());
     model.addAttribute("cancelamentos", cancelamentos.aguardandoReembolso().size());
     model.addAttribute("codigosBaixos", codigosAlerta.baixos().size());
+    model.addAttribute("perguntasPendentes", perguntas.totalPendentes());
     model.addAttribute("ambienteDeTeste", payments.simulacaoDisponivel());
     return "admin/dashboard";
   }

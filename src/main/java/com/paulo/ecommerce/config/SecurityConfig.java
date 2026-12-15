@@ -120,7 +120,7 @@ public class SecurityConfig {
                         "/app/**",
                         "/index.html")
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews")
+                    .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews", "/api/store/products/*/questions")
                     .hasAnyRole("CLIENTE", "ADMIN")
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
                         "/api/auth/password/forgot", "/api/auth/password/reset", "/api/events")

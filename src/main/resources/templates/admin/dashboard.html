@@ -65,6 +65,9 @@
                 <a th:href="@{/admin/produtos(semEstoque=true)}">
                     <span>Produtos sem estoque</span><strong th:text="${produtosSemEstoque}">0</strong>
                 </a>
+                <a href="/admin/perguntas" th:classappend="${perguntasPendentes > 0} ? 'admin-priority-alert'">
+                    <span>Perguntas sem resposta</span><strong th:text="${perguntasPendentes}">0</strong>
+                </a>
                 <a href="/admin/digitais" th:classappend="${codigosBaixos > 0} ? 'admin-priority-alert'">
                     <span>Códigos digitais acabando</span><strong th:text="${codigosBaixos}">0</strong>
                 </a>

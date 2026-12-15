@@ -75,6 +75,27 @@ public class StorefrontApiController {
     return storefrontService.carregarProduto(id);
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PerguntaService perguntas;
+
+  public record PerguntaRequest(
+      @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 10, max = 500) String pergunta,
+      @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, max = 80) String chave) {}
+
+  /** Perguntas respondidas (públicas) e, para quem está logado, as suas ainda sem resposta. */
+  @GetMapping("/products/{id}/questions")
+  public com.paulo.ecommerce.service.PerguntaService.Vitrine perguntas(
+      @PathVariable Long id, java.security.Principal usuario) {
+    return perguntas.vitrine(id, usuario == null ? null : usuario.getName());
+  }
+
+  @PostMapping("/products/{id}/questions")
+  public com.paulo.ecommerce.service.PerguntaService.Vitrine perguntar(
+      @PathVariable Long id, @jakarta.validation.Valid @RequestBody PerguntaRequest request,
+      java.security.Principal usuario) {
+    perguntas.perguntar(id, usuario.getName(), request.pergunta(), request.chave());
+    return perguntas.vitrine(id, usuario.getName());
+  }
+
   @PostMapping("/products/{id}/reviews")
   public StoreProductDetailResponse avaliar(
       @PathVariable Long id,
