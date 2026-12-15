@@ -835,6 +835,50 @@ function CatalogPage({ route }) {
   </main>`;
 }
 
+/** Frete por CEP e políticas da compra, à vista antes de comprar (como no Mercado Livre). */
+function ProductTrust({ product, address }) {
+  const fisico = product.tipo !== "DIGITAL";
+  const [cep, setCep] = useState("");
+  const [quote, setQuote] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const calcular = params => {
+    setBusy(true); setError("");
+    return getJson(`/api/store/products/${product.id}/shipping?${new URLSearchParams(params)}`)
+      .then(setQuote).catch(e => { setQuote(null); setError(e.message || "Não foi possível calcular o frete."); })
+      .finally(() => setBusy(false));
+  };
+  useEffect(() => {
+    setQuote(null); setError("");
+    if (fisico && address?.estado) calcular({ uf: address.estado });
+  }, [product.id, address?.estado]);
+  const prazo = q => q.prazoMin ? `chega em ${q.prazoMin}${q.prazoMax !== q.prazoMin ? ` a ${q.prazoMax}` : ""} dias úteis após o pagamento` : "";
+  return html`<section className="lc-product-trust" aria-label="Entrega e garantias">
+    ${fisico ? html`<div className="lc-trust-shipping">
+      ${quote ? html`<p><strong>${quote.gratis || Number(quote.valor) === 0 ? "Frete grátis" : `Frete ${currency(quote.valor)}`}</strong>
+        ${quote.cidade || quote.uf ? ` para ${quote.cidade ? `${quote.cidade}/` : ""}${quote.uf}` : ""} · ${prazo(quote)}</p>` : null}
+      <form className="lc-trust-cep" onSubmit=${e => { e.preventDefault(); calcular({ cep: cep.replace(/\D/g, "") }); }}>
+        <label>Calcular frete e prazo<input inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength="9"
+          value=${cep} onChange=${e => setCep(e.target.value)} /></label>
+        <button className="lc-btn lc-btn-ghost" disabled=${busy || cep.replace(/\D/g, "").length !== 8}>${busy ? "Calculando…" : "Calcular"}</button>
+      </form>
+      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+    </div>` : null}
+    <ul className="lc-trust-list">
+      ${fisico ? html`
+        <li><strong>Devolução em até 7 dias</strong> após receber, por arrependimento.</li>
+        <li><strong>Troca por defeito em até 90 dias</strong> após receber.</li>
+        <li><strong>Não recebeu?</strong> Passou a previsão, você avisa no pedido e a loja reenvia ou reembolsa.</li>`
+      : html`
+        <li><strong>Entrega na hora:</strong> o código fica em Minha conta assim que o pagamento é aprovado.</li>
+        <li><strong>Código inválido ou com defeito?</strong> Trocamos ou devolvemos o valor.</li>
+        <li>Pode cancelar com reembolso antes da liberação do código.</li>`}
+      <li><strong>Pagamento seguro</strong> pelo Mercado Pago, com Pix ou cartão.</li>
+    </ul>
+    <a className="lc-trust-terms" href="/termos" target="_blank" rel="noopener">Ver regras completas</a>
+  </section>`;
+}
+
 function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, reviewRequested, address }) {
   const [product, setProduct] = useState(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -980,6 +1024,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
               ${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}
             <//>
           </p>
+          <${ProductTrust} product=${product} address=${address} />
         </div>
       </section>
 

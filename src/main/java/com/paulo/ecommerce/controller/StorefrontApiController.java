@@ -46,6 +46,30 @@ public class StorefrontApiController {
     return storefrontService.carregarCatalogo(busca, categoriaId, precoMin, precoMax, ordenacao,cor,tamanho,tipo,pagina);
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FreteService frete;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CepService ceps;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.ProdutoRepository produtos;
+
+  public record FreteProduto(BigDecimal valor, Integer prazoMin, Integer prazoMax, boolean gratis, String uf, String cidade) {}
+
+  /** Frete de 1 unidade até o CEP (ou UF) informado, para a página do produto. Mesmo cálculo do checkout. */
+  @GetMapping("/products/{id}/shipping")
+  public FreteProduto frete(@PathVariable Long id, @RequestParam(required = false) String cep,
+      @RequestParam(required = false) String uf) {
+    var produto = produtos.findById(id).filter(com.paulo.ecommerce.model.Produto::isAtivo)
+        .orElseThrow(() -> new com.paulo.ecommerce.exception.RecursoNaoEncontradoException("Produto", id));
+    String cidade = null;
+    if (cep != null && !cep.isBlank()) {
+      var endereco = ceps.buscarCep(cep);
+      if (endereco.isErro() || endereco.getUf() == null) throw new IllegalArgumentException("CEP não encontrado. Confira os números.");
+      uf = endereco.getUf();
+      cidade = endereco.getLocalidade();
+    }
+    if (com.paulo.ecommerce.service.FreteService.regiaoDaUf(uf) == null) throw new IllegalArgumentException("Informe um CEP válido.");
+    var c = frete.cotar(uf, java.util.List.of(new com.paulo.ecommerce.service.FreteService.Item(produto, 1)), produto.getPreco());
+    return new FreteProduto(c.valor(), c.prazoMin(), c.prazoMax(), c.gratis(), uf.toUpperCase(java.util.Locale.ROOT), cidade);
+  }
+
   @GetMapping("/products/{id}")
   public StoreProductDetailResponse produto(@PathVariable Long id) {
     return storefrontService.carregarProduto(id);
