@@ -8,7 +8,7 @@ import React, {
 
 import {
   AppLink, ProductCard, SectionHeader, buildLoginUrl, currency, dataBr, formatCep, getCsrfToken, getJson, html, moveCarousel,
-  navigate, parseRoute, postJson, putJson, readStorage, requireLogin, reviewMissionLabel, takeReviewReminder, trackPassAction,
+  navigate, orderStatusLabel, parseRoute, paymentStatusLabel, postJson, putJson, readStorage, requireLogin, reviewMissionLabel, takeReviewReminder, trackPassAction,
 } from "./common.js";
 import { Footer, NavBar } from "./layout.js";
 import { HomePage, ProductShelf } from "./home.js";
@@ -19,7 +19,7 @@ import { PhotoList, PhotoPicker } from "./fotos.js";
 import { PrivacyPage } from "./privacidade.js";
 import { FavoritesPage, loadFavorites } from "./favoritos.js";
 import { cartItem, useCart } from "./sacola.js";
-import { AccountPage, AddressPage, ConfirmEmailPage, EmailNotice } from "./conta.js";
+import { AccountLayout, AccountPage, AddressPage, ConfirmEmailPage, EmailNotice } from "./conta.js";
 import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
@@ -78,31 +78,6 @@ function claimPassReward(rewardId, produtoId) {
   return postJson(`/api/pass/rewards/${rewardId}/claim`, { produtoId });
 }
 
-function orderStatusLabel(status) {
-  const labels = {
-    PENDENTE: "Pendente",
-    CONFIRMADO: "Confirmado",
-    ENVIADO: "Enviado",
-    ENTREGUE: "Entregue",
-    CANCELADO: "Cancelado",
-  };
-  return labels[status] || status;
-}
-
-function paymentStatusLabel(status) {
-  const labels = {
-    PENDENTE: "Pagamento pendente",
-    APROVADO: "Pagamento aprovado",
-    RECUSADO: "Pagamento recusado",
-    CANCELADO: "Pagamento cancelado",
-    REEMBOLSADO: "Pagamento reembolsado",
-    SEM_PAGAMENTO: "Pagamento nao iniciado",
-    ISENTO: "Entrega gratuita de recompensa",
-    TROCA_ISENTA: "Troca sem cobrança",
-  };
-  return labels[status] || status;
-}
-
 function paymentMethodLabel(method) {
   const labels = {
     PIX: "Pix",
@@ -110,7 +85,7 @@ function paymentMethodLabel(method) {
     CARTAO_CREDITO: "Cartao de credito",
     CARTAO_DEBITO: "Cartao de debito",
   };
-  return labels[method] || "Nao definido";
+  return labels[method] || "Não definido";
 }
 
 function usePassOverview(auth) {
@@ -583,7 +558,13 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
   const [form, setForm] = useState({ nome: "", senha: "" });
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  const active = parseRoute(route).params.get("aba") === "progresso" ? "progresso" : "conta";
+  const tab = parseRoute(route).params.get("aba");
+  const active = ["progresso", "seguranca"].includes(tab) ? tab : "conta";
+
+  useEffect(() => {
+    setMessage("");
+    setForm(current => ({ ...current, senha: "", senhaAtual: "" }));
+  }, [active]);
 
   useEffect(() => {
     let active = true;
@@ -620,57 +601,32 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
   }
 
   return html`<main className="lc-page lc-profile-page">
-    <header className="lc-profile-header">
-      <${AppLink} href="/conta">‹ Minha conta<//>
-      <div className="lc-profile-identity">
-        ${auth.avatarPasse ? html`<img className="lc-profile-avatar"
-          src=${`/api/pass/rewards/${auth.avatarPasse}/download?inline=true`} alt="Avatar resgatado" />`
-          : html`<span className="lc-profile-avatar" aria-hidden="true"><${Icon} name="user" /></span>`}
-        <div><h1>Meu perfil</h1>${profile ? html`<p>${profile.nome} · ${profile.email}</p>` : null}</div>
-        ${auth.badgePasse ? html`<img className="lc-profile-badge"
-          src=${`/api/pass/rewards/${auth.badgePasse}/download?inline=true`} alt="Conquista equipada" />` : null}
-      </div>
-    </header>
-    <nav className="lc-profile-tabs" aria-label="Seções do perfil">
-      <${AppLink} href="/perfil" current=${active === "conta"}>Dados da conta<//>
-      <${AppLink} href="/perfil?aba=progresso" current=${active === "progresso"}>Progresso e XP<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
-    </nav>
-    ${message && (!profile || active === "conta") ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
+    <header className="lc-account-head"><h1>${active === "progresso" ? "Progresso e XP" : active === "seguranca" ? "Segurança" : "Meu perfil"}</h1>
+      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Trocar a senha encerra a conta nos outros aparelhos.</p>` : null}</header>
+    ${message && (!profile || active !== "progresso") ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
     ${!profile ? !message ? html`<p role="status">Carregando perfil…</p>` : null
       : active === "progresso" ? html`<${ProfileProgress} />`
-      : html`<div className="lc-profile-account">
-        <form className="lc-profile-form" onSubmit=${submitProfile}>
-          <fieldset><legend>Informações pessoais</legend>
-            <div className="lc-form-grid two">
-              <label>Nome completo<input required minLength="2" maxLength="100" autoComplete="name"
-                value=${form.nome} onChange=${event => setForm({...form, nome: event.target.value})} /></label>
-              <label>E-mail<input type="email" value=${profile.email} readOnly /></label>
-              ${profile.cpfMascarado ? html`<label>CPF<input value=${profile.cpfMascarado} readOnly /></label>` : null}
-            </div>
-          </fieldset>
-          <fieldset><legend>Segurança</legend>
-            <label>Nova senha<input type="password" autoComplete="new-password" minLength="8" maxLength="72"
+      : html`
+        <form key=${active} className="lc-profile-form lc-account-panel" onSubmit=${submitProfile}>
+          ${active === "conta" ? html`
+            <label>Nome completo<input required minLength="2" maxLength="100" autoComplete="name"
+              value=${form.nome} onChange=${event => setForm({...form, nome: event.target.value})} /></label>
+            <label>E-mail<input type="email" value=${profile.email} readOnly /></label>
+            ${profile.cpfMascarado ? html`<label>CPF<input value=${profile.cpfMascarado} readOnly /></label>` : null}`
+          : html`
+            <label>Nova senha<input type="password" autoComplete="new-password" required minLength="8" maxLength="72"
               aria-describedby="profile-password-strength"
-              value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})}
-              placeholder="Deixe em branco para manter" /></label>
-            ${form.senha ? html`<${PasswordStrength} password=${form.senha} id="profile-password-strength" />` : null}
-            ${form.senha ? html`<label>Senha atual<input type="password" autoComplete="current-password" required
-              value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}
-          </fieldset>
+              value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})} /></label>
+            ${form.senha ? html`<${PasswordStrength} password=${form.senha} id="profile-password-strength" />
+              <label>Senha atual<input type="password" autoComplete="current-password" required
+                value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}`}
           <button type="submit" className="lc-btn lc-btn-primary" disabled=${saving}>
             ${saving ? "Salvando…" : "Salvar alterações"}
           </button>
         </form>
-        ${!profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
+        ${active === "conta" && !profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
           intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}
-          onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}
-        <nav className="lc-profile-shortcuts" aria-label="Atalhos da conta">
-          <h2>Gerenciar conta</h2>
-          <${AppLink} href="/conta/endereco">Endereço de entrega →<//>
-          <${AppLink} href="/pedidos">Meus pedidos →<//>
-          <${AppLink} href="/conta/beneficios">Cupons e recompensas →<//>
-        </nav>
-      </div>`}
+          onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}`}
   </main>`;
 }
 
@@ -684,13 +640,15 @@ function OrderProduct({ item }) {
       ${item.descricaoCurta ? html`<p>${item.descricaoCurta}</p>` : null}
       <small>Quantidade ${item.quantidade} · ${currency(item.subtotal)}</small>
     </div>
-    ${item.produtoDisponivel ? html`<${AppLink} href=${`/produto/${item.produtoId}`} className="lc-btn lc-btn-ghost">Ver produto<//>` : null}
+    ${item.produtoDisponivel ? html`<${AppLink} href=${`/produto/${item.produtoId}`} className="lc-order-product-link">Ver produto<//>` : null}
   </li>`;
 }
 
 function OrdersPage({ auth, addToCart, notify }) {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(false);
+  const [search, setSearch] = useState("");
+  const [days, setDays] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -703,39 +661,47 @@ function OrdersPage({ auth, addToCart, notify }) {
     return () => { active = false; };
   }, []);
 
+  const term = search.trim().toLowerCase();
+  const visible = (orders || []).filter(order => {
+    const [day, month, year] = order.dataPedido.slice(0, 10).split("/").map(Number);
+    return (!days || Date.now() - new Date(year, month - 1, day) <= Number(days) * 86_400_000)
+      && (!term || [order.numero, ...order.itens.map(item => item.nome)].some(text => String(text).toLowerCase().includes(term)));
+  });
+
   return html`<main className="lc-page lc-orders-page">
-    <section className="lc-account-shell">
-      <header className="lc-section-header">
-        <div><h1>Meus pedidos</h1><p>Acompanhe o pagamento e a entrega das suas compras.</p></div>
-        <${AppLink} href="/perfil">Meu perfil<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
-      </header>
-      <${EmailNotice} auth=${auth} />
-      ${error ? html`<p role="alert">Não foi possível carregar os pedidos.</p>`
-        : !orders ? html`<p role="status">Carregando pedidos…</p>`
-        : !orders.length ? html`<p className="lc-empty-state">Você ainda não tem pedidos.</p>`
-        : html`<div className="lc-orders-list">
-          ${orders.map(order => html`<article key=${order.id} className="lc-order-card">
-            <header className="lc-order-card-top">
-              <div className="lc-order-identity"><h2>Pedido ${order.numero}</h2><span>${order.dataPedido}</span></div>
-              <span className=${`lc-status-pill ${order.status.toLowerCase()}`}>${orderStatusLabel(order.status)}</span>
-            </header>
-            <div className="lc-order-card-grid">
-              <div><small>Total</small><strong>${currency(order.total)}</strong></div>
-              <div><small>Itens</small><strong>${order.totalItens}</strong></div>
-              <div><small>Pagamento</small><strong>${paymentStatusLabel(order.pagamentoStatus)}</strong></div>
+    <header className="lc-account-head"><h1>Meus pedidos</h1></header>
+    <${EmailNotice} auth=${auth} />
+    ${orders?.length ? html`<div className="lc-orders-filter">
+      <input type="search" aria-label="Buscar nos pedidos" placeholder="Buscar por produto ou número" maxLength="100" value=${search} onChange=${event => setSearch(event.target.value)} />
+      <select aria-label="Data da compra" value=${days} onChange=${event => setDays(event.target.value)}>
+        <option value="">Todas as datas</option><option value="30">Últimos 30 dias</option><option value="180">Últimos 6 meses</option><option value="365">Último ano</option></select>
+      <span role="status">${visible.length} ${visible.length === 1 ? "compra" : "compras"}</span></div>` : null}
+    ${error ? html`<p role="alert">Não foi possível carregar os pedidos.</p>`
+      : !orders ? html`<p role="status">Carregando pedidos…</p>`
+      : !orders.length ? html`<div className="lc-empty-state"><p>Você ainda não tem pedidos.</p><${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver produtos<//></div>`
+      : !visible.length ? html`<p className="lc-empty-state">Nenhum pedido encontrado com esses filtros.</p>`
+      : html`<div className="lc-orders-list">
+        ${visible.map(order => html`<article key=${order.id} className="lc-order-card">
+          <header><span>${order.dataPedido.slice(0, 10)}</span><h2>Pedido ${order.numero}</h2></header>
+          <div className="lc-order-body">
+            <div className="lc-order-main">
+              <p className="lc-order-state" data-status=${order.status}>${orderStatusLabel(order.status)}</p>
+              <p className="lc-order-summary">${paymentStatusLabel(order.pagamentoStatus)} · ${order.totalItens} ${order.totalItens === 1 ? "item" : "itens"} · ${currency(order.total)}</p>
+              ${order.itens?.length ? html`<ul className="lc-order-products">
+                ${order.itens.slice(0, 3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}
+              </ul>` : null}
+              ${order.itens?.length > 3 ? html`<details className="lc-order-more">
+                <summary>Ver todos os itens (${order.itens.length})</summary>
+                <ul className="lc-order-products">${order.itens.slice(3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}</ul>
+              </details>` : null}
             </div>
-            ${order.itens?.length ? html`<ul className="lc-order-products">
-              ${order.itens.slice(0, 3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}
-            </ul>` : null}
-            ${order.itens?.length > 3 ? html`<details className="lc-order-more">
-              <summary>Ver todos os itens (${order.itens.length})</summary>
-              <ul className="lc-order-products">${order.itens.slice(3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}</ul>
-            </details>` : null}
-            <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-primary">Ver detalhes do pedido<//>
-            <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
-          </article>`)}
-        </div>`}
-    </section>
+            <div className="lc-order-actions">
+              <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-primary">Ver detalhes do pedido<//>
+              <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
+            </div>
+          </div>
+        </article>`)}
+      </div>`}
   </main>`;
 }
 
@@ -1154,7 +1120,7 @@ function OrderDetailPage({ orderId, route, notify, addToCart }) {
             <h3>${order.itens.some(i=>i.tipo === "FISICO") ? "Endereço de entrega" : "Dados do pedido"}</h3>
             <div className="lc-order-card-grid">
               <div>
-                <small>Destinatario</small
+                <small>Destinatário</small
                 ><strong>${order.nomeDestinatario || "-"}</strong>
               </div>
               <div>
@@ -1174,7 +1140,7 @@ function OrderDetailPage({ orderId, route, notify, addToCart }) {
           <span>Pagamento</span>
           <strong>${paymentStatusLabel(order.pagamentoStatus)}</strong>
           <div className="lc-summary-line">
-            <span>Metodo</span
+            <span>Método</span
             ><strong>${paymentMethodLabel(order.metodoPagamento)}</strong>
           </div>
           ${order.pagoEm ? html`<div className="lc-summary-line"><span>Pago em</span><strong>${order.pagoEm}</strong></div>` : null}
@@ -2079,7 +2045,7 @@ function App() {
         }}
         auth=${auth}
       />
-      ${currentScreen}
+      ${auth.authenticated && /^\/(conta|perfil|pedidos)(\/|$)/.test(path) ? html`<${AccountLayout} route=${route}>${currentScreen}<//>` : currentScreen}
       <${Footer} auth=${auth} />
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}

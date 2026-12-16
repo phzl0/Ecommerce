@@ -26,7 +26,7 @@ export function PrivacyPage({ auth }) {
 
   if (!auth.authenticated) return html`<main className="lc-page"><p role="status">Carregando…</p></main>`;
   return html`<main className="lc-page lc-account-page lc-privacy-page">
-    <header className="lc-store-heading"><${AppLink} href="/conta">‹ Minha conta<//><h1>Privacidade e dados</h1>
+    <header className="lc-store-heading"><h1>Privacidade e dados</h1>
       <p>Veja como usamos seus dados na <a href="/privacidade">Política de privacidade</a>.</p></header>
     <section className="lc-checkout-card"><h2>Baixar meus dados</h2>
       <p>Um arquivo com seu cadastro, endereços, pedidos, atendimento, avaliações, favoritos e histórico de XP.</p>

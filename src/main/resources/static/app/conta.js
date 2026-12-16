@@ -1,40 +1,113 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { AppLink, deleteJson, formatCep, getCsrfToken, html, postJson, putJson, requireLogin } from "./common.js";
+import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, orderStatusLabel, paymentStatusLabel, postJson, putJson, requireLogin } from "./common.js";
 
+const menu = [
+  ["/conta", "Minha conta", "home"],
+  ["/pedidos", "Meus pedidos", "box"],
+  ["/conta/favoritos", "Favoritos", "heart"],
+  ["/conta/digitais", "Produtos digitais", "key"],
+  ["/perfil?aba=progresso", "Progresso e XP", "pulse"],
+  ["/conta/vip", "Meu VIP", "star"],
+  ["/conta/beneficios", "Meu Baú", "gift"],
+  ["/perfil", "Meu perfil", "user"],
+  ["/perfil?aba=seguranca", "Segurança", "lock"],
+  ["/conta/endereco", "Endereços", "pin"],
+  ["/conta/privacidade", "Privacidade", "shield"],
+];
+
+/** Menu fixo ao lado de todas as telas da conta; no celular, uma faixa que desliza. */
+export function AccountLayout({ route, children }) {
+  const nav = useRef(null);
+  const { pathname, searchParams } = new URL(route, location.origin);
+  const tab = searchParams.get("aba");
+  const here = pathname === "/perfil" && ["progresso", "seguranca"].includes(tab) ? `/perfil?aba=${tab}`
+    : pathname.startsWith("/pedidos") ? "/pedidos" : pathname.startsWith("/conta/bau") ? "/conta/beneficios" : pathname;
+  useEffect(() => {
+    const current = nav.current.querySelector('[aria-current="page"]');
+    if (current) nav.current.scrollLeft = current.offsetLeft - 16;
+  }, [here]);
+  return html`<div className="lc-account-layout">
+    <div className="lc-account-side">
+      <nav ref=${nav} aria-label="Menu da sua conta">
+        ${menu.map(([href, label, icon]) => html`<${AppLink} key=${href} href=${href} current=${here === href}><${Icon} name=${icon} /><span>${label}</span><//>`)}
+      </nav>
+      <form action="/auth/logout" method="post"><input type="hidden" name="_csrf" value=${getCsrfToken()} />
+        <button type="submit">Sair da conta</button></form>
+    </div>
+    <div className="lc-account-content">${children}</div>
+  </div>`;
+}
+
+function AccountCards({ label, items }) {
+  return html`<nav className="lc-account-cards" aria-label=${label}>
+    ${items.map(([href, title, description, icon]) => html`<${AppLink} key=${href} href=${href}>
+      <${Icon} name=${icon} /><strong>${title}</strong><small>${description}</small><//>`)}
+  </nav>`;
+}
+
+/** Entrada da conta: quem é, o que falta resolver, o último pedido e os atalhos. */
 export function AccountPage({ auth }) {
-  const options = auth.authenticated ? [
-    ["/pedidos", "Meus pedidos", "Acompanhe pagamentos, envios e entregas.", "box"],
-    ["/conta/favoritos", "Favoritos", "Produtos que você guardou para ver depois.", "heart"],
-    ["/conta/privacidade", "Privacidade e dados", "Baixe seus dados ou exclua a conta.", "shield"],
-    ["/ajuda", "Central de ajuda", "Entrega, trocas, Pix, passe e conta.", "help"],
-    ["/conta/endereco", "Endereços de entrega", "Guarde casa, trabalho e outros lugares.", "pin"],
-    ["/perfil", "Dados da conta", "Atualize seu nome e sua senha.", "user"],
-    ["/conta/digitais", "Meus produtos digitais", "Abra os códigos e arquivos que você comprou.", "key"],
-    ["/passe", "Passe LEVEL", "Acompanhe sua temporada, seus níveis e missões.", "star"],
-    ["/conta/beneficios", "Cupons e recompensas", "Veja e use os benefícios que você resgatou.", "gift"],
-  ] : [
-    ["/login", "Entrar", "Acesse seus pedidos e dados da conta.", "user"],
-    ["/cadastro", "Criar conta", "Cadastre-se para acompanhar compras e benefícios.", "check"],
-    ["/catalogo", "Explorar catálogo", "Continue navegando pela loja.", "search"],
-  ];
+  const [order, setOrder] = useState(null);
+  const [pass, setPass] = useState(null);
+  const [vip, setVip] = useState(null);
+  useEffect(() => {
+    if (!auth.authenticated) return;
+    let active = true;
+    // Cada bloco é independente: se um falhar, a página continua útil.
+    getJson("/api/account/orders").then(data => { if (active) setOrder(data.find(item => item.status !== "CANCELADO") || null); }).catch(() => {});
+    getJson("/api/pass/current").then(data => { if (active) setPass(data); }).catch(() => {});
+    getJson("/api/account/vip").then(data => { if (active) setVip(data); }).catch(() => {});
+    return () => { active = false; };
+  }, [auth.authenticated, auth.id]);
 
+  if (!auth.authenticated) return html`<main className="lc-page lc-account-page">
+    <header className="lc-account-head"><h1>Minha conta</h1></header>
+    <${AccountCards} label="Opções da conta" items=${[
+      ["/login", "Entrar", "Acesse seus pedidos e dados da conta.", "user"],
+      ["/cadastro", "Criar conta", "Cadastre-se para acompanhar compras e benefícios.", "check"],
+      ["/catalogo", "Explorar catálogo", "Continue navegando pela loja.", "search"],
+    ]} />
+  </main>`;
+
+  const item = order?.itens?.[0];
   return html`<main className="lc-page lc-account-page">
-    <header className="lc-store-heading">
-      <h1>Minha conta</h1>
-      ${auth.authenticated ? html`<p>${auth.nome} · ${auth.email}</p>` : null}
+    <header className="lc-account-identity">
+      ${auth.avatarPasse ? html`<img className="lc-account-avatar" src=${`/api/pass/rewards/${auth.avatarPasse}/download?inline=true`} alt="" />`
+        : html`<span className="lc-account-avatar" aria-hidden="true">${(auth.nome || "?").trim().charAt(0).toUpperCase()}</span>`}
+      <div><h1>${auth.nome}</h1><p>${auth.email}</p></div>
+      ${auth.badgePasse ? html`<img className="lc-account-badge" src=${`/api/pass/rewards/${auth.badgePasse}/download?inline=true`} alt="Conquista equipada" />` : null}
     </header>
     <${EmailNotice} auth=${auth} />
-    <nav className="lc-account-menu" aria-label="Opções da conta">
-      ${options.map(([href, title, description, icon]) => html`
-        <${AppLink} key=${href} href=${href} className="lc-account-tile">
-          <${Icon} name=${icon} /><span><strong>${title}</strong><small>${description}</small></span>
-        <//>`)}
-    </nav>
-    ${auth.authenticated ? html`<form action="/auth/logout" method="post" className="lc-account-exit">
-      <input type="hidden" name="_csrf" value=${getCsrfToken()} />
-      <button type="submit" className="lc-btn lc-btn-ghost">Sair da conta</button>
-    </form>` : null}
+    ${!auth.cadastroCompleto ? html`<section className="lc-account-alert" aria-label="Cadastro incompleto"><${Icon} name="cpf" />
+      <p>Complete seu cadastro para poder comprar</p><${AppLink} href="/perfil" className="lc-btn lc-btn-primary">Completar<//></section>` : null}
+    ${order ? html`<section className="lc-account-order" aria-labelledby="ultimo-pedido">
+      <header><h2 id="ultimo-pedido">Último pedido</h2><${AppLink} href="/pedidos">Ver todos<//></header>
+      <div><img src=${item?.imagemUrl || "/images/sem-foto.png"} alt="" />
+        <p><strong data-status=${order.status}>${orderStatusLabel(order.status)}</strong><span>${item?.nome || `Pedido ${order.numero}`}${order.itens?.length > 1 ? ` e mais ${order.itens.length - 1}` : ""}</span>
+          <small>${order.dataPedido.slice(0, 10)} · ${paymentStatusLabel(order.pagamentoStatus)}</small></p>
+        <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-soft">Acompanhar<//></div>
+    </section>` : null}
+    ${pass || vip ? html`<section className="lc-account-level" aria-label="Seu progresso">
+      ${pass ? html`<${AppLink} href="/passe"><span>Passe LEVEL<strong>Nível ${pass.nivelAtual}<small> de ${pass.totalNiveis}</small></strong></span>
+        <progress aria-label="Progresso para o próximo nível" max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
+        <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pass.xpParaProximoNivel} XP para o próximo nível`}</small><//>` : null}
+      ${vip ? html`<${AppLink} href="/conta/vip"><span>VIP<strong>${vip.nivel}</strong></span><small>${vip.pontos} pontos</small><//>` : null}
+    </section>` : null}
+    <${AccountCards} label="Opções da conta" items=${[
+      ["/perfil", "Informações do seu perfil", "Nome, e-mail e CPF do cadastro.", "user"],
+      ["/perfil?aba=seguranca", "Segurança", "Troque a senha da sua conta.", "lock"],
+      ["/conta/endereco", "Endereços", "Endereços salvos na sua conta.", "pin"],
+      ["/conta/favoritos", "Favoritos", "Produtos guardados e avisos de desconto.", "heart"],
+      ["/conta/digitais", "Produtos digitais", "Códigos e arquivos que você comprou.", "key"],
+      ["/conta/beneficios", "Cupons e recompensas", "Benefícios que você resgatou.", "gift"],
+      ["/passe/missoes", "Missões", "Ganhe XP comprando e participando.", "star"],
+      ["/conta/privacidade", "Privacidade", "Baixe seus dados e veja como são usados.", "shield"],
+      ["/ajuda", "Central de ajuda", "Entrega, trocas, Pix, passe e conta.", "help"],
+    ]} />
+    <p className="lc-account-foot">Você pode <${AppLink} href="/conta/privacidade">excluir sua conta<//> quando quiser.</p>
+    <form action="/auth/logout" method="post" className="lc-account-leave"><input type="hidden" name="_csrf" value=${getCsrfToken()} />
+      <button type="submit" className="lc-btn lc-btn-ghost">Sair da conta</button></form>
   </main>`;
 }
 
@@ -115,7 +188,7 @@ export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }
 
   return html`<main className="lc-page lc-account-page">
     <header className="lc-store-heading">
-      <${AppLink} href=${backHref}>${backHref === "/sacola" ? "‹ Minha sacola" : "‹ Minha conta"}<//>
+      ${backHref === "/sacola" ? html`<${AppLink} href="/sacola">‹ Minha sacola<//>` : null}
       <h1>${addresses.length ? "Endereços de entrega" : "Endereço de entrega"}</h1>
       <p>O endereço principal já vem preenchido na compra. Você pode trocar na hora de pagar.</p>
     </header>

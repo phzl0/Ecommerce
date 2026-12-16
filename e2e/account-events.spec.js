@@ -347,6 +347,7 @@ test("requires the current password to change it and ends other sessions", async
   const otherPage = await other.newPage();
   await login(otherPage, email, original, "/perfil");
 
+  await page.getByRole("link", { name: "Segurança", exact: true }).click();
   await expect(page.getByLabel("Senha atual", { exact: true })).toHaveCount(0);
   await page.getByLabel("Nova senha", { exact: true }).fill(replacement);
   await page.getByLabel("Senha atual", { exact: true }).fill("not-the-current-password");
