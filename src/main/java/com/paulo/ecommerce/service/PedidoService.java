@@ -110,34 +110,43 @@ public class PedidoService {
 
   public record Cotacao(BigDecimal subtotal, BigDecimal frete, BigDecimal desconto, BigDecimal total,
       Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
-      Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf) {}
+      Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf,
+      BigDecimal descontoPix, BigDecimal economiaPix) {}
 
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
-    return cotar(email, cupom, itens, null);
+    return cotar(email, cupom, itens, null, false);
   }
 
-  /** {@code uf} da entrega: sem ela, pedidos com item físico ainda não têm frete (precisaUf). */
+  /**
+   * {@code uf} da entrega: sem ela, pedidos com item físico ainda não têm frete (precisaUf).
+   * {@code precos} e o frete usam o preço normal; {@code subtotal} já sai com o desconto do Pix, se
+   * escolhido. {@code economiaPix} é quanto se ganha (ou se ganharia) pagando com Pix.
+   */
   @Transactional(readOnly = true)
-  public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens, String uf) {
+  public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens, String uf, boolean pix) {
     Map<Long, Integer> quantidades = new HashMap<>();
     for (var item : itens) quantidades.merge(item.produtoId(), item.quantidade(), Integer::sum);
     Map<Long, BigDecimal> precos = new HashMap<>();
-    BigDecimal subtotal = BigDecimal.ZERO;
+    BigDecimal cheio = BigDecimal.ZERO;
+    BigDecimal noPix = BigDecimal.ZERO;
     int xpExtra = 0;
     List<FreteService.Item> paraFrete = new ArrayList<>();
     for (var produto : produtoRepository.findAllById(quantidades.keySet())) {
       int quantidade = quantidades.get(produto.getId());
       paraFrete.add(new FreteService.Item(produto, quantidade));
       validarDisponibilidade(produto, quantidade);
-      precos.put(produto.getId(), produto.precoAtual());
+      precos.put(produto.getId(), produto.getPreco());
       xpExtra = Math.addExact(xpExtra, Math.multiplyExact(produto.xpExtraAtual(), quantidade));
-      subtotal = subtotal.add(produto.precoAtual().multiply(BigDecimal.valueOf(quantidade)));
+      cheio = cheio.add(produto.getPreco().multiply(BigDecimal.valueOf(quantidade)));
+      noPix = noPix.add(produto.precoPara(true).multiply(BigDecimal.valueOf(quantidade)));
     }
     if (precos.size() != quantidades.size()) {
       throw new IllegalArgumentException("Um produto da sacola não está mais disponível.");
     }
-    validarSubtotal(subtotal);
-    var cotacaoFrete = freteService.cotar(uf, paraFrete, subtotal);
+    validarSubtotal(cheio);
+    BigDecimal economiaPix = cheio.subtract(noPix);
+    BigDecimal subtotal = pix ? noPix : cheio;
+    var cotacaoFrete = freteService.cotar(uf, paraFrete, cheio);
     boolean precisaUf = cotacaoFrete.valor() == null;
     BigDecimal frete = precisaUf ? BigDecimal.ZERO : cotacaoFrete.valor();
     BigDecimal desconto = BigDecimal.ZERO;
@@ -157,7 +166,8 @@ public class PedidoService {
       }
     }
     return new Cotacao(subtotal, frete, desconto, subtotal.add(frete).subtract(desconto), precos, cupomErro, xpExtra,
-        cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(), cotacaoFrete.gratis(), precisaUf);
+        cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(), cotacaoFrete.gratis(), precisaUf,
+        pix ? economiaPix : BigDecimal.ZERO, economiaPix);
   }
 
   private Pedido criarPedido(
@@ -199,7 +209,7 @@ public class PedidoService {
       item.setTipo(produto.getTipo());
       item.setXpExtraSnapshot(produto.xpExtraAtual());
       item.setQuantidade(ci.quantidade());
-      item.setPrecoUnitario(produto.precoAtual());
+      item.setPrecoUnitario(produto.precoPara(checkoutForm.isPix()));
       itens.add(item);
     }
 
@@ -208,10 +218,15 @@ public class PedidoService {
             .map(
                 i -> i.getPrecoUnitario().multiply(java.math.BigDecimal.valueOf(i.getQuantidade())))
             .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
-    validarSubtotal(subtotal);
+    // Frete grátis conta o preço normal: quem paga com Pix não perde o benefício por causa do desconto.
+    java.math.BigDecimal cheio = itens.stream()
+        .map(i -> i.getProduto().getPreco().multiply(java.math.BigDecimal.valueOf(i.getQuantidade())))
+        .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+    validarSubtotal(cheio);
     pedido.setSubtotal(subtotal);
+    pedido.setDescontoPix(cheio.subtract(subtotal));
     var frete = freteService.cotar(pedido.getEstadoEntrega(),
-        itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), subtotal);
+        itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), cheio);
     pedido.setFrete(frete.valor());
     pedido.setPrazoEntrega(frete.prazoMin(), frete.prazoMax());
     pedido.setHoraCorte(frete.prazoMax() == null ? null : freteService.config().getHoraCorte());

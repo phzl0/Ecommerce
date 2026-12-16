@@ -49,39 +49,70 @@ class PromocaoIntegrationTest {
     assertEquals(0, new BigDecimal(esperado).compareTo(valor), () -> "valor " + valor);
   }
 
-  @Test
-  void precoVigenteValeNaVitrineNoFiltroENaCotacao() {
-    var agora = LocalDateTime.now();
-    var ativa = novo("Promo vigente", "200.00", "310.00", agora.minusHours(1), agora.plusDays(1));
-    var futura = novo("Promo futura", "200.00", "310.00", agora.plusDays(1), agora.plusDays(2));
-    produtos.flush();
-
-    var card = loja.carregarCatalogo("Promo vigente", null, null, new BigDecimal("350"), "preco-asc").produtos().get(0);
-    igual("310.00", card.preco());
-    igual("400.00", card.precoOriginal());
-    assertTrue(card.freteGratis());
-    assertEquals(0, loja.carregarCatalogo("Promo futura", null, null, new BigDecimal("350"), "preco-asc").total());
-    var detalhe = loja.carregarProduto(futura.getId());
-    igual("400.00", detalhe.preco());
-    assertNull(detalhe.precoOriginal());
-    assertNull(detalhe.promocaoFim());
-    igual("620.00", pedidos.cotar(null, null, List.of(new CheckoutItemRequest(ativa.getId(), 2))).subtotal());
-
-    ativa.setPromocaoFim(agora.minusMinutes(1));
-    produtos.flush();
-    igual("800.00", pedidos.cotar(null, null, List.of(new CheckoutItemRequest(ativa.getId(), 2))).subtotal());
+  private PedidoService.Cotacao cotar(Produto p, boolean pix) {
+    return pedidos.cotar(null, null, List.of(new CheckoutItemRequest(p.getId(), 1)), "SP", pix);
   }
 
   @Test
-  void promocaoPrecisaDeCustoPeriodoEMargemMinima() {
+  void descontoValeSoNoPixEFreteGratisUsaOPrecoNormal() {
+    var agora = LocalDateTime.now();
+    var ativo = novo("Pix vigente", "200.00", "290.00", null, null);
+    var futuro = novo("Pix futuro", "200.00", "290.00", agora.plusDays(1), null);
+    produtos.flush();
+
+    var card = loja.carregarCatalogo("Pix vigente", null, new BigDecimal("350"), null, "preco-asc").produtos().get(0);
+    igual("400.00", card.preco());
+    igual("290.00", card.precoPix());
+    assertNull(loja.carregarProduto(futuro.getId()).precoPix());
+
+    var pix = cotar(ativo, true);
+    igual("290.00", pix.total());
+    igual("110.00", pix.descontoPix());
+    assertTrue(pix.freteGratis(), "400 passa dos 299 do frete grátis mesmo pagando 290 no Pix");
+    var cartao = cotar(ativo, false);
+    igual("400.00", cartao.total());
+    igual("0", cartao.descontoPix());
+    igual("110.00", cartao.economiaPix());
+    igual("400.00", cotar(futuro, true).total());
+
+    ativo.setPromocaoFim(agora.minusMinutes(1));
+    igual("400.00", cotar(ativo, true).total());
+  }
+
+  @Test
+  void pedidoGravaOPrecoDaFormaEscolhida() throws Exception {
+    var p = novo("Pedido pix", "200.00", "290.00", null, null);
+    var u = new Usuario();
+    u.setNome("Cliente Pix");
+    u.setEmail("pix@example.test");
+    u.setSenha("hashed");
+    TestCpf.titular(u);
+    usuarios.saveAndFlush(u);
+    for (var caso : List.of(List.of("pix", "290.00", "110.00"), List.of("cartao", "400.00", "0"))) {
+      var json = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/checkout/orders")
+              .with(csrf()).with(user(u.getEmail()).roles("CLIENTE")).contentType("application/json").content("""
+              {"idempotencyKey":"pedido-desconto-no-pix-%s","nome":"Cliente Pix","telefone":"11999999999","cep":"06400000","endereco":"Rua Teste",
+               "numero":"10","bairro":"Centro","cidade":"Barueri","estado":"SP","pagamento":"%s","itens":[{"produtoId":%d,"quantidade":1}]}
+              """.formatted(caso.get(0), caso.get(0), p.getId())))
+          .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+      var pedido = pedidos.buscarPorId(((Number) com.jayway.jsonpath.JsonPath.read(json, "$.pedidoId")).longValue());
+      igual(caso.get(1), pedido.getTotal());
+      igual(caso.get(1), pedido.getItens().get(0).getPrecoUnitario());
+      igual(caso.get(2), pedido.getDescontoPix());
+      assertEquals(caso.get(0).equals("pix"), pedido.somentePix());
+      assertEquals(caso.get(0).equals("pix"), PagamentoService.tiposExcluidos(pedido).contains("credit_card"));
+    }
+  }
+
+  @Test
+  void descontoPrecisaDeCustoEMargemMinima() {
     var i = LocalDateTime.now().minusHours(1);
     var f = i.plusDays(2);
     // Margem padrão de 20%: custo 200 exige no mínimo 250.
     var erro = assertThrows(IllegalArgumentException.class, () -> novo("Margem", "200.00", "249.99", i, f));
     assertTrue(erro.getMessage().contains("250,00"), erro.getMessage());
-    igual("250.00", novo("Margem ok", "200.00", "250.00", i, f).precoAtual());
+    igual("250.00", novo("Margem ok", "200.00", "250.00", i, f).precoPix());
     assertThrows(IllegalArgumentException.class, () -> novo("Sem custo", null, "300.00", i, f));
-    assertThrows(IllegalArgumentException.class, () -> novo("Sem período", "200.00", "300.00", null, null));
     assertThrows(IllegalArgumentException.class, () -> novo("Invertida", "200.00", "300.00", f, i));
     assertThrows(IllegalArgumentException.class, () -> novo("Mais cara", "200.00", "400.00", i, f));
   }
@@ -97,7 +128,7 @@ class PromocaoIntegrationTest {
               .param("publicacao", "PUBLICADO").param("custo", "200.00").param("precoPromocional", caso)
               .param("promocaoInicio", i.toString().substring(0, 16)).param("promocaoFim", i.plusDays(2).toString().substring(0, 16)))
           .andExpect(caso.equals("250.00") ? status().is3xxRedirection() : status().isOk());
-      assertEquals(caso.equals("250.00"), produtos.findById(p.getId()).orElseThrow().emPromocao());
+      assertEquals(caso.equals("250.00"), produtos.findById(p.getId()).orElseThrow().precoPix() != null);
     }
   }
 

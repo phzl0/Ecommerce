@@ -557,12 +557,11 @@ function CategoryStrip({ categories }) {
   </nav>`;
 }
 
-/** "De/por" com o percentual; sem promoção mostra só o preço. */
+/** Preço normal e, quando houver, o preço só para pagamento com Pix. */
 function Price({ product, className }) {
-  const off = product.precoOriginal ? Math.floor((1 - product.preco / product.precoOriginal) * 100 + 1e-6) : 0;
-  return html`${product.precoOriginal ? html`<s className="lc-price-was"><span className="lc-sr-only">Preço normal: </span>${currency(product.precoOriginal)}</s>` : null}
-    <strong className=${className}>${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}
-      ${off > 0 ? html` <span className="lc-price-off">${off}% OFF</span>` : null}</strong>`;
+  const off = product.precoPix ? Math.floor((1 - product.precoPix / product.preco) * 100 + 1e-6) : 0;
+  return html`<strong className=${className}>${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}</strong>
+    ${product.precoPix ? html`<span className="lc-price-pix"><strong>${currency(product.precoPix)}</strong> no Pix${off > 0 ? ` (${off}% OFF)` : ""}</span>` : null}`;
 }
 
 function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
@@ -1069,7 +1068,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
           ${product.variacoes?.length > 1 ? html`<label className="lc-variant-picker">Escolha uma opção<select value=${product.id} onChange=${e => { setProduct(null); navigate(`/produto/${e.target.value}`); }}>${product.variacoes.map(v => html`<option key=${v.id} value=${v.id}>${v.opcao} — ${currency(v.preco)}${v.estoque <= 0 ? " · Sem estoque" : ""}</option>`)}</select></label>` : product.opcao ? html`<p>${product.opcao}</p>` : null}
           <div className="lc-detail-offer"><${Price} product=${product} className="lc-detail-price" />
             <p className="lc-checkout-note">Em até 12x no cartão, com juros. O valor das parcelas aparece no Mercado Pago.</p>
-            ${product.promocaoFim ? html`<p className="lc-checkout-note">Oferta válida até ${new Date(product.promocaoFim).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</p>` : null}</div>
+            ${product.promocaoFim ? html`<p className="lc-checkout-note">Desconto no Pix válido até ${new Date(product.promocaoFim).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</p>` : null}</div>
           ${product.descricaoCurta ? html`<p className="lc-detail-short">${product.descricaoCurta}</p>` : null}
           <p className="lc-detail-stock" data-available=${product.estoque > 0}>
             ${product.estoque > 0 ? "Em estoque" : "Produto indisponível"}
@@ -1214,12 +1213,13 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
   `;
 }
 
-function useCheckoutQuote(items, coupon, uf) {
+function useCheckoutQuote(items, coupon, uf, pagamento) {
   const estado = /^[A-Za-z]{2}$/.test((uf || "").trim()) ? uf.trim().toUpperCase() : undefined;
   const body = JSON.stringify({
     itens: items.map(item => ({ produtoId: item.id, quantidade: item.quantity })),
     cupom: coupon.trim(),
     uf: estado,
+    pagamento,
   });
   const [state, setState] = useState(null);
   const hasItems = items.length > 0;
@@ -1246,13 +1246,15 @@ function PurchaseTotals({ quote, loading, error }) {
     ${error || (loading ? "Calculando os valores da compra…" : "Nenhum produto nesta compra.")}
   </p>`;
   return html`
-    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(quote.subtotal)}</strong></div>
+    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix))}</strong></div>
+    ${Number(quote.descontoPix) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(quote.descontoPix)}</strong></div>` : null}
     <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "Informe o endereço" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
     ${quote.prazoMin ? html`<p className="lc-checkout-note lc-delivery-estimate">Chega em ${quote.prazoMin}${quote.prazoMax !== quote.prazoMin ? ` a ${quote.prazoMax}` : ""} dias úteis após a aprovação do pagamento.</p>` : null}
     ${Number(quote.desconto) > 0 ? html`<div className="lc-summary-line lc-summary-discount">
       <span>Desconto</span><strong>− ${currency(quote.desconto)}</strong>
     </div>` : null}
-    <div className="lc-summary-line lc-summary-total"><span>Total</span><strong>${currency(quote.total)}</strong></div>${quote.xpExtra > 0 ? html`<p className="lc-checkout-note">Esta compra concede +${quote.xpExtra} XP extra após o pagamento aprovado. Se houver reembolso, o progresso correspondente será revertido.</p>` : null}`;
+    <div className="lc-summary-line lc-summary-total"><span>Total</span><strong>${currency(quote.total)}</strong></div>
+    ${Number(quote.economiaPix) > Number(quote.descontoPix) ? html`<p className="lc-price-pix" role="note">Pague com Pix e economize ${currency(quote.economiaPix)} nos produtos.</p>` : null}${quote.xpExtra > 0 ? html`<p className="lc-checkout-note">Esta compra concede +${quote.xpExtra} XP extra após o pagamento aprovado. Se houver reembolso, o progresso correspondente será revertido.</p>` : null}`;
 }
 
 function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, setCoupon }) {
@@ -1387,7 +1389,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRe
   const [form, setForm] = useState(() => ({ ...initialCheckoutForm(), ...address, cupom: initialCoupon }));
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom, form.estado);
+  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom, form.estado, form.pagamento);
 
   const checkoutAttempt = useRef(null);
   const requestInProgress = useRef(false);

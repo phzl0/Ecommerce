@@ -52,9 +52,9 @@
                 <label>Pedido de avaliação de produto digital (dias após liberar o código)
                     <input type="number" name="avaliacaoDigitalDias" min="0" max="30" required th:value="${loja.avaliacaoDigitalDias}">
                 </label>
-                <label>Margem mínima em promoções (%)
+                <label>Margem mínima no desconto do Pix (%)
                     <input type="number" name="margemMinimaPromocao" min="0" max="90" required th:value="${loja.margemMinimaPromocao}">
-                    <small>Sobre o preço de venda: (preço − custo) ÷ preço. Não inclui taxa de pagamento, frete nem cupom. Vale para as próximas promoções salvas.</small>
+                    <small>Sobre o preço de venda: (preço − custo) ÷ preço. Não inclui taxa de pagamento, frete nem cupom. Vale para os próximos descontos salvos.</small>
                 </label>
                 <button class="admin-button">Salvar prazos e alertas</button>
             </form>

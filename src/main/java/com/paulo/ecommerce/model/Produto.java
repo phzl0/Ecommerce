@@ -79,6 +79,7 @@ public class Produto extends BaseEntity{
     /** Uma característica por linha, no formato "Nome: valor". */
     @Column(columnDefinition="TEXT") private String fichaTecnica;
     public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
+    /** Preço só para pagamento com Pix. */
     @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal precoPromocional;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoFim;
@@ -88,11 +89,10 @@ public class Produto extends BaseEntity{
     public java.time.LocalDateTime getPromocaoInicio(){return promocaoInicio;} public void setPromocaoInicio(java.time.LocalDateTime v){promocaoInicio=v;}
     public java.time.LocalDateTime getPromocaoFim(){return promocaoFim;} public void setPromocaoFim(java.time.LocalDateTime v){promocaoFim=v;}
     public BigDecimal getCusto(){return custo;} public void setCusto(BigDecimal v){custo=v;}
-    public boolean emPromocao(){var agora=java.time.LocalDateTime.now();return precoPromocional!=null&&promocaoInicio!=null&&promocaoFim!=null&&!agora.isBefore(promocaoInicio)&&agora.isBefore(promocaoFim);}
-    /** Preço cobrado agora: o promocional durante o período, senão o normal. */
-    public BigDecimal precoAtual(){return emPromocao()?precoPromocional:preco;}
-    /** Preço normal para o "de/por"; null fora de promoção. */
-    public BigDecimal precoOriginal(){return emPromocao()?preco:null;}
+    /** Preço no Pix vigente agora, ou null. Sem início ou fim, vale sem limite daquele lado. */
+    public BigDecimal precoPix(){var agora=java.time.LocalDateTime.now();return precoPromocional!=null&&(promocaoInicio==null||!agora.isBefore(promocaoInicio))&&(promocaoFim==null||agora.isBefore(promocaoFim))?precoPromocional:null;}
+    /** Preço unitário cobrado nesta forma de pagamento. */
+    public BigDecimal precoPara(boolean pix){var especial=pix?precoPix():null;return especial==null?preco:especial;}
     public Publicacao getPublicacao(){return publicacao;}
     public void setPublicacao(Publicacao v){publicacao=v;}
     public Long getProdutoPrincipalId(){return produtoPrincipalId;}
