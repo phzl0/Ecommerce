@@ -6,19 +6,20 @@ export function parseCatalogFilters(route) {
   return {
     busca: params.get("busca") || "",
     cor: params.get("cor") || "", tamanho: params.get("tamanho") || "", tipo: params.get("tipo") || "", pagina: Number(params.get("pagina")) || 0,
-    categoriaId: params.get("categoriaId") || "",
+    categoriaId: params.get("categoriaId") || "", marca: params.get("marca") || "",
+    freteGratis: params.get("freteGratis") === "true", pix: params.get("pix") === "true",
     precoMin: params.get("precoMin") || "",
     precoMax: params.get("precoMax") || "",
     ordenacao: params.get("ordenacao") || "relevancia",
   };
 }
 
-export function CatalogFilters({ categories, initialFilters, onApply }) {
+export function CatalogFilters({ categories, brands, initialFilters, onApply }) {
   const [filters, setFilters] = useState(initialFilters);
   const [expanded, setExpanded] = useState(false);
   const change = (field, value) => setFilters(current => ({ ...current, [field]: value }));
   const activeCount = [initialFilters.busca, initialFilters.categoriaId, initialFilters.precoMin,
-    initialFilters.precoMax, initialFilters.cor, initialFilters.tamanho, initialFilters.tipo].filter(Boolean).length;
+    initialFilters.precoMax, initialFilters.cor, initialFilters.tamanho, initialFilters.tipo, initialFilters.marca, initialFilters.freteGratis, initialFilters.pix].filter(Boolean).length;
 
   return html`<aside className="lc-catalog-filters" data-expanded=${expanded}>
     <button type="button" className="lc-btn lc-btn-ghost lc-filter-toggle" aria-expanded=${expanded}
@@ -41,6 +42,14 @@ export function CatalogFilters({ categories, initialFilters, onApply }) {
           ${categories.map(category => html`<option key=${category.id} value=${category.id}>${category.nome}</option>`)}
         </select>
       </label>
+      <label>Marca
+        <select value=${filters.marca} onChange=${event => change("marca", event.target.value)}>
+          <option value="">Todas</option>
+          ${[...new Set([...brands, filters.marca])].filter(Boolean).map(brand => html`<option key=${brand} value=${brand}>${brand}</option>`)}
+        </select>
+      </label>
+      <label className="lc-filter-check"><input type="checkbox" checked=${filters.freteGratis} onChange=${event => change("freteGratis", event.target.checked)} />Frete grátis</label>
+      <label className="lc-filter-check"><input type="checkbox" checked=${filters.pix} onChange=${event => change("pix", event.target.checked)} />Desconto no Pix</label>
       <div className="lc-filter-prices">
         <label>Preço mínimo
           <input type="number" min="0" step="0.01" value=${filters.precoMin}
@@ -68,7 +77,7 @@ export function CatalogFilters({ categories, initialFilters, onApply }) {
 }
 
 export function CatalogPage({ route }) {
-  const [data, setData] = useState({ categorias: [], produtos: [], total: 0 });
+  const [data, setData] = useState({ categorias: [], produtos: [], marcas: [], total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const filters = useMemo(() => parseCatalogFilters(route), [route]);
@@ -100,8 +109,9 @@ export function CatalogPage({ route }) {
       <${AppLink} href="/">Início<//><span>›</span>${category ? html`<${AppLink} href="/catalogo">Catálogo<//><span>›</span><span>${category.nome}</span>` : html`<span>Catálogo</span>`}
     </nav>
     <header className="lc-catalog-heading">
-      <div><h1>${filters.busca || category?.nome || "Catálogo"}</h1>
-        <p role="status">${loading ? "Atualizando produtos…" : !error && `${data.total} ${data.total === 1 ? "produto encontrado" : "produtos encontrados"}`}</p></div>
+      <div><h1>${filters.busca || category?.nome || (filters.pix ? "Ofertas no Pix" : "Catálogo")}</h1>
+        <p role="status">${loading ? "Atualizando produtos…" : !error && `${data.total} ${data.total === 1 ? "produto encontrado" : "produtos encontrados"}`}</p>
+        ${!loading && data.buscaAproximada && data.total ? html`<p className="lc-search-approx">Não achamos "${filters.busca}" exatamente. Veja produtos parecidos.</p>` : null}</div>
       <label className="lc-catalog-sort">Ordenar por
         <select value=${filters.ordenacao} onChange=${event => updateFilters({ ...filters, ordenacao: event.target.value, pagina: 0 })}>
           <option value="relevancia">Mais relevantes</option>
@@ -112,10 +122,10 @@ export function CatalogPage({ route }) {
         </select></label>
     </header>
     <section className="lc-catalog-shell">
-      <${CatalogFilters} key=${route} categories=${data.categorias} initialFilters=${filters} onApply=${updateFilters} />
+      <${CatalogFilters} key=${route} categories=${data.categorias} brands=${data.marcas} initialFilters=${filters} onApply=${updateFilters} />
       <div className="lc-catalog-results" aria-busy=${loading}>
         ${error ? html`<p role="alert" className="lc-form-notice error">Não foi possível carregar os produtos.</p>`
-          : !loading && !data.produtos.length ? html`<p className="lc-catalog-empty">Nenhum produto encontrado. Ajuste ou limpe os filtros para continuar.</p>`
+          : !loading && !data.produtos.length ? html`<p className="lc-catalog-empty">${filters.pix ? "Nenhum produto com desconto no Pix para estes filtros agora." : "Nenhum produto encontrado. Ajuste ou limpe os filtros para continuar."}</p>`
           : html`<div className="lc-product-grid">${data.produtos.map(product => html`
               <${ProductCard} key=${product.id} product=${product} />`)}
             </div>`}

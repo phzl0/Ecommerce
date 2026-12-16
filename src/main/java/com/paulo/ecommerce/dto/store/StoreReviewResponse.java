@@ -4,6 +4,7 @@ public record StoreReviewResponse(
         String autor,
         Integer nota,
         String comentario,
-        String criadoEm
+        String criadoEm,
+        java.util.List<Long> fotos
 ) {
 }

@@ -68,7 +68,7 @@ export function useCart(auth) {
     account.current = auth.authenticated ? auth.id : null;
     if (auth.authenticated) { sync(); return; }
     // Saiu da conta: a sacola fica guardada nela, não no navegador.
-    if (readStorage(OWNER_KEY, null)) { localStorage.removeItem(OWNER_KEY); store([]); }
+    if (readStorage(OWNER_KEY, null)) { localStorage.removeItem(OWNER_KEY); localStorage.removeItem("level-commerce-viewed"); store([]); }
   }, [auth.ready, auth.failed, auth.authenticated, auth.id]);
 
   useEffect(() => {

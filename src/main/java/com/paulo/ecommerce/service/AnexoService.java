@@ -72,6 +72,26 @@ public class AnexoService {
     }
   }
 
+  /** Deixa o registro exatamente com estas fotos: liga as novas e apaga as que saíram. */
+  @Transactional
+  public void substituir(Long usuarioId, List<Long> ids, Contexto contexto, Long referencia) {
+    vincular(usuarioId, ids, contexto, referencia);
+    apagar(anexos.findByContextoAndReferenciaIdInOrderById(contexto, List.of(referencia)).stream()
+        .filter(a -> !ids.contains(a.id)).toList());
+  }
+
+  @Transactional(readOnly = true)
+  public Path abrirDeAvaliacao(Long id) {
+    return anexos.findById(id).filter(a -> a.contexto == Contexto.AVALIACAO)
+        .map(a -> imagens.caminho(PASTA, a.arquivo)).orElseThrow(() -> new RecursoNaoEncontradoException("Foto", id));
+  }
+
+  /** Admin: tira da loja uma foto imprópria de avaliação. */
+  @Transactional
+  public void removerDeAvaliacao(Long id) {
+    apagar(anexos.findById(id).filter(a -> a.contexto == Contexto.AVALIACAO).stream().toList());
+  }
+
   /** Ids das fotos por registro. */
   @Transactional(readOnly = true)
   public Map<Long, List<Long>> de(Contexto contexto, Collection<Long> referencias) {

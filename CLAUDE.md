@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V35`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V36`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -105,6 +105,9 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Cancelar pedido, pedir troca/devolução, falar com atendimento | ✅ | |
 | Produtos digitais (arquivo/código) após pagamento | ✅ | |
 | Notificações (sino) | ✅ | |
+| Favoritos, sacola salva na conta, vários endereços, confirmação de e-mail | ✅ | PR #43; confirmar e-mail não bloqueia a compra |
+| Fotos em devolução/atendimento, central de ajuda, baixar dados e excluir conta, feriados no prazo | ✅ | PR #44 |
+| Avise-me, aviso de favorito com desconto (opt-in), vistos recentemente, busca com sugestões, filtros, fotos em avaliações | ✅ | |
 | Termos de uso e política de privacidade | ❌ | Obrigatório antes de qualquer cliente real |
 
 ### Gamificação (cliente)
@@ -228,6 +231,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Desconto só no Pix (16/12/2026):** por produto escolhido no admin (a ideia é nos mais caros), com ou sem período, sem derrubar a margem mínima (Admin → Configurações; padrão 20%). No cartão vale o preço normal. Pedido com preço de Pix abre o Mercado Pago sem cartão (PR #40).
 - **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
 - **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
+- **Visual (16/12/2026):** estrutura no padrão Mercado Livre, verde da marca e cinza escuro no lugar do preto. Cores em `static/app/level-brand.css`, estrutura em `loja.css`. O visual da gamificação é ajustado na Fase B.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---

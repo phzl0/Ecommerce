@@ -42,8 +42,28 @@ public class StorefrontApiController {
       @RequestParam(required = false) BigDecimal precoMin,
       @RequestParam(required = false) BigDecimal precoMax,
       @RequestParam(defaultValue = "relevancia") String ordenacao,
-      @RequestParam(defaultValue="") String cor,@RequestParam(defaultValue="") String tamanho,@RequestParam(defaultValue="") String tipo,@RequestParam(defaultValue="0") int pagina) {
-    return storefrontService.carregarCatalogo(busca, categoriaId, precoMin, precoMax, ordenacao,cor,tamanho,tipo,pagina);
+      @RequestParam(defaultValue="") String cor,@RequestParam(defaultValue="") String tamanho,@RequestParam(defaultValue="") String tipo,@RequestParam(defaultValue="0") int pagina,
+      @RequestParam(defaultValue="") String marca,@RequestParam(defaultValue="false") boolean freteGratis,@RequestParam(defaultValue="false") boolean pix) {
+    return storefrontService.carregarCatalogo(busca, categoriaId, precoMin, precoMax, ordenacao,cor,tamanho,tipo,pagina,
+        new StorefrontService.Filtros(marca,freteGratis,pix));
+  }
+
+  @GetMapping("/suggest")
+  public StorefrontService.Sugestoes sugerir(@RequestParam(defaultValue = "") String q) {
+    return storefrontService.sugerir(q);
+  }
+
+  @GetMapping("/products")
+  public java.util.List<com.paulo.ecommerce.dto.store.StoreProductCardResponse> porIds(@RequestParam java.util.List<Long> ids) {
+    return storefrontService.porIds(ids);
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.AnexoService anexos;
+
+  /** Foto publicada numa avaliação. As de atendimento e devolução não saem por aqui. */
+  @GetMapping("/review-photos/{id}")
+  public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> fotoAvaliacao(@PathVariable Long id) {
+    return AnexoController.imagem(anexos.abrirDeAvaliacao(id), org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(1)));
   }
 
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FreteService frete;
@@ -101,7 +121,7 @@ public class StorefrontApiController {
       @PathVariable Long id,
       @jakarta.validation.Valid @RequestBody StoreReviewRequest request,
       @AuthenticationPrincipal UserDetails userDetails) {
-    avaliacaoService.avaliar(id, userDetails.getUsername(), request.nota(), request.comentario());
+    avaliacaoService.avaliar(id, userDetails.getUsername(), request.nota(), request.comentario(), request.fotos());
     return storefrontService.carregarProduto(id);
   }
 }

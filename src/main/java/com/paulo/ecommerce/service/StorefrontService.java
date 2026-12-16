@@ -23,6 +23,7 @@ public class StorefrontService {
     private final CategoriaService categoriaService;
     private final AvaliacaoService avaliacaoService;
     @org.springframework.beans.factory.annotation.Autowired private FreteService frete;
+    @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
 
     public StorefrontService(ProdutoService produtoService,
                              CategoriaService categoriaService,
@@ -66,14 +67,45 @@ public class StorefrontService {
                                                  BigDecimal precoMin,
                                                  BigDecimal precoMax,
                                                  String ordenacao) {
-        return carregarCatalogo(busca,categoriaId,precoMin,precoMax,ordenacao,"","","",0);
+        return carregarCatalogo(busca,categoriaId,precoMin,precoMax,ordenacao,"","","",0,Filtros.NENHUM);
     }
-    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo("",null,null,null,"","","",ordem,org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
+    /** Filtros de marca, frete grátis e desconto no Pix. */
+    public record Filtros(String marca,boolean freteGratis,boolean pix){public static final Filtros NENHUM=new Filtros("",false,false);}
+    @org.springframework.beans.factory.annotation.Autowired private BuscaService buscas;
+    private static final BigDecimal SEM_FRETE_GRATIS=new BigDecimal("999999999");
+    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo(false,List.of(-1L),"",false,java.time.LocalDateTime.now(),false,SEM_FRETE_GRATIS,null,null,null,"","","",ordem,org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
     public StoreCatalogResponse carregarCatalogo(String busca,Long categoriaId,BigDecimal min,BigDecimal max,String ordem,String cor,String tamanho,String tipo,int pagina){
+        return carregarCatalogo(busca,categoriaId,min,max,ordem,cor,tamanho,tipo,pagina,Filtros.NENHUM);
+    }
+    public StoreCatalogResponse carregarCatalogo(String busca,Long categoriaId,BigDecimal min,BigDecimal max,String ordem,String cor,String tamanho,String tipo,int pagina,Filtros filtros){
         if(min!=null&&min.signum()<0||max!=null&&max.signum()<0||min!=null&&max!=null&&min.compareTo(max)>0)throw new IllegalArgumentException("Confira a faixa de preços.");
         if(!java.util.Set.of("","FISICO","DIGITAL").contains(tipo))throw new IllegalArgumentException("Tipo de produto inválido.");
-        var page=produtos.catalogo(busca==null?"":busca.strip(),categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,ordem,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
-        return new StoreCatalogResponse(categoriaService.listarTodas().stream().map(this::toCategory).toList(),cards(page.getContent()),page.getTotalElements(),page.getNumber(),page.hasNext());
+        boolean comBusca=busca!=null&&!busca.isBlank();
+        var achados=comBusca?buscas.buscar(busca):new BuscaService.Resultado(List.of(),false);
+        var gratisAcima=filtros.freteGratis()?frete.config().gratisAcima:null;
+        var page=produtos.catalogo(comBusca,achados.ids().isEmpty()?List.of(-1L):achados.ids(),filtros.marca().strip(),filtros.pix(),java.time.LocalDateTime.now(),
+                filtros.freteGratis(),gratisAcima==null?SEM_FRETE_GRATIS:gratisAcima,categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,ordem,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
+        return new StoreCatalogResponse(categoriaService.listarTodas().stream().map(this::toCategory).toList(),cards(page.getContent()),page.getTotalElements(),page.getNumber(),page.hasNext(),
+                produtos.marcasNaLoja(),achados.aproximada());
+    }
+
+    public record Sugestoes(List<Sugestao> produtos,List<StoreCategoryResponse> categorias){}
+    public record Sugestao(Long id,String nome,String imagemUrl,BigDecimal preco){}
+    /** Enquanto o cliente digita: até 6 produtos, na ordem de semelhança, e categorias com o termo. */
+    public Sugestoes sugerir(String texto){
+        if(texto==null||texto.strip().length()<2)return new Sugestoes(List.of(),List.of());
+        var ids=buscas.buscar(texto).ids().stream().limit(6).toList();
+        var lista=produtos.findAllById(ids).stream().sorted(java.util.Comparator.comparingInt(p->ids.indexOf(p.getId()))).toList();
+        var termos=BuscaService.palavras(texto);
+        return new Sugestoes(cards(lista).stream().map(c->new Sugestao(c.id(),c.nome(),c.imagemUrl(),c.preco())).toList(),
+                categoriaService.listarTodas().stream().filter(c->termos.stream().allMatch(BuscaService.normalizar(c.getNome())::contains)).limit(3).map(this::toCategory).toList());
+    }
+
+    /** Cards na ordem pedida, para "vistos recentemente". O que saiu da loja não volta. */
+    public List<StoreProductCardResponse> porIds(List<Long> ids){
+        if(ids.size()>12)throw new IllegalArgumentException("Peça até 12 produtos.");
+        return cards(produtos.findAllById(ids).stream().filter(p->p.getProdutoPrincipalId()==null&&p.publicado())
+                .sorted(java.util.Comparator.comparingInt(p->ids.indexOf(p.getId()))).toList());
     }
 
     public StoreProductDetailResponse carregarProduto(Long id) {
@@ -92,6 +124,7 @@ public class StorefrontService {
         var ficha = produto.getFichaTecnica() == null ? raiz.getFichaTecnica() : produto.getFichaTecnica();
         // Avaliações de todas as variações, como no card.
         var avaliacoes = avaliacaoService.listarPorFamilia(raiz.getId());
+        var fotos = anexos.de(com.paulo.ecommerce.model.AnexoCliente.Contexto.AVALIACAO, avaliacoes.stream().limit(5).map(com.paulo.ecommerce.model.Avaliacao::getId).toList());
         var resumo = avaliacaoService.resumoPorFamilia(List.of(raiz.getId())).getOrDefault(raiz.getId(), new AvaliacaoService.Resumo(0, 0));
 
         return new StoreProductDetailResponse(
@@ -115,7 +148,8 @@ public class StorefrontService {
                                 nomePublico(avaliacao.getUsuario().getNome()),
                                 avaliacao.getNota(),
                                 avaliacao.getComentario(),
-                                avaliacao.getCriadoEm() == null ? "" : avaliacao.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                avaliacao.getCriadoEm() == null ? "" : avaliacao.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                                fotos.getOrDefault(avaliacao.getId(), List.of())
                         ))
                         .toList(),
                 produto.getTipo().name(),raiz.getId(),produto.opcao(),

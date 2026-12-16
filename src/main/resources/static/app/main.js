@@ -864,6 +864,7 @@ const starLabel = n => `${n} ${n === 1 ? "estrela" : "estrelas"}`;
 function OrderReviewItem({ item, notify, refresh }) {
   const [nota, setNota] = useState(item.nota || 0);
   const [comentario, setComentario] = useState(item.comentario || "");
+  const [fotos, setFotos] = useState(item.fotos || []);
   const [editing, setEditing] = useState(!item.nota);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -872,7 +873,7 @@ function OrderReviewItem({ item, notify, refresh }) {
     if (!nota) { setError("Escolha de 1 a 5 estrelas."); return; }
     setBusy(true); setError("");
     try {
-      await postJson(`/api/store/products/${item.produtoId}/reviews`, { nota, comentario: comentario.trim() || null });
+      await postJson(`/api/store/products/${item.produtoId}/reviews`, { nota, comentario: comentario.trim() || null, fotos });
       setEditing(false); await refresh(); notify("Avaliação enviada. Obrigado!");
     } catch (e) { setError(e.message || "Não foi possível enviar a avaliação."); }
     finally { setBusy(false); }
@@ -883,7 +884,7 @@ function OrderReviewItem({ item, notify, refresh }) {
       <strong>${item.nome}</strong>
       ${!editing ? html`<p className="lc-order-review-done"><span aria-label=${starLabel(item.nota)}>${"★".repeat(item.nota)}${"☆".repeat(5 - item.nota)}</span>
           ${item.comentario ? html` · ${item.comentario}` : null}
-          <button type="button" className="lc-link-button" onClick=${() => setEditing(true)}>Editar</button></p>`
+          <button type="button" className="lc-link-button" onClick=${() => setEditing(true)}>Editar</button></p><${PhotoList} ids=${item.fotos} />`
         : html`<form onSubmit=${send}>
           <div className="lc-stars" role="radiogroup" aria-label=${`Nota para ${item.nome}`}>
             ${[1, 2, 3, 4, 5].map(n => html`<button type="button" key=${n} role="radio" aria-checked=${nota === n}
@@ -891,6 +892,7 @@ function OrderReviewItem({ item, notify, refresh }) {
           </div>
           <label>Comentário (opcional)<textarea maxLength="500" value=${comentario}
             placeholder="O que achou? Qualidade, tamanho, se chegou como esperado…" onChange=${e => setComentario(e.target.value)}></textarea></label>
+          <${PhotoPicker} ids=${fotos} onChange=${setFotos} label="Fotos (opcional, aparecem na página do produto)" />
           ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
           <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar avaliação</button>
         </form>`}

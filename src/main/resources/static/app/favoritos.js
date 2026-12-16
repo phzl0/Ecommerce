@@ -1,5 +1,6 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
+import { DiscountAlert } from "./avisos.js";
 import { AppLink, ProductCard, buildLoginUrl, deleteJson, getJson, html, putJson, requireLogin } from "./common.js";
 
 // Estado único dos favoritos: o coração do card, o da página do produto e a lista ficam iguais.
@@ -71,6 +72,7 @@ export function FavoritesPage({ auth }) {
     <nav className="lc-breadcrumb" aria-label="Onde você está"><${AppLink} href="/conta">Minha conta<//><span>›</span><span>Favoritos</span></nav>
     <header className="lc-store-heading"><h1>Favoritos</h1>
       ${products ? html`<p role="status">${visible.length === 1 ? "1 produto guardado" : `${visible.length} produtos guardados`}</p>` : null}</header>
+    <${DiscountAlert} auth=${auth} />
     ${error ? html`<p role="alert" className="lc-form-notice error">Não foi possível carregar seus favoritos.</p>`
       : !products ? html`<p role="status">Carregando favoritos…</p>`
       : visible.length ? html`<div className="lc-product-grid">${visible.map(product => html`<${ProductCard} key=${product.id} product=${product} />`)}</div>`

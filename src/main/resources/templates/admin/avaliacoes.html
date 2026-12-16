@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fotos de avaliações — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='avaliacoes')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ATENDIMENTO</span><h1>Fotos de avaliações</h1>
+            <p class="admin-subtitle">As fotos aparecem na página do produto assim que o cliente avalia. Remova as que forem ofensivas, mostrarem dados pessoais ou não tiverem relação com o produto. A nota e o comentário continuam.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <section class="form-card" aria-label="Avaliações com foto">
+            <p th:if="${avaliacoes.empty}">Nenhuma avaliação com foto.</p>
+            <article class="admin-service-entry" th:each="a : ${avaliacoes}">
+                <h3><a th:href="@{/produto/{id}(id=${a.produto.id})}" target="_blank" rel="noopener" th:text="${a.produto.nome}"></a></h3>
+                <p class="table-subtext" th:text="${a.usuario.nome + ' · nota ' + a.nota}"></p>
+                <p th:if="${a.comentario != null}" style="white-space:pre-line" th:text="${a.comentario}"></p>
+                <div class="admin-photos">
+                    <form th:each="f : ${fotos[a.id]}" method="post" th:action="@{/admin/avaliacoes/fotos/{f}/remover(f=${f})}">
+                        <a th:href="@{/api/store/review-photos/{f}(f=${f})}" target="_blank" rel="noopener"><img th:src="@{/api/store/review-photos/{f}(f=${f})}" alt="Foto da avaliação" loading="lazy"></a>
+                        <button class="admin-button secondary">Remover</button>
+                    </form>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+</body></html>
