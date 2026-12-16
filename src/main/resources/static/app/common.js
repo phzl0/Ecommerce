@@ -1,9 +1,14 @@
-import React, { htm } from "./vendor/react-bundle.js";
+import React, { htm, useEffect } from "./vendor/react-bundle.js";
 import { FavoriteButton } from "./favoritos.js";
 
 export const html = htm.bind(React.createElement);
 
 export const BRAND = "LEVEL COMMERCE";
+
+/** Título da aba: nome da página e da loja. */
+export function usePageTitle(title) {
+  useEffect(() => { if (title != null) document.title = title ? `${title} | ${BRAND}` : BRAND; }, [title]);
+}
 
 export function navigate(path) {
   const target = path === "/eventos" ? "/passe#eventos" : path;

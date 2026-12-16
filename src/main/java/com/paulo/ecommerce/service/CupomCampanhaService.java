@@ -30,13 +30,18 @@ public class CupomCampanhaService {
       String codigo, String descricao, CupomCampanha.Tipo tipo, BigDecimal valor,
       BigDecimal pedidoMinimo, BigDecimal descontoMaximo, LocalDateTime inicioEm,
       LocalDateTime fimEm, Integer limiteTotal, Integer limitePorCliente,
-      boolean apenasPrimeiraCompra) {}
+      boolean apenasPrimeiraCompra, boolean publico) {}
+
+  /** O que a loja mostra de um cupom divulgado. */
+  public record Divulgado(String codigo, String descricao, CupomCampanha.Tipo tipo, BigDecimal valor,
+      BigDecimal pedidoMinimo, BigDecimal descontoMaximo, LocalDateTime fimEm, boolean apenasPrimeiraCompra) {}
 
   public record Linha(CupomCampanha cupom, long usos, BigDecimal descontoConcedido, boolean vigente) {}
 
   private final CupomCampanhaRepository cupons;
   private final CupomCampanhaUsoRepository usos;
   private final PedidoRepository pedidos;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.UsuarioRepository usuarios;
 
   public CupomCampanhaService(
       CupomCampanhaRepository cupons, CupomCampanhaUsoRepository usos, PedidoRepository pedidos) {
@@ -55,8 +60,24 @@ public class CupomCampanhaService {
     return !c.isEmpty() && cupons.existsByCodigo(c);
   }
 
-  /** Desconto que o cupom daria agora, sem reservar uso (cotação do checkout). */
+  /** Cupons divulgados e ainda com usos; com {@code email}, só os que esse cliente ainda pode usar. */
   @Transactional(readOnly = true)
+  public List<Divulgado> divulgados(String email) {
+    Long cliente = email == null ? null : usuarios.findByEmail(email).orElseThrow().getId();
+    boolean jaComprou = cliente != null && pedidos.comprasAnteriores(cliente, -1L) > 0;
+    return cupons.divulgados(LocalDateTime.now()).stream()
+        .filter(c -> c.limiteTotal == null || usos.usosValidos(c.id) < c.limiteTotal)
+        .filter(c -> cliente == null || usos.usosValidosDoCliente(c.id, cliente) < c.limitePorCliente)
+        .filter(c -> !(c.apenasPrimeiraCompra && jaComprou))
+        .map(c -> new Divulgado(c.codigo, c.descricao, c.tipo, c.valor, c.pedidoMinimo, c.descontoMaximo, c.fimEm, c.apenasPrimeiraCompra))
+        .toList();
+  }
+
+  /**
+   * Desconto que o cupom daria agora, sem reservar uso (cotação do checkout). A recusa é uma resposta
+   * esperada: quem chamou mostra o motivo, então ela não pode anular a transação da cotação.
+   */
+  @Transactional(readOnly = true, noRollbackFor = IllegalArgumentException.class)
   public BigDecimal consultar(Usuario usuario, String codigo, BigDecimal subtotal) {
     var cupom =
         cupons.findByCodigo(normalizar(codigo))
@@ -160,9 +181,17 @@ public class CupomCampanhaService {
     c.limitePorCliente = porCliente;
     c.apenasPrimeiraCompra = f.apenasPrimeiraCompra();
     c.ativo = true;
+    c.publico = f.publico();
     c.criadoEm = LocalDateTime.now();
     c.criadoPor = admin;
     return cupons.save(c);
+  }
+
+  @Transactional
+  public void alterarPublico(Long id, boolean publico) {
+    var c = cupons.findById(id).orElseThrow(() -> new IllegalArgumentException("Cupom não encontrado."));
+    c.publico = publico;
+    cupons.save(c);
   }
 
   @Transactional

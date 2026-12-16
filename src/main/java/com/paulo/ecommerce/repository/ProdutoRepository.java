@@ -26,9 +26,18 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     """)
   List<Object[]> textosDeBusca();
 
-  @Query("select distinct p.marca from Produto p where p.produtoPrincipalId is null and p.ativo = true and p.publicacao = 'PUBLICADO' and p.marca is not null and p.marca <> '' order by p.marca")
-  List<String> marcasNaLoja();
+  /** Uma linha por SKU publicado, com o que os filtros do catálogo usam (ver FacetasService). */
+  @Query("""
+    select p.id, c.id, c.nome, coalesce(s.marca, p.marca), s.tipo, s.cor, s.tamanho, s.preco,
+      s.precoPromocional, s.promocaoInicio, s.promocaoFim, p.tipo
+    from Produto p join Produto s on (s.id = p.id or s.produtoPrincipalId = p.id) left join p.categoria c
+    where p.produtoPrincipalId is null and p.ativo = true and p.publicacao = 'PUBLICADO'
+      and s.ativo = true and s.publicacao = 'PUBLICADO'
+    order by p.id, s.id
+    """)
+  List<Object[]> skusDaLoja();
 
+  /** {@code notaMinima} 0 = qualquer nota. Mudou uma condição aqui, mude também em FacetasService. */
   String FILTRO = """
     from Produto p where (:comBusca=false or p.id in :achados) and p.produtoPrincipalId is null and p.ativo=true and p.publicacao='PUBLICADO'
     and (:categoriaId is null or p.categoria.id=:categoriaId)
@@ -41,6 +50,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
       and (:tipo='' or str(s.tipo)=:tipo)
       and (:precoMin is null or s.preco>=:precoMin) and (:precoMax is null or s.preco<=:precoMax))
     and (:freteGratis=false or (p.tipo='FISICO' and (select min(v.preco) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO')>=:gratisAcima))
+    and (:notaMinima=0.0 or (select avg(a.nota) from Avaliacao a where a.produto.id=p.id or a.produto.produtoPrincipalId=p.id)>=:notaMinima)
     """;
   @EntityGraph(attributePaths={"categoria"})
   @Query(value="select p " + FILTRO + """
@@ -51,7 +61,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     case when :ordem='nome-desc' then p.nome end desc,
     case when :ordem='relevancia' then p.destaque end desc,p.nome asc,p.id asc
     """,countQuery="select count(p) "+FILTRO)
-  Page<Produto> catalogo(boolean comBusca,java.util.Collection<Long> achados,String marca,boolean pix,java.time.LocalDateTime agora,boolean freteGratis,java.math.BigDecimal gratisAcima,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,String ordem,Pageable page);
+  Page<Produto> catalogo(boolean comBusca,java.util.Collection<Long> achados,String marca,boolean pix,java.time.LocalDateTime agora,boolean freteGratis,java.math.BigDecimal gratisAcima,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,double notaMinima,String ordem,Pageable page);
 
   List<Produto> findByTipoOrderByNomeAsc(Produto.Tipo tipo);
   Optional<Produto> findBySku(String sku);

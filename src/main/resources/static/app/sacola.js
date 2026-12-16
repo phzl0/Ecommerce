@@ -9,7 +9,7 @@ export function cartItem(product, quantity) {
   return { id: product.id, nome: product.nome, preco: product.preco, imagemUrl: product.imagemUrl, quantity };
 }
 
-const payload = items => items.map(({ id, quantity }) => ({ id, quantity }));
+const payload = items => items.map(({ id, quantity, salvo }) => ({ id, quantity, salvo: Boolean(salvo) }));
 
 /**
  * Sacola do visitante fica no navegador. Ao entrar, ela se junta à da conta, que passa a valer em
@@ -77,17 +77,25 @@ export function useCart(auth) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
+  const active = items.filter(item => !item.salvo);
+  const mark = (id, salvo) => change(list => list.map(item => item.id === id ? { ...item, salvo } : item));
   return {
-    items,
-    totalItems: items.reduce((sum, item) => sum + item.quantity, 0),
+    items: active,
+    saved: items.filter(item => item.salvo),
+    totalItems: active.reduce((sum, item) => sum + item.quantity, 0),
     addItem: (product, quantity = 1) => change(list => list.some(item => item.id === product.id)
-      ? list.map(item => item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item)
+      ? list.map(item => item.id === product.id ? { ...item, salvo: false, quantity: item.salvo ? quantity : item.quantity + quantity } : item)
       : [...list, cartItem(product, quantity)]),
     updateQuantity: (id, quantity) => change(list => quantity <= 0 ? list.filter(item => item.id !== id)
       : list.map(item => item.id === id ? { ...item, quantity } : item)),
-    removeItem: id => change(list => list.filter(item => item.id !== id)),
-    restoreItem: (item, index) => change(list => list.some(entry => entry.id === item.id)
-      ? list : [...list.slice(0, index), item, ...list.slice(index)]),
-    clearCart: () => change(() => []),
+    saveForLater: id => mark(id, true),
+    moveToCart: id => mark(id, false),
+    /** Tira da lista e devolve como desfazer. */
+    removeItem: id => {
+      const index = current.current.findIndex(item => item.id === id), item = current.current[index];
+      change(list => list.filter(entry => entry.id !== id));
+      return () => change(list => !item || list.some(entry => entry.id === id) ? list : [...list.slice(0, index), item, ...list.slice(index)]);
+    },
+    clearCart: () => change(list => list.filter(item => item.salvo)),
   };
 }

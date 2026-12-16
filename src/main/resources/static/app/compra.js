@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { AppLink, buildLoginUrl, currency, formatCep, html, navigate, postJson, putJson, requireLogin } from "./common.js";
 import { formatCpf } from "./experience.js";
+import { CartCoupons, CartShipping, FreeShippingGoal, SavedItems, rememberedPlace } from "./sacola-blocos.js";
 
 export function initialCheckoutForm() {
   return {
@@ -54,7 +55,7 @@ export function PurchaseTotals({ quote, loading, error }) {
   return html`
     <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix))}</strong></div>
     ${Number(quote.descontoPix) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(quote.descontoPix)}</strong></div>` : null}
-    <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "Informe o endereço" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
+    <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "A calcular" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
     ${quote.entrega ? html`<p className="lc-checkout-note lc-delivery-estimate"><strong>${quote.entrega.chegada}</strong>. ${quote.entrega.condicao}</p>` : null}
     ${Number(quote.desconto) > 0 ? html`<div className="lc-summary-line lc-summary-discount">
       <span>Desconto</span><strong>− ${currency(quote.desconto)}</strong>
@@ -63,9 +64,11 @@ export function PurchaseTotals({ quote, loading, error }) {
     ${Number(quote.economiaPix) > Number(quote.descontoPix) ? html`<p className="lc-price-pix" role="note">Pague com Pix e economize ${currency(quote.economiaPix)} nos produtos.</p>` : null}${quote.xpExtra > 0 ? html`<p className="lc-checkout-note">Esta compra concede +${quote.xpExtra} XP extra após o pagamento aprovado. Se houver reembolso, o progresso correspondente será revertido.</p>` : null}`;
 }
 
-export function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, setCoupon }) {
+export function CartPage({ items, saved, updateQuantity, removeItem, saveForLater, moveToCart, auth, address, coupon, setCoupon }) {
   const [draft, setDraft] = useState(coupon);
-  const { quote, loading, error, stock } = useCheckoutQuote(items, coupon, address?.estado);
+  const [place, setPlace] = useState(rememberedPlace);
+  const applyCoupon = code => { setDraft(code); setCoupon(code); };
+  const { quote, loading, error, stock } = useCheckoutQuote(items, coupon, address?.estado || place?.uf);
   const [adjusted, setAdjusted] = useState({});
   const soldOut = items.some(item => stock?.[item.id] === 0);
   // O estoque pode ter baixado desde que o produto entrou na sacola.
@@ -87,7 +90,7 @@ export function CartPage({ items, updateQuantity, removeItem, auth, address, cou
     ${!items.length ? html`<div className="lc-empty-state">
       <p>Sua sacola ainda está vazia.</p>
       <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver catálogo<//>
-    </div>` : html`
+    </div><${SavedItems} items=${saved} onMove=${moveToCart} onRemove=${removeItem} />` : html`
       <div className="lc-cart-layout"><div className="lc-cart-main">
       <section className="lc-cart-list" aria-label="Produtos da sacola">
         ${items.map(item => {
@@ -112,19 +115,21 @@ export function CartPage({ items, updateQuantity, removeItem, auth, address, cou
                 <button type="button" aria-label=${`Aumentar quantidade de ${item.nome}`} disabled=${item.quantity >= Math.min(limit, 999)}
                   onClick=${() => updateQuantity(item.id, item.quantity + 1)}>+</button>
               </div>
-              <button type="button" className="lc-link-button" onClick=${() => removeItem(item.id)}>Remover</button>
+              <span className="lc-cart-item-links"><button type="button" className="lc-link-button" onClick=${() => saveForLater(item.id)}>Salvar para depois</button>
+                <button type="button" className="lc-link-button" onClick=${() => removeItem(item.id)}>Remover</button></span>
               <strong className="lc-cart-item-total">${currency(price * item.quantity)}</strong>
             </div>
           </article>`;
         })}
       </section>
+        <${SavedItems} items=${saved} onMove=${moveToCart} onRemove=${removeItem} />
         <div className="lc-cart-options">
           <section className="lc-checkout-card" aria-labelledby="cart-address">
             <h2 id="cart-address">Endereço de entrega</h2>
             ${address ? html`<address>
               <strong>${address.endereco}, ${address.numero}${address.complemento ? ` · ${address.complemento}` : ""}</strong>
               <span>${address.bairro} · ${address.cidade} / ${address.estado} · ${formatCep(address.cep)}</span>
-            </address>` : html`<p className="lc-checkout-note">Escolha onde quer receber a compra.</p>`}
+            </address>` : html`<${CartShipping} place=${place} onPlace=${setPlace} />`}
             <${AppLink} href=${auth.authenticated ? addressHref : buildLoginUrl(addressHref)}
               className="lc-btn lc-btn-ghost">${address ? "Alterar endereço" : "Adicionar endereço"}<//>
           </section>
@@ -132,9 +137,7 @@ export function CartPage({ items, updateQuantity, removeItem, auth, address, cou
             <h2 id="cart-coupon">Cupom</h2>
             ${auth.authenticated ? html`<form className="lc-cart-coupon-form" onSubmit=${event => {
               event.preventDefault();
-              const code = draft.trim().toUpperCase();
-              setDraft(code);
-              setCoupon(code);
+              applyCoupon(draft.trim().toUpperCase());
             }}>
               <label>Cupom de desconto<input value=${draft} maxLength="60" placeholder="LC-..."
                 onChange=${event => setDraft(event.target.value)} /></label>
@@ -143,12 +146,13 @@ export function CartPage({ items, updateQuantity, removeItem, auth, address, cou
             ${coupon ? html`<div className="lc-cart-coupon-status">
               ${quote?.cupomErro ? html`<span role="alert">${quote.cupomErro}</span>` : quote
                 ? html`<span role="status">Cupom aplicado: ${coupon}</span>` : null}
-              <button type="button" className="lc-link-button" onClick=${() => { setCoupon(""); setDraft(""); }}>Limpar cupom</button>
-            </div>` : null}
+              <button type="button" className="lc-link-button" onClick=${() => { applyCoupon(""); }}>Limpar cupom</button>
+            </div>` : auth.authenticated ? html`<${CartCoupons} auth=${auth} onApply=${applyCoupon} />` : null}
           </section>
         </div></div>
         <aside className="lc-cart-summary" aria-label="Resumo da compra">
           <h2>Resumo da compra</h2>
+          <${FreeShippingGoal} quote=${quote} />
           <${PurchaseTotals} quote=${quote} loading=${loading} error=${error} />
           ${soldOut ? html`<p className="lc-checkout-note">O total não inclui os produtos indisponíveis.</p>` : null}
           <button type="button" className="lc-btn lc-btn-primary" disabled=${!quote || soldOut}

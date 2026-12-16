@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { PhotoList } from "./fotos.js";
+import { rememberPlace, rememberedPlace } from "./sacola-blocos.js";
 import { AppLink, BRAND, currency, getJson, html, navigate } from "./common.js";
 
 const NO_PHOTO = "/images/sem-foto.png";
 const fallback = event => { if (!event.currentTarget.src.endsWith(NO_PHOTO)) event.currentTarget.src = NO_PHOTO; };
-const stars = value => "★".repeat(Math.round(value)) + "☆".repeat(5 - Math.round(value));
-const reviewPhoto = id => `/api/store/review-photos/${id}`;
 
 /** Miniaturas na vertical e foto grande; passar o mouse ou clicar troca a foto. */
 export function Gallery({ product }) {
@@ -81,13 +79,17 @@ export function Shipping({ product, address }) {
   const calculate = params => {
     setBusy(true); setError("");
     return getJson(`/api/store/products/${product.id}/shipping?${new URLSearchParams(params)}`)
-      .then(data => { setQuote(data); setEditing(false); })
+      .then(data => {
+        setQuote(data); setEditing(false);
+        if (params.cep) rememberPlace({ cep: params.cep, uf: data.uf, cidade: data.cidade });
+      })
       .catch(e => { setQuote(null); setError(e.message || "Não foi possível calcular o frete."); })
       .finally(() => setBusy(false));
   };
   useEffect(() => {
     setQuote(null); setError("");
-    if (physical && address?.estado) calculate({ uf: address.estado });
+    const place = address?.estado ? { uf: address.estado } : rememberedPlace();
+    if (physical && place) calculate(place.cep ? { cep: place.cep } : { uf: place.uf });
   }, [product.id, address?.estado]);
   if (!physical) return html`<div className="lc-pdp-shipping"><p>Receba <strong className="ok">na hora</strong></p>
     <p className="lc-pdp-muted">O código fica em Minha conta assim que o pagamento é aprovado.</p></div>`;
@@ -161,40 +163,29 @@ export function Description({ text }) {
   </section>`;
 }
 
-/** Nota e barras à esquerda; fotos, filtro e opiniões à direita. */
-export function Opinions({ product, children }) {
-  const [score, setScore] = useState("");
-  const [all, setAll] = useState(false);
-  const total = product.totalAvaliacoes;
-  const reviews = product.avaliacoes || [];
-  const photos = reviews.flatMap(review => (review.fotos || []).map(id => ({ id, nota: review.nota, autor: review.autor })));
-  const filtered = reviews.filter(review => !score || review.nota === Number(score));
-  const visible = all ? filtered : filtered.slice(0, 5);
-  return html`<section id="avaliacoes-do-produto" className="lc-pdp-block lc-pdp-opinions" aria-labelledby="opinioes-titulo">
-    <h2 id="opinioes-titulo">Opiniões do produto</h2>
-    <div className="lc-pdp-score">
-      ${total ? html`<div className="lc-pdp-average"><strong>${Number(product.mediaAvaliacoes || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
-          <div><span className="lc-pdp-stars" aria-hidden="true">${stars(product.mediaAvaliacoes || 0)}</span><small>${total} ${total === 1 ? "avaliação" : "avaliações"}</small></div></div>
-        <ul aria-label="Avaliações por nota">${product.notasPorEstrela.map((count, i) => html`<li key=${i}>
-          <meter min="0" max=${total} value=${count} aria-hidden="true"></meter><span>${5 - i} ★</span>
-          <span className="lc-sr-only">${count} ${count === 1 ? "avaliação" : "avaliações"}</span></li>`)}</ul>`
-        : html`<p className="lc-pdp-muted">Este produto ainda não tem avaliações.</p>`}
-      <p className="lc-pdp-muted">Só quem comprou na loja pode avaliar.</p>
-    </div>
-    <div className="lc-pdp-reviews">
-      ${photos.length ? html`<h3>Opiniões com fotos</h3><ul className="lc-pdp-review-photos">${photos.slice(0, 10).map((photo, i) => html`<li key=${photo.id}>
-        <a href=${reviewPhoto(photo.id)} target="_blank" rel="noopener" aria-label=${`Foto ${i + 1}, de ${photo.autor}, nota ${photo.nota}`}><img src=${reviewPhoto(photo.id)} alt="" loading="lazy" /><span aria-hidden="true">${photo.nota} ★</span></a></li>`)}</ul>` : null}
-      ${reviews.length ? html`
-        <label className="lc-pdp-filter"><span className="lc-sr-only">Filtrar por nota</span><select value=${score} onChange=${event => { setScore(event.target.value); setAll(false); }}>
-          <option value="">Todas as notas</option>${[5, 4, 3, 2, 1].map(n => html`<option key=${n} value=${n}>${n} ${n === 1 ? "estrela" : "estrelas"}</option>`)}</select></label>
-        <h3>Opiniões</h3>
-        ${visible.map((review, i) => html`<article key=${i}>
-          <header><span className="lc-pdp-stars" role="img" aria-label=${`Nota ${review.nota} de 5`}>${stars(review.nota)}</span><small>${review.autor} · ${review.criadoEm}</small></header>
-          <${PhotoList} ids=${review.fotos} url=${reviewPhoto} label=${`Foto de ${review.autor}`} />
-          <p>${review.comentario || "Avaliou sem comentário."}</p></article>`)}
-        ${!filtered.length ? html`<p className="lc-pdp-muted">Nenhuma opinião com essa nota entre as mais recentes.</p>` : null}
-        ${filtered.length > visible.length ? html`<button type="button" className="lc-pdp-link" onClick=${() => setAll(true)}>${total > reviews.length ? `Mostrar as ${reviews.length} opiniões mais recentes` : "Mostrar todas as opiniões"}</button>` : null}` : null}
-      ${children}
-    </div>
-  </section>`;
+/** Abre o compartilhamento do aparelho; sem ele, copia o link. */
+export function ShareButton({ product, notify }) {
+  async function share() {
+    const url = `${location.origin}/produto/${product.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: product.nome, url });
+      else { await navigator.clipboard.writeText(url); notify("Link copiado", product.nome); }
+    } catch (error) {
+      if (error.name !== "AbortError") notify("Não foi possível compartilhar", "Copie o endereço da página no navegador.", true);
+    }
+  }
+  return html`<button type="button" className="lc-share" aria-label="Compartilhar produto" title="Compartilhar" onClick=${share}><${Icon} name="share" /></button>`;
+}
+
+/** No celular, a compra continua à mão enquanto os botões principais ({@code anchor}) estão fora da tela. */
+export function BuyBar({ product, anchor, onBuy }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(!entry.isIntersecting));
+    observer.observe(anchor.current);
+    return () => observer.disconnect();
+  }, []);
+  return html`<div className="lc-buy-bar" data-visible=${visible} role="region" aria-label="Compra rápida">
+    <p><strong>${currency(product.precoPix || product.preco)}</strong>${product.precoPix ? html`<small>no Pix</small>` : null}</p>
+    <button type="button" className="lc-btn lc-btn-primary" onClick=${onBuy}>Comprar agora</button></div>`;
 }

@@ -93,7 +93,7 @@ public class SecurityConfig {
                         "/produtos",
                         "/produtos/**",
                         "/categorias/**",
-                        "/catalogo",
+                        "/catalogo", "/ofertas",
                         "/produto/**",
                         "/sacola",
                         "/conta",

@@ -58,7 +58,7 @@ class CupomCampanhaIntegrationTest {
       String maximo, Integer total, boolean primeira) {
     return cupons.criar(new CupomCampanhaService.Formulario(codigo, "Campanha de teste", tipo,
         new BigDecimal(valor), new BigDecimal(minimo), maximo == null ? null : new BigDecimal(maximo),
-        LocalDateTime.now().minusHours(1), LocalDateTime.now().plusDays(1), total, 1, primeira), "admin@test");
+        LocalDateTime.now().minusHours(1), LocalDateTime.now().plusDays(1), total, 1, primeira, false), "admin@test");
   }
 
   private Pedido comprar(Usuario u, Produto p, int qtd, String cupom) {
