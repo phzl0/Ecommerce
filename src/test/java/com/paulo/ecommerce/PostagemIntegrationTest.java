@@ -89,7 +89,8 @@ class PostagemIntegrationTest {
         .andExpect(content().string(containsString("#" + o.getId() + " (1)")));
     mvc.perform(get("/admin/pedidos/" + o.getId() + "/ficha").with(admin)).andExpect(status().isOk())
         .andExpect(content().string(containsString("Rua Teste")));
-    mvc.perform(get("/admin/saude").with(admin)).andExpect(status().isOk());
+    for (String rota : List.of("/admin/saude", "/admin/estoque", "/admin/digitais", "/admin/expedicao", "/admin/frete"))
+      mvc.perform(get(rota).with(admin)).andExpect(status().isOk());
     mvc.perform(get("/admin/saude").param("inicio", "2026-12-10").param("fim", "2026-12-01").with(admin))
         .andExpect(status().isOk()).andExpect(content().string(containsString("período válido")));
     mvc.perform(get("/admin/pedidos/" + o.getId() + "/ficha").with(user("c@example.test").roles("CLIENTE"))).andExpect(status().isForbidden());
