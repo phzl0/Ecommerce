@@ -30,6 +30,8 @@ class PostagemIntegrationTest {
   @Autowired PagamentoRepository pagamentos;
   @Autowired ExpedicaoService envio;
   @Autowired PostagemService postagem;
+  @Autowired SeparacaoService separacao;
+  @Autowired SaudeLojaService saude;
   @Autowired MockMvc mvc;
 
   private Pedido pago(LocalDateTime pagoEm) {
@@ -55,6 +57,48 @@ class PostagemIntegrationTest {
     assertEquals(PostagemService.Situacao.ATRASADO, atrasado.situacao());
     assertEquals(2, atrasado.diasAtraso());
     assertEquals(PostagemService.Situacao.NO_PRAZO, PostagemService.prazo(sexta, 1, sexta).situacao());
+  }
+
+  @Test
+  void cutoffHourMovesTheStartToTheNextBusinessDay() {
+    var sexta = LocalDate.of(2026, 12, 18);
+    var segunda = LocalDate.of(2026, 12, 21);
+    assertEquals(sexta, inicio(sexta.atTime(11, 59), 12));
+    assertEquals(segunda, inicio(sexta.atTime(12, 0), 12));
+    assertEquals(segunda, inicio(sexta.plusDays(1).atTime(9, 0), 12), "sábado conta na segunda");
+    assertEquals(segunda, inicio(sexta.plusDays(2).atTime(23, 0), 12));
+    assertEquals(sexta, inicio(sexta.atTime(18, 0), null), "pedido antigo mantém a regra anterior");
+  }
+
+  private static LocalDate inicio(LocalDateTime pagoEm, Integer corte) {
+    var p = new Pedido(); var pg = new Pagamento(); pg.setPagoEm(pagoEm); p.setPagamento(pg); p.setHoraCorte(corte);
+    return FreteService.inicioContagem(p);
+  }
+
+  @Test
+  void printoutsListOnlyWhatStillHasToBePickedAndHealthCountsLateOrders() throws Exception {
+    var periodo = RelatorioService.Periodo.ultimosDias(1);
+    var antes = saude.calcular(periodo);
+    var o = pago(LocalDateTime.now().minusDays(10));
+    assertEquals(12, o.getHoraCorte(), "hora de corte fica gravada no pedido");
+    var depois = saude.calcular(periodo);
+    assertEquals(antes.pedidos() + 1, depois.pedidos());
+    assertEquals(antes.atrasados().parte() + 1, depois.atrasados().parte());
+    var admin = user("admin@example.test").roles("ADMIN");
+    mvc.perform(get("/admin/expedicao/lista").with(admin)).andExpect(status().isOk())
+        .andExpect(content().string(containsString("#" + o.getId() + " (1)")));
+    mvc.perform(get("/admin/pedidos/" + o.getId() + "/ficha").with(admin)).andExpect(status().isOk())
+        .andExpect(content().string(containsString("Rua Teste")));
+    mvc.perform(get("/admin/saude").with(admin)).andExpect(status().isOk());
+    mvc.perform(get("/admin/saude").param("inicio", "2026-12-10").param("fim", "2026-12-01").with(admin))
+        .andExpect(status().isOk()).andExpect(content().string(containsString("período válido")));
+    mvc.perform(get("/admin/pedidos/" + o.getId() + "/ficha").with(user("c@example.test").roles("CLIENTE"))).andExpect(status().isForbidden());
+
+    envio.iniciar(o.getId());
+    envio.conferir(o.getId(), Map.of(o.getItens().get(0).getId(), 1), "operador");
+    assertTrue(separacao.lista().linhas().stream().noneMatch(l -> l.pedidos().contains("#" + o.getId() + " (1)")));
+    o.setCancelamentoSolicitado(LocalDateTime.now(), "desisti");
+    mvc.perform(get("/admin/pedidos/" + o.getId() + "/ficha").with(admin)).andExpect(content().string(containsString("NÃO ENVIAR")));
   }
 
   @Test

@@ -242,3 +242,14 @@
 /* Formulários em grade (cupons) */
 .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1rem; align-items: end; }
 .admin-form-grid label { display: grid; gap: .3rem; }
+
+/* Impressos da expedição */
+.admin-print-box { display: inline-block; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; vertical-align: middle; }
+@media print {
+  .admin-sidebar, .admin-topbar, .admin-print-hide, .admin-search-dialog { display: none !important; }
+  .admin-layout { display: block !important; }
+  .admin-main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .admin-body, .form-card { background: #fff !important; box-shadow: none !important; }
+  .admin-table-wrap { overflow: visible !important; }
+  .admin-table tr, .form-card { break-inside: avoid; }
+}

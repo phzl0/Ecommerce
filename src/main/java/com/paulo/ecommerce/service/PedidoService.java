@@ -214,6 +214,7 @@ public class PedidoService {
         itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), subtotal);
     pedido.setFrete(frete.valor());
     pedido.setPrazoEntrega(frete.prazoMin(), frete.prazoMax());
+    pedido.setHoraCorte(frete.prazoMax() == null ? null : freteService.config().getHoraCorte());
     pedido.setTotal(subtotal.add(pedido.getFrete()));
     pedido.setItens(itens);
     Pedido salvo = pedidoRepository.saveAndFlush(pedido);

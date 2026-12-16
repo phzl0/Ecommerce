@@ -39,7 +39,7 @@ public class PostagemService {
   static LocalDate liberadoEm(Pedido p) {
     var pg = p.getPagamento();
     LocalDateTime base = pg != null && pg.getPagoEm() != null ? pg.getPagoEm() : p.getDataPedido();
-    return base.toLocalDate();
+    return FreteService.inicioContagem(base, p.getHoraCorte());
   }
 
   public static Prazo prazo(LocalDate liberadoEm, int diasPostagem, LocalDate hoje) {

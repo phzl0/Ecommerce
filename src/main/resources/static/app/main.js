@@ -916,7 +916,8 @@ function ProductTrust({ product, address }) {
   return html`<section className="lc-product-trust" aria-label="Entrega e garantias">
     ${fisico ? html`<div className="lc-trust-shipping">
       ${quote ? html`<p><strong>${quote.gratis || Number(quote.valor) === 0 ? "Frete grátis" : `Frete ${currency(quote.valor)}`}</strong>
-        ${quote.cidade || quote.uf ? ` para ${quote.cidade ? `${quote.cidade}/` : ""}${quote.uf}` : ""} · ${prazo(quote)}</p>` : null}
+        ${quote.cidade || quote.uf ? ` para ${quote.cidade ? `${quote.cidade}/` : ""}${quote.uf}` : ""} · ${prazo(quote)}</p>
+        ${quote.prazoMin ? html`<p className="lc-checkout-note">Pagamento aprovado até ${quote.horaCorte}h em dia útil conta no mesmo dia.</p>` : null}` : null}
       <form className="lc-trust-cep" onSubmit=${e => { e.preventDefault(); calcular({ cep: cep.replace(/\D/g, "") }); }}>
         <label>Calcular frete e prazo<input inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength="9"
           value=${cep} onChange=${e => setCep(e.target.value)} /></label>
