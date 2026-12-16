@@ -2,15 +2,15 @@
   <defs>
     <linearGradient id="edge" x1="795" y1="68" x2="1377" y2="421" gradientUnits="userSpaceOnUse">
       <stop stop-color="#3c9746" stop-opacity=".3"/>
-      <stop offset=".55" stop-color="#80ff58"/>
+      <stop offset=".55" stop-color="#3ecf7f"/>
       <stop offset="1" stop-color="#5ceca8" stop-opacity=".15"/>
     </linearGradient>
     <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="translate(1114 229) rotate(90) scale(245 359)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#50e74f" stop-opacity=".23"/>
-      <stop offset="1" stop-color="#50e74f" stop-opacity="0"/>
+      <stop stop-color="#3ecf7f" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#3ecf7f" stop-opacity="0"/>
     </radialGradient>
     <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
-      <path d="M34 0H0v34" stroke="#87ff97" stroke-opacity=".12"/>
+      <path d="M34 0H0v34" stroke="#74dfa3" stroke-opacity=".12"/>
     </pattern>
   </defs>
   <path fill="url(#halo)" d="M732 0h708v480H732z"/>

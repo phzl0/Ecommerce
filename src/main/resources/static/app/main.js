@@ -4,13 +4,18 @@ import React, {
   useRef,
   useState,
   createRoot,
-  htm,
 } from "./vendor/react-bundle.js";
 
-import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
+import {
+  AppLink, ProductCard, SectionHeader, buildLoginUrl, currency, dataBr, formatCep, getCsrfToken, getJson, html, moveCarousel,
+  navigate, parseRoute, postJson, putJson, readStorage, requireLogin, reviewMissionLabel, takeReviewReminder, trackPassAction,
+} from "./common.js";
+import { Footer, NavBar } from "./layout.js";
+import { HomePage, ProductShelf } from "./home.js";
+import { CatalogPage } from "./catalog.js";
+import { ProductDetailPage } from "./product.js";
+import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
-const html = htm.bind(React.createElement);
-const BRAND = "LEVEL COMMERCE";
 const CART_KEY = "level-commerce-cart";
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
@@ -28,37 +33,10 @@ function shouldShowPassGuide(accountId) {
   return true;
 }
 
-const reviewReminderIntervals = [3, 6, 12].map(hours => hours * 60 * 60 * 1000);
-const reviewReminderMemory = new Map();
-
-function takeReviewReminder(accountId, missions, now = Date.now()) {
-  let due = false;
-  for (const mission of missions) {
-    const key = `level-commerce-review-reminder-${accountId}-${mission.id}`;
-    const previous = readStorage(key, reviewReminderMemory.get(key), localStorage);
-    const current = previous?.period === mission.resetaEm && previous.nextAt > now;
-    if (current) continue;
-
-    const step = previous?.period === mission.resetaEm
-      ? ((previous.step + 1) % reviewReminderIntervals.length) : 0;
-    const state = { period: mission.resetaEm, step, nextAt: now + reviewReminderIntervals[step] };
-    reviewReminderMemory.set(key, state);
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
-    due = true;
-  }
-  return due;
-}
-
 function pendingReviewMissions(dashboard) {
   if (!dashboard) return [];
   return [...dashboard.missoesDiarias, ...dashboard.missoesSemanais, ...dashboard.missoesMensais]
     .filter(mission => mission.acao === "REVIEW_SUBMITTED" && !mission.concluida);
-}
-
-function reviewMissionLabel(missions) {
-  const xp = missions.filter(mission => mission.progressoAtual + 1 >= mission.metaValor)
-    .reduce((total, mission) => total + mission.xpRecompensa, 0);
-  return xp ? `Avalie e ganhe ${xp} XP` : "Avalie e avance na missão";
 }
 
 function useRoute() {
@@ -73,51 +51,6 @@ function useRoute() {
   }, []);
 
   return route;
-}
-
-function navigate(path) {
-  const target = path === "/eventos" ? "/passe#eventos" : path;
-  window.history.pushState({}, "", target);
-  window.dispatchEvent(new PopStateEvent("popstate"));
-  const section = document.getElementById(target.split("#")[1] || "");
-  if (section) section.scrollIntoView();
-  else window.scrollTo(0, 0);
-}
-
-function parseRoute(route) {
-  const [path, query = ""] = route.split("#", 1)[0].split("?");
-  return { path, params: new URLSearchParams(query) };
-}
-
-function parseCatalogFilters(route) {
-  const { params } = parseRoute(route);
-  return {
-    busca: params.get("busca") || "",
-    cor: params.get("cor") || "", tamanho: params.get("tamanho") || "", tipo: params.get("tipo") || "", pagina: Number(params.get("pagina")) || 0,
-    categoriaId: params.get("categoriaId") || "",
-    precoMin: params.get("precoMin") || "",
-    precoMax: params.get("precoMax") || "",
-    ordenacao: params.get("ordenacao") || "relevancia",
-  };
-}
-
-function readStorage(key, fallback, storage = localStorage) {
-  try {
-    return JSON.parse(storage.getItem(key) || JSON.stringify(fallback));
-  } catch {
-    return fallback;
-  }
-}
-
-function getCookie(name) {
-  return document.cookie
-    .split("; ")
-    .find((row) => row.startsWith(`${name}=`))
-    ?.split("=")[1];
-}
-
-function getCsrfToken() {
-  return decodeURIComponent(getCookie("XSRF-TOKEN") || "");
 }
 
 function initialCheckoutForm() {
@@ -204,80 +137,8 @@ function useLocalCart() {
   };
 }
 
-async function requestJson(url, options = {}) {
-  const response = await fetch(url, {
-    credentials: "same-origin",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-  });
-
-  if (response.status === 401) {
-    const error = new Error("AUTH_REQUIRED");
-    error.code = "AUTH_REQUIRED";
-    throw error;
-  }
-
-  if (!response.ok) {
-    const body = await response.text();
-    let message = "Não foi possível concluir a solicitação.";
-    let code = "REQUEST_FAILED";
-    try {
-      const parsed = JSON.parse(body);
-      message = parsed.message || message;
-      code = parsed.code || code;
-    } catch {}
-    const error = new Error(message || "Falha ao processar a solicitacao.");
-    error.code = code;
-    error.status = response.status;
-    throw error;
-  }
-
-  if (response.status === 204 || response.headers.get("content-length") === "0")
-    return null;
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
-}
-
-function getJson(url) {
-  return requestJson(url, { method: "GET" });
-}
-
-function postJson(url, body) {
-  return requestJson(url, {
-    method: "POST",
-    headers: { "X-XSRF-TOKEN": getCsrfToken() },
-    body: JSON.stringify(body),
-  });
-}
-
-function putJson(url, body) {
-  return requestJson(url, {
-    method: "PUT",
-    headers: { "X-XSRF-TOKEN": getCsrfToken() },
-    body: JSON.stringify(body),
-  });
-}
-
-function trackPassAction(acao, valor = 1, referencia = "") {
-  return postJson("/api/pass/actions", {
-    acao,
-    valor,
-    referencia,
-  }).then(() => window.dispatchEvent(new Event("level-pass-action"))).catch(() => null);
-}
-
 function claimPassReward(rewardId, produtoId) {
   return postJson(`/api/pass/rewards/${rewardId}/claim`, { produtoId });
-}
-
-function currency(value) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(Number(value || 0));
 }
 
 function orderStatusLabel(status) {
@@ -315,212 +176,6 @@ function paymentMethodLabel(method) {
   return labels[method] || "Nao definido";
 }
 
-function buildLoginUrl(
-  returnUrl = window.location.pathname + window.location.search,
-) {
-  return `/login?returnUrl=${encodeURIComponent(returnUrl)}`;
-}
-
-function requireLogin(
-  navigateTo = window.location.pathname + window.location.search,
-) {
-  navigate(buildLoginUrl(navigateTo));
-}
-
-function AppLink({ href, className = "", current, children }) {
-  return html`
-    <a
-      href=${href}
-      className=${className}
-      aria-current=${current ? "page" : undefined}
-      onClick=${(event) => {
-        if (href.startsWith("/") && !event.metaKey && !event.ctrlKey
-            && !event.shiftKey && !event.altKey && event.button === 0) {
-          event.preventDefault();
-          navigate(href);
-        }
-      }}
-    >
-      ${children}
-    </a>
-  `;
-}
-
-function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, dark, toggleTheme, address }) {
-  const { path } = parseRoute(route);
-  const [search, setSearch] = useState(() => parseCatalogFilters(location.pathname + location.search).busca || "");
-  const account = useRef(null);
-  const drawer = useRef(null);
-  const closeAccount = () => { if (account.current) account.current.open = false; };
-  const closeDrawer = () => { if (drawer.current?.open) drawer.current.close(); };
-  useEffect(() => { closeAccount(); closeDrawer(); }, [route]);
-  useEffect(() => {
-    const mobile = matchMedia("(max-width: 800px)");
-    const onResize = () => { if (!mobile.matches) closeDrawer(); };
-    const onOutside = event => { if (!account.current?.contains(event.target)) closeAccount(); };
-    mobile.addEventListener("change", onResize);
-    document.addEventListener("pointerdown", onOutside);
-    return () => {
-      mobile.removeEventListener("change", onResize);
-      document.removeEventListener("pointerdown", onOutside);
-    };
-  }, []);
-  const addressLink = html`<${AppLink} href=${auth.authenticated ? "/conta/endereco" : buildLoginUrl("/conta/endereco")} className="lc-nav-address">
-    <${Icon} name="pin" />
-    <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
-  <//>`;
-  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
-  const adminLink = auth.role === "ADMIN" || (!auth.authenticated && auth.ambienteLocal)
-    ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
-
-  return html`
-    <header className="lc-nav-shell">
-      <div className="lc-nav-top">
-        <div className="lc-nav-brand-area">
-          <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
-            onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
-          <${Brand} />
-        </div>
-        <form className="lc-search" role="search" onSubmit=${(event) => {
-          event.preventDefault();
-          onSearch(search.trim());
-        }}>
-          <input type="search" aria-label="Buscar produtos" value=${search}
-            onChange=${(event) => setSearch(event.target.value)}
-            placeholder="Buscar produtos, marcas e categorias" />
-          <button type="submit" aria-label="Buscar"><${Icon} name="search" /><span>Buscar</span></button>
-        </form>
-        <nav className="lc-nav-tools" aria-label="Sua conta e compras">
-          <button className="lc-theme-toggle" type="button" aria-label="Modo escuro"
-            aria-pressed=${dark} title=${dark ? "Ativar tema claro" : "Ativar tema escuro"} onClick=${toggleTheme}>
-            <${Icon} name=${dark ? "sun" : "moon"} />
-          </button>
-          <details className="lc-nav-popover lc-account-popover" ref=${account} onKeyDown=${event => {
-            if (event.key !== "Escape" || !account.current.open) return;
-            closeAccount();
-            account.current.querySelector("summary").focus();
-          }}>
-            <summary aria-label="Minha conta"><${Icon} name="user" /><span>${auth.authenticated ? "Minha conta" : "Entrar"}</span></summary>
-            <nav className="lc-popover-panel" aria-label="Menu da conta" onClick=${event => {
-              if (event.target.closest("a")) closeAccount();
-            }}>
-              ${auth.authenticated ? html`
-                <${AppLink} href="/perfil">Meu perfil<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
-                <${AppLink} href="/pedidos">Meus pedidos<//>
-                <${AppLink} href="/conta/beneficios">Meu Baú<//>
-                <${AppLink} href="/conta">Gerenciar conta<//>
-                <form action="/auth/logout" method="post">
-                  <input type="hidden" name="_csrf" value=${getCsrfToken()} />
-                  <button type="submit">Sair</button>
-                </form>` : html`<${AppLink} href="/login">Entrar<//><${AppLink} href="/cadastro">Criar conta<//>`}
-            </nav>
-          </details>
-          ${auth.authenticated ? html`<${NotificationMenu} ...${notificationProps} />` : null}
-          <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
-            <${Icon} name="bag" /><span>Sacola</span><strong>${totalItems}</strong>
-          <//>
-        </nav>
-      </div>
-      <nav className="lc-nav-bottom" aria-label="Navegação da loja">
-        ${addressLink}
-        <${AppLink} href="/" current=${path === "/"}>Início<//>
-        <details className="lc-nav-popover lc-categories-menu">
-          <summary><${Icon} name="menu" /> Categorias</summary>
-          <div className="lc-popover-panel">
-            <a href="/catalogo">Ver todos os produtos</a>
-            ${categories.map(category => html`<a key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}</a>`)}
-          </div>
-        </details>
-        ${links.slice(1).map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
-        ${adminLink}
-      </nav>
-      <nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>
-      <dialog className="lc-mobile-drawer" ref=${drawer} aria-labelledby="drawer-title"
-        onClick=${event => { if (event.target === drawer.current) closeDrawer(); }}>
-        <div className="lc-mobile-drawer-inner">
-          <header><strong id="drawer-title">Menu da loja</strong>
-            <button type="button" autoFocus aria-label="Fechar menu" onClick=${closeDrawer}>×</button></header>
-          <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) closeDrawer(); }}>
-            ${links.map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
-            ${adminLink}
-            ${categories.length ? html`<details><summary>Categorias</summary>
-              ${categories.map(category => html`<${AppLink} key=${category.id}
-                href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
-            </details>` : null}
-          </nav>
-        </div>
-      </dialog>
-    </header>
-  `;
-}
-
-function SectionHeader({
-  title,
-  description,
-  actionHref = "/catalogo",
-  actionLabel = "Ver mais",
-}) {
-  return html`
-    <div className="lc-section-header">
-      <div>
-        <h2>${title}</h2>
-        ${description ? html`<p>${description}</p>` : null}
-      </div>
-      <${AppLink} href=${actionHref}>${actionLabel}<//>
-    </div>
-  `;
-}
-
-function BannerCarousel({ banners }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (banners.length < 2 || focused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => setActiveIndex(index => (index + 1) % banners.length), 5500);
-    return () => window.clearInterval(interval);
-  }, [banners.length, focused]);
-
-  const banner = banners[activeIndex];
-  if (!banner) return null;
-
-  return html`
-    <section className="lc-hero-full" aria-label="Campanhas em destaque"
-      onFocus=${() => setFocused(true)}
-      onBlur=${(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-      <img key=${banner.imagemUrl} src=${banner.imagemUrl} alt="" fetchPriority="high"
-        onError=${event => { event.currentTarget.hidden = true; }} />
-      <div className="lc-hero-inner">
-        <span className="lc-eyebrow">${banner.destaque}</span>
-        <h1>${banner.titulo}</h1>
-        <p>${banner.subtitulo}</p>
-        <${AppLink} href=${banner.ctaHref} className="lc-btn lc-neon-btn">${banner.ctaLabel}<//>
-        <div className="lc-hero-dots">
-          ${banners.map((item, index) => html`
-            <button key=${item.titulo} type="button"
-              aria-label=${`Mostrar destaque ${index + 1}: ${item.titulo}`}
-              aria-pressed=${index === activeIndex}
-              onClick=${() => setActiveIndex(index)}></button>
-          `)}
-        </div>
-      </div>
-    </section>`;
-}
-
-function PromoTicker() {
-  const headlines = ["Compre agora!", "Desconto de até 50%!", "Ganhe XP nas suas compras", "Confira os eventos da semana"];
-  return html`<section className="lc-ticker" aria-label="Chamadas promocionais demonstrativas">
-    <span className="lc-ticker-label">DEMO</span>
-    <div className="lc-ticker-window">
-      <div className="lc-ticker-track">
-        ${[false, true].map(copy => html`<ul key=${String(copy)} aria-hidden=${copy}>
-          ${headlines.map(text => html`<li key=${text}>${text}</li>`)}
-        </ul>`)}
-      </div>
-    </div>
-  </section>`;
-}
-
 function usePassOverview(auth) {
   const [state, setState] = useState(null);
   const account = auth.authenticated ? auth.id : "visitor";
@@ -548,114 +203,18 @@ function usePassOverview(auth) {
   };
 }
 
-function CategoryStrip({ categories }) {
-  return html`<nav className="lc-categories" aria-label="Categorias de produtos">
-    ${categories.map(category => html`<${AppLink} key=${category.id}
-      href=${`/catalogo?categoriaId=${category.id}`} className="lc-category-pill">
-      <strong>${category.nome}</strong><span aria-hidden="true">→</span>
-    <//>`)}
-  </nav>`;
-}
-
-/** Preço normal e, quando houver, o preço só para pagamento com Pix. */
-function Price({ product, className }) {
-  const off = product.precoPix ? Math.floor((1 - product.precoPix / product.preco) * 100 + 1e-6) : 0;
-  return html`<strong className=${className}>${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}</strong>
-    ${product.precoPix ? html`<span className="lc-price-pix"><strong>${currency(product.precoPix)}</strong> no Pix${off > 0 ? ` (${off}% OFF)` : ""}</span>` : null}`;
-}
-
-function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
-  return html`<article className="lc-product-card lc-shelf-card" data-soldout=${product.estoque <= 0}>
-    <${AppLink} href=${href} className="lc-product-card-link">
-      <div className="lc-product-visual">
-        <img src=${product.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async"
-          onError=${event => {
-            if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
-          }} />
-      </div>
-      <div className="lc-product-copy">
-        ${badge ? html`<span className="lc-mission-product-tag">${badge}</span>` : null}
-        <h3>${product.nome}</h3>
-        <p>${product.descricaoCurta?.trim() || "Veja os detalhes do produto."}</p>
-        ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${product.xpExtra} XP extra</span>` : null}
-        ${product.totalAvaliacoes ? html`<span className="lc-card-rating" aria-label=${`Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`}>★ ${product.mediaAvaliacoes.toLocaleString("pt-BR", { minimumFractionDigits: 1 })} <small>(${product.totalAvaliacoes})</small></span>` : null}
-        <div className="lc-card-offer"><${Price} product=${product} className="lc-card-price" />
-          ${product.estoque <= 0 ? html`<span className="lc-card-soldout">Esgotado</span>`
-            : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>
-      </div>
-    <//>
-  </article>`;
-}
-
-function HomeProductShelf({ title, products }) {
-  if (!products.length) return null;
-  return html`<section className="lc-section lc-home-shelf">
-    <${SectionHeader} title=${title} actionLabel="Ver catálogo" />
-    <div className="lc-home-products">
-      ${products.slice(0, 6).map(product => html`<${ProductCard} key=${product.id} product=${product} />`)}
-    </div>
-  </section>`;
-}
-
-function HomePage({ data, auth, notifyGain }) {
-  const overview = usePassOverview(auth);
-  const featured = [...data.destaques, ...data.novidades].find(product => product.estoque > 0);
-  const audio = data.categorias.find(category => /[aá]udio/i.test(category.nome));
-  const entertainmentHref = audio ? `/catalogo?categoriaId=${audio.id}` : "/catalogo";
-  return html`
-    <main className="lc-home">
-      <${BannerCarousel} banners=${data.banners} />
-      <${PromoTicker} />
-      <div className="lc-page lc-home-content">
-        <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} />
-        <${HomeProductShelf} title="Destaques da loja" products=${data.destaques} />
-        <section className="lc-home-campaigns" aria-label="Campanhas da LEVEL">
-          <${AppLink} href=${featured ? `/produto/${featured.id}` : "/catalogo"} className="lc-home-campaign product">
-            <div><span>DESTAQUE DA LOJA</span>
-              <strong>${featured?.nome || "Seu próximo upgrade"}</strong>
-              <small>${featured ? `${currency(featured.preco)} · Ver produto →` : "Explorar catálogo →"}</small>
-            </div>
-            ${featured?.imagemUrl ? html`<img src=${featured.imagemUrl} alt="" loading="lazy"
-              onError=${event => { event.currentTarget.hidden = true; }} />` : null}
-          <//>
-          <a href="#campanha-netflix" className="lc-home-campaign entertainment">
-            <div><span>ENTRETENIMENTO</span><strong>Noite de cinema</strong>
-              <small>Conheça a campanha demonstrativa →</small></div>
-            <span className="lc-campaign-play" aria-hidden="true">▶</span>
-          </a>
-        </section>
-        <section className="lc-section lc-home-categories">
-          <${SectionHeader} title="Compre por categoria" actionLabel="Todas as categorias" />
-          <${CategoryStrip} categories=${data.categorias} />
-        </section>
-      </div>
-      <section id="campanha-netflix" className="lc-hero-full lc-netflix-banner" aria-labelledby="netflix-heading">
-        <div className="lc-hero-inner">
-          <span className="lc-eyebrow">CAMPANHA FICTÍCIA</span>
-          <h2 id="netflix-heading">Netflix</h2>
-          <p>Prepare o som e escolha o filme. Explore produtos para a sua próxima sessão em casa.</p>
-          <${AppLink} href=${entertainmentHref} className="lc-btn lc-netflix-action">Ver produtos para a sessão<//>
-        </div>
-        <div className="lc-netflix-art" aria-hidden="true"><span>▶</span></div>
-      </section>
-      <div className="lc-page lc-home-content">
-        <${HomeProductShelf} title="Novidades" products=${data.novidades} />
-      </div>
-    </main>
-  `;
-}
-
 function AccountPage({ auth }) {
   const options = auth.authenticated ? [
-    ["/pedidos", "Meus pedidos", "Acompanhe pagamentos, envios e entregas."],
-    ["/conta/endereco", "Endereço de entrega", "Gerencie o endereço usado nas suas compras."],
-    ["/perfil", "Dados da conta", "Atualize seu nome e sua senha."],
-    ["/passe", "Passe LEVEL", "Acompanhe sua temporada, seus níveis e missões."],
-    ["/conta/beneficios", "Cupons e recompensas", "Veja e use os benefícios que você resgatou."],
+    ["/pedidos", "Meus pedidos", "Acompanhe pagamentos, envios e entregas.", "box"],
+    ["/conta/endereco", "Endereço de entrega", "Gerencie o endereço usado nas suas compras.", "pin"],
+    ["/perfil", "Dados da conta", "Atualize seu nome e sua senha.", "user"],
+    ["/conta/digitais", "Meus produtos digitais", "Abra os códigos e arquivos que você comprou.", "key"],
+    ["/passe", "Passe LEVEL", "Acompanhe sua temporada, seus níveis e missões.", "star"],
+    ["/conta/beneficios", "Cupons e recompensas", "Veja e use os benefícios que você resgatou.", "gift"],
   ] : [
-    ["/login", "Entrar", "Acesse seus pedidos e dados da conta."],
-    ["/cadastro", "Criar conta", "Cadastre-se para acompanhar compras e benefícios."],
-    ["/catalogo", "Explorar catálogo", "Continue navegando pela loja."],
+    ["/login", "Entrar", "Acesse seus pedidos e dados da conta.", "user"],
+    ["/cadastro", "Criar conta", "Cadastre-se para acompanhar compras e benefícios.", "check"],
+    ["/catalogo", "Explorar catálogo", "Continue navegando pela loja.", "search"],
   ];
 
   return html`<main className="lc-page lc-account-page">
@@ -664,9 +223,9 @@ function AccountPage({ auth }) {
       ${auth.authenticated ? html`<p>${auth.nome} · ${auth.email}</p>` : null}
     </header>
     <nav className="lc-account-menu" aria-label="Opções da conta">
-      ${options.map(([href, title, description]) => html`
-        <${AppLink} key=${href} href=${href} className="lc-account-row">
-          <span><strong>${title}</strong><small>${description}</small></span><span aria-hidden="true">›</span>
+      ${options.map(([href, title, description, icon]) => html`
+        <${AppLink} key=${href} href=${href} className="lc-account-tile">
+          <${Icon} name=${icon} /><span><strong>${title}</strong><small>${description}</small></span>
         <//>`)}
     </nav>
     ${auth.authenticated ? html`<form action="/auth/logout" method="post" className="lc-account-exit">
@@ -732,487 +291,6 @@ function AddressPage({ address, onSaved, notify, backHref = "/conta" }) {
   </main>`;
 }
 
-function formatCep(cep) {
-  return cep.replace(/^(\d{5})(\d{3})$/, "$1-$2");
-}
-
-function CatalogFilters({ categories, initialFilters, onApply }) {
-  const [filters, setFilters] = useState(initialFilters);
-  const [expanded, setExpanded] = useState(false);
-  const change = (field, value) => setFilters(current => ({ ...current, [field]: value }));
-  const activeCount = [initialFilters.busca, initialFilters.categoriaId, initialFilters.precoMin,
-    initialFilters.precoMax, initialFilters.cor, initialFilters.tamanho, initialFilters.tipo, initialFilters.ordenacao !== "relevancia"].filter(Boolean).length;
-
-  return html`<aside className="lc-catalog-filters" data-expanded=${expanded}>
-    <button type="button" className="lc-btn lc-btn-ghost lc-filter-toggle" aria-expanded=${expanded}
-      aria-controls="catalog-filters" onClick=${() => setExpanded(!expanded)}>
-      Filtros e ordenação${activeCount ? ` (${activeCount})` : ""}
-    </button>
-    <form id="catalog-filters" className="lc-filter-card" aria-label="Filtrar catálogo" onSubmit=${event => {
-      event.preventDefault();
-      onApply({ ...filters, pagina: 0 });
-      setExpanded(false);
-    }}>
-      <h2>Filtros</h2>
-      <label>Busca
-        <input value=${filters.busca} onChange=${event => change("busca", event.target.value)}
-          placeholder="Nome do produto" />
-      </label>
-      <label>Categoria
-        <select value=${filters.categoriaId} onChange=${event => change("categoriaId", event.target.value)}>
-          <option value="">Todas</option>
-          ${categories.map(category => html`<option key=${category.id} value=${category.id}>${category.nome}</option>`)}
-        </select>
-      </label>
-      <div className="lc-filter-prices">
-        <label>Preço mínimo
-          <input type="number" min="0" step="0.01" value=${filters.precoMin}
-            onChange=${event => change("precoMin", event.target.value)} />
-        </label>
-        <label>Preço máximo
-          <input type="number" min="0" step="0.01" value=${filters.precoMax}
-            onChange=${event => change("precoMax", event.target.value)} />
-        </label>
-      </div>
-      <label>Cor<input value=${filters.cor} onChange=${e => change("cor", e.target.value)} placeholder="Ex.: Preto" /></label>
-      <label>Tamanho<input value=${filters.tamanho} onChange=${e => change("tamanho", e.target.value)} placeholder="Ex.: M" /></label>
-      <label>Tipo<select value=${filters.tipo} onChange=${e => change("tipo", e.target.value)}><option value="">Todos</option><option value="FISICO">Físico</option><option value="DIGITAL">Digital</option></select></label>
-      <label>Ordenar por
-        <select value=${filters.ordenacao} onChange=${event => change("ordenacao", event.target.value)}>
-          <option value="relevancia">Relevância</option>
-          <option value="preco-asc">Menor preço</option>
-          <option value="preco-desc">Maior preço</option>
-          <option value="recentes">Mais recentes</option>
-          <option value="nome-desc">Nome Z–A</option>
-        </select>
-      </label>
-      <div className="lc-filter-actions">
-        <button type="submit" className="lc-btn lc-btn-primary">Aplicar filtros</button>
-        <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => {
-          const empty = parseCatalogFilters("/catalogo");
-          setFilters(empty);
-          onApply(empty);
-          setExpanded(false);
-        }}>Limpar</button>
-      </div>
-    </form>
-  </aside>`;
-}
-
-function CatalogPage({ route }) {
-  const [data, setData] = useState({ categorias: [], produtos: [], total: 0 });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const filters = useMemo(() => parseCatalogFilters(route), [route]);
-
-  useEffect(() => {
-    let active = true;
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([field, value]) => { if (value) params.set(field, value); });
-    setLoading(true);
-    setError(false);
-    getJson(`/api/store/catalog?${params.toString()}`)
-      .then(result => { if (active) setData(result); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [filters]);
-
-  const updateFilters = (nextFilters) => {
-    const params = new URLSearchParams();
-    Object.entries(nextFilters).forEach(([field, value]) => {
-      if (value && !(field === "ordenacao" && value === "relevancia")) params.set(field, value);
-    });
-    navigate(`/catalogo${params.size ? `?${params}` : ""}`);
-  };
-
-  return html`<main className="lc-page lc-catalog-page">
-    <header className="lc-store-heading lc-catalog-heading">
-      <h1>Catálogo</h1>
-      <p role="status">${loading ? "Atualizando produtos…" : !error && `${data.total} ${data.total === 1 ? "produto encontrado" : "produtos encontrados"}`}</p>
-    </header>
-    <section className="lc-catalog-shell">
-      <${CatalogFilters} key=${route} categories=${data.categorias} initialFilters=${filters} onApply=${updateFilters} />
-      <div className="lc-catalog-results" aria-busy=${loading}>
-        ${error ? html`<p role="alert" className="lc-form-notice error">Não foi possível carregar os produtos.</p>`
-          : !loading && !data.produtos.length ? html`<p className="lc-catalog-empty">Nenhum produto encontrado. Ajuste ou limpe os filtros para continuar.</p>`
-          : html`<div className="lc-product-grid">${data.produtos.map(product => html`
-              <${ProductCard} key=${product.id} product=${product} />`)}
-            </div>`}
-        ${!loading && !error && (data.pagina > 0 || data.temProxima) ? html`<nav className="lc-catalog-pagination" aria-label="Páginas do catálogo"><button className="lc-btn lc-btn-ghost" disabled=${data.pagina === 0} onClick=${() => updateFilters({...filters, pagina: data.pagina - 1})}>Anterior</button><span>Página ${data.pagina + 1}</span><button className="lc-btn lc-btn-ghost" disabled=${!data.temProxima} onClick=${() => updateFilters({...filters, pagina: data.pagina + 1})}>Próxima</button></nav>` : null}
-      </div>
-    </section>
-  </main>`;
-}
-
-/** Frete por CEP e políticas da compra, à vista antes de comprar (como no Mercado Livre). */
-/** Perguntas e respostas: respondidas são públicas e sem nome; as suas pendentes só você vê. */
-function ProductQuestions({ productId, auth }) {
-  const [data, setData] = useState(null);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [filter, setFilter] = useState("");
-  const key = useRef(crypto.randomUUID());
-  useEffect(() => {
-    let active = true; setData(null);
-    getJson(`/api/store/products/${productId}/questions`).then(d => { if (active) setData(d); }).catch(() => { if (active) setData({ respondidas: [], minhasPendentes: [] }); });
-    return () => { active = false; };
-  }, [productId, auth.authenticated]);
-  async function send(event) {
-    event.preventDefault(); if (busy) return; setBusy(true); setError("");
-    try {
-      setData(await postJson(`/api/store/products/${productId}/questions`, { pergunta: text.trim(), chave: key.current }));
-      key.current = crypto.randomUUID(); setText("");
-    } catch (e) {
-      if (e.code === "AUTH_REQUIRED") { requireLogin(`/produto/${productId}`); return; }
-      setError(e.message || "Não foi possível enviar a pergunta.");
-    } finally { setBusy(false); }
-  }
-  const termo = filter.trim().toLowerCase();
-  const respondidas = (data?.respondidas || []).filter(q => !termo || (q.pergunta + " " + q.resposta).toLowerCase().includes(termo));
-  return html`<section className="lc-section lc-product-questions" aria-labelledby="perguntas-titulo">
-    <h2 id="perguntas-titulo">Perguntas e respostas</h2>
-    ${auth.authenticated ? html`<form className="lc-question-form" onSubmit=${send}>
-        <label>Pergunte à loja<textarea required minLength="10" maxLength="500" value=${text} onChange=${e => setText(e.target.value)}
-          placeholder="Ex.: é compatível com PS5? Qual o tamanho do cabo?"></textarea></label>
-        <p className="lc-checkout-note">A resposta aparece aqui para todos, sem o seu nome, e você é avisado por e-mail. Não escreva dados pessoais.</p>
-        ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
-        <button className="lc-btn lc-btn-primary" disabled=${busy || text.trim().length < 10}>Perguntar</button>
-      </form>`
-      : html`<p className="lc-checkout-note">Tem alguma dúvida? <${AppLink} href=${buildLoginUrl(`/produto/${productId}`)}>Entre na sua conta<//> para perguntar à loja.</p>`}
-    ${data?.minhasPendentes?.length ? html`<div className="lc-question-mine"><h3>Suas perguntas aguardando resposta</h3>
-      ${data.minhasPendentes.map(q => html`<p key=${q.id}>${q.pergunta}</p>`)}</div>` : null}
-    ${data === null ? html`<p role="status">Carregando perguntas…</p>`
-      : data.respondidas.length ? html`
-        ${data.respondidas.length > 4 ? html`<label className="lc-question-filter">Buscar nas perguntas<input type="search" value=${filter} onChange=${e => setFilter(e.target.value)} placeholder="Ex.: garantia, tamanho" /></label>` : null}
-        <ul className="lc-question-list">${respondidas.map(q => html`<li key=${q.id}>
-          <p className="lc-question-q">${q.pergunta}</p>
-          <p className="lc-question-a">↳ ${q.resposta} <time>${dataBr(q.respondidaEm.slice(0, 10))}</time></p>
-        </li>`)}</ul>
-        ${!respondidas.length ? html`<p className="lc-checkout-note">Nenhuma pergunta encontrada para “${filter}”.</p>` : null}`
-      : html`<p className="lc-checkout-note">Ainda não há perguntas sobre este produto.</p>`}
-  </section>`;
-}
-
-function ProductTrust({ product, address }) {
-  const fisico = product.tipo !== "DIGITAL";
-  const [cep, setCep] = useState("");
-  const [quote, setQuote] = useState(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const calcular = params => {
-    setBusy(true); setError("");
-    return getJson(`/api/store/products/${product.id}/shipping?${new URLSearchParams(params)}`)
-      .then(setQuote).catch(e => { setQuote(null); setError(e.message || "Não foi possível calcular o frete."); })
-      .finally(() => setBusy(false));
-  };
-  useEffect(() => {
-    setQuote(null); setError("");
-    if (fisico && address?.estado) calcular({ uf: address.estado });
-  }, [product.id, address?.estado]);
-  const prazo = q => q.prazoMin ? `chega em ${q.prazoMin}${q.prazoMax !== q.prazoMin ? ` a ${q.prazoMax}` : ""} dias úteis após o pagamento` : "";
-  return html`<section className="lc-product-trust" aria-label="Entrega e garantias">
-    ${fisico ? html`<div className="lc-trust-shipping">
-      ${quote ? html`<p><strong>${quote.gratis || Number(quote.valor) === 0 ? "Frete grátis" : `Frete ${currency(quote.valor)}`}</strong>
-        ${quote.cidade || quote.uf ? ` para ${quote.cidade ? `${quote.cidade}/` : ""}${quote.uf}` : ""} · ${prazo(quote)}</p>
-        ${quote.prazoMin ? html`<p className="lc-checkout-note">Pagamento aprovado até ${quote.horaCorte}h em dia útil conta no mesmo dia.</p>` : null}` : null}
-      <form className="lc-trust-cep" onSubmit=${e => { e.preventDefault(); calcular({ cep: cep.replace(/\D/g, "") }); }}>
-        <label>Calcular frete e prazo<input inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength="9"
-          value=${cep} onChange=${e => setCep(e.target.value)} /></label>
-        <button className="lc-btn lc-btn-ghost" disabled=${busy || cep.replace(/\D/g, "").length !== 8}>${busy ? "Calculando…" : "Calcular"}</button>
-      </form>
-      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
-    </div>` : null}
-    <ul className="lc-trust-list">
-      ${fisico ? html`
-        <li><strong>Cancelamento grátis</strong> enquanto o pedido não é enviado, com reembolso total.</li>
-        <li><strong>Devolução grátis em até 7 dias</strong> após receber, por arrependimento: a loja paga o frete de volta.</li>
-        <li><strong>Troca por defeito em até 90 dias</strong> após receber.</li>
-        <li><strong>Não recebeu?</strong> Passou a previsão, você avisa no pedido e a loja reenvia ou reembolsa.</li>`
-      : html`
-        <li><strong>Entrega na hora:</strong> o código fica em Minha conta assim que o pagamento é aprovado.</li>
-        <li><strong>Código inválido ou com defeito?</strong> Trocamos ou devolvemos o valor.</li>
-        <li>Pode cancelar com reembolso antes da liberação do código.</li>`}
-      <li><strong>Pagamento seguro</strong> pelo Mercado Pago, com Pix ou cartão.</li>
-    </ul>
-    <a className="lc-trust-terms" href="/termos" target="_blank" rel="noopener">Ver regras completas</a>
-  </section>`;
-}
-
-function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, reviewRequested, address }) {
-  const [product, setProduct] = useState(null);
-  const [galleryIndex, setGalleryIndex] = useState(0);
-  const [reviewForm, setReviewForm] = useState({ nota: "5", comentario: "" });
-  const [reviewMessage, setReviewMessage] = useState("");
-  const [reviewMissions, setReviewMissions] = useState([]);
-  const [submittingReview, setSubmittingReview] = useState(false);
-  const reviewSection = useRef(null);
-  const zoom = useRef(null);
-  const reviewSubmitted = useRef(false);
-  const productInteraction = useRef(false);
-
-  useEffect(() => {
-    let active = true;
-    productInteraction.current = false;
-    setProduct(null); setGalleryIndex(0); reviewSubmitted.current = false; setReviewMissions([]); setReviewMessage("");
-    getJson(`/api/store/products/${productId}`).then(data => { if (active) setProduct(data); })
-      .catch(() => { if (active) setProduct(false); });
-    return () => { active = false; };
-  }, [productId]);
-
-  useEffect(() => {
-    if (!auth.authenticated || !product) return;
-    trackPassAction("VIEW_PRODUCT", 1, `product-${productId}`);
-  }, [auth.authenticated, product?.id, productId]);
-
-  useEffect(() => {
-    if (!auth.authenticated || !product) return;
-    let active = true;
-    getJson(`/api/pass/missions/review/${productId}`).then(missions => {
-      if (!active || reviewSubmitted.current) return;
-      setReviewMissions(missions);
-      if (!reviewRequested && missions.length === 0) {
-        getJson(`/api/pass/missions/product/${productId}`).then(tasks => {
-          if(active && !productInteraction.current && tasks.length && takeReviewReminder(auth.id,tasks)) {
-            const first=tasks[0];notify("Missão disponível", `${first.titulo} · ${first.progressoAtual}/${first.metaValor} · +${first.xpRecompensa} XP`,false,"mission",first.ctaHref || "/passe/missoes");
-          }
-        }).catch(()=>{});
-      }
-      if (!reviewRequested && takeReviewReminder(auth.id, missions)) {
-        notify("Missão de avaliação", reviewMissionLabel(missions),
-          false, "mission", `/produto/${productId}?avaliar=1`);
-      }
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [auth.authenticated, auth.id, product?.id, productId, reviewRequested]);
-
-  useEffect(() => {
-    if (reviewRequested && reviewSection.current) {
-      reviewSection.current.focus({ preventScroll: true });
-      reviewSection.current.scrollIntoView({ block: "start" });
-    }
-  }, [reviewRequested, product?.id]);
-
-  const submitReview = async (event) => {
-    event.preventDefault();
-    setReviewMessage("");
-    setSubmittingReview(true);
-    try {
-      const response = await postJson(
-        `/api/store/products/${productId}/reviews`,
-        {
-          nota: Number(reviewForm.nota),
-          comentario: reviewForm.comentario,
-        },
-      );
-      reviewSubmitted.current = true;
-      setProduct(response);
-      setReviewMissions([]);
-      setReviewForm({ nota: "5", comentario: "" });
-      notify("Avaliação enviada");
-    } catch (error) {
-      if (error.code === "AUTH_REQUIRED") {
-        requireLogin(`/produto/${productId}`);
-        return;
-      }
-      setReviewMessage(error.message || "Não foi possível enviar a avaliação.");
-    } finally {
-      setSubmittingReview(false);
-    }
-  };
-
-  if (!product)
-    return html`<main className="lc-page"><p role=${product === false ? "alert" : "status"}>
-      ${product === false ? "Não foi possível carregar o produto." : "Carregando produto…"}
-    </p></main>`;
-
-  return html`
-    <main className="lc-page lc-product-page">
-      <nav className="lc-breadcrumb" aria-label="Onde você está">
-        <${AppLink} href="/">Início<//><span>›</span><${AppLink} href="/catalogo">Catálogo<//>
-      </nav>
-      <section className="lc-detail-shell">
-        <div className="lc-detail-visual">
-          <button type="button" className="lc-zoom-open" aria-label="Ampliar foto" onClick=${() => zoom.current.showModal()}>
-            <img
-              src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"}
-              alt=${product.nome}
-              onError=${event => {
-                if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
-              }}
-            />
-          </button>
-          <dialog className="lc-zoom" ref=${zoom} aria-label=${`Foto ampliada de ${product.nome}`}
-            onClick=${event => { if (event.target === zoom.current) zoom.current.close(); }}>
-            <button type="button" className="lc-btn lc-btn-ghost" autoFocus onClick=${() => zoom.current.close()}>Fechar ×</button>
-            <img src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"} alt=${product.nome} />
-          </dialog>
-          ${product.imagens?.length > 1 ? html`<div className="lc-product-thumbnails">${product.imagens.map((foto, index) => html`<button key=${foto} type="button" aria-label=${`Ver foto ${index + 1}`} aria-pressed=${galleryIndex === index} onClick=${() => setGalleryIndex(index)}><img src=${foto} alt="" /></button>`)}</div>` : null}
-        </div>
-        <div className="lc-detail-copy">
-          <div className="lc-detail-meta">
-            <span>${product.marca || BRAND}</span>
-            ${product.sku ? html`<span>SKU ${product.sku}</span>` : null}
-            ${product.destaque ? html`<span className="lc-detail-featured">Destaque</span>` : null}
-          </div>
-          <h1>${product.nome}</h1><p>${product.tipo === "DIGITAL" ? "Produto digital" : "Produto físico"}</p>
-          <div className="lc-review-summary">
-            ${product.totalAvaliacoes
-              ? html`<strong>★ ${Number(product.mediaAvaliacoes || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1 })}</strong>`
-              : null}
-            <a href="#avaliacoes-do-produto">${product.totalAvaliacoes
-              ? `${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`
-              : "Ainda sem avaliações"}</a>
-          </div>
-          ${product.variacoes?.length > 1 ? html`<label className="lc-variant-picker">Escolha uma opção<select value=${product.id} onChange=${e => { setProduct(null); navigate(`/produto/${e.target.value}`); }}>${product.variacoes.map(v => html`<option key=${v.id} value=${v.id}>${v.opcao} — ${currency(v.preco)}${v.estoque <= 0 ? " · Sem estoque" : ""}</option>`)}</select></label>` : product.opcao ? html`<p>${product.opcao}</p>` : null}
-          <div className="lc-detail-offer"><${Price} product=${product} className="lc-detail-price" />
-            <p className="lc-checkout-note">Em até 12x no cartão, com juros. O valor das parcelas aparece no Mercado Pago.</p>
-            ${product.promocaoFim ? html`<p className="lc-checkout-note">Desconto no Pix válido até ${new Date(product.promocaoFim).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</p>` : null}</div>
-          ${product.descricaoCurta ? html`<p className="lc-detail-short">${product.descricaoCurta}</p>` : null}
-          <p className="lc-detail-stock" data-available=${product.estoque > 0}>
-            ${product.estoque > 0 ? "Em estoque" : "Produto indisponível"}
-          </p>
-          ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${product.xpExtra} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}
-          <div className="lc-detail-actions">
-            <button
-              className="lc-btn lc-btn-primary"
-              disabled=${product.estoque <= 0}
-              onClick=${() => { productInteraction.current = true; onBuyNow({...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "")}); }}
-            >
-              Comprar agora
-            </button>
-            <button
-              className="lc-btn lc-btn-ghost"
-              disabled=${product.estoque <= 0}
-              onClick=${() => { productInteraction.current = true; onAddToCart({...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "")}); }}
-            >
-              Adicionar à sacola
-            </button>
-          </div>
-          <p className="lc-detail-delivery"><${Icon} name="pin" /> Entregar em
-            <${AppLink} href=${auth.authenticated ? "/conta/endereco" : buildLoginUrl("/conta/endereco")}>
-              ${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}
-            <//>
-          </p>
-          <${ProductTrust} product=${product} address=${address} />
-        </div>
-      </section>
-
-      <section className="lc-section lc-product-description">
-        <h2>Descrição do produto</h2>
-        <p>${product.descricao || "Descrição detalhada em breve."}</p>
-      </section>
-      ${product.fichaTecnica?.length ? html`<section className="lc-section lc-product-description" aria-labelledby="ficha-titulo">
-        <h2 id="ficha-titulo">Características</h2>
-        <table className="lc-spec-table"><tbody>${product.fichaTecnica.map((c, i) => html`<tr key=${i}><th scope="row">${c.nome}</th><td>${c.valor}</td></tr>`)}</tbody></table>
-      </section>` : null}
-
-      <section id="avaliacoes-do-produto" className="lc-section lc-review-grid">
-        <div className="lc-checkout-card">
-          <h3>Avaliações de clientes</h3>
-          ${product.totalAvaliacoes ? html`<ul className="lc-star-summary" aria-label="Avaliações por nota">
-            ${product.notasPorEstrela.map((total, i) => html`<li key=${i}><span>${5 - i} ★</span>
-              <meter min="0" max=${product.totalAvaliacoes} value=${total} aria-hidden="true"></meter>
-              <span>${total}<span className="lc-sr-only"> ${total === 1 ? "avaliação" : "avaliações"}</span></span></li>`)}
-          </ul>` : null}
-          <div className="lc-pass-history">
-            ${
-              product.avaliacoes?.length
-                ? product.avaliacoes.map(
-                    (review, index) => html`
-                      <div key=${index} className="lc-review-card">
-                        <div className="lc-review-card-top">
-                          <strong>${review.autor}</strong>
-                          <span
-                            >${"★".repeat(review.nota)}${"☆".repeat(5 - review.nota)}</span
-                          >
-                        </div>
-                        <p>
-                          ${review.comentario || "Cliente avaliou sem comentario adicional."}
-                        </p>
-                        <small>${review.criadoEm}</small>
-                      </div>
-                    `,
-                  )
-                : html`<p className="lc-checkout-note">
-                    Ainda nao ha avaliacoes para este produto.
-                  </p>`
-            }
-          </div>
-        </div>
-        <div className="lc-checkout-card lc-review-form" ref=${reviewSection} tabIndex="-1">
-          <h3>Avaliar produto</h3>
-          ${reviewMissions.length ? html`<p className="lc-mission-product-tag">${reviewMissionLabel(reviewMissions)}</p>` : null}
-          ${
-            auth.authenticated
-              ? html`
-                  <form onSubmit=${submitReview}>
-                    <div className="lc-form-grid two">
-                      <label>
-                        Nota
-                        <select
-                          value=${reviewForm.nota}
-                          onChange=${(e) => setReviewForm({ ...reviewForm, nota: e.target.value })}
-                        >
-                          <option value="5">5 estrelas</option>
-                          <option value="4">4 estrelas</option>
-                          <option value="3">3 estrelas</option>
-                          <option value="2">2 estrelas</option>
-                          <option value="1">1 estrela</option>
-                        </select>
-                      </label>
-                      <label>
-                        Comentario
-                        <input
-                          value=${reviewForm.comentario}
-                          onChange=${(e) => setReviewForm({ ...reviewForm, comentario: e.target.value })}
-                          placeholder="O que achou do produto?"
-                        />
-                      </label>
-                    </div>
-                    ${reviewMessage ? html`<p className="lc-checkout-note" role="alert">${reviewMessage}</p>` : null}
-                    <button type="submit" className="lc-btn lc-btn-primary" disabled=${submittingReview}>
-                      Enviar avaliação
-                    </button>
-                  </form>
-                `
-              : html`
-                  <p className="lc-checkout-note">
-                    Entre na sua conta para avaliar este produto e ganhar
-                    progresso no passe.
-                  </p>
-                  <${AppLink}
-                    href=${buildLoginUrl(`/produto/${productId}`)}
-                    className="lc-btn lc-btn-primary"
-                    >Entrar para avaliar<//
-                  >
-                `
-          }
-        </div>
-      </section>
-      <${ProductQuestions} productId=${productId} auth=${auth} />
-      <section className="lc-section">
-        <${SectionHeader}
-          title="Produtos relacionados"
-
-        />
-        <div className="lc-product-grid compact">
-          ${product.relacionados.map(
-            (related) => html`
-              <${ProductCard}
-                key=${related.id}
-                product=${related}
-              />
-            `,
-          )}
-        </div>
-      </section>
-
-    </main>
-  `;
-}
-
 function useCheckoutQuote(items, coupon, uf, pagamento) {
   const estado = /^[A-Za-z]{2}$/.test((uf || "").trim()) ? uf.trim().toUpperCase() : undefined;
   const body = JSON.stringify({
@@ -1271,6 +349,7 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
       <p>Sua sacola ainda está vazia.</p>
       <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver catálogo<//>
     </div>` : html`
+      <div className="lc-cart-layout"><div className="lc-cart-main">
       <section className="lc-cart-list" aria-label="Produtos da sacola">
         ${items.map(item => {
           const price = quote?.precos[item.id] ?? item.preco;
@@ -1296,7 +375,6 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
           </article>`;
         })}
       </section>
-      <div className="lc-cart-review">
         <div className="lc-cart-options">
           <section className="lc-checkout-card" aria-labelledby="cart-address">
             <h2 id="cart-address">Endereço de entrega</h2>
@@ -1325,7 +403,7 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
               <button type="button" className="lc-link-button" onClick=${() => { setCoupon(""); setDraft(""); }}>Limpar cupom</button>
             </div>` : null}
           </section>
-        </div>
+        </div></div>
         <aside className="lc-cart-summary" aria-label="Resumo da compra">
           <h2>Resumo da compra</h2>
           <${PurchaseTotals} quote=${quote} loading=${loading} error=${error} />
@@ -1372,7 +450,7 @@ function CompleteRegistration({ onDone, intro, askCpf = true }) {
       Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.</label>
     <label className="lc-check"><input type="checkbox" required checked=${terms}
       onChange=${event => setTerms(event.target.checked)} />
-      <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+      <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a${" "}
       <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
     <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar e continuar"}</button>
   </form>`;
@@ -1807,7 +885,6 @@ function OrdersPage({ addToCart, notify }) {
 }
 
 const operationLabels = { NA_FILA: "Aguardando separação", SEPARANDO: "Em separação", CONFERIDO: "Conferido para envio", ENVIADO: "Enviado", ENTREGUE: "Entregue", PENDENTE: "Aguardando pagamento", CANCELADO: "Cancelado", SEM_ENVIO: "Não exige entrega física", SOLICITADA: "Em análise", AUTORIZADA: "Retorno autorizado", RECEBIDA: "Recebido e conferido", CONCLUIDA: "Atendimento concluído", RECUSADA: "Solicitação recusada" };
-const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");
 
 function OrderTimeline({ steps }) {
   if (!steps?.length) return null;
@@ -2324,13 +1401,6 @@ function PaymentResultPage({ route }) {
   `;
 }
 
-function moveCarousel(track, direction) {
-  track?.scrollBy({
-    left: direction * track.clientWidth * 0.8,
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
-}
-
 const rewardExamples = [
   "Notebook", "Monitor", "Fone sem fio", "Caixa de som", "Tênis", "Relógio",
   "Garrafa térmica", "Kit para setup", "Mochila", "Acessório para jogos",
@@ -2409,9 +1479,9 @@ function PassPage({ auth, route, notify, notifyGain, products }) {
                 max=${pass.xpPorNivel}></progress>
               <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
             </div>
-            <${AppLink} href="/passe/missoes" className="lc-btn lc-neon-btn">Ver missões<//>
+            <${AppLink} href="/passe/missoes" className="lc-btn lc-btn-primary">Ver missões<//>
           </div>` : auth.ready && !auth.authenticated
-            ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-neon-btn">Entrar para ver meu passe<//>`
+            ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-btn-primary">Entrar para ver meu passe<//>`
             : null}
         </div>
         <${RewardHighlights} products=${products} target="#trilha-do-passe" />
@@ -2428,7 +1498,7 @@ function PassPage({ auth, route, notify, notifyGain, products }) {
     <${PassEvents} auth=${auth} getJson=${getJson} postJson=${postJson}
       notify=${(title, text) => notifyGain(title, text, "prize")} />
     ${products.length ? html`<div className="lc-page lc-pass-products">
-      <${HomeProductShelf} title="Produtos da loja" products=${products} />
+      <${ProductShelf} title="Produtos da loja" products=${products} />
     </div>` : null}
   </main>`;
 }
@@ -2505,11 +1575,9 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
         : pass && !auth.ambienteLocal ? "O Passe Premium chega em breve. Por enquanto, aproveite a trilha gratuita."
         : pass ? `${currency(pass.precoPremium)} nesta temporada · ${pass.temporadaPeriodo} · ativação de teste`
           : "Entre para acompanhar a trilha e resgatar prêmios."}</small></div>
-    ${!pass ? html`<${AppLink} href=${buildLoginUrl()} className="lc-btn lc-neon-btn">Entrar<//>`
-      : !pass.premiumAtivo && auth.ambienteLocal ? html`<button type="button" className="lc-btn lc-neon-btn"
+    ${!pass ? html`<${AppLink} href=${buildLoginUrl()} className="lc-btn lc-btn-primary">Entrar<//>`
+      : !pass.premiumAtivo && auth.ambienteLocal ? html`<button type="button" className="lc-btn lc-btn-primary"
         disabled=${busy !== null} onClick=${buyPremium}>Liberar Premium</button>` : null}
-    ${pass && !pass.premiumAtivo && auth.ambienteLocal ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>
-      <small className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</small>` : null}
   </div>`;
 
   return html`<section id="trilha-do-passe" className=${`lc-level-trail ${standalone ? "lc-page" : ""}`} aria-label=${standalone ? undefined : "Trilha de recompensas"}
@@ -2525,6 +1593,10 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       ${error || overview.error ? html`<p className="lc-form-notice error" role="alert">${error || overview.error}</p>` : null}
       ${!levels ? !overview.error ? html`<p role="status">Carregando temporada…</p>` : null : html`
       ${standalone && pass?.premiumAtivo ? premiumAccess : null}
+      ${pass && !pass.premiumAtivo && auth.ambienteLocal ? html`<div className="lc-pass-terms">
+        <p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>
+        <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
+      </div>` : null}
       <div className="lc-rail-toolbar">
         ${standalone ? html`<span>Deslize a trilha para explorar os níveis.</span>` : null}
         <div>
@@ -2808,7 +1880,7 @@ function PassMissionsPage({ auth, demoProducts }) {
         <span className="lc-eyebrow">LEVEL REWARDS</span>
         <h1>Missões do passe</h1>
         <p>Escolha uma missão, acompanhe o progresso e ganhe XP.</p>
-        <${AppLink} href="/passe" className="lc-btn lc-neon-btn">Ver passe mensal<//>
+        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Ver passe mensal<//>
       </div>
     </header>
     <div className="lc-page lc-rewards-content">
@@ -2864,45 +1936,6 @@ function PassMissionsPage({ auth, demoProducts }) {
   </main>`;
 }
 
-function Footer({ auth }) {
-  return html`<footer className="lc-footer">
-    <div className="lc-footer-inner">
-      <div className="lc-footer-columns">
-        <section aria-labelledby="footer-about">
-          <h2 id="footer-about">Institucional</h2>
-          <p><strong>${BRAND}</strong></p>
-          <p>Loja com missões, XP e recompensas.</p>
-          <a href="/termos">Termos de uso</a>
-          <a href="/privacidade">Política de privacidade</a>
-        </section>
-        <nav aria-labelledby="footer-support">
-          <h2 id="footer-support">Suporte</h2>
-          <${AppLink} href="/pedidos">Acompanhar pedido<//>
-          <${AppLink} href="/conta">Minha conta<//>
-          <${AppLink} href="/conta/beneficios">Meu Baú<//>
-          ${auth?.emailAtendimento ? html`<a href=${`mailto:${auth.emailAtendimento}`}>Fale conosco: ${auth.emailAtendimento}</a>` : null}
-        </nav>
-        <section aria-labelledby="footer-contact">
-          <h2 id="footer-contact">Contato</h2>
-          <p>suporte@levelcommerce.example</p>
-          <p>(00) 0000-0000</p>
-          <small>Canais fictícios para demonstração.</small>
-        </section>
-        <section aria-labelledby="footer-company">
-          <h2 id="footer-company">Dados da empresa</h2>
-          <address>LEVEL COMMERCE LTDA<br />Rua Exemplo, 100 · Centro<br />São Paulo / SP · CEP 00000-000</address>
-          <p>CNPJ 00.000.000/0000-00</p>
-          <small>Endereço e cadastro fictícios.</small>
-        </section>
-      </div>
-      <div className="lc-footer-bottom">
-        <span>${BRAND}</span>
-        <span>Ambiente demonstrativo</span>
-      </div>
-    </div>
-  </footer>`;
-}
-
 function GainToast({ item, dismiss }) {
   useEffect(() => {
     const timer = window.setTimeout(() => dismiss(item.id), 5000);
@@ -2920,6 +1953,10 @@ function GainToast({ item, dismiss }) {
     </div>
     <button type="button" aria-label="Fechar aviso" onClick=${() => dismiss(item.id)}>×</button>
   </div>`;
+}
+
+function HomeTrail({ auth, notifyGain }) {
+  return html`<${RewardTrail} auth=${auth} overview=${usePassOverview(auth)} notifyGain=${notifyGain} />`;
 }
 
 function App() {
@@ -3033,9 +2070,9 @@ function App() {
     return true;
   };
 
-  const buyNow = (product) => {
-    if (product.estoque <= 0) return;
-    const item = cartItem(product, 1);
+  const buyNow = (product, quantity = 1) => {
+    if (quantity < 1 || quantity > product.estoque) return;
+    const item = cartItem(product, quantity);
     sessionStorage.setItem(BUY_NOW_KEY, JSON.stringify(item));
     setImmediateItem(item);
     trackPassAction("ADD_TO_CART", 1, `buy-now-${product.id}`);
@@ -3136,7 +2173,8 @@ function App() {
       <${HomePage}
         data=${homeData}
         auth=${auth}
-        notifyGain=${notifyGain}
+        address=${auth.authenticated ? address : null}
+        trail=${html`<${HomeTrail} auth=${auth} notifyGain=${notifyGain} />`}
       />
     `;
   }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, address]);

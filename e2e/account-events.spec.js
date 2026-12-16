@@ -110,7 +110,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await page.getByRole("link", { name: /Sacola/ }).click();
     const cartItems = page.getByRole("region", { name: "Produtos da sacola" });
     await expect(cartItems.getByText(product.nome, { exact: true })).toBeVisible();
-    await expect(cartItems).toHaveCSS("grid-template-columns", /^\d+px \d+px$/);
+    await expect(cartItems).toHaveCSS("grid-template-columns", /^\d+px$/);
     await expect(page.getByRole("region", { name: "Endereço de entrega" })).toContainText("Rua Teste");
     await cartItems.getByRole("button", { name: "Remover", exact: true }).click();
     await expect(cartItems).toHaveCount(0);
