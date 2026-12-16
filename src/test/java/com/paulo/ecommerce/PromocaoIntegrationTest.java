@@ -102,6 +102,26 @@ class PromocaoIntegrationTest {
   }
 
   @Test
+  void fichaTecnicaEhValidadaEHerdadaPelaVariacao() {
+    var raiz = novo("Mouse ficha", null, null, null, null);
+    raiz.setFichaTecnica(" Conexão :  USB-C \n\nDPI: 16000\nPolling: 1000 Hz: máximo");
+    catalogo.salvarCadastro(raiz, 5);
+    var v = new Produto();
+    v.setNome(raiz.getNome());
+    v.setPreco(new BigDecimal("400.00"));
+    v.setCor("Preto");
+    v.setProdutoPrincipalId(raiz.getId());
+    v = catalogo.salvarCadastro(v, null);
+    var ficha = loja.carregarProduto(v.getId()).fichaTecnica();
+    assertEquals(3, ficha.size());
+    assertEquals("Conexão", ficha.get(0).nome());
+    assertEquals("USB-C", ficha.get(0).valor());
+    assertEquals("1000 Hz: máximo", ficha.get(2).valor());
+    raiz.setFichaTecnica("sem separador");
+    assertThrows(IllegalArgumentException.class, () -> catalogo.salvarCadastro(raiz, 5));
+  }
+
+  @Test
   void cardSomaAvaliacoesDasVariacoes() {
     var raiz = novo("Família avaliada", null, null, null, null);
     var v = new Produto();
@@ -112,7 +132,7 @@ class PromocaoIntegrationTest {
     v.setNome(raiz.getNome());
     v = catalogo.salvarCadastro(v, null);
     var u = new Usuario();
-    u.setNome("Avaliador");
+    u.setNome("Avaliador da Silva Dias");
     u.setEmail("avaliador@example.test");
     u.setSenha("hashed");
     TestCpf.titular(u);
@@ -127,5 +147,9 @@ class PromocaoIntegrationTest {
     var card = loja.carregarCatalogo("Família avaliada", null, null, null, "relevancia").produtos().get(0);
     assertEquals(2, card.totalAvaliacoes());
     assertEquals(4.5, card.mediaAvaliacoes());
+    var detalhe = loja.carregarProduto(v.getId());
+    assertEquals(2, detalhe.totalAvaliacoes());
+    assertEquals(List.of(1L, 1L, 0L, 0L, 0L), detalhe.notasPorEstrela());
+    assertEquals("Avaliador D.", detalhe.avaliacoes().get(0).autor());
   }
 }

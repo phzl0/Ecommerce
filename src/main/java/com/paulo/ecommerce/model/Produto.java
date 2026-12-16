@@ -76,6 +76,9 @@ public class Produto extends BaseEntity{
     @Min(0) @Max(10000) @Column(nullable=false) private int xpExtra;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
+    /** Uma característica por linha, no formato "Nome: valor". */
+    @Column(columnDefinition="TEXT") private String fichaTecnica;
+    public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
     @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal precoPromocional;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoFim;

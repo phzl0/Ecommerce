@@ -948,6 +948,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
   const [reviewMissions, setReviewMissions] = useState([]);
   const [submittingReview, setSubmittingReview] = useState(false);
   const reviewSection = useRef(null);
+  const zoom = useRef(null);
   const reviewSubmitted = useRef(false);
   const productInteraction = useRef(false);
 
@@ -1033,13 +1034,20 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
       </nav>
       <section className="lc-detail-shell">
         <div className="lc-detail-visual">
-          <img
-            src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"}
-            alt=${product.nome}
-            onError=${event => {
-              if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
-            }}
-          />
+          <button type="button" className="lc-zoom-open" aria-label="Ampliar foto" onClick=${() => zoom.current.showModal()}>
+            <img
+              src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"}
+              alt=${product.nome}
+              onError=${event => {
+                if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
+              }}
+            />
+          </button>
+          <dialog className="lc-zoom" ref=${zoom} aria-label=${`Foto ampliada de ${product.nome}`}
+            onClick=${event => { if (event.target === zoom.current) zoom.current.close(); }}>
+            <button type="button" className="lc-btn lc-btn-ghost" autoFocus onClick=${() => zoom.current.close()}>Fechar ×</button>
+            <img src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"} alt=${product.nome} />
+          </dialog>
           ${product.imagens?.length > 1 ? html`<div className="lc-product-thumbnails">${product.imagens.map((foto, index) => html`<button key=${foto} type="button" aria-label=${`Ver foto ${index + 1}`} aria-pressed=${galleryIndex === index} onClick=${() => setGalleryIndex(index)}><img src=${foto} alt="" /></button>`)}</div>` : null}
         </div>
         <div className="lc-detail-copy">
@@ -1095,10 +1103,19 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
         <h2>Descrição do produto</h2>
         <p>${product.descricao || "Descrição detalhada em breve."}</p>
       </section>
+      ${product.fichaTecnica?.length ? html`<section className="lc-section lc-product-description" aria-labelledby="ficha-titulo">
+        <h2 id="ficha-titulo">Características</h2>
+        <table className="lc-spec-table"><tbody>${product.fichaTecnica.map((c, i) => html`<tr key=${i}><th scope="row">${c.nome}</th><td>${c.valor}</td></tr>`)}</tbody></table>
+      </section>` : null}
 
       <section id="avaliacoes-do-produto" className="lc-section lc-review-grid">
         <div className="lc-checkout-card">
           <h3>Avaliações de clientes</h3>
+          ${product.totalAvaliacoes ? html`<ul className="lc-star-summary" aria-label="Avaliações por nota">
+            ${product.notasPorEstrela.map((total, i) => html`<li key=${i}><span>${5 - i} ★</span>
+              <meter min="0" max=${product.totalAvaliacoes} value=${total} aria-hidden="true"></meter>
+              <span>${total}<span className="lc-sr-only"> ${total === 1 ? "avaliação" : "avaliações"}</span></span></li>`)}
+          </ul>` : null}
           <div className="lc-pass-history">
             ${
               product.avaliacoes?.length

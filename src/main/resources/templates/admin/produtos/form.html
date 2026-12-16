@@ -89,6 +89,9 @@
                               placeholder="Descreva o produto com mais detalhes"></textarea>
                 </div>
 
+                <div class="form-group"><label for="fichaTecnica">Ficha técnica</label>
+                    <textarea th:field="*{fichaTecnica}" rows="6" aria-describedby="ficha-ajuda" placeholder="Conexão: USB-C&#10;DPI: 16000&#10;Compatível com: Windows, macOS, PS5"></textarea>
+                    <small id="ficha-ajuda" class="table-subtext">Uma característica por linha, no formato "Nome: valor". Até 30. Variações sem ficha usam a do produto principal.</small></div>
                 <h2>Opções desta unidade</h2><p class="table-subtext">Cada combinação tem seu próprio SKU. Preencha as opções antes de criar outras variações.</p>
                 <div class="form-row"><div class="form-group"><label for="tamanho">Tamanho</label><input th:field="*{tamanho}" maxlength="40" placeholder="M"></div><div class="form-group"><label for="cor">Cor</label><input th:field="*{cor}" maxlength="40" placeholder="Preto"></div></div>
                 <div class="form-group"><label for="modelo">Modelo</label><input th:field="*{modelo}" maxlength="80" placeholder="Modelo ou edição"></div>

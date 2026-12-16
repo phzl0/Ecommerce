@@ -89,6 +89,11 @@ public class StorefrontService {
                 .limit(4)
                 .toList());
 
+        var ficha = produto.getFichaTecnica() == null ? raiz.getFichaTecnica() : produto.getFichaTecnica();
+        // Avaliações de todas as variações, como no card.
+        var avaliacoes = avaliacaoService.listarPorFamilia(raiz.getId());
+        var resumo = avaliacaoService.resumoPorFamilia(List.of(raiz.getId())).getOrDefault(raiz.getId(), new AvaliacaoService.Resumo(0, 0));
+
         return new StoreProductDetailResponse(
                 produto.getId(),
                 raiz.getNome(),
@@ -100,14 +105,14 @@ public class StorefrontService {
                 produto.precoAtual(),
                 produto.getEstoque(),
                 produto.isDestaque(),
-                avaliacaoService.mediaPorProduto(produto.getId()),
-                avaliacaoService.totalAvaliacoes(produto.getId()),
+                resumo.media(),
+                resumo.total(),
                 toCategory(raiz.getCategoria()),
                 relacionados,
-                avaliacaoService.listarPorProduto(produto.getId()).stream()
+                avaliacoes.stream()
                         .limit(5)
                         .map(avaliacao -> new StoreReviewResponse(
-                                avaliacao.getUsuario().getNome(),
+                                nomePublico(avaliacao.getUsuario().getNome()),
                                 avaliacao.getNota(),
                                 avaliacao.getComentario(),
                                 avaliacao.getCriadoEm() == null ? "" : avaliacao.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -116,7 +121,10 @@ public class StorefrontService {
                 produto.getTipo().name(),raiz.getId(),produto.opcao(),
                 familia.stream().map(v->new StoreProductDetailResponse.Variacao(v.getId(),v.getSku(),v.opcao().isBlank()?"Opção padrão":v.opcao(),v.precoAtual(),v.getEstoque(),v.getImagemUrl())).toList(),imagens,
                 produto.getPesoKg(),produto.getComprimentoCm(),produto.getLarguraCm(),produto.getAlturaCm(),produto.xpExtraAtual(),produto.getXpExtraFim(),
-                produto.precoOriginal(),produto.emPromocao()?produto.getPromocaoFim():null
+                produto.precoOriginal(),produto.emPromocao()?produto.getPromocaoFim():null,
+                ficha==null?List.of():ficha.lines().map(l->l.split(": ",2)).filter(l->l.length==2)
+                        .map(l->new StoreProductDetailResponse.Caracteristica(l[0],l[1])).toList(),
+                java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList()
         );
     }
 
@@ -146,6 +154,13 @@ public class StorefrontService {
                 oferta.precoOriginal(), notas==null?0:notas.media(), notas==null?0:notas.total(),
                 produto.getTipo()==Produto.Tipo.FISICO&&gratisAcima!=null&&oferta.precoAtual().compareTo(gratisAcima)>=0
         );
+    }
+
+    /** Avaliações são públicas: mostra só o primeiro nome e a inicial do último. */
+    static String nomePublico(String nome) {
+        if (nome == null || nome.isBlank()) return "Cliente";
+        var partes = nome.strip().split("\\s+");
+        return partes.length == 1 ? partes[0] : partes[0] + " " + Character.toUpperCase(partes[partes.length - 1].charAt(0)) + ".";
     }
 
     private StoreCategoryResponse toCategory(Categoria categoria) {

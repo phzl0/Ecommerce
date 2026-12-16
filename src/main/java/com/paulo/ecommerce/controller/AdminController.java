@@ -50,7 +50,7 @@ public class AdminController {
 
   @InitBinder("produto")
   void restringirCamposProduto(WebDataBinder binder) {
-    binder.setAllowedFields("id", "nome", "sku", "marca", "descricaoCurta", "descricao", "preco", "custo", "precoPromocional", "promocaoInicio", "promocaoFim", "estoque", "destaque", "tipo", "produtoPrincipalId", "publicacao", "tamanho", "cor", "modelo", "pesoKg", "comprimentoCm", "larguraCm", "alturaCm", "xpExtra", "xpExtraInicio", "xpExtraFim");
+    binder.setAllowedFields("id", "nome", "sku", "marca", "descricaoCurta", "descricao", "preco", "fichaTecnica", "custo", "precoPromocional", "promocaoInicio", "promocaoFim", "estoque", "destaque", "tipo", "produtoPrincipalId", "publicacao", "tamanho", "cor", "modelo", "pesoKg", "comprimentoCm", "larguraCm", "alturaCm", "xpExtra", "xpExtraInicio", "xpExtraFim");
   }
 
   @GetMapping("/integracoes")

@@ -101,6 +101,7 @@ public class ProdutoService {
     validarSkuComercial(cadastro);
     validarCatalogo(cadastro);
     validarPromocao(cadastro);
+    cadastro.setFichaTecnica(normalizarFicha(cadastro.getFichaTecnica()));
     if (cadastro.getId() == null) {
       cadastro.setAtivo(cadastro.getPublicacao()==Produto.Publicacao.PUBLICADO);
       var novo=salvar(cadastro); estoque.registrar(novo,novo.getEstoque(),"ENTRADA","Cadastro inicial","administrador");return novo;
@@ -119,6 +120,7 @@ public class ProdutoService {
     produto.setTipo(cadastro.getTipo());
     produto.setCategoria(cadastro.getCategoria());
     produto.setPreco(cadastro.getPreco());
+    produto.setFichaTecnica(cadastro.getFichaTecnica());
     produto.setCusto(cadastro.getCusto());
     produto.setPrecoPromocional(cadastro.getPrecoPromocional());
     produto.setPromocaoInicio(cadastro.getPromocaoInicio());
@@ -185,6 +187,21 @@ public class ProdutoService {
     if (promo.compareTo(minimo) < 0)
       throw new IllegalArgumentException("Promoção abaixo da margem mínima de " + margem
           + "%. O menor preço promocional para este custo é R$ " + minimo.toPlainString().replace('.', ',') + ".");
+  }
+  private static String normalizarFicha(String texto) {
+    if (texto == null || texto.isBlank()) return null;
+    var linhas = texto.lines().map(String::strip).filter(l -> !l.isEmpty()).toList();
+    if (linhas.size() > 30) throw new IllegalArgumentException("A ficha técnica aceita até 30 características.");
+    var prontas = new java.util.ArrayList<String>();
+    for (String linha : linhas) {
+      int i = linha.indexOf(':');
+      String nome = i < 0 ? "" : linha.substring(0, i).strip();
+      String valor = i < 0 ? "" : linha.substring(i + 1).strip();
+      if (nome.isEmpty() || valor.isEmpty() || nome.length() > 60 || valor.length() > 200)
+        throw new IllegalArgumentException("Ficha técnica: use uma característica por linha, como \"Conexão: USB-C\". Confira: " + linha.substring(0, Math.min(60, linha.length())));
+      prontas.add(nome + ": " + valor);
+    }
+    return String.join("\n", prontas);
   }
   private String limpar(String v){return v==null||v.isBlank()?null:v.strip();}
   private void copiarCatalogo(Produto a,Produto b){

@@ -1087,3 +1087,17 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-card-soldout{font-size:.78rem;font-weight:700}
 .lc-shelf-card[data-soldout="true"] img{opacity:.55}
 .lc-detail-offer .lc-detail-price{display:block}
+
+.lc-zoom-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.lc-product-page .lc-zoom-open > img{width:100%;height:clamp(192px,22vw,264px);object-fit:contain}
+.lc-zoom{width:min(1100px,96vw);max-height:96vh;padding:12px;border:0;border-radius:12px;background:var(--lc-surface);color:inherit}
+.lc-zoom::backdrop{background:rgb(0 0 0 / 75%)}
+.lc-product-page .lc-zoom > img{display:block;width:100%;height:auto;max-height:82vh;margin-top:8px;object-fit:contain}
+.lc-spec-table{width:100%;max-width:760px;border-collapse:collapse;font-size:.95rem}
+.lc-spec-table th,.lc-spec-table td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--lc-line);overflow-wrap:anywhere}
+.lc-spec-table th{width:38%;font-weight:600}
+.lc-star-summary{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:4px;max-width:360px;font-size:.85rem}
+.lc-star-summary li{display:grid;grid-template-columns:36px 1fr 32px;gap:8px;align-items:center}
+.lc-star-summary meter{width:100%;height:12px}
+.lc-question-form label{display:grid;gap:6px;max-width:760px}
+.lc-question-form textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--lc-line);border-radius:10px;background:var(--lc-surface);color:inherit;font:inherit;resize:vertical}

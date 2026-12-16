@@ -108,6 +108,11 @@ public class AvaliacaoService {
     return avaliacaoRepository.findByProdutoIdOrderByCriadoEmDesc(produtoId);
   }
 
+  /** Avaliações do produto principal e de suas variações, da mais nova para a mais antiga. */
+  public List<Avaliacao> listarPorFamilia(Long raiz) {
+    return avaliacaoRepository.listarPorFamilia(raiz);
+  }
+
   public record Resumo(double media, long total) {}
 
   /** Nota média e total por produto principal, incluindo as variações. Sem avaliação = ausente. */

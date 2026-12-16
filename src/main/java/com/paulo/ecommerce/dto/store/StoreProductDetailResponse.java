@@ -22,7 +22,9 @@ public record StoreProductDetailResponse(
         String tipo, Long familiaId, String opcao, List<Variacao> variacoes, List<String> imagens,
         BigDecimal pesoKg, BigDecimal comprimentoCm, BigDecimal larguraCm, BigDecimal alturaCm,
         int xpExtra, java.time.LocalDateTime xpExtraFim,
-        BigDecimal precoOriginal, java.time.LocalDateTime promocaoFim
+        BigDecimal precoOriginal, java.time.LocalDateTime promocaoFim,
+        List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela
 ) {
+ public record Caracteristica(String nome, String valor) {}
  public record Variacao(Long id,String sku,String opcao,BigDecimal preco,int estoque,String imagemUrl) {}
 }
