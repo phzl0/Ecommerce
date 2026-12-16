@@ -12,6 +12,8 @@ public interface PasseRecompensaResgateRepository
 
   List<PasseRecompensaResgate> findByUsuarioId(Long usuarioId);
 
+  Optional<PasseRecompensaResgate> findByPedidoUtilizadoId(Long pedidoId);
+
   Optional<PasseRecompensaResgate> findByUsuarioIdAndRecompensaId(
       Long usuarioId, Long recompensaId);
 

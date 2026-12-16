@@ -94,6 +94,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     ]) {
       await page.getByLabel(label, { exact: true }).fill(value);
     }
+    await page.getByRole("button", { name: "Continuar para o pagamento" }).click();
+    await page.getByRole("button", { name: "Revisar compra" }).click();
     await page.getByRole("button", { name: "Criar pedido de demonstração" }).click();
     await expect(page).toHaveURL(/\/pedidos\/\d+/);
     const orderId = new URL(page.url()).pathname.split("/").pop();
@@ -207,7 +209,9 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(summary).toContainText("Desconto");
     await summary.getByRole("button", { name: "Continuar para pagamento" }).click();
     await expect(page).toHaveURL(/\/checkout$/);
-    await expect(page.getByLabel("Cupom da sua coleção")).toHaveValue(coupon.codigo);
+    await page.getByLabel("Telefone", { exact: true }).fill("11999999999");
+    await page.getByRole("button", { name: "Continuar para o pagamento" }).click();
+    await expect(page.getByLabel("Cupom de desconto")).toHaveValue(coupon.codigo);
     await expect(summary).toContainText("Desconto");
 
     await page.goto("/eventos");

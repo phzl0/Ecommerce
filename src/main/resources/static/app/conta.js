@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, orderStatusLabel, paymentStatusLabel, postJson, putJson, requireLogin } from "./common.js";
+import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, paymentStatusLabel, postJson, putJson, requireLogin } from "./common.js";
 import { AddressFields, addressErrors, focusFirstError } from "./endereco.js";
 
 const menu = [
@@ -85,7 +85,7 @@ export function AccountPage({ auth }) {
     ${order ? html`<section className="lc-account-order" aria-labelledby="ultimo-pedido">
       <header><h2 id="ultimo-pedido">Último pedido</h2><${AppLink} href="/pedidos">Ver todos<//></header>
       <div><img src=${item?.imagemUrl || "/images/sem-foto.png"} alt="" />
-        <p><strong data-status=${order.status}>${orderStatusLabel(order.status)}</strong><span>${item?.nome || `Pedido ${order.numero}`}${order.itens?.length > 1 ? ` e mais ${order.itens.length - 1}` : ""}</span>
+        <p><strong data-status=${order.status}>${order.situacao.titulo}</strong><span>${item?.nome || `Pedido ${order.numero}`}${order.itens?.length > 1 ? ` e mais ${order.itens.length - 1}` : ""}</span>
           <small>${order.dataPedido.slice(0, 10)} · ${paymentStatusLabel(order.pagamentoStatus)}</small></p>
         <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-soft">Acompanhar<//></div>
     </section>` : null}

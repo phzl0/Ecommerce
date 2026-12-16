@@ -223,8 +223,12 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const checkout = page.getByRole("button", {
     name: /Ir para pagamento|Criar pedido de demonstração/,
   });
-  const coupon = page.getByLabel("Cupom da sua coleção");
+  await page.getByRole("button", { name: "Continuar para o pagamento" }).click();
+  const coupon = page.getByLabel("Cupom de desconto");
+  const review = page.getByRole("button", { name: "Revisar compra" });
   await coupon.fill("INVALIDO");
+  await expect(page.getByRole("alert")).toHaveText("Cupom não encontrado nesta conta.");
+  await review.click();
   await checkout.click();
   await expect(page.getByRole("alert")).toHaveText("Cupom não encontrado nesta conta.");
   const stock = async () => {
@@ -232,7 +236,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
     return (await response.json()).estoque;
   };
   expect(await stock()).toBe(product.estoque);
+  await page.getByRole("button", { name: "Alterar pagamento" }).click();
   await coupon.clear();
+  await review.click();
 
   // The server accepts the first request, but the browser loses the response.
   const endpoint = "**/api/checkout/orders";
@@ -252,7 +258,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   expect((await retry).postDataJSON().idempotencyKey).toBe(originalAttempt);
   await expect(page).toHaveURL(/\/pedidos\/\d+/);
   await expect(
-    page.getByText(/Pagamentos desativados neste ambiente/),
+    page.getByText(/Modo demonstração: nenhuma cobrança foi feita/),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Cancelar pedido", exact: true })

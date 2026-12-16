@@ -94,9 +94,9 @@ export function Shipping({ product, address }) {
   const free = quote && (quote.gratis || Number(quote.valor) === 0);
   const place = quote && (quote.cidade ? `${quote.cidade}/${quote.uf}` : quote.uf);
   return html`<div className="lc-pdp-shipping">
-    ${quote ? html`<p>${quote.prazoMin ? `Chega em ${quote.prazoMin}${quote.prazoMax !== quote.prazoMin ? ` a ${quote.prazoMax}` : ""} dias úteis ` : "Frete "}
+    ${quote ? html`<p>${quote.entrega ? `${quote.entrega.chegada} ` : "Frete "}
         ${free ? html`<strong className="ok">grátis</strong>` : html`por <strong>${currency(quote.valor)}</strong>`}</p>
-      <p className="lc-pdp-muted">${place ? `Para ${place}. ` : ""}${quote.prazoMin ? `Prazo após o pagamento; aprovado até ${quote.horaCorte}h em dia útil, conta no mesmo dia.` : ""}</p>` : null}
+      <p className="lc-pdp-muted">${place ? `Para ${place}. ` : ""}${quote.entrega?.condicao || ""}</p>` : null}
     ${quote && !editing ? html`<button type="button" className="lc-pdp-link" onClick=${() => setEditing(true)}>Calcular para outro CEP</button>`
       : html`<form className="lc-pdp-cep" onSubmit=${e => { e.preventDefault(); calculate({ cep: cep.replace(/\D/g, "") }); }}>
         <label>Calcular frete e prazo<input inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength="9"

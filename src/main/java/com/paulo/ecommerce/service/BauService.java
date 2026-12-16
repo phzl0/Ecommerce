@@ -84,7 +84,7 @@ public class BauService {
     var pedido = new Pedido();
     pedido.setUsuario(usuario);
     pedido.setRecompensa(true);
-    pedido.setNumero("RC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
+    pedido.setNumero(NumeroPedido.novo("RC"));
     pedido.setStatus(Pedido.Status.CONFIRMADO);
     pedido.setSubtotal(BigDecimal.ZERO);
     pedido.setTotal(BigDecimal.ZERO);

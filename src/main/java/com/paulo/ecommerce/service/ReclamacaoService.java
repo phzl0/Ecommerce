@@ -31,6 +31,7 @@ public class ReclamacaoService {
    * Prazos editáveis em /admin/configuracoes: dias úteis para a loja responder e, para pedidos
    * sem previsão gravada (antigos), dias corridos após o envio.
    */
+  @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private EmailService emails;
   @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
 
   @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private ReembolsoService reembolsoService;
@@ -211,6 +212,7 @@ public class ReclamacaoService {
           "REC:" + r.id + ":" + resolucao, autor, false);
       notificacoes.registrar(p.getUsuario().getId(), "Resposta à sua reclamação",
           "Pedido " + p.getNumero() + ": " + rotulos().get(resolucao), "/pedidos/" + p.getId());
+      emails.enviarRespostaAtendimento(p, "Resposta à sua reclamação", rotulos().get(resolucao) + "\n" + resposta);
     }
   }
 

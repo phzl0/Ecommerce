@@ -113,6 +113,77 @@ public class EmailService {
             + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
   }
 
+  // ── Pós-venda ───────────────────────────────────────
+
+  /** {@code assunto}: do que trata a resposta, ex.: "Resposta à sua reclamação". */
+  public void enviarRespostaAtendimento(Pedido pedido, String assunto, String mensagem) {
+    despachar(respostaAtendimento(pedido, assunto, mensagem));
+  }
+
+  EmailMensagem respostaAtendimento(Pedido pedido, String assunto, String mensagem) {
+    var m = basePedido(pedido, assunto, "A loja respondeu sobre o pedido " + pedido.getNumero() + ".", "atendimento-resposta");
+    m.put("mensagem", mensagem);
+    m.put("botaoTexto", "Ver conversa");
+    return render(m, assunto + " · pedido " + pedido.getNumero(), mensagem);
+  }
+
+  public void enviarDevolucao(Pedido pedido, com.paulo.ecommerce.model.PedidoDevolucao d) {
+    despachar(devolucao(pedido, d));
+  }
+
+  EmailMensagem devolucao(Pedido pedido, com.paulo.ecommerce.model.PedidoDevolucao d) {
+    boolean troca = "TROCA".equals(d.tipo);
+    String oque = troca ? "troca" : "devolução";
+    String titulo, texto;
+    switch (d.estado) {
+      case "AUTORIZADA" -> {
+        titulo = d.codigoPostagem == null ? "Sua " + oque + " foi aprovada" : "Código de postagem da sua " + oque;
+        texto = d.codigoPostagem == null ? "Aguarde as instruções de postagem antes de enviar o produto."
+            : "Embale o produto e leve a uma agência com o código abaixo. Você não paga o frete.";
+      }
+      case "RECUSADA" -> { titulo = "Sua " + oque + " não foi aprovada"; texto = "Veja o motivo abaixo. Se não concordar, responda pelo atendimento do pedido."; }
+      case "RECEBIDA" -> { titulo = "Recebemos o produto"; texto = troca ? "Conferimos o produto e vamos preparar a troca." : "Conferimos o produto e vamos seguir com o reembolso."; }
+      case "CONCLUIDA" -> { titulo = "Sua " + oque + " foi concluída"; texto = "Os detalhes ficam no pedido."; }
+      default -> { titulo = "Recebemos seu pedido de " + oque; texto = "Vamos analisar e responder por aqui. Aguarde a aprovação antes de enviar o produto."; }
+    }
+    var m = basePedido(pedido, titulo, texto, "devolucao-atualizada");
+    m.put("texto", texto);
+    m.put("resposta", d.resposta);
+    boolean postar = "AUTORIZADA".equals(d.estado) && d.codigoPostagem != null;
+    m.put("codigoPostagem", postar ? d.codigoPostagem : null);
+    m.put("postarAte", postar && d.postarAte != null ? d.postarAte.format(DATA) : null);
+    m.put("botaoTexto", "Acompanhar " + oque);
+    return render(m, titulo + " · pedido " + pedido.getNumero(), texto
+        + (postar ? " Código de postagem: " + d.codigoPostagem + ", até " + m.get("postarAte") + "." : "")
+        + (d.resposta == null ? "" : "\n\nResposta da loja: " + d.resposta));
+  }
+
+  public enum Reembolso { ANALISE, APROVADO, CONFIRMADO, RECUSADO }
+
+  public void enviarReembolso(Pedido pedido, BigDecimal valor, Reembolso etapa) {
+    despachar(reembolso(pedido, valor, etapa));
+  }
+
+  EmailMensagem reembolso(Pedido pedido, BigDecimal valor, Reembolso etapa) {
+    String titulo = switch (etapa) {
+      case ANALISE -> "Seu reembolso está em análise";
+      case APROVADO -> "Seu reembolso foi aprovado";
+      case CONFIRMADO -> "Reembolso confirmado";
+      case RECUSADO -> "Seu reembolso não foi aprovado";
+    };
+    String texto = switch (etapa) {
+      case ANALISE -> "Avisamos por e-mail assim que houver uma decisão.";
+      case APROVADO, CONFIRMADO -> "O valor volta para a mesma forma de pagamento usada na compra. No Pix, para a conta de origem;"
+          + " no cartão, na fatura, conforme o banco emissor.";
+      case RECUSADO -> "Veja a resposta no atendimento do pedido. Se não concordar, responda por lá.";
+    };
+    var m = basePedido(pedido, titulo, "Pedido " + pedido.getNumero() + ": " + moeda(valor) + ".", "reembolso-atualizado");
+    m.put("valorReembolso", moeda(valor));
+    m.put("texto", texto);
+    m.put("botaoTexto", "Acompanhar reembolso");
+    return render(m, titulo + " · pedido " + pedido.getNumero(), "Valor: " + moeda(valor) + ". " + texto);
+  }
+
   // ── Perguntas sobre produtos ─────────────────────────
 
   public void enviarPerguntaRespondida(Usuario usuario, String produto, Long produtoId, String pergunta, String resposta) {
@@ -283,8 +354,11 @@ public class EmailService {
         titulo = "Pedido cancelado";
         preheader = "O pedido " + numero + " foi cancelado.";
         m = basePedido(pedido, titulo, preheader, "pedido-cancelado");
+        String devolvido = pedido.getValorReembolsado().signum() > 0 ? moeda(pedido.getValorReembolsado()) : null;
+        m.put("valorReembolso", devolvido);
         texto = "O pedido " + numero + " foi cancelado e a reserva dos itens foi liberada."
-            + " Se houve pagamento aprovado, o reembolso aparece no detalhe do pedido.";
+            + (devolvido == null ? " Se houve pagamento aprovado, o reembolso aparece no detalhe do pedido."
+                : " O reembolso de " + devolvido + " foi confirmado e volta para a mesma forma de pagamento.");
       }
       default -> throw new IllegalStateException("Status sem e-mail: " + pedido.getStatus());
     }

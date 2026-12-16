@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Comparator;
-import java.util.UUID;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.data.domain.Sort;
@@ -111,7 +110,8 @@ public class PedidoService {
   public record Cotacao(BigDecimal subtotal, BigDecimal frete, BigDecimal desconto, BigDecimal total,
       Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
       Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf,
-      BigDecimal descontoPix, BigDecimal economiaPix, Map<Long, Integer> estoques, boolean soDigital) {}
+      BigDecimal descontoPix, BigDecimal economiaPix, Map<Long, Integer> estoques, boolean soDigital,
+      EstimativaEntrega.Estimativa entrega) {}
 
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
     return cotar(email, cupom, itens, null, false);
@@ -170,7 +170,9 @@ public class PedidoService {
     return new Cotacao(subtotal, frete, desconto, subtotal.add(frete).subtract(desconto), precos, cupomErro, xpExtra,
         cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(), cotacaoFrete.gratis(), precisaUf,
         pix ? economiaPix : BigDecimal.ZERO, economiaPix, estoques,
-        !paraFrete.isEmpty() && paraFrete.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO));
+        !paraFrete.isEmpty() && paraFrete.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO),
+        EstimativaEntrega.antesDoPagamento(cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(),
+            freteService.config().getHoraCorte(), java.time.LocalDateTime.now()));
   }
 
   /** Só pedidos com produto físico precisam de endereço, destinatário e telefone. */
@@ -190,7 +192,7 @@ public class PedidoService {
 
     Pedido pedido = new Pedido();
     pedido.setUsuario(usuario);
-    pedido.setNumero("LC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 26));
+    pedido.setNumero(NumeroPedido.novo("LC"));
     String destinatario = checkoutForm.getNomeDestinatario();
     pedido.setNomeDestinatario(destinatario == null || destinatario.isBlank() ? usuario.getNome() : destinatario);
     pedido.setTelefoneContato(checkoutForm.getTelefoneContato());
@@ -221,6 +223,7 @@ public class PedidoService {
       item.setXpExtraSnapshot(produto.xpExtraAtual());
       item.setQuantidade(ci.quantidade());
       item.setPrecoUnitario(produto.precoPara(checkoutForm.isPix()));
+      item.setPrecosDaCompra(produto.getPreco(), produto.precoPara(true));
       itens.add(item);
     }
 
@@ -451,6 +454,11 @@ public class PedidoService {
     pedidoRepository.save(pedido);
     registrarMovimentacao(pedido, "Reserva do pedido expirada");
     notificarStatus(pedido, "Reserva do pedido expirada");
+  }
+
+  void registrarTrocaPagamento(Pedido pedido, boolean pix) {
+    registrarMovimentacao(pedido, "Cliente trocou a forma de pagamento para " + (pix ? "Pix" : "cartão")
+        + " · novo total " + SituacaoPedido.moeda(pedido.getTotal()));
   }
 
   private void registrarMovimentacao(Pedido pedido, String descricao) {

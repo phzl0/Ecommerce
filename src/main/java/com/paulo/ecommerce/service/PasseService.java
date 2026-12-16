@@ -741,8 +741,7 @@ public class PasseService {
     pedido.setUsuario(usuario);
     pedido.setTemporadaPasseId(temporada.getId());
     pedido.setPasseMensal(true);
-    pedido.setNumero(
-        "PP-" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 24));
+    pedido.setNumero(NumeroPedido.novo("PP"));
     pedido.setSubtotal(precoTemporada(temporada));
     pedido.setFrete(BigDecimal.ZERO);
     pedido.setTotal(precoTemporada(temporada));

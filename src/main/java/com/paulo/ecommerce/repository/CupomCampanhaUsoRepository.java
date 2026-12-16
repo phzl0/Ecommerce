@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CupomCampanhaUsoRepository extends JpaRepository<CupomCampanhaUso, Long> {
+  java.util.Optional<CupomCampanhaUso> findByPedidoId(Long pedidoId);
+
   /** Usos que contam para os limites: pedidos que não foram cancelados. */
   @Query("select count(u) from CupomCampanhaUso u, Pedido p where p.id = u.pedidoId and u.cupomId = :cupomId"
       + " and p.status <> com.paulo.ecommerce.model.Pedido.Status.CANCELADO")

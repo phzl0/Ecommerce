@@ -10,6 +10,8 @@ import com.paulo.ecommerce.dto.api.UpdateProfileRequest;
 import com.paulo.ecommerce.model.Pagamento;
 import com.paulo.ecommerce.model.Pedido;
 import com.paulo.ecommerce.model.Usuario;
+import com.paulo.ecommerce.service.EstimativaEntrega;
+import com.paulo.ecommerce.service.SituacaoPedido;
 import com.paulo.ecommerce.service.PagamentoService;
 import com.paulo.ecommerce.service.PedidoService;
 import com.paulo.ecommerce.service.UsuarioService;
@@ -106,12 +108,18 @@ public class AccountApiController {
     confirmacaoEmail.reenviar(userDetails.getUsername());
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoExpedicaoRepository expedicoes;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PasseXpHistoricoRepository xpHistorico;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FormaPagamentoService formas;
+
   @GetMapping("/orders")
   public List<AccountOrderSummaryResponse> orders(
       @AuthenticationPrincipal UserDetails userDetails) {
-    return pedidoService.listarPorUsuario(userDetails.getUsername()).stream()
-        .map(this::toSummary)
-        .toList();
+    var pedidos = pedidoService.listarPorUsuario(userDetails.getUsername());
+    var envios = expedicoes.findAllById(pedidos.stream().map(Pedido::getId).toList()).stream()
+        .collect(java.util.stream.Collectors.toMap(e -> e.pedidoId, e -> e));
+    var agora = java.time.LocalDateTime.now();
+    return pedidos.stream().map(p -> toSummary(p, SituacaoPedido.de(p, envios.get(p.getId()), agora))).toList();
   }
 
   @GetMapping("/orders/{id}")
@@ -136,12 +144,16 @@ public class AccountApiController {
       @AuthenticationPrincipal UserDetails userDetails) {
     Pedido pedido = pedidoService.buscarPorIdDoUsuario(id, userDetails.getUsername());
     String pagamentoSelecionado = request == null ? null : request.pagamento();
-    Pagamento.MetodoPagamento metodo = pagamentoService.mapearMetodo(pagamentoSelecionado);
+    boolean escolheu = pagamentoSelecionado != null && !pagamentoSelecionado.isBlank();
+    Pagamento atual = findPagamento(pedido);
+    Pagamento.MetodoPagamento metodo = escolheu || atual == null || atual.getMetodo() == null
+        ? pagamentoService.mapearMetodo(pagamentoSelecionado) : atual.getMetodo();
+    if (escolheu) pagamentoService.trocarForma(pedido.getId(), metodo);
     String redirectUrl = pagamentoService.iniciarFluxoPagamento(pedido.getId(), metodo);
     return new PaymentRedirectResponse(redirectUrl);
   }
 
-  private AccountOrderSummaryResponse toSummary(Pedido pedido) {
+  private AccountOrderSummaryResponse toSummary(Pedido pedido, SituacaoPedido situacao) {
     return new AccountOrderSummaryResponse(
         pedido.getId(),
         pedido.getNumero(),
@@ -154,7 +166,8 @@ public class AccountApiController {
             ? 0
             : pedido.getItens().stream().mapToInt(item -> item.getQuantidade()).sum(),
         resolvePaymentStatus(pedido),
-        toItems(pedido));
+        toItems(pedido),
+        situacao);
   }
 
   private AccountOrderDetailResponse toDetail(Pedido pedido) {
@@ -177,13 +190,26 @@ public class AccountApiController {
         pedido.getComplementoEntrega(),
         pedido.getObservacoes(),
         resolvePaymentStatus(pedido),
-        pagamento == null || pagamento.getMetodo() == null ? null : pagamento.getMetodo().name(),
+        pagamento != null && pagamento.getMetodo() != null ? pagamento.getMetodo().name() : pedido.somentePix() ? "PIX" : null,
         pagamento == null || pagamento.getPagoEm() == null
             ? null
             : pagamento.getPagoEm().format(DATE_TIME_FORMATTER),
         toItems(pedido),
-        com.paulo.ecommerce.service.FreteService.previsao(pedido.getPrazoEntregaMin(), pedido.getPrazoEntregaMax(),
-            com.paulo.ecommerce.service.FreteService.inicioContagem(pedido)));
+        SituacaoPedido.de(pedido, expedicoes.findById(pedido.getId()).orElse(null), java.time.LocalDateTime.now()),
+        pedido.getStatus() != Pedido.Status.PENDENTE || pedido.getHoraCorte() == null ? null
+            : EstimativaEntrega.antesDoPagamento(pedido.getPrazoEntregaMin(), pedido.getPrazoEntregaMax(),
+                pedido.getHoraCorte(), java.time.LocalDateTime.now()),
+        pedido.getDescontoPix(),
+        pedido.getTemporadaPasseId() != null ? List.of() : formas.opcoes(pedido),
+        xpDaCompra(pedido));
+  }
+
+  /** XP que esta compra rendeu, já descontados os reembolsos; null enquanto não houver. */
+  private Integer xpDaCompra(Pedido pedido) {
+    int xp = xpHistorico.findByUsuarioIdAndOrigemTipoAndReferencia(pedido.getUsuario().getId(),
+        com.paulo.ecommerce.model.PasseOrigemXpTipo.PURCHASE, "PURCHASE-" + pedido.getId())
+        .stream().mapToInt(com.paulo.ecommerce.model.PasseXpHistorico::xpLiquido).sum();
+    return xp > 0 ? xp : null;
   }
 
   private List<AccountOrderItemResponse> toItems(Pedido pedido) {

@@ -28,7 +28,7 @@ public class TrocaService {
   if(reembolsos.findByPedidoIdOrderByIdDesc(id).stream().anyMatch(r->"PENDENTE".equals(r.estado)))throw new IllegalStateException("Resolva o reembolso pendente antes de criar a troca.");
   var produto=produtos.findLockedById(produtoId).orElseThrow();
   if(!produto.isAtivo()||produto.getTipo()!=Produto.Tipo.FISICO||(produto.getSku()!=null&&produto.getSku().startsWith("PASSE-")))throw new IllegalArgumentException("Escolha um produto físico ativo.");
-  var novo=new Pedido();novo.setPedidoOrigemId(id);novo.setUsuario(origem.getUsuario());novo.setNumero("TR-"+UUID.randomUUID().toString().replace("-","").substring(0,24));
+  var novo=new Pedido();novo.setPedidoOrigemId(id);novo.setUsuario(origem.getUsuario());novo.setNumero(NumeroPedido.novo("TR"));
   novo.setStatus(Pedido.Status.CONFIRMADO);novo.setTotal(BigDecimal.ZERO);novo.setSubtotal(BigDecimal.ZERO);
   novo.setNomeDestinatario(origem.getNomeDestinatario());novo.setTelefoneContato(origem.getTelefoneContato());novo.setEnderecoEntrega(origem.getEnderecoEntrega());
   novo.setCepEntrega(origem.getCepEntrega());novo.setCidadeEntrega(origem.getCidadeEntrega());novo.setEstadoEntrega(origem.getEstadoEntrega());novo.setComplementoEntrega(origem.getComplementoEntrega());

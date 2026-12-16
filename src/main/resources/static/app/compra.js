@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { AppLink, buildLoginUrl, currency, formatCep, getJson, html, navigate, postJson, putJson, requireLogin } from "./common.js";
-import { AddressFields, Field, addressErrors, focusFirstError, sameAddress } from "./endereco.js";
+import { AppLink, buildLoginUrl, currency, formatCep, html, navigate, postJson, putJson, requireLogin } from "./common.js";
 import { formatCpf } from "./experience.js";
 
-function initialCheckoutForm() {
+export function initialCheckoutForm() {
   return {
     nome: "",
     telefone: "",
@@ -19,7 +18,7 @@ function initialCheckoutForm() {
   };
 }
 
-function useCheckoutQuote(items, coupon, uf, pagamento) {
+export function useCheckoutQuote(items, coupon, uf, pagamento) {
   const estado = /^[A-Za-z]{2}$/.test((uf || "").trim()) ? uf.trim().toUpperCase() : undefined;
   const body = JSON.stringify({
     itens: items.map(item => ({ produtoId: item.id, quantidade: item.quantity })),
@@ -48,7 +47,7 @@ function useCheckoutQuote(items, coupon, uf, pagamento) {
   return { ...known.current, ...(state?.body === body ? state : { loading: hasItems }) };
 }
 
-function PurchaseTotals({ quote, loading, error }) {
+export function PurchaseTotals({ quote, loading, error }) {
   if (!quote) return html`<p className="lc-checkout-note" role=${error ? "alert" : "status"}>
     ${error || (loading ? "Calculando os valores da compra…" : "Nenhum produto nesta compra.")}
   </p>`;
@@ -56,7 +55,7 @@ function PurchaseTotals({ quote, loading, error }) {
     <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix))}</strong></div>
     ${Number(quote.descontoPix) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(quote.descontoPix)}</strong></div>` : null}
     <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "Informe o endereço" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
-    ${quote.prazoMin ? html`<p className="lc-checkout-note lc-delivery-estimate">Chega em ${quote.prazoMin}${quote.prazoMax !== quote.prazoMin ? ` a ${quote.prazoMax}` : ""} dias úteis após a aprovação do pagamento.</p>` : null}
+    ${quote.entrega ? html`<p className="lc-checkout-note lc-delivery-estimate"><strong>${quote.entrega.chegada}</strong>. ${quote.entrega.condicao}</p>` : null}
     ${Number(quote.desconto) > 0 ? html`<div className="lc-summary-line lc-summary-discount">
       <span>Desconto</span><strong>− ${currency(quote.desconto)}</strong>
     </div>` : null}
@@ -199,205 +198,4 @@ export function CompleteRegistration({ onDone, intro, askCpf = true }) {
       <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
     <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar e continuar"}</button>
   </form>`;
-}
-
-export function CheckoutPage({ items, auth, clearCart, address, addresses, initialCoupon, onAuthRefresh, immediate }) {
-  const [paymentConfig, setPaymentConfig] = useState(null);
-  useEffect(() => {
-    if (auth.authenticated)
-      getJson("/api/checkout/config")
-        .then(setPaymentConfig)
-        .catch(() => {});
-  }, [auth.authenticated]);
-  const [form, setForm] = useState(() => ({ ...initialCheckoutForm(), nome: auth.nome || "", ...address, cupom: initialCoupon }));
-  const [errors, setErrors] = useState({});
-  const [saveAddress, setSaveAddress] = useState(true);
-  const deliveryCard = useRef(null);
-  const update = patch => {
-    setForm(current => ({ ...current, ...patch }));
-    setErrors(current => Object.fromEntries(Object.entries(current).filter(([field]) => !(field in patch))));
-  };
-  // Abrindo o checkout direto, a conta e o endereço chegam depois da tela.
-  useEffect(() => {
-    setForm(current => ({ ...(address && !current.cep && !current.endereco ? { ...current, ...address } : current), nome: current.nome || auth.nome || "" }));
-  }, [address?.id, auth.nome]);
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState("");
-  const { quote, loading, error: quoteError, stock, digital } = useCheckoutQuote(items, form.cupom, form.estado, form.pagamento);
-  const short = items.filter(item => stock && item.quantity > (stock[item.id] ?? 0));
-  const newAddress = addresses.length < 10 && !addresses.some(saved => sameAddress(saved, form));
-
-  const checkoutAttempt = useRef(null);
-  const requestInProgress = useRef(false);
-  const submitCheckout = async () => {
-    if (requestInProgress.current) return;
-    const invalid = digital ? {} : addressErrors(form, true);
-    setErrors(invalid);
-    if (Object.keys(invalid).length) {
-      setMessage("Confira os campos destacados.");
-      focusFirstError(deliveryCard.current);
-      return;
-    }
-    requestInProgress.current = true;
-    setSubmitting(true);
-    setMessage("");
-    try {
-      const fingerprint = JSON.stringify({
-        form,
-        items: items.map((i) => ({ id: i.id, quantity: i.quantity })),
-      });
-      if (checkoutAttempt.current?.fingerprint !== fingerprint) {
-        checkoutAttempt.current = { fingerprint, id: window.crypto.randomUUID() };
-      }
-      const response = await postJson("/api/checkout/orders", {
-        idempotencyKey: checkoutAttempt.current.id,
-        ...(digital ? {} : { nome: form.nome, telefone: form.telefone, cep: form.cep, endereco: form.endereco, numero: form.numero,
-          complemento: form.complemento, bairro: form.bairro, cidade: form.cidade, estado: form.estado, salvarEndereco: newAddress && saveAddress }),
-        pagamento: form.pagamento,
-        cupom: form.cupom || "",
-        itens: items.map((item) => ({
-          produtoId: item.id,
-          quantidade: item.quantity,
-        })),
-      });
-      clearCart();
-      window.location.href = response.redirectUrl;
-    } catch (error) {
-      if (error.code === "AUTH_REQUIRED") {
-        requireLogin();
-        return;
-      }
-      if (error.code === "CADASTRO_INCOMPLETO") {
-        onAuthRefresh?.();
-        return;
-      }
-      if (error.campos && !digital) {
-        setErrors(error.campos);
-        focusFirstError(deliveryCard.current);
-      }
-      setMessage(
-        error.status === 400 ? error.message : "Não foi possível iniciar o pagamento agora.",
-      );
-    } finally {
-      requestInProgress.current = false;
-      setSubmitting(false);
-    }
-  };
-
-  return html`
-    <main className="lc-page lc-checkout-page">
-      <section className="lc-checkout-shell">
-        <div className="lc-checkout-main">
-          <div className="lc-section-header">
-            <div>
-              <h1>Finalizar compra</h1>
-              <p>${digital ? "Confira os itens e escolha como pagar." : "Informe onde receber e confira as condições da compra."}</p>
-            </div>
-          </div>
-          ${auth.authenticated && !auth.cadastroCompleto
-            ? html`<${CompleteRegistration} askCpf=${auth.cpfPendente} onDone=${() => onAuthRefresh?.()} />` : null}
-          ${digital ? html`<section className="lc-checkout-card" aria-labelledby="checkout-delivery">
-            <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Entrega digital</h2>
-            <p>Não precisa de endereço. O acesso fica em <strong>Minha conta › Produtos digitais</strong> assim que o pagamento for aprovado.</p>
-          </section>` : digital === undefined && items.length && !quoteError ? html`<section className="lc-checkout-card"><p role="status">Carregando a entrega…</p></section>`
-          : html`<section className="lc-checkout-card" aria-labelledby="checkout-delivery" ref=${deliveryCard}>
-            <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Endereço de entrega</h2>
-            ${addresses.length ? html`<div className="lc-address-choices" role="group" aria-label="Endereços salvos">
-              ${addresses.map(saved => html`<button key=${saved.id} type="button" className="lc-address-choice"
-                aria-pressed=${sameAddress(form, saved)}
-                onClick=${() => update(saved)}>
-                <strong>${saved.apelido || `${saved.endereco}, ${saved.numero}`}</strong>
-                <span>${saved.apelido ? `${saved.endereco}, ${saved.numero} · ` : ""}${saved.cidade} / ${saved.estado}</span></button>`)}
-            </div>` : null}
-            <div className="lc-form-grid two">
-              <${Field} name="nome" label="Nome completo" maxLength="120" autoComplete="name" error=${errors.nome}
-                value=${form.nome} onChange=${event => update({ nome: event.target.value })} />
-              <${Field} name="telefone" label="Telefone" type="tel" maxLength="20" autoComplete="tel-national" placeholder="(11) 99999-9999" error=${errors.telefone}
-                value=${form.telefone} onChange=${event => update({ telefone: event.target.value })} />
-            </div>
-            <${AddressFields} values=${form} onChange=${update} errors=${errors} />
-            ${auth.authenticated && newAddress ? html`<label className="lc-check"><input type="checkbox" checked=${saveAddress}
-              onChange=${event => setSaveAddress(event.target.checked)} />Salvar este endereço na minha conta</label>` : null}
-          </section>`}
-          <section className="lc-checkout-card" aria-labelledby="checkout-payment">
-            <h2 id="checkout-payment"><span className="lc-checkout-step" aria-hidden="true">2</span> Pagamento</h2>
-            <label
-              >Cupom da sua coleção<input
-                value=${form.cupom || ""}
-                maxlength="60"
-                onChange=${(e) => setForm({ ...form, cupom: e.target.value })}
-                placeholder="LC-..."
-            /></label>
-            <p className="lc-checkout-note">
-              ${quote?.cupomErro || (Number(quote?.desconto) > 0
-                ? "Cupom aplicado." : "O desconto aparece no resumo depois da validação.")}
-            </p>
-            <h3>Forma de pagamento</h3>
-            <p className="lc-checkout-note">Ganhos de XP, VIP e eventos dependem do pagamento aprovado e das regras de cada campanha. Reembolsos podem reverter esses ganhos e recalcular seu progresso.</p>
-            ${paymentConfig && !paymentConfig.enabled ? html`<p role="status" className="lc-checkout-note">Modo demonstração: nenhuma cobrança será feita. O pedido será salvo como pendente para testar a jornada.</p>` : null}
-            <div className="lc-payment-options">
-              ${[
-                ["pix", "Pix"],
-                ["cartao", "Cartão de crédito"],
-              ].map(
-                ([value, label]) => html`
-                  <button
-                    key=${value}
-                    className=${`lc-payment-option ${form.pagamento === value ? "ativo" : ""}`}
-                    onClick=${() => setForm({ ...form, pagamento: value })}
-                    aria-pressed=${form.pagamento === value}
-                    type="button"
-                  >
-                    ${label}
-                  </button>
-                `,
-              )}
-            </div>
-            <p className="lc-checkout-note">
-              ${
-                auth.authenticated
-                  ? "Confira o total antes de continuar. O pedido ficará disponível na sua conta."
-                  : "Entre na sua conta para concluir a compra e iniciar o pagamento."
-              }
-            </p>
-          </section>
-        </div>
-        <aside className="lc-cart-summary" aria-label="Resumo da compra">
-          <h2>Resumo da compra</h2>
-          ${items.map(
-            (item) => html`
-              <div key=${item.id} className="lc-checkout-item">
-                <img src=${item.imagemUrl || "/images/sem-foto.png"} alt=""
-                  onError=${event => {
-                    if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
-                  }} />
-                <div><span>${item.nome}</span><small>Quantidade ${item.quantity}</small></div>
-                <strong>${currency((quote?.precos[item.id] ?? item.preco) * item.quantity)}</strong>
-              </div>
-            `,
-          )}
-          ${quoteError && message ? null : html`<${PurchaseTotals} quote=${quote} loading=${loading} error=${quoteError} />`}
-          ${message ? html`<p className="lc-checkout-note" role="alert">${message}</p>` : null}
-          ${short.length ? html`<p className="lc-cart-limit" role="alert">${short.map(item => stock[item.id]
-            ? `${item.nome}: só temos ${stock[item.id]} em estoque.` : `${item.nome} está indisponível.`).join(" ")}
-            ${" "}<${AppLink} href=${immediate ? `/produto/${short[0].id}` : "/sacola"}>${immediate ? "Voltar ao produto" : "Ajustar na sacola"}<//></p>` : null}
-          ${
-            auth.authenticated
-              ? html`<button
-                  className="lc-btn lc-btn-primary"
-                  onClick=${submitCheckout}
-                  disabled=${submitting || items.length === 0 || short.length > 0 || !auth.cadastroCompleto}
-                >
-                  ${submitting ? "Enviando..." : paymentConfig && !paymentConfig.enabled ? "Criar pedido de demonstração" : "Ir para pagamento"}
-                </button>`
-              : html`<${AppLink}
-                  href=${buildLoginUrl()}
-                  className="lc-btn lc-btn-primary"
-                  >Entrar para pagar<//
-                >`
-          }
-        </aside>
-      </section>
-    </main>
-  `;
 }

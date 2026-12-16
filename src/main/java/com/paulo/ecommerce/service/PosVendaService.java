@@ -48,6 +48,7 @@ public class PosVendaService {
   return p;
  }
  @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
+ @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private EmailService emails;
  public void mensagemCliente(Long pedido,String email,String texto,String chave) {mensagemCliente(pedido,email,texto,chave,List.of());}
  public void mensagemCliente(Long pedido,String email,String texto,String chave,List<Long> fotos) {
   var p=cliente(pedido,email);validar(chave,8,72,"identificador");var m=mensagem(p,texto,"CLI:"+chave,email,true,true);
@@ -58,7 +59,9 @@ public class PosVendaService {
   anexos.vincular(pedidos.buscarPorIdDoUsuario(pedido,email).getUsuario().getId(),fotos,AnexoCliente.Contexto.DEVOLUCAO,id);return id;
  }
  public void mensagemAdmin(Long pedido,String autor,String texto,String chave,boolean publico) {
-  var p=pedidos.bloquearPedido(pedido);validar(chave,8,72,"identificador");mensagem(p,texto,"ADM:"+chave,autor,publico,false);
+  var p=pedidos.bloquearPedido(pedido);validar(chave,8,72,"identificador");
+  boolean nova=mensagens.findByPedidoIdAndChave(pedido,"ADM:"+chave).isEmpty();var m=mensagem(p,texto,"ADM:"+chave,autor,publico,false);
+  if(nova&&publico)emails.enviarRespostaAtendimento(p,"Nova resposta no atendimento",m.mensagem);
  }
  private PedidoAtendimento mensagem(Pedido p,String texto,String chave,String autor,boolean publico,boolean cliente) {
   validar(texto,2,2000,"mensagem");validar(chave,8,80,"identificador");
@@ -79,7 +82,7 @@ public class PosVendaService {
   if(quantidade<1 || quantidade>item.getQuantidade()-devolucoes.quantidadeSolicitada(itemId))
     throw new IllegalArgumentException("Quantidade excede os itens disponíveis para solicitação.");
   var d=new PedidoDevolucao();d.pedidoId=pedido;d.itemId=itemId;d.quantidade=quantidade;d.tipo=tipo;d.motivo=motivo.strip();d.chave=chave;devolucoes.save(d);
-  notificar(p,"Solicitação recebida");return d.id;
+  notificar(p,"Solicitação recebida");emails.enviarDevolucao(p,d);return d.id;
  }
  @org.springframework.cache.annotation.CacheEvict(value={"produto","produtos","metricas"},allEntries=true)
  public void atualizar(Long pedido,Long id,String acao,int repor,String resposta,String autor) {
@@ -102,6 +105,7 @@ public class PosVendaService {
   d.estado=destino;d.resposta=resposta.strip();
   // Append each public decision instead of losing prior answers on the request.
   mensagem(p,"Solicitação #"+id+" · "+destino+"\n"+resposta,"DEV:"+id+":"+destino,autor,true,false);
+  emails.enviarDevolucao(p,d);
  }
  /** Autoriza (quando ainda em análise) ou renova o código de postagem de uma devolução autorizada. */
  public void informarPostagem(Long pedido,Long id,String codigo,java.time.LocalDate ate,String resposta,String autor) {
@@ -111,11 +115,15 @@ public class PosVendaService {
   if(!limpo.matches("[A-Za-z0-9 ./-]{4,60}"))throw new IllegalArgumentException("Código de postagem: de 4 a 60 letras e números.");
   var hoje=java.time.LocalDate.now();
   if(ate==null||ate.isBefore(hoje)||ate.isAfter(hoje.plusDays(60)))throw new IllegalArgumentException("Informe até quando postar: de hoje a 60 dias.");
-  if("SOLICITADA".equals(d.estado))atualizar(pedido,id,"autorizar",0,resposta,autor);
-  else if(!"AUTORIZADA".equals(d.estado))throw new IllegalStateException("O código de postagem só vale para devoluções autorizadas e ainda não recebidas.");
+  if("SOLICITADA".equals(d.estado)){
+   // O código entra antes da autorização para o cliente receber um único e-mail, já com ele.
+   d.codigoPostagem=limpo;d.postarAte=ate;atualizar(pedido,id,"autorizar",0,resposta,autor);
+   notificar(p,"Código de postagem da devolução disponível");return;
+  }
+  if(!"AUTORIZADA".equals(d.estado))throw new IllegalStateException("O código de postagem só vale para devoluções autorizadas e ainda não recebidas.");
   if(limpo.equals(d.codigoPostagem)&&ate.equals(d.postarAte))return;
   d.codigoPostagem=limpo;d.postarAte=ate;
-  notificar(p,"Código de postagem da devolução disponível");
+  notificar(p,"Código de postagem da devolução disponível");emails.enviarDevolucao(p,d);
  }
  private void notificar(Pedido p,String titulo) {notificacoes.registrar(p.getUsuario().getId(),titulo,"Pedido "+p.getNumero(),"/pedidos/"+p.getId());}
  private void validar(String v,int min,int max,String campo) {
