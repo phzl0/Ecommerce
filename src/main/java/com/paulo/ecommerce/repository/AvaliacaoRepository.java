@@ -18,4 +18,12 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
     Double mediaNotasPorProduto(Long produtoId);
 
     long countByProdutoId(Long produtoId);
+
+    /** [id do produto principal, média, total], somando as variações de cada família. */
+    @Query("""
+        select coalesce(p.produtoPrincipalId, p.id), avg(a.nota), count(a) from Avaliacao a join a.produto p
+        where p.id in :familias or p.produtoPrincipalId in :familias
+        group by coalesce(p.produtoPrincipalId, p.id)
+        """)
+    List<Object[]> resumoPorFamilia(java.util.Collection<Long> familias);
 }

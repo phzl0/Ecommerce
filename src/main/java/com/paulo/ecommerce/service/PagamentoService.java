@@ -161,6 +161,8 @@ public class PagamentoService {
             // reserva do pedido dura 24 h. Só Pix e cartão.
             .paymentMethods(
                 PreferencePaymentMethodsRequest.builder()
+                    // "Em até 12x" na vitrine; os juros são do cliente e aparecem no Mercado Pago.
+                    .installments(12)
                     .excludedPaymentTypes(
                         List.of(
                             PreferencePaymentTypeRequest.builder().id("ticket").build(),

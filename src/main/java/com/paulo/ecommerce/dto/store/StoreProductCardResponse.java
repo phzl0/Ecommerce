@@ -13,6 +13,7 @@ public record StoreProductCardResponse(
         Integer estoque,
         boolean destaque,
         StoreCategoryResponse categoria,
-        boolean temVariacoes, int xpExtra
+        boolean temVariacoes, int xpExtra,
+        BigDecimal precoOriginal, double mediaAvaliacoes, long totalAvaliacoes, boolean freteGratis
 ) {
 }

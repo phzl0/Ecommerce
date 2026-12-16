@@ -25,18 +25,18 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
       and (:cor='' or lower(coalesce(s.cor,''))=lower(:cor))
       and (:tamanho='' or lower(coalesce(s.tamanho,''))=lower(:tamanho))
       and (:tipo='' or str(s.tipo)=:tipo)
-      and (:precoMin is null or s.preco>=:precoMin) and (:precoMax is null or s.preco<=:precoMax))
+      and (:precoMin is null or (case when s.precoPromocional is not null and s.promocaoInicio<=:agora and s.promocaoFim>:agora then s.precoPromocional else s.preco end)>=:precoMin) and (:precoMax is null or (case when s.precoPromocional is not null and s.promocaoInicio<=:agora and s.promocaoFim>:agora then s.precoPromocional else s.preco end)<=:precoMax))
     """;
   @EntityGraph(attributePaths={"categoria"})
   @Query(value="select p " + FILTRO + """
     order by
-    case when :ordem='preco-asc' then (select min(v.preco) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO') end asc,
-    case when :ordem='preco-desc' then (select min(v.preco) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO') end desc,
+    case when :ordem='preco-asc' then (select min(case when v.precoPromocional is not null and v.promocaoInicio<=:agora and v.promocaoFim>:agora then v.precoPromocional else v.preco end) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO') end asc,
+    case when :ordem='preco-desc' then (select min(case when v.precoPromocional is not null and v.promocaoInicio<=:agora and v.promocaoFim>:agora then v.precoPromocional else v.preco end) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO') end desc,
     case when :ordem='recentes' then p.criadoEm end desc,
     case when :ordem='nome-desc' then p.nome end desc,
     case when :ordem='relevancia' then p.destaque end desc,p.nome asc,p.id asc
     """,countQuery="select count(p) "+FILTRO)
-  Page<Produto> catalogo(String busca,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,String ordem,Pageable page);
+  Page<Produto> catalogo(String busca,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,String ordem,java.time.LocalDateTime agora,Pageable page);
 
   List<Produto> findByTipoOrderByNomeAsc(Produto.Tipo tipo);
   Optional<Produto> findBySku(String sku);

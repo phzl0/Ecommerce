@@ -129,9 +129,9 @@ public class PedidoService {
       int quantidade = quantidades.get(produto.getId());
       paraFrete.add(new FreteService.Item(produto, quantidade));
       validarDisponibilidade(produto, quantidade);
-      precos.put(produto.getId(), produto.getPreco());
+      precos.put(produto.getId(), produto.precoAtual());
       xpExtra = Math.addExact(xpExtra, Math.multiplyExact(produto.xpExtraAtual(), quantidade));
-      subtotal = subtotal.add(produto.getPreco().multiply(BigDecimal.valueOf(quantidade)));
+      subtotal = subtotal.add(produto.precoAtual().multiply(BigDecimal.valueOf(quantidade)));
     }
     if (precos.size() != quantidades.size()) {
       throw new IllegalArgumentException("Um produto da sacola não está mais disponível.");
@@ -199,7 +199,7 @@ public class PedidoService {
       item.setTipo(produto.getTipo());
       item.setXpExtraSnapshot(produto.xpExtraAtual());
       item.setQuantidade(ci.quantidade());
-      item.setPrecoUnitario(produto.getPreco());
+      item.setPrecoUnitario(produto.precoAtual());
       itens.add(item);
     }
 

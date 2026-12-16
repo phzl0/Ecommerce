@@ -557,8 +557,16 @@ function CategoryStrip({ categories }) {
   </nav>`;
 }
 
+/** "De/por" com o percentual; sem promoção mostra só o preço. */
+function Price({ product, className }) {
+  const off = product.precoOriginal ? Math.floor((1 - product.preco / product.precoOriginal) * 100 + 1e-6) : 0;
+  return html`${product.precoOriginal ? html`<s className="lc-price-was"><span className="lc-sr-only">Preço normal: </span>${currency(product.precoOriginal)}</s>` : null}
+    <strong className=${className}>${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}
+      ${off > 0 ? html` <span className="lc-price-off">${off}% OFF</span>` : null}</strong>`;
+}
+
 function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
-  return html`<article className="lc-product-card lc-shelf-card">
+  return html`<article className="lc-product-card lc-shelf-card" data-soldout=${product.estoque <= 0}>
     <${AppLink} href=${href} className="lc-product-card-link">
       <div className="lc-product-visual">
         <img src=${product.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async"
@@ -571,7 +579,10 @@ function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
         <h3>${product.nome}</h3>
         <p>${product.descricaoCurta?.trim() || "Veja os detalhes do produto."}</p>
         ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${product.xpExtra} XP extra</span>` : null}
-        <strong className="lc-card-price">${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}</strong>
+        ${product.totalAvaliacoes ? html`<span className="lc-card-rating" aria-label=${`Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`}>★ ${product.mediaAvaliacoes.toLocaleString("pt-BR", { minimumFractionDigits: 1 })} <small>(${product.totalAvaliacoes})</small></span>` : null}
+        <div className="lc-card-offer"><${Price} product=${product} className="lc-card-price" />
+          ${product.estoque <= 0 ? html`<span className="lc-card-soldout">Esgotado</span>`
+            : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>
       </div>
     <//>
   </article>`;
@@ -1047,7 +1058,9 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
               : "Ainda sem avaliações"}</a>
           </div>
           ${product.variacoes?.length > 1 ? html`<label className="lc-variant-picker">Escolha uma opção<select value=${product.id} onChange=${e => { setProduct(null); navigate(`/produto/${e.target.value}`); }}>${product.variacoes.map(v => html`<option key=${v.id} value=${v.id}>${v.opcao} — ${currency(v.preco)}${v.estoque <= 0 ? " · Sem estoque" : ""}</option>`)}</select></label>` : product.opcao ? html`<p>${product.opcao}</p>` : null}
-          <p className="lc-detail-price">${currency(product.preco)}</p>
+          <div className="lc-detail-offer"><${Price} product=${product} className="lc-detail-price" />
+            <p className="lc-checkout-note">Em até 12x no cartão, com juros. O valor das parcelas aparece no Mercado Pago.</p>
+            ${product.promocaoFim ? html`<p className="lc-checkout-note">Oferta válida até ${new Date(product.promocaoFim).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</p>` : null}</div>
           ${product.descricaoCurta ? html`<p className="lc-detail-short">${product.descricaoCurta}</p>` : null}
           <p className="lc-detail-stock" data-available=${product.estoque > 0}>
             ${product.estoque > 0 ? "Em estoque" : "Produto indisponível"}
