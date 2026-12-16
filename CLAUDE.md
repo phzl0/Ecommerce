@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V32` (V15–V31 estão nas branches empilhadas de `integracao/fase-a`).
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V33` (V15–V32 estão nas branches empilhadas de `integracao/fase-a`).
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -225,7 +225,7 @@ Pós-venda, decididas em 15/12/2026 (prazos ajustáveis em Admin → Configuraç
 
 Fechamento do e-commerce, decididas em 15/12/2026:
 
-- **Desconto em produto:** preço promocional por produto, com ou sem período, sem derrubar a margem mínima (Admin → Configurações; padrão 20%). Vale para qualquer forma de pagamento.
+- **Desconto só no Pix (16/12/2026):** por produto escolhido no admin (a ideia é nos mais caros), com ou sem período, sem derrubar a margem mínima (Admin → Configurações; padrão 20%). No cartão vale o preço normal. Pedido com preço de Pix abre o Mercado Pago sem cartão (PR #40).
 - **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
 - **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
@@ -307,6 +307,7 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
 | Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
 | Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |
+| Tela do Mercado Pago no pedido com preço de Pix | PR #40 | Conferir com credenciais de teste: cartão oculto; o saldo em conta do comprador não pode ser excluído pela API |
 | Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
 
 ### Antes do deploy (não depende de servidor, mas precisa ser revisto)
