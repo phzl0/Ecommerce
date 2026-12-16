@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V25` (V15–V24 estão nas branches empilhadas de `integracao/fase-a`).
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V32` (V15–V31 estão nas branches empilhadas de `integracao/fase-a`).
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -162,7 +162,8 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 6. ✅ (PR #21) **React carregado do esm.sh em tempo de execução** e CSP com `'unsafe-inline'` em `script-src`. Empacotar as dependências no próprio app (servir de `/app/`), remover o esm.sh da CSP e eliminar scripts inline. Já listado como pendência no README.
 7. ✅ (PR #20) **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
-### P2 — limpeza (fazer quando tocar no arquivo)
+### P2 — limpeza
+Itens 8 a 15 ✅ (PR #35). Falta o 16 (higiene do repositório).
 8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
 9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
 10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
@@ -221,6 +222,13 @@ Pós-venda, decididas em 15/12/2026 (prazos ajustáveis em Admin → Configuraç
 - **Avaliação:** um único lembrete por e-mail 7 dias após a entrega, se o cliente ainda não avaliou (liga/desliga no admin). Pedidos só digitais recebem o pedido de avaliação 3 dias após a liberação do código.
 - **Tabela de frete:** os valores atuais são exemplos; revisar com os custos reais antes do deploy (seção 13).
 - **Deploy:** nada de deploy antecipado. Tudo local; servidor só na Fase C, mesmo que o cronograma do Notion (página 25) diga outra coisa.
+
+Fechamento do e-commerce, decididas em 15/12/2026:
+
+- **Desconto em produto:** preço promocional por produto, com ou sem período, sem derrubar a margem mínima (Admin → Configurações; padrão 20%). Vale para qualquer forma de pagamento.
+- **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
+- **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
+- **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
 
@@ -299,9 +307,11 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
 | Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
 | Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |
+| Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
 
 ### Antes do deploy (não depende de servidor, mas precisa ser revisto)
 
 | Item | O que fazer |
 |---|---|
+| Dados falsos da vitrine | Trocar CNPJ, endereço, contatos, banners e promessas de exemplo pelos reais |
 | Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |
