@@ -66,7 +66,7 @@ public class StorefrontApiController {
       cidade = endereco.getLocalidade();
     }
     if (com.paulo.ecommerce.service.FreteService.regiaoDaUf(uf) == null) throw new IllegalArgumentException("Informe um CEP válido.");
-    var c = frete.cotar(uf, java.util.List.of(new com.paulo.ecommerce.service.FreteService.Item(produto, 1)), produto.precoAtual());
+    var c = frete.cotar(uf, java.util.List.of(new com.paulo.ecommerce.service.FreteService.Item(produto, 1)), produto.getPreco());
     return new FreteProduto(c.valor(), c.prazoMin(), c.prazoMax(), c.gratis(), uf.toUpperCase(java.util.Locale.ROOT), cidade, frete.config().getHoraCorte());
   }
 

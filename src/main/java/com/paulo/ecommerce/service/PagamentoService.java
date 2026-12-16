@@ -163,10 +163,8 @@ public class PagamentoService {
                 PreferencePaymentMethodsRequest.builder()
                     // "Em até 12x" na vitrine; os juros são do cliente e aparecem no Mercado Pago.
                     .installments(12)
-                    .excludedPaymentTypes(
-                        List.of(
-                            PreferencePaymentTypeRequest.builder().id("ticket").build(),
-                            PreferencePaymentTypeRequest.builder().id("atm").build()))
+                    .excludedPaymentTypes(tiposExcluidos(pedido).stream()
+                        .map(t -> PreferencePaymentTypeRequest.builder().id(t).build()).toList())
                     .build())
             .expires(true)
             .expirationDateTo(
@@ -384,7 +382,7 @@ public class PagamentoService {
                     return novo;
                   });
 
-      pagamento.setMetodo(metodoPagamento);
+      pagamento.setMetodo(pedido.somentePix() ? MetodoPagamento.PIX : metodoPagamento);
       pagamento.setValor(pedido.getTotal());
 
       pagamentoRepository.save(pagamento);
@@ -405,6 +403,15 @@ public class PagamentoService {
   protected Preference criarNoProvedor(PreferenceRequest request)
       throws MPException, MPApiException {
     return new PreferenceClient().create(request);
+  }
+
+  /**
+   * Preço de Pix não pode ser pago no cartão: a forma é escolhida de novo na tela do Mercado Pago.
+   * O saldo em conta do comprador não pode ser excluído pela API.
+   */
+  public static List<String> tiposExcluidos(Pedido pedido) {
+    return pedido.somentePix() ? List.of("ticket", "atm", "credit_card", "debit_card", "prepaid_card")
+        : List.of("ticket", "atm");
   }
 
   public MetodoPagamento mapearMetodo(String pagamento) {

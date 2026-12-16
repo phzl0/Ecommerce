@@ -164,7 +164,7 @@ public class ProdutoService {
     if(p.getXpExtra()<0||p.getXpExtra()>10000||p.getXpExtra()>0&&(p.getXpExtraInicio()==null||p.getXpExtraFim()==null||!p.getXpExtraFim().isAfter(p.getXpExtraInicio())))throw new IllegalArgumentException("XP extra exige um período válido e valor de 1 a 10.000 por unidade.");
     if(p.getTipo()==Produto.Tipo.DIGITAL){p.setPesoKg(null);p.setComprimentoCm(null);p.setLarguraCm(null);p.setAlturaCm(null);}
   }
-  /** Promoção só com período, custo conhecido e margem mínima preservada. Encerrada não trava o cadastro. */
+  /** Preço no Pix exige custo conhecido e margem mínima preservada. Encerrado não trava o cadastro. */
   private void validarPromocao(Produto p) {
     if (p.getCusto() != null && (p.getCusto().signum() <= 0 || p.getCusto().scale() > 2))
       throw new IllegalArgumentException("Confira o custo do produto.");
@@ -174,19 +174,19 @@ public class ProdutoService {
       p.setPromocaoFim(null);
       return;
     }
-    if (p.getPromocaoInicio() == null || p.getPromocaoFim() == null || !p.getPromocaoFim().isAfter(p.getPromocaoInicio()))
-      throw new IllegalArgumentException("Informe o início e o fim da promoção, com o fim depois do início.");
-    if (!p.getPromocaoFim().isAfter(java.time.LocalDateTime.now())) return;
+    if (p.getPromocaoInicio() != null && p.getPromocaoFim() != null && !p.getPromocaoFim().isAfter(p.getPromocaoInicio()))
+      throw new IllegalArgumentException("O fim do desconto no Pix precisa ser depois do início.");
+    if (p.getPromocaoFim() != null && !p.getPromocaoFim().isAfter(java.time.LocalDateTime.now())) return;
     if (promo.signum() <= 0 || promo.scale() > 2 || promo.compareTo(p.getPreco()) >= 0)
-      throw new IllegalArgumentException("O preço promocional precisa ser menor que o preço normal.");
+      throw new IllegalArgumentException("O preço no Pix precisa ser menor que o preço normal.");
     if (p.getCusto() == null)
-      throw new IllegalArgumentException("Informe o custo do produto para criar uma promoção sem perder a margem.");
+      throw new IllegalArgumentException("Informe o custo do produto para dar desconto no Pix sem perder a margem.");
     int margem = configuracoes.loja().margemMinimaPromocao;
     BigDecimal minimo = p.getCusto().multiply(BigDecimal.valueOf(100))
         .divide(BigDecimal.valueOf(100L - margem), 2, java.math.RoundingMode.CEILING);
     if (promo.compareTo(minimo) < 0)
-      throw new IllegalArgumentException("Promoção abaixo da margem mínima de " + margem
-          + "%. O menor preço promocional para este custo é R$ " + minimo.toPlainString().replace('.', ',') + ".");
+      throw new IllegalArgumentException("Preço no Pix abaixo da margem mínima de " + margem
+          + "%. O menor preço no Pix para este custo é R$ " + minimo.toPlainString().replace('.', ',') + ".");
   }
   private static String normalizarFicha(String texto) {
     if (texto == null || texto.isBlank()) return null;

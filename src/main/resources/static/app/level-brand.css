@@ -1079,8 +1079,8 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-question-a time{font-size:.8rem;opacity:.7;margin-left:6px}
 
 .lc-card-offer{align-self:end;margin-top:auto;display:grid;gap:2px}
-.lc-price-was{font-size:.78rem;opacity:.75}
-.lc-price-off,.lc-card-shipping{color:var(--lc-offer,#0b7a3b);font-size:.78rem;font-weight:700}
+.lc-price-pix{display:block;color:var(--lc-offer,#0b7a3b);font-size:.85rem}
+.lc-card-shipping{color:var(--lc-offer,#0b7a3b);font-size:.78rem;font-weight:700}
 .lc-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root[data-color-mode="dark"]{--lc-offer:#5fe39a}
 .lc-card-rating{font-size:.8rem}

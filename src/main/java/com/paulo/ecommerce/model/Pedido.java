@@ -119,6 +119,13 @@ public class Pedido extends BaseEntity {
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal desconto = BigDecimal.ZERO;
 
+  /** Economia por pagar com Pix, já descontada do subtotal. Maior que zero = pedido só aceita Pix. */
+  @Column(name = "desconto_pix", nullable = false, precision = 10, scale = 2)
+  private BigDecimal descontoPix = BigDecimal.ZERO;
+  public BigDecimal getDescontoPix() { return descontoPix; }
+  public void setDescontoPix(BigDecimal valor) { descontoPix = valor; }
+  public boolean somentePix() { return descontoPix.signum() > 0; }
+
   private String enderecoEntrega;
   private String nomeDestinatario;
   private String telefoneContato;

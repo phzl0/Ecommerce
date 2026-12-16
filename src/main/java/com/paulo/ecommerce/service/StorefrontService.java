@@ -68,11 +68,11 @@ public class StorefrontService {
                                                  String ordenacao) {
         return carregarCatalogo(busca,categoriaId,precoMin,precoMax,ordenacao,"","","",0);
     }
-    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo("",null,null,null,"","","",ordem,java.time.LocalDateTime.now(),org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
+    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo("",null,null,null,"","","",ordem,org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
     public StoreCatalogResponse carregarCatalogo(String busca,Long categoriaId,BigDecimal min,BigDecimal max,String ordem,String cor,String tamanho,String tipo,int pagina){
         if(min!=null&&min.signum()<0||max!=null&&max.signum()<0||min!=null&&max!=null&&min.compareTo(max)>0)throw new IllegalArgumentException("Confira a faixa de preços.");
         if(!java.util.Set.of("","FISICO","DIGITAL").contains(tipo))throw new IllegalArgumentException("Tipo de produto inválido.");
-        var page=produtos.catalogo(busca==null?"":busca.strip(),categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,ordem,java.time.LocalDateTime.now(),org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
+        var page=produtos.catalogo(busca==null?"":busca.strip(),categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,ordem,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
         return new StoreCatalogResponse(categoriaService.listarTodas().stream().map(this::toCategory).toList(),cards(page.getContent()),page.getTotalElements(),page.getNumber(),page.hasNext());
     }
 
@@ -102,7 +102,7 @@ public class StorefrontService {
                 produto.getDescricaoCurta(),
                 produto.getDescricao()==null||produto.getDescricao().isBlank()?raiz.getDescricao():produto.getDescricao(),
                 imagens.isEmpty()?null:imagens.get(0),
-                produto.precoAtual(),
+                produto.getPreco(),
                 produto.getEstoque(),
                 produto.isDestaque(),
                 resumo.media(),
@@ -119,9 +119,9 @@ public class StorefrontService {
                         ))
                         .toList(),
                 produto.getTipo().name(),raiz.getId(),produto.opcao(),
-                familia.stream().map(v->new StoreProductDetailResponse.Variacao(v.getId(),v.getSku(),v.opcao().isBlank()?"Opção padrão":v.opcao(),v.precoAtual(),v.getEstoque(),v.getImagemUrl())).toList(),imagens,
+                familia.stream().map(v->new StoreProductDetailResponse.Variacao(v.getId(),v.getSku(),v.opcao().isBlank()?"Opção padrão":v.opcao(),v.getPreco(),v.getEstoque(),v.getImagemUrl())).toList(),imagens,
                 produto.getPesoKg(),produto.getComprimentoCm(),produto.getLarguraCm(),produto.getAlturaCm(),produto.xpExtraAtual(),produto.getXpExtraFim(),
-                produto.precoOriginal(),produto.emPromocao()?produto.getPromocaoFim():null,
+                produto.precoPix(),produto.precoPix()!=null?produto.getPromocaoFim():null,
                 ficha==null?List.of():ficha.lines().map(l->l.split(": ",2)).filter(l->l.length==2)
                         .map(l->new StoreProductDetailResponse.Caracteristica(l[0],l[1])).toList(),
                 java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList()
@@ -138,7 +138,7 @@ public class StorefrontService {
 
     private StoreProductCardResponse toCard(Produto produto, AvaliacaoService.Resumo notas, BigDecimal gratisAcima) {
         var familia=produtoService.familia(produto).stream().filter(Produto::publicado).toList();
-        var oferta=familia.stream().min(java.util.Comparator.comparing(Produto::precoAtual)).orElse(produto);
+        var oferta=familia.stream().min(java.util.Comparator.comparing(Produto::getPreco)).orElse(produto);
         int saldo=(int)Math.min(Integer.MAX_VALUE,familia.stream().mapToLong(Produto::getEstoque).sum());
         return new StoreProductCardResponse(
                 produto.getId(),
@@ -147,12 +147,12 @@ public class StorefrontService {
                 produto.getMarca(),
                 produto.getDescricaoCurta(),
                 produto.getImagemUrl(),
-                oferta.precoAtual(),
+                oferta.getPreco(),
                 saldo,
                 produto.isDestaque(),
                 toCategory(produto.getCategoria()), familia.size()>1, familia.stream().mapToInt(Produto::xpExtraAtual).max().orElse(0),
-                oferta.precoOriginal(), notas==null?0:notas.media(), notas==null?0:notas.total(),
-                produto.getTipo()==Produto.Tipo.FISICO&&gratisAcima!=null&&oferta.precoAtual().compareTo(gratisAcima)>=0
+                oferta.precoPix(), notas==null?0:notas.media(), notas==null?0:notas.total(),
+                produto.getTipo()==Produto.Tipo.FISICO&&gratisAcima!=null&&oferta.getPreco().compareTo(gratisAcima)>=0
         );
     }
 
