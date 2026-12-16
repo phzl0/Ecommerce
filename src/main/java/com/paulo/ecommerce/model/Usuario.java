@@ -68,6 +68,18 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private Role role = Role.CLIENTE;
 
+  /** Quando o cliente abriu o link enviado ao e-mail do cadastro; null = ainda não confirmou. */
+  @Column(name = "email_confirmado_em")
+  private java.time.LocalDateTime emailConfirmadoEm;
+
+  public java.time.LocalDateTime getEmailConfirmadoEm() {
+    return emailConfirmadoEm;
+  }
+
+  public void setEmailConfirmadoEm(java.time.LocalDateTime value) {
+    emailConfirmadoEm = value;
+  }
+
   /** Versão dos termos de uso/política de privacidade aceita pelo titular, e quando. */
   @Column(name = "termos_versao", length = 40)
   private String termosVersao;

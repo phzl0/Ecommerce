@@ -1,4 +1,5 @@
 import React, { htm } from "./vendor/react-bundle.js";
+import { FavoriteButton } from "./favoritos.js";
 
 export const html = htm.bind(React.createElement);
 
@@ -86,8 +87,13 @@ export function postJson(url, body) {
   });
 }
 
-export function putJson(url, body) {
+export function deleteJson(url) {
+  return requestJson(url, { method: "DELETE", headers: { "X-XSRF-TOKEN": getCsrfToken() } });
+}
+
+export function putJson(url, body, options = {}) {
   return requestJson(url, {
+    ...options,
     method: "PUT",
     headers: { "X-XSRF-TOKEN": getCsrfToken() },
     body: JSON.stringify(body),
@@ -225,5 +231,6 @@ export function ProductCard({ product, href = `/produto/${product.id}`, badge })
             : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>
       </div>
     <//>
+    <${FavoriteButton} id=${product.id} name=${product.nome} />
   </article>`;
 }

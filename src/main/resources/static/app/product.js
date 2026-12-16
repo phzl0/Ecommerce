@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
+import { FavoriteButton } from "./favoritos.js";
 import {
   AppLink, BRAND, Price, ProductCard, SectionHeader, buildLoginUrl, currency, dataBr, formatCep, getJson, html,
   navigate, postJson, requireLogin, reviewMissionLabel, takeReviewReminder, trackPassAction,
@@ -257,6 +258,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
             <button className="lc-btn lc-btn-soft" disabled=${product.estoque <= 0}
               onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}>Adicionar à sacola</button>
           </div>
+          <${FavoriteButton} id=${product.familiaId || product.id} name=${product.nome} label=${true} />
           ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${product.xpExtra} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}
           <${ProductTrust} product=${product} address=${address} />
         </aside>

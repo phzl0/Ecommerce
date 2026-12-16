@@ -58,6 +58,7 @@ export function Icon({ name }) {
     bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0",
     menu: "M4 6h16M4 12h16M4 18h16",
     check: "m5 12 4 4L19 6",
+    mail: "M2 5h20v14H2zM2 6l10 8 10-8",
     truck: "M1 4h14v12H1zM15 9h4l4 4v3h-8M8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
     card: "M2 5h20v14H2zM2 10h20M6 15h4",
     refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",

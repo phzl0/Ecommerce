@@ -98,7 +98,7 @@ public class SecurityConfig {
                         "/sacola",
                         "/conta",
                         "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega",
-                        "/conta/endereco",
+                        "/conta/endereco", "/conta/favoritos", "/confirmar-email",
                         "/checkout",
                         "/login",
                         "/cadastro",
@@ -123,7 +123,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews", "/api/store/products/*/questions")
                     .hasAnyRole("CLIENTE", "ADMIN")
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
-                        "/api/auth/password/forgot", "/api/auth/password/reset", "/api/events")
+                        "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/events")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/checkout/quote").permitAll()
                     .requestMatchers("/api/checkout/**")

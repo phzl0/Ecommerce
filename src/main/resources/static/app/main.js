@@ -14,9 +14,11 @@ import { Footer, NavBar } from "./layout.js";
 import { HomePage, ProductShelf } from "./home.js";
 import { CatalogPage } from "./catalog.js";
 import { ProductDetailPage } from "./product.js";
+import { FavoritesPage, loadFavorites } from "./favoritos.js";
+import { cartItem, useCart } from "./sacola.js";
+import { AccountPage, AddressPage, ConfirmEmailPage, EmailNotice } from "./conta.js";
 import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
-const CART_KEY = "level-commerce-cart";
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -66,74 +68,6 @@ function initialCheckoutForm() {
     estado: "",
     pagamento: "pix",
     cupom: "",
-  };
-}
-
-function cartItem(product, quantity) {
-  return {
-    id: product.id,
-    nome: product.nome,
-    preco: product.preco,
-    imagemUrl: product.imagemUrl,
-    quantity,
-  };
-}
-
-function useLocalCart() {
-  const [items, setItems] = useState(() => readStorage(CART_KEY, []));
-
-  useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
-
-  const addItem = (product, quantity = 1) => {
-    setItems((current) => {
-      const existing = current.find((item) => item.id === product.id);
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item,
-        );
-      }
-      return [...current, cartItem(product, quantity)];
-    });
-  };
-
-  const updateQuantity = (productId, nextQuantity) => {
-    setItems((current) => {
-      if (nextQuantity <= 0) {
-        return current.filter((item) => item.id !== productId);
-      }
-      return current.map((item) =>
-        item.id === productId ? { ...item, quantity: nextQuantity } : item,
-      );
-    });
-  };
-
-  const removeItem = (productId) => {
-    setItems((current) => current.filter((item) => item.id !== productId));
-  };
-
-  const restoreItem = (item, index) => {
-    setItems(current => current.some(entry => entry.id === item.id)
-      ? current : [...current.slice(0, index), item, ...current.slice(index)]);
-  };
-
-  const clearCart = () => {
-    localStorage.removeItem(CART_KEY);
-    setItems([]);
-  };
-
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  return {
-    items,
-    totalItems,
-    addItem,
-    updateQuantity,
-    removeItem,
-    restoreItem,
-    clearCart,
   };
 }
 
@@ -201,94 +135,6 @@ function usePassOverview(auth) {
     error: state?.account === account ? state.error : "",
     updatePass: update => setState(current => ({ ...current, data: update(current.data) })),
   };
-}
-
-function AccountPage({ auth }) {
-  const options = auth.authenticated ? [
-    ["/pedidos", "Meus pedidos", "Acompanhe pagamentos, envios e entregas.", "box"],
-    ["/conta/endereco", "Endereço de entrega", "Gerencie o endereço usado nas suas compras.", "pin"],
-    ["/perfil", "Dados da conta", "Atualize seu nome e sua senha.", "user"],
-    ["/conta/digitais", "Meus produtos digitais", "Abra os códigos e arquivos que você comprou.", "key"],
-    ["/passe", "Passe LEVEL", "Acompanhe sua temporada, seus níveis e missões.", "star"],
-    ["/conta/beneficios", "Cupons e recompensas", "Veja e use os benefícios que você resgatou.", "gift"],
-  ] : [
-    ["/login", "Entrar", "Acesse seus pedidos e dados da conta.", "user"],
-    ["/cadastro", "Criar conta", "Cadastre-se para acompanhar compras e benefícios.", "check"],
-    ["/catalogo", "Explorar catálogo", "Continue navegando pela loja.", "search"],
-  ];
-
-  return html`<main className="lc-page lc-account-page">
-    <header className="lc-store-heading">
-      <h1>Minha conta</h1>
-      ${auth.authenticated ? html`<p>${auth.nome} · ${auth.email}</p>` : null}
-    </header>
-    <nav className="lc-account-menu" aria-label="Opções da conta">
-      ${options.map(([href, title, description, icon]) => html`
-        <${AppLink} key=${href} href=${href} className="lc-account-tile">
-          <${Icon} name=${icon} /><span><strong>${title}</strong><small>${description}</small></span>
-        <//>`)}
-    </nav>
-    ${auth.authenticated ? html`<form action="/auth/logout" method="post" className="lc-account-exit">
-      <input type="hidden" name="_csrf" value=${getCsrfToken()} />
-      <button type="submit" className="lc-btn lc-btn-ghost">Sair da conta</button>
-    </form>` : null}
-  </main>`;
-}
-
-const addressFields = [
-  ["cep", "CEP", 9, "postal-code"], ["endereco", "Rua ou avenida", 120, "address-line1"],
-  ["numero", "Número", 20], ["complemento", "Complemento (opcional)", 80, "address-line2"],
-  ["bairro", "Bairro", 80], ["cidade", "Cidade", 80, "address-level2"], ["estado", "UF", 2, "address-level1"],
-];
-
-function AddressPage({ address, onSaved, notify, backHref = "/conta" }) {
-  const [form, setForm] = useState(() => ({ ...address }));
-  const [editing, setEditing] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const values = editing ? form : (address || {});
-
-  async function save(event) {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      const saved = await putJson("/api/account/address", values);
-      onSaved(saved);
-      setEditing(false);
-      notify("Endereço salvo", `${saved.cidade} · ${formatCep(saved.cep)}`);
-    } catch (failure) {
-      if (failure.code === "AUTH_REQUIRED") requireLogin("/conta/endereco");
-      else setError(failure.message || "Não foi possível salvar o endereço.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return html`<main className="lc-page lc-account-page">
-    <header className="lc-store-heading">
-      <${AppLink} href=${backHref}>${backHref === "/sacola" ? "‹ Minha sacola" : "‹ Minha conta"}<//>
-      <h1>Endereço de entrega</h1>
-      <p>Salve um endereço padrão para usar nas suas compras.</p>
-    </header>
-    <form className="lc-checkout-card lc-address-form" onSubmit=${save}>
-      <div className="lc-form-grid two">
-        ${addressFields.map(([field, label, max, autocomplete]) => html`
-          <label key=${field}>${label}<input value=${values[field] || ""} maxLength=${max}
-            autoComplete=${autocomplete} required=${field !== "complemento"}
-            inputMode=${field === "cep" ? "numeric" : undefined}
-            pattern=${field === "cep" ? "[0-9]{5}-?[0-9]{3}" : undefined}
-            onChange=${event => {
-              setEditing(true);
-              setForm({ ...values, [field]: event.target.value });
-            }} /></label>`)}
-      </div>
-      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
-      <button type="submit" className="lc-btn lc-btn-primary" disabled=${saving}>
-        ${saving ? "Salvando…" : "Salvar endereço"}
-      </button>
-    </form>
-  </main>`;
 }
 
 function useCheckoutQuote(items, coupon, uf, pagamento) {
@@ -456,7 +302,7 @@ function CompleteRegistration({ onDone, intro, askCpf = true }) {
   </form>`;
 }
 
-function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRefresh }) {
+function CheckoutPage({ items, auth, clearCart, address, addresses, initialCoupon, onAuthRefresh }) {
   const [paymentConfig, setPaymentConfig] = useState(null);
   useEffect(() => {
     if (auth.authenticated)
@@ -536,8 +382,13 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRe
             ? html`<${CompleteRegistration} askCpf=${auth.cpfPendente} onDone=${() => onAuthRefresh?.()} />` : null}
           <section className="lc-checkout-card" aria-labelledby="checkout-delivery">
             <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Endereço de entrega</h2>
-            ${address ? html`<button type="button" className="lc-btn lc-btn-ghost lc-use-address"
-              onClick=${() => setForm(current => ({ ...current, ...address }))}>Usar endereço salvo</button>` : null}
+            ${addresses.length ? html`<div className="lc-address-choices" role="group" aria-label="Endereços salvos">
+              ${addresses.map(saved => html`<button key=${saved.id} type="button" className="lc-address-choice"
+                aria-pressed=${["cep", "endereco", "numero"].every(field => form[field] === saved[field])}
+                onClick=${() => setForm(current => ({ ...current, ...saved }))}>
+                <strong>${saved.apelido || `${saved.endereco}, ${saved.numero}`}</strong>
+                <span>${saved.apelido ? `${saved.endereco}, ${saved.numero} · ` : ""}${saved.cidade} / ${saved.estado}</span></button>`)}
+            </div>` : null}
             <div className="lc-form-grid two">
               <label
                 >Nome completo<input
@@ -834,7 +685,7 @@ function OrderProduct({ item }) {
   </li>`;
 }
 
-function OrdersPage({ addToCart, notify }) {
+function OrdersPage({ auth, addToCart, notify }) {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(false);
 
@@ -855,6 +706,7 @@ function OrdersPage({ addToCart, notify }) {
         <div><h1>Meus pedidos</h1><p>Acompanhe o pagamento e a entrega das suas compras.</p></div>
         <${AppLink} href="/perfil">Meu perfil<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
       </header>
+      <${EmailNotice} auth=${auth} />
       ${error ? html`<p role="alert">Não foi possível carregar os pedidos.</p>`
         : !orders ? html`<p role="status">Carregando pedidos…</p>`
         : !orders.length ? html`<p className="lc-empty-state">Você ainda não tem pedidos.</p>`
@@ -1969,8 +1821,7 @@ function App() {
     try { localStorage.setItem("level-commerce-color-mode", mode); } catch {}
     setDark(!dark);
   };
-  const cart = useLocalCart();
-  const [cartCoupon, setCartCoupon] = useState("");
+    const [cartCoupon, setCartCoupon] = useState("");
   const [immediateItem, setImmediateItem] = useState(() => readStorage(BUY_NOW_KEY, null, sessionStorage));
   const immediateCheckout = parseRoute(route).params.get("modo") === "imediato";
   const clearImmediateCheckout = () => {
@@ -1979,7 +1830,9 @@ function App() {
   };
   const [homeData, setHomeData] = useState(null);
   const [auth, setAuth] = useState({ authenticated: false, ready: false });
-  const [address, setAddress] = useState(null);
+  const cart = useCart(auth);
+  const [addresses, setAddresses] = useState([]);
+  const address = addresses.find(item => item.principal) || null;
   const [notice, setNotice] = useState(null);
   const [gains, setGains] = useState([]);
   const gainSerial = useRef(0);
@@ -1997,7 +1850,7 @@ function App() {
     getJson("/api/auth/me").then((data) => {
       setAuth({ ...data, ready: true });
       document.body.dataset.tema = data.tema || "padrao";
-    }).catch(() => setAuth({ authenticated: false, ready: true }));
+    }).catch(() => setAuth({ authenticated: false, ready: true, failed: true }));
   };
 
   const refreshNotifications = () => {
@@ -2054,9 +1907,16 @@ function App() {
   useEffect(() => {
     if (!auth.authenticated) return;
     let active = true;
-    getJson("/api/account/address").then(data => { if (active) setAddress(data); }).catch(() => {});
+    getJson("/api/account/addresses").then(data => { if (active) setAddresses(data); }).catch(() => {});
     return () => { active = false; };
   }, [auth.authenticated]);
+
+  useEffect(() => { loadFavorites(auth); }, [auth.ready, auth.authenticated, auth.id]);
+  useEffect(() => {
+    const onNotice = event => notify(event.detail.title, event.detail.text, event.detail.error);
+    window.addEventListener("level-notice", onNotice);
+    return () => window.removeEventListener("level-notice", onNotice);
+  });
 
   const addToCartWithTracking = (product, quantity = 1) => {
     const existing = cart.items.find(item => item.id === product.id)?.quantity || 0;
@@ -2081,12 +1941,14 @@ function App() {
 
   const currentScreen = useMemo(() => {
     if (path === "/conta") return html`<${AccountPage} auth=${auth} />`;
+    if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
+    if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
     if (path === "/conta/endereco") {
       if (auth.ready && !auth.authenticated) return html`<main className="lc-page">
         <${AppLink} href=${buildLoginUrl(path)} className="lc-btn lc-btn-primary">Entrar para salvar endereço<//>
       </main>`;
       if (!auth.ready) return null;
-      return html`<${AddressPage} address=${address} onSaved=${setAddress} notify=${notify}
+      return html`<${AddressPage} addresses=${addresses} onChange=${setAddresses} notify=${notify}
         backHref=${parseRoute(route).params.get("voltar") === "sacola" ? "/sacola" : "/conta"} />`;
     }
     if (path === "/conta/digitais") return html`<${DigitalProductsPage} auth=${auth} />`;
@@ -2126,6 +1988,7 @@ function App() {
         auth=${auth}
         onAuthRefresh=${refreshAuth}
         address=${auth.authenticated ? address : null}
+        addresses=${auth.authenticated ? addresses : []}
         initialCoupon=${immediateCheckout ? "" : cartCoupon}
         clearCart=${immediateCheckout ? clearImmediateCheckout : () => { cart.clearCart(); setCartCoupon(""); }}
       />`;
@@ -2134,7 +1997,7 @@ function App() {
       return html`<${ProfilePage} auth=${auth} route=${route} onAuthRefresh=${refreshAuth} notify=${notify} />`;
     }
     if (path === "/pedidos") {
-      return html`<${OrdersPage} addToCart=${addToCartWithTracking} notify=${notify} />`;
+      return html`<${OrdersPage} auth=${auth} addToCart=${addToCartWithTracking} notify=${notify} />`;
     }
     if (path.startsWith("/pedidos/")) {
       const orderId = path.split("/")[2];
@@ -2177,7 +2040,7 @@ function App() {
         trail=${html`<${HomeTrail} auth=${auth} notifyGain=${notifyGain} />`}
       />
     `;
-  }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, address]);
+  }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, addresses]);
 
   const searchAndNavigate = (searchTerm) => {
     const params = new URLSearchParams();

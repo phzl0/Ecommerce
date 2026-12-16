@@ -4,11 +4,7 @@ import com.paulo.ecommerce.model.RecuperacaoSenha;
 import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.RecuperacaoSenhaRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
-import java.nio.charset.StandardCharsets;
-import java.security.*;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Objects;
 import org.springframework.core.env.Environment;
 import org.springframework.security.core.session.SessionRegistry;
@@ -27,7 +23,6 @@ public class RecuperacaoSenhaService {
   private final PasswordEncoder encoder;
   private final SessionRegistry sessions;
   private final Environment environment;
-  private final SecureRandom random = new SecureRandom();
 
   public RecuperacaoSenhaService(UsuarioRepository usuarios, RecuperacaoSenhaRepository tokens,
       EmailService email, PasswordEncoder encoder, SessionRegistry sessions, Environment environment) {
@@ -53,11 +48,9 @@ public class RecuperacaoSenhaService {
     LocalDateTime agora = LocalDateTime.now();
     var registro = tokens.findById(usuario.getId()).orElseGet(RecuperacaoSenha::new);
     if (registro.expiraEm != null && registro.expiraEm.isAfter(agora.plusMinutes(14))) return;
-    byte[] bytes = new byte[32];
-    random.nextBytes(bytes);
-    String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    String token = LinkToken.novo();
     registro.usuarioId = usuario.getId();
-    registro.hash = hash(token);
+    registro.hash = LinkToken.hash(token);
     registro.expiraEm = agora.plusMinutes(15);
     tokens.save(registro);
     email.enviarRecuperacaoSenha(usuario.getEmail(), token); // enviado após o commit
@@ -65,16 +58,18 @@ public class RecuperacaoSenhaService {
 
   @Transactional
   public void redefinir(String token, String senha) {
-    if (!habilitada() || token == null || !token.matches("[A-Za-z0-9_-]{43}"))
+    if (!habilitada() || !LinkToken.valido(token))
       throw linkInvalido();
     UsuarioService.validarSenha(senha);
-    String hash = hash(token);
+    String hash = LinkToken.hash(token);
     Long id = tokens.identificarUsuario(hash).orElseThrow(RecuperacaoSenhaService::linkInvalido);
     Usuario usuario = usuarios.findLockedById(id).orElseThrow(RecuperacaoSenhaService::linkInvalido);
     var registro = tokens.findById(id).orElseThrow(RecuperacaoSenhaService::linkInvalido);
     if (!Objects.equals(registro.hash, hash) || !registro.expiraEm.isAfter(LocalDateTime.now()))
       throw linkInvalido();
     usuario.setSenha(encoder.encode(senha));
+    // Quem abriu o link recebido provou que o e-mail é seu.
+    if (usuario.getEmailConfirmadoEm() == null) usuario.setEmailConfirmadoEm(LocalDateTime.now());
     tokens.delete(registro);
     email.enviarSenhaAlterada(usuario); // enviado após o commit
     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -90,14 +85,5 @@ public class RecuperacaoSenhaService {
 
   private static IllegalArgumentException linkInvalido() {
     return new IllegalArgumentException("Este link expirou ou já foi usado. Solicite outro.");
-  }
-
-  private static String hash(String token) {
-    try {
-      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-          .digest(token.getBytes(StandardCharsets.UTF_8)));
-    } catch (NoSuchAlgorithmException error) {
-      throw new IllegalStateException(error);
-    }
   }
 }

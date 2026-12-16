@@ -70,6 +70,20 @@ public class EmailService {
         "Sua conta foi criada. Seus pedidos, rastreios e produtos digitais ficam em Minha conta.");
   }
 
+  public void enviarConfirmacaoEmail(Usuario usuario, String token) {
+    despachar(confirmacaoEmail(usuario, token));
+  }
+
+  EmailMensagem confirmacaoEmail(Usuario usuario, String token) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Confirme seu e-mail",
+        "Um clique para garantir que os avisos dos seus pedidos cheguem até você.", "confirme-email");
+    m.put("botaoTexto", "Confirmar meu e-mail");
+    m.put("botaoUrl", appUrl + "/confirmar-email#token=" + token);
+    return render(m, "Confirme seu e-mail na LEVEL",
+        "Confirme que este e-mail é seu para receber os avisos dos seus pedidos. O link vale por 48 horas."
+            + " Se você não criou uma conta na LEVEL, ignore este e-mail.");
+  }
+
   public void enviarRecuperacaoSenha(String destinatario, String token) {
     despachar(recuperacaoSenha(destinatario, token));
   }

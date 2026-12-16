@@ -4,6 +4,8 @@ package com.paulo.ecommerce.service.email;
 public enum EmailTipo {
   BOAS_VINDAS("boas-vindas", "Boas-vindas", "Ao criar a conta.", false, true,
       "Sua conta foi criada. A partir de agora, tudo fica em um só lugar:"),
+  CONFIRMACAO_EMAIL("confirme-email", "Confirmação de e-mail", "Ao criar a conta ou quando o cliente pede outro link.", true, true,
+      "Confirme que este e-mail é seu para receber os avisos dos seus pedidos."),
   RECUPERACAO_SENHA("recuperacao-senha", "Recuperação de senha", "Quando o cliente pede para redefinir a senha.", true, true,
       "Recebemos um pedido para redefinir a senha da sua conta. Use o botão abaixo para criar uma nova senha."),
   SENHA_ALTERADA("senha-alterada", "Senha alterada", "Depois que a senha é trocada (aviso de segurança).", true, true,
