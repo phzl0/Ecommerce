@@ -13,6 +13,7 @@ public record AccountOrderSummaryResponse(
         String dataPedido,
         int totalItens,
         String pagamentoStatus,
-        List<AccountOrderItemResponse> itens
+        List<AccountOrderItemResponse> itens,
+        com.paulo.ecommerce.service.SituacaoPedido situacao
 ) {
 }

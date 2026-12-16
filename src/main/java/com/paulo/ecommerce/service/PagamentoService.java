@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class PagamentoService {
   @org.springframework.beans.factory.annotation.Autowired private FidelidadeService fidelidade;
 
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PagamentoService.class);
+  @org.springframework.beans.factory.annotation.Autowired private FormaPagamentoService formas;
   private final PagamentoRepository pagamentoRepository;
   private final PedidoService pedidoService;
   private final EmailService emailService;
@@ -393,6 +395,51 @@ public class PagamentoService {
       throw new IllegalStateException(
           "Não foi possível abrir o pagamento. Seu pedido está salvo para nova tentativa.", e);
     }
+  }
+
+  /**
+   * Pix ou cartão num pedido pendente. Muda os valores do pedido quando o preço do Pix é diferente, e
+   * então o link de pagamento anterior deixa de valer. Null mantém a forma atual.
+   */
+  @Transactional
+  public void trocarForma(Long pedidoId, MetodoPagamento metodo) {
+    Pedido pedido = pedidoService.bloquearPedidoParaConciliacao(pedidoId);
+    if (metodo == null || pedido.getTemporadaPasseId() != null) return;
+    if (pedido.getStatus() != Pedido.Status.PENDENTE || pedido.isRecompensa() || pedido.getPedidoOrigemId() != null)
+      throw new IllegalStateException("Este pedido não está aguardando pagamento.");
+    if (pedido.getDataPedido().isBefore(LocalDateTime.now().minusHours(24)))
+      throw new IllegalStateException("A reserva deste pedido expirou. Faça um novo pedido.");
+    var pagamento = pagamentoRepository.findByPedidoId(pedidoId).orElse(null);
+    if (pagamento != null && (pagamento.getStatus() == StatusPagamento.APROVADO
+        || pagamento.getStatus() == StatusPagamento.REEMBOLSADO))
+      throw new IllegalStateException("Este pagamento já foi concluído.");
+    boolean pix = metodo == MetodoPagamento.PIX;
+    boolean mudou = formas.aplicar(pedido, pix);
+    if (pagamento != null) pagamento.setMetodo(metodo);
+    if (!mudou) return;
+    pedidoService.registrarTrocaPagamento(pedido, pix);
+    if (pagamento == null) return;
+    String anterior = pagamento.getMpPreferenceId();
+    pagamento.setMpPreferenceId(null);
+    pagamento.setCheckoutUrl(null);
+    pagamento.setValor(pedido.getTotal());
+    pagamento.setStatus(StatusPagamento.PENDENTE);
+    pagamentoRepository.save(pagamento);
+    if (anterior != null && paymentsEnabled) encerrarLinkAnterior(anterior);
+  }
+
+  /** Se falhar, um pagamento pelo link antigo ainda cai na conciliação por divergência de valor. */
+  private void encerrarLinkAnterior(String preferenceId) {
+    try {
+      encerrarNoProvedor(preferenceId);
+    } catch (MPException | MPApiException e) {
+      log.warn("Não foi possível encerrar o link de pagamento anterior.", e);
+    }
+  }
+
+  protected void encerrarNoProvedor(String preferenceId) throws MPException, MPApiException {
+    new PreferenceClient().update(preferenceId, PreferenceRequest.builder().expires(true)
+        .expirationDateTo(java.time.OffsetDateTime.now()).build());
   }
 
   protected com.mercadopago.resources.payment.Payment consultarPagamento(Long id)

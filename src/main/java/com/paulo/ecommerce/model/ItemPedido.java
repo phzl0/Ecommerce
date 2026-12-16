@@ -25,6 +25,13 @@ public class ItemPedido extends BaseEntity  {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precoUnitario;
 
+    /** Os dois preços do momento da compra, para trocar a forma de pagamento; nulos em pedidos antigos. */
+    @Column(name="preco_normal", precision=10, scale=2) private BigDecimal precoNormal;
+    @Column(name="preco_pix", precision=10, scale=2) private BigDecimal precoPix;
+    public BigDecimal getPrecoNormal(){return precoNormal;}
+    public BigDecimal getPrecoPix(){return precoPix;}
+    public void setPrecosDaCompra(BigDecimal normal, BigDecimal pix){precoNormal=normal;precoPix=pix;}
+
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=20)
     private Produto.Tipo tipo = Produto.Tipo.FISICO;
     public Produto.Tipo getTipo() { return tipo; }

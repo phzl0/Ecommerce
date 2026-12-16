@@ -39,7 +39,10 @@ public class ReembolsoService {
   var aviso=impactos.prever(p,valor);confirmarAviso(aviso,token,ciente);
   var r=new PedidoReembolso();r.pedidoId=id;r.valor=valor;r.motivo=motivo.strip();r.chave=chave;r.solicitadoPor=autor;r.impacto=aviso.mensagem();
   reembolsos.save(r);historico.save(new PedidoMovimentacao(id,p.getStatus(),"Reembolso solicitado #"+r.id+" · R$ "+valor+" · "+autor));
-  notificacoes.registrar(p.getUsuario().getId(),"Reembolso em análise","Pedido "+p.getNumero()+". Nenhum ponto foi retirado nesta solicitação.","/pedidos/"+id);return r.id;
+  notificacoes.registrar(p.getUsuario().getId(),"Reembolso em análise","Pedido "+p.getNumero()+". Nenhum ponto foi retirado nesta solicitação.","/pedidos/"+id);
+  // No cancelamento pedido pelo cliente, o e-mail de cancelamento já fala do reembolso.
+  if(!autor.equalsIgnoreCase(p.getUsuario().getEmail()))email.enviarReembolso(p,valor,EmailService.Reembolso.ANALISE);
+  return r.id;
  }
  public void confirmarSimulado(Long pedidoId,Long id,String token,boolean ciente,String autor){
   if(!simulacaoDisponivel())throw new IllegalStateException("Confirmação simulada disponível somente na demonstração local. Integração real pendente.");
@@ -57,7 +60,9 @@ public class ReembolsoService {
   if(p.getValorReembolsado().compareTo(p.getTotal())==0){p.getPagamento().setStatus(Pagamento.StatusPagamento.REEMBOLSADO);pedidos.atualizarStatus(pedidoId,Pedido.Status.CANCELADO);}
   r.estado="CONFIRMADO";r.confirmadoPor=autor;r.confirmadoEm=LocalDateTime.now();r.impacto=aviso.mensagem().replace("Caso seu reembolso seja confirmado, serão retirados", "Reembolso confirmado. Foram retirados");r.analiseBeneficios=aviso.analisarBeneficios();
   historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Reembolso simulado confirmado #"+id+" · R$ "+r.valor+" · "+autor));
-  notificacoes.registrar(p.getUsuario().getId(),"Reembolso simulado confirmado","Foram retirados "+aviso.xp()+" XP, "+aviso.vip()+" pontos VIP e os pontos dos eventos indicados no pedido. Consulte os detalhes.","/pedidos/"+pedidoId);
+  notificacoes.registrar(p.getUsuario().getId(),"Reembolso confirmado","Foram retirados "+aviso.xp()+" XP, "+aviso.vip()+" pontos VIP e os pontos dos eventos indicados no pedido. Consulte os detalhes.","/pedidos/"+pedidoId);
+  // No reembolso total, o e-mail de pedido cancelado já traz o valor devolvido.
+  if(p.getStatus()!=Pedido.Status.CANCELADO)email.enviarReembolso(p,r.valor,EmailService.Reembolso.CONFIRMADO);
  }
  /**
   * Aprovação pela regra da loja (prazo vencido ou pedido ainda não separado), sem ação do admin.
@@ -73,6 +78,7 @@ public class ReembolsoService {
   historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Reembolso #"+id+" aprovado automaticamente · "+motivo));
   if(simulacaoDisponivel()&&!doProvedor(p)){efetivar(p,r,impactos.prever(p,r.valor),AUTOMATICO);return true;}
   notificacoes.registrar(p.getUsuario().getId(),"Reembolso aprovado","Pedido "+p.getNumero()+": o valor de R$ "+r.valor+" volta na mesma forma de pagamento.","/pedidos/"+pedidoId);
+  email.enviarReembolso(p,r.valor,EmailService.Reembolso.APROVADO);
   String titulo="Reembolso aprovado automaticamente · "+p.getNumero();
   String msg=(motivo+". Faça o estorno de R$ "+r.valor+" no meio de pagamento e confirme o reembolso no pedido.");
   if(msg.length()>300)msg=msg.substring(0,300);
@@ -81,6 +87,7 @@ public class ReembolsoService {
   return false;
  }
  public void cancelar(Long pedidoId,Long id,String autor){var p=pedidos.bloquearPedidoParaConciliacao(pedidoId);var r=obter(pedidoId,id);if("CANCELADO".equals(r.estado))return;if(!"PENDENTE".equals(r.estado))throw new IllegalStateException("Só solicitações pendentes podem ser canceladas.");if(r.aprovadoAutomaticoEm!=null)throw new IllegalStateException("Este reembolso foi aprovado automaticamente pelo prazo da loja e não pode mais ser recusado.");r.estado="CANCELADO";historico.save(new PedidoMovimentacao(pedidoId,p.getStatus(),"Solicitação de reembolso cancelada #"+id+" · "+autor));
+  email.enviarReembolso(p,r.valor,EmailService.Reembolso.RECUSADO);
   // Cancelamento pedido pelo cliente sem reembolso pendente: o pedido volta à fila de envio.
   if(p.getCancelamentoSolicitadoEm()!=null&&pendentes(pedidoId).isEmpty()){
    p.setCancelamentoSolicitado(null,p.getCancelamentoMotivo());repo.save(p);

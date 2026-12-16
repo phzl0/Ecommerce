@@ -24,6 +24,10 @@ public record AccountOrderDetailResponse(
         String metodoPagamento,
         String pagoEm,
         List<AccountOrderItemResponse> itens,
-        String previsaoEntrega
+        com.paulo.ecommerce.service.SituacaoPedido situacao,
+        com.paulo.ecommerce.service.EstimativaEntrega.Estimativa entrega,
+        BigDecimal descontoPix,
+        List<com.paulo.ecommerce.service.FormaPagamentoService.Opcao> formasPagamento,
+        Integer xpGanho
 ) {
 }

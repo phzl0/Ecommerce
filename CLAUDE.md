@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V36`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V37`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -236,6 +236,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
 - **Compra sem atrito (16/12/2026):** o CEP preenche o endereço, que fica salvo na conta (o cliente pode desmarcar); pedido só digital não pede endereço; a conta nova já entra; a sacola se ajusta ao estoque. Sinônimos da busca ficam em `SinonimosBusca.java`.
+- **Depois da compra (16/12/2026):** checkout em etapas (`checkout.js`); a chegada aparece em datas (`EstimativaEntrega`) e a frase principal do pedido vem de `SituacaoPedido`; o número é curto (`LC-` + 8). Pix e cartão podem ser trocados até o pagamento, com os preços guardados na compra (`FormaPagamentoService`). Devolução guiada em `devolucao.js`: arrependimento e "não serviu" até 7 dias; os outros motivos aceitam troca até 90.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
@@ -316,6 +317,7 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
 | Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |
 | Tela do Mercado Pago no pedido com preço de Pix | PR #40 | Conferir com credenciais de teste: cartão oculto; o saldo em conta do comprador não pode ser excluído pela API |
+| Link de pagamento anterior ao trocar Pix e cartão | Parte 2 da jornada | Conferir com credenciais de teste se o Mercado Pago encerra o link antigo; se falhar, o pagamento cai na conciliação por valor diferente |
 | Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
 
 ### Antes do deploy (não depende de servidor, mas precisa ser revisto)

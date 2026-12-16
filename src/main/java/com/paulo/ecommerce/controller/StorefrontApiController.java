@@ -70,7 +70,8 @@ public class StorefrontApiController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CepService ceps;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.ProdutoRepository produtos;
 
-  public record FreteProduto(BigDecimal valor, Integer prazoMin, Integer prazoMax, boolean gratis, String uf, String cidade, int horaCorte) {}
+  public record FreteProduto(BigDecimal valor, Integer prazoMin, Integer prazoMax, boolean gratis, String uf, String cidade,
+      com.paulo.ecommerce.service.EstimativaEntrega.Estimativa entrega) {}
 
   /** Frete de 1 unidade até o CEP (ou UF) informado, para a página do produto. Mesmo cálculo do checkout. */
   @GetMapping("/products/{id}/shipping")
@@ -87,7 +88,8 @@ public class StorefrontApiController {
     }
     if (com.paulo.ecommerce.service.FreteService.regiaoDaUf(uf) == null) throw new IllegalArgumentException("Informe um CEP válido.");
     var c = frete.cotar(uf, java.util.List.of(new com.paulo.ecommerce.service.FreteService.Item(produto, 1)), produto.getPreco());
-    return new FreteProduto(c.valor(), c.prazoMin(), c.prazoMax(), c.gratis(), uf.toUpperCase(java.util.Locale.ROOT), cidade, frete.config().getHoraCorte());
+    return new FreteProduto(c.valor(), c.prazoMin(), c.prazoMax(), c.gratis(), uf.toUpperCase(java.util.Locale.ROOT), cidade,
+        com.paulo.ecommerce.service.EstimativaEntrega.antesDoPagamento(c.prazoMin(), c.prazoMax(), frete.config().getHoraCorte(), java.time.LocalDateTime.now()));
   }
 
   @GetMapping("/products/{id}")
