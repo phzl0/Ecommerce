@@ -95,13 +95,27 @@ public class PosVendaService {
   // Append each public decision instead of losing prior answers on the request.
   mensagem(p,"Solicitação #"+id+" · "+destino+"\n"+resposta,"DEV:"+id+":"+destino,autor,true,false);
  }
+ /** Autoriza (quando ainda em análise) ou renova o código de postagem de uma devolução autorizada. */
+ public void informarPostagem(Long pedido,Long id,String codigo,java.time.LocalDate ate,String resposta,String autor) {
+  var p=pedidos.bloquearPedido(pedido);var d=devolucoes.findById(id).orElseThrow();
+  if(!d.pedidoId.equals(pedido))throw new IllegalArgumentException("Solicitação não pertence ao pedido.");
+  String limpo=codigo==null?"":codigo.strip();
+  if(!limpo.matches("[A-Za-z0-9 ./-]{4,60}"))throw new IllegalArgumentException("Código de postagem: de 4 a 60 letras e números.");
+  var hoje=java.time.LocalDate.now();
+  if(ate==null||ate.isBefore(hoje)||ate.isAfter(hoje.plusDays(60)))throw new IllegalArgumentException("Informe até quando postar: de hoje a 60 dias.");
+  if("SOLICITADA".equals(d.estado))atualizar(pedido,id,"autorizar",0,resposta,autor);
+  else if(!"AUTORIZADA".equals(d.estado))throw new IllegalStateException("O código de postagem só vale para devoluções autorizadas e ainda não recebidas.");
+  if(limpo.equals(d.codigoPostagem)&&ate.equals(d.postarAte))return;
+  d.codigoPostagem=limpo;d.postarAte=ate;
+  notificar(p,"Código de postagem da devolução disponível");
+ }
  private void notificar(Pedido p,String titulo) {notificacoes.registrar(p.getUsuario().getId(),titulo,"Pedido "+p.getNumero(),"/pedidos/"+p.getId());}
  private void validar(String v,int min,int max,String campo) {
   if(v==null || v.strip().length()<min || v.length()>max)throw new IllegalArgumentException("Confira o campo "+campo+" ("+min+" a "+max+" caracteres).");
  }
  public record Rastreio(String etapa,String transportadora,String codigo,String url,LocalDateTime enviadoEm,LocalDateTime entregueEm) {}
  public record MensagemView(Long id,String mensagem,String autor,LocalDateTime criadoEm) {}
- public record SolicitacaoView(Long id,Long itemId,int quantidade,String tipo,String estado,String motivo,String resposta,int reposta,Long pedidoTrocaId) {}
+ public record SolicitacaoView(Long id,Long itemId,int quantidade,String tipo,String estado,String motivo,String resposta,int reposta,Long pedidoTrocaId,String codigoPostagem,java.time.LocalDate postarAte) {}
  public record ItemView(Long id,String nome,int quantidade,long disponivel) {}
  @Transactional(readOnly=true)
  public Map<String,Object> acompanhar(Long id,String email) {
@@ -110,9 +124,9 @@ public class PosVendaService {
   String etapa=e==null?(fisico?(p.getStatus()==Pedido.Status.CONFIRMADO?"NA_FILA":p.getStatus().name()):"SEM_ENVIO"):e.etapa;
   if(p.getStatus()==Pedido.Status.CANCELADO && (e==null || e.enviadoEm==null) && !Set.of("ENVIADO","ENTREGUE").contains(etapa))etapa="CANCELADO";
   var rastreio=new Rastreio(etapa,e==null?null:e.transportadora,e==null?null:e.codigo,e==null?null:e.url,e==null?null:e.enviadoEm,e==null?null:e.entregueEm);
-  var mapa=new LinkedHashMap<String,Object>();mapa.put("rastreio",rastreio);mapa.put("fisico",fisico);
+  var mapa=new LinkedHashMap<String,Object>();mapa.put("rastreio",rastreio);mapa.put("etapas",LinhaDoTempoPedido.montar(p,e,fisico,digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->d.liberadoEm).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null)));mapa.put("fisico",fisico);
   mapa.put("mensagens",mensagens.findTop100ByPedidoIdAndPublicoTrueOrderByIdDesc(id).stream().map(m->new MensagemView(m.id,m.mensagem,m.cliente?"Você":"Atendimento LEVEL",m.criadoEm)).toList());
-  mapa.put("solicitacoes",devolucoes.findByPedidoIdOrderByIdDesc(id).stream().map(d->new SolicitacaoView(d.id,d.itemId,d.quantidade,d.tipo,d.estado,d.motivo,d.resposta,d.reposta,d.pedidoTrocaId)).toList());
+  mapa.put("solicitacoes",devolucoes.findByPedidoIdOrderByIdDesc(id).stream().map(d->new SolicitacaoView(d.id,d.itemId,d.quantidade,d.tipo,d.estado,d.motivo,d.resposta,d.reposta,d.pedidoTrocaId,"AUTORIZADA".equals(d.estado)?d.codigoPostagem:null,"AUTORIZADA".equals(d.estado)?d.postarAte:null)).toList());
   mapa.put("itens",p.getItens().stream().filter(i->i.getTipo()==Produto.Tipo.FISICO && p.getTemporadaPasseId()==null).map(i->new ItemView(i.getId(),i.getNomeSnapshot(),i.getQuantidade(),Math.max(0,i.getQuantidade()-devolucoes.quantidadeSolicitada(i.getId())))).toList());
   mapa.put("digitais",digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->Map.of("titulo",d.titulo,"estado",d.estado)).toList());
   mapa.put("pedidoOrigemId",p.getPedidoOrigemId());

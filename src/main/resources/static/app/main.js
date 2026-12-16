@@ -1751,7 +1751,7 @@ function OrderProduct({ item }) {
   </li>`;
 }
 
-function OrdersPage() {
+function OrdersPage({ addToCart, notify }) {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(false);
 
@@ -1794,6 +1794,7 @@ function OrdersPage() {
               <ul className="lc-order-products">${order.itens.slice(3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}</ul>
             </details>` : null}
             <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-primary">Ver detalhes do pedido<//>
+            <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
           </article>`)}
         </div>`}
     </section>
@@ -1802,6 +1803,36 @@ function OrdersPage() {
 
 const operationLabels = { NA_FILA: "Aguardando separação", SEPARANDO: "Em separação", CONFERIDO: "Conferido para envio", ENVIADO: "Enviado", ENTREGUE: "Entregue", PENDENTE: "Aguardando pagamento", CANCELADO: "Cancelado", SEM_ENVIO: "Não exige entrega física", SOLICITADA: "Em análise", AUTORIZADA: "Retorno autorizado", RECEBIDA: "Recebido e conferido", CONCLUIDA: "Atendimento concluído", RECUSADA: "Solicitação recusada" };
 const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");
+
+function OrderTimeline({ steps }) {
+  if (!steps?.length) return null;
+  const states = { FEITO: "concluído", ATUAL: "próxima etapa", PENDENTE: "pendente", CANCELADO: "" };
+  return html`<ol className="lc-timeline" aria-label="Etapas do pedido">
+    ${steps.map(step => html`<li key=${step.titulo} data-state=${step.estado} aria-current=${step.estado === "ATUAL" ? "step" : undefined}>
+      <strong>${step.titulo}</strong>
+      ${step.em ? html`<time>${new Date(step.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>` : null}
+      ${states[step.estado] ? html`<span className="lc-sr-only">, ${states[step.estado]}</span>` : null}
+    </li>`)}
+  </ol>`;
+}
+
+/** Repõe na sacola o que ainda está à venda, com preço e estoque atuais. */
+function BuyAgain({ order, addToCart, notify }) {
+  const [busy, setBusy] = useState(false);
+  if (!["ENVIADO", "ENTREGUE", "CONFIRMADO"].includes(order.status) || !(Number(order.total) > 0)) return null;
+  async function run() {
+    if (busy) return; setBusy(true);
+    const found = await Promise.all(order.itens.map(item =>
+      getJson(`/api/store/products/${item.produtoId}`).then(product => ({ product, quantity: item.quantidade })).catch(() => null)));
+    const added = found.filter(Boolean).filter(({ product, quantity }) =>
+      addToCart({ ...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "") }, Math.min(quantity, product.estoque)));
+    setBusy(false);
+    if (!added.length) return notify("Nenhum item disponível agora", "Os produtos deste pedido estão esgotados ou fora de venda.", true);
+    if (added.length < order.itens.length) notify("Alguns itens não estão mais disponíveis", "Confira a sacola antes de continuar.", true);
+    navigate("/sacola");
+  }
+  return html`<button type="button" className="lc-btn lc-btn-ghost" disabled=${busy} onClick=${run}>${busy ? "Adicionando…" : "Comprar novamente"}</button>`;
+}
 
 /** "Não recebi meu pedido": aparece quando a previsão de entrega já passou. */
 function NotReceived({ data, url, notify, refresh }) {
@@ -1995,6 +2026,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
     ${data ? html`
       <div className="lc-checkout-card"><h3>Acompanhamento da entrega</h3>
         <p><strong>${operationLabels[data.rastreio.etapa] || data.rastreio.etapa}</strong></p>
+        <${OrderTimeline} steps=${data.etapas} />
         ${data.rastreio.transportadora ? html`<p>${data.rastreio.transportadora} · <strong>${data.rastreio.codigo}</strong></p>` : null}
         ${data.rastreio.url ? html`<a className="lc-btn lc-btn-ghost" href=${data.rastreio.url} target="_blank" rel="noopener noreferrer">Rastrear entrega ↗</a>` : null}
         ${data.podeConfirmarRecebimento ? html`<div className="lc-receive-confirm">
@@ -2023,7 +2055,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
           <label className="lc-impact-check"><input type="checkbox" required checked=${ciente} onChange=${e=>setCiente(e.target.checked)} />Li o aviso sobre reembolso, troca e progresso.</label>
           <button className="lc-btn lc-btn-primary" disabled=${busy || !impact || !ciente}>Enviar solicitação</button>
         </form>` : html`<p>Para outras dúvidas ou situações, utilize o atendimento abaixo.</p>`}
-        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p>${d.resposta ? html`<p>${d.resposta}</p>` : null}</article>`)}
+        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p>${d.resposta ? html`<p>${d.resposta}</p>` : null}${d.codigoPostagem ? html`<p className="lc-return-code">Código de postagem: <strong>${d.codigoPostagem}</strong><br />Poste até ${dataBr(d.postarAte)}. O frete é por conta da loja.</p>` : null}</article>`)}
       </details>
       ${data.pedidoOrigemId ? html`<div className="lc-checkout-card"><h3>Remessa de troca</h3><p>Sem nova cobrança ou ganhos de XP, VIP e eventos.</p><${AppLink} href=${`/pedidos/${data.pedidoOrigemId}`}>Ver pedido original<//></div>` : null}
       ${data.trocas.length ? html`<div className="lc-checkout-card"><h3>Pedidos de troca</h3>${data.trocas.map(t=>html`<p key=${t.id}><${AppLink} href=${`/pedidos/${t.id}`}>${t.numero} · ${orderStatusLabel(t.status)}<//></p>`)}</div>` : null}
@@ -2036,7 +2068,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
   </section>`;
 }
 
-function OrderDetailPage({ orderId, route, notify }) {
+function OrderDetailPage({ orderId, route, notify, addToCart }) {
   const [order, setOrder] = useState(null);
   const { params } = parseRoute(route);
   const [message, setMessage] = useState(
@@ -2224,6 +2256,7 @@ function OrderDetailPage({ orderId, route, notify }) {
                 `
               : null
           }
+          <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
           <button className="lc-btn lc-btn-ghost" onClick=${loadOrder}>
             Atualizar status
           </button>
@@ -2985,13 +3018,14 @@ function App() {
 
   const addToCartWithTracking = (product, quantity = 1) => {
     const existing = cart.items.find(item => item.id === product.id)?.quantity || 0;
-    if (existing + quantity > product.estoque) {
+    if (quantity < 1 || existing + quantity > product.estoque) {
       notify("Limite de estoque atingido", product.nome, true);
-      return;
+      return false;
     }
     cart.addItem(product, quantity);
     trackPassAction("ADD_TO_CART", 1, `cart-${product.id}`);
     notify("Adicionado à sacola", product.nome);
+    return true;
   };
 
   const buyNow = (product) => {
@@ -3058,11 +3092,11 @@ function App() {
       return html`<${ProfilePage} auth=${auth} route=${route} onAuthRefresh=${refreshAuth} notify=${notify} />`;
     }
     if (path === "/pedidos") {
-      return html`<${OrdersPage} />`;
+      return html`<${OrdersPage} addToCart=${addToCartWithTracking} notify=${notify} />`;
     }
     if (path.startsWith("/pedidos/")) {
       const orderId = path.split("/")[2];
-      return html`<${OrderDetailPage} orderId=${orderId} route=${route} notify=${notify} />`;
+      return html`<${OrderDetailPage} orderId=${orderId} route=${route} notify=${notify} addToCart=${addToCartWithTracking} />`;
     }
     if (path === "/pagamento/retorno") {
       return html`<${PaymentResultPage} route=${route} />`;

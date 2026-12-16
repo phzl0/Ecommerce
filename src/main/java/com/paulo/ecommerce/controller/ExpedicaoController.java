@@ -64,6 +64,8 @@ public class ExpedicaoController {
  public String nota(@PathVariable Long id,@RequestParam String mensagem,@RequestParam String chave,@RequestParam(defaultValue="false") boolean publico,Principal autor,RedirectAttributes f){return executar(id,f,()->posVenda.mensagemAdmin(id,autor.getName(),mensagem,chave,publico),publico?"Resposta enviada ao atendimento do cliente.":"Observação interna registrada.");}
  @PostMapping("/pedidos/{id}/reclamacoes/{reclamacao}")
  public String reclamacao(@PathVariable Long id,@PathVariable Long reclamacao,@RequestParam String resolucao,@RequestParam String resposta,Principal autor,RedirectAttributes f){return executar(id,f,()->reclamacoes.resolver(id,reclamacao,resolucao,resposta,autor.getName()),"Reclamação encerrada e cliente avisado.");}
+ @PostMapping("/pedidos/{id}/solicitacoes/{solicitacao}/postagem")
+ public String postagem(@PathVariable Long id,@PathVariable Long solicitacao,@RequestParam String codigo,@RequestParam @org.springframework.format.annotation.DateTimeFormat(iso=org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate postarAte,@RequestParam(defaultValue="") String resposta,Principal autor,RedirectAttributes f){return executar(id,f,()->posVenda.informarPostagem(id,solicitacao,codigo,postarAte,resposta,autor.getName()),"Código de postagem enviado ao cliente.");}
  @PostMapping("/pedidos/{id}/solicitacoes/{solicitacao}")
  public String solicitacao(@PathVariable Long id,@PathVariable Long solicitacao,@RequestParam String acao,@RequestParam(defaultValue="0") int repor,@RequestParam String resposta,Principal autor,RedirectAttributes f){return executar(id,f,()->posVenda.atualizar(id,solicitacao,acao,repor,resposta,autor.getName()),"Solicitação atualizada.");}
 }

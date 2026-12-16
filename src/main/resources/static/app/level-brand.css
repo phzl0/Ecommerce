@@ -1101,3 +1101,24 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-star-summary meter{width:100%;height:12px}
 .lc-question-form label{display:grid;gap:6px;max-width:760px}
 .lc-question-form textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--lc-line);border-radius:10px;background:var(--lc-surface);color:inherit;font:inherit;resize:vertical}
+
+.lc-timeline{list-style:none;display:flex;margin:12px 0 16px;padding:0}
+.lc-timeline li{position:relative;flex:1;display:grid;gap:2px;align-content:start;padding:24px 8px 0 0;font-size:.85rem}
+.lc-timeline li::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--lc-line);border-radius:50%;background:var(--lc-surface);z-index:1}
+.lc-timeline li:not(:last-child)::after{content:"";position:absolute;top:6px;left:14px;right:0;height:2px;background:var(--lc-line)}
+.lc-timeline li[data-state="FEITO"]::before{border-color:#16a34a;background:#16a34a}
+.lc-timeline li[data-state="FEITO"]:not(:last-child)::after{background:#16a34a}
+.lc-timeline li[data-state="ATUAL"]::before{border-color:#16a34a}
+.lc-timeline li[data-state="CANCELADO"]::before{border-color:#c0392b;background:#c0392b}
+.lc-timeline li[data-state="PENDENTE"] strong{font-weight:400;opacity:.75}
+@media (max-width:640px){
+  .lc-timeline{flex-direction:column}
+  .lc-timeline li{padding:0 0 16px 26px}
+  .lc-timeline li:not(:last-child)::after{top:14px;left:6px;right:auto;bottom:0;width:2px;height:auto}
+}
+.lc-return-code{padding:10px 12px;border:1px dashed var(--lc-line);border-radius:8px}
+/* Estrelas legíveis também no tema claro (antes: branco sobre branco). */
+:root:not([data-color-mode="dark"]) .lc-stars button{color:#8a9391}
+:root:not([data-color-mode="dark"]) .lc-stars button.on,
+:root:not([data-color-mode="dark"]) .lc-order-review-done{color:#a85b00}
+.lc-order-review textarea{padding:10px 12px;border-radius:10px;font:inherit}
