@@ -21,10 +21,10 @@ test('stock adjustments and paid file/code delivery operate through the administ
  await page.getByRole('button',{name:'Gerenciar conteúdo'}).click();
  await page.getByLabel('Arquivo',{exact:true}).setInputFiles({name:'demo.txt',mimeType:'text/plain',buffer:Buffer.from('Private demo file')});
  await page.getByRole('button',{name:'Salvar arquivo'}).click();
- await expect(page.getByRole('status')).toContainText('Nova versão cadastrada');
+ await expect(page.getByRole('status').filter({hasText:'Nova versão cadastrada'})).toBeVisible();
  await page.goto('/admin/estoque?produtoId='+id);
  await page.getByLabel('Quantidade do ajuste').fill('3');await page.getByLabel('Motivo',{exact:true}).fill('Reposição para teste');
- await page.getByRole('button',{name:'Registrar ajuste'}).click();await expect(page.getByRole('status')).toContainText('Ajuste registrado');
+ await page.getByRole('button',{name:'Registrar ajuste'}).click();await expect(page.getByRole('status').filter({hasText:'Ajuste registrado'})).toBeVisible();
  await page.screenshot({path:'test-results/stock-admin.png',fullPage:true});
  await page.goto('/admin/digitais');
  const license=await page.locator('#digital-product option').filter({hasText:'Código LEVEL'}).getAttribute('value');
