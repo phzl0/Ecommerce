@@ -69,7 +69,6 @@ export function FavoritesPage({ auth }) {
     <${AppLink} href=${buildLoginUrl("/conta/favoritos")} className="lc-btn lc-btn-primary">Entrar<//></div></main>`;
   const visible = (products || []).filter(product => ids.has(product.id));
   return html`<main className="lc-page lc-favorites-page">
-    <nav className="lc-breadcrumb" aria-label="Onde você está"><${AppLink} href="/conta">Minha conta<//><span>›</span><span>Favoritos</span></nav>
     <header className="lc-store-heading"><h1>Favoritos</h1>
       ${products ? html`<p role="status">${visible.length === 1 ? "1 produto guardado" : `${visible.length} produtos guardados`}</p>` : null}</header>
     <${DiscountAlert} auth=${auth} />

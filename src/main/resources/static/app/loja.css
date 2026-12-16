@@ -145,15 +145,6 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-empty-state { border: 0; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); padding: 56px 24px; text-align: center; }
 
 /* Conta e pedidos */
-.lc-account-page { max-width: 1248px; }
-.lc-account-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 14px; border: 0; }
-.lc-account-tile { display: grid; align-content: start; gap: 12px; min-height: 136px; padding: 20px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
-.lc-account-tile:hover { box-shadow: var(--lc-shadow-hover); }
-.lc-account-tile svg { width: 30px; height: 30px; color: var(--lc-green); stroke-width: 1.4; }
-.lc-account-tile span { display: grid; gap: 4px; }
-.lc-account-tile small { color: var(--lc-muted); line-height: 1.4; }
-.lc-order-card { border: 0; box-shadow: var(--lc-shadow); }
-.lc-orders-page .lc-section-header { justify-content: space-between; flex-wrap: wrap; }
 .lc-checkout-card .lc-check { display: flex; gap: 10px; margin-top: 10px; }
 .lc-checkout-card .lc-check input { flex: none; }
 .lc-complete-registration p { margin: 0; }

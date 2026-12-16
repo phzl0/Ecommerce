@@ -238,3 +238,28 @@ export function ProductCard({ product, href = `/produto/${product.id}`, badge })
     <${FavoriteButton} id=${product.id} name=${product.nome} />
   </article>`;
 }
+
+export function orderStatusLabel(status) {
+  const labels = {
+    PENDENTE: "Pendente",
+    CONFIRMADO: "Confirmado",
+    ENVIADO: "Enviado",
+    ENTREGUE: "Entregue",
+    CANCELADO: "Cancelado",
+  };
+  return labels[status] || status;
+}
+
+export function paymentStatusLabel(status) {
+  const labels = {
+    PENDENTE: "Pagamento pendente",
+    APROVADO: "Pagamento aprovado",
+    RECUSADO: "Pagamento recusado",
+    CANCELADO: "Pagamento cancelado",
+    REEMBOLSADO: "Pagamento reembolsado",
+    SEM_PAGAMENTO: "Pagamento não iniciado",
+    ISENTO: "Entrega gratuita de recompensa",
+    TROCA_ISENTA: "Troca sem cobrança",
+  };
+  return labels[status] || status;
+}
