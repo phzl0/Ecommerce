@@ -141,7 +141,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-toast-region { position: fixed; z-index: 40; inset: auto 24px 24px auto; }
 .lc-toast {
   display: flex; align-items: center; gap: 12px; width: min(360px, calc(100vw - 48px));
-  background: #17251c; color: #fff; padding: 12px 16px; border: 1px solid #58675b;
+  background: #2b2f36; color: #fff; padding: 12px 16px; border: 1px solid #555c67;
   border-radius: 12px; box-shadow: 0 10px 25px rgb(21 26 35 / 20%);
 }
 .lc-toast.error { background: #722b24; }
@@ -150,7 +150,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-toast button { background: transparent; border: 0; color: #fff; font-size: 1.25rem; cursor: pointer; }
 
 .lc-events-page { display: grid; gap: 24px; }
-.lc-events-hero { padding: 40px; border-radius: 16px; color: white; background: linear-gradient(125deg, #161e28, #21482d); }
+.lc-events-hero { padding: 40px; border-radius: 16px; color: white; background: linear-gradient(125deg, #2b2f36, #1d4b34); }
 .lc-events-hero p { max-width: 54ch; color: #e0e9e0; }
 .lc-eyebrow { color: var(--lc-accent); letter-spacing: .12em; font-weight: 750; font-size: .8rem; }
 .lc-events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
@@ -214,10 +214,10 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 }
 .lc-gain-toast {
   pointer-events: auto;
-  background: #0a1d12;
-  border-color: #65d95a;
+  background: #2b2f36;
+  border-color: #3ecf7f;
   animation: lc-gain-enter 480ms ease-out both;
-  box-shadow: 0 0 24px rgb(111 255 92 / 26%), 0 12px 28px rgb(0 0 0 / 34%);
+  box-shadow: 0 0 24px rgb(62 207 127 / 22%), 0 12px 28px rgb(0 0 0 / 34%);
 }
 .lc-gain-toast .lc-gain-mark {
   display: grid;
@@ -226,14 +226,14 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   height: 34px;
   flex-shrink: 0;
   border-radius: 6px;
-  background: #79ff57;
-  color: #08110a;
+  background: #3ecf7f;
+  color: #10241a;
   font-weight: 800;
   animation: lc-gain-flare 850ms 180ms ease-out both;
 }
 .lc-gain-toast .lc-gain-value {
   width: fit-content;
-  color: #b7ff9f;
+  color: #74dfa3;
   font-size: 1.25rem;
   animation: lc-gain-flare 850ms 180ms ease-out both;
 }
@@ -241,12 +241,12 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   justify-self: start;
   min-height: 28px;
   padding: 0;
-  color: #b3ff9a;
+  color: #74dfa3;
   font-size: .875rem;
   font-weight: 750;
   text-decoration: underline;
 }
-.lc-toast-link { color: #b3ff9a; font-size: .85rem; font-weight: 750; text-decoration: underline; }
+.lc-toast-link { color: #74dfa3; font-size: .85rem; font-weight: 750; text-decoration: underline; }
 @keyframes lc-gain-enter {
   0% { transform: translateY(-12px) scale(.96); opacity: 0; }
   55% { transform: translateY(5px) scale(1.02); opacity: 1; }
@@ -255,7 +255,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 }
 @keyframes lc-gain-flare {
   0%, 100% { filter: none; }
-  45% { filter: brightness(1.24) drop-shadow(0 0 8px rgb(143 255 111 / 65%)); }
+  45% { filter: brightness(1.24) drop-shadow(0 0 8px rgb(62 207 127 / 55%)); }
 }
 @keyframes lc-gain-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
@@ -291,7 +291,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-claim-open { border-color: var(--lc-green, #087230); }
 
 /* Pedido de avaliação no detalhe do pedido */
-.lc-order-review{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.lc-order-review{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--lc-line)}
 .lc-order-review:first-of-type{border-top:0}
 .lc-order-review img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
 .lc-order-review>div{flex:1;min-width:0}
@@ -299,8 +299,8 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-order-review textarea{min-height:64px}
 .lc-order-review-done{margin:4px 0 0;color:#ffd257}
 .lc-stars{display:flex;gap:4px}
-.lc-stars button{background:none;border:0;padding:2px;font-size:28px;line-height:1;color:rgba(255,255,255,.25);cursor:pointer}
+.lc-stars button{background:none;border:0;padding:2px;font-size:28px;line-height:1;color:#8a9391;cursor:pointer}
 .lc-stars button.on{color:#ffd257}
-.lc-stars button:focus-visible{outline:2px solid #79ff57;outline-offset:2px;border-radius:4px}
+.lc-stars button:focus-visible{outline:2px solid #3ecf7f;outline-offset:2px;border-radius:4px}
 .lc-order-review-done .lc-link-button{margin-left:8px}
 .lc-inline-actions{display:flex;flex-wrap:wrap;gap:8px}

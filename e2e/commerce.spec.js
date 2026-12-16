@@ -45,7 +45,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("heading", { name: "Minha coleção" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(page.getByText("Trilha Premium bloqueada")).toBeVisible();
-  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(43, 47, 54)");
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
   const intro = page.getByRole("complementary", { name: "Como subir de nível" });
   await expect(intro).toContainText("Suba de nível com compras, missões e eventos");
@@ -111,8 +111,8 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const sections = await home.locator("section").evaluateAll(sections =>
     sections.map(section => section.getAttribute("aria-label") || section.querySelector("h2")?.textContent));
   expect(sections).toEqual([
-    "Campanhas em destaque", "Chamadas promocionais demonstrativas", "Trilha de recompensas", "Destaques da loja",
-    "Campanhas da LEVEL", "Compre por categoria", "Netflix", "Novidades",
+    "Campanhas em destaque", "Atalhos da loja", "Destaques da loja", "Compre por categoria",
+    "Campanhas da LEVEL", "Novidades", "Trilha de recompensas", "Netflix",
   ]);
   await expect(home.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
@@ -123,7 +123,6 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("Endereço e cadastro fictícios");
   await expect(footer.getByRole("link", { name: "Acompanhar pedido" })).toHaveAttribute("href", "/pedidos");
-  await expect(home.getByRole("button", { name: "Pausar faixa" })).toHaveCount(0);
   await home.getByRole("button", { name: /^Mostrar destaque 2/ }).click();
   await home.getByRole("link", { name: "Ver eventos", exact: true }).click();
   await expect(page).toHaveURL(/\/passe#eventos$/);
@@ -151,7 +150,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   expect(catalog.produtos.length).toBeGreaterThan(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/catalogo");
-  const filterToggle = page.getByRole("button", { name: /^Filtros e ordenação/ });
+  const filterToggle = page.getByRole("button", { name: /^Filtros/ });
   const filters = page.getByRole("form", { name: "Filtrar catálogo" });
   await expect(filters).toBeHidden();
   await filterToggle.click();
@@ -162,7 +161,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(filters).toBeHidden();
   await filterToggle.click();
   await filters.getByRole("button", { name: "Limpar", exact: true }).click();
-  await expect(page.locator(".lc-product-visual").first()).toHaveCSS("height", "96px");
+  await expect(page.locator(".lc-product-visual").first()).toHaveCSS("height", "152px");
 
   const longName = "Produto com título longo " + "SuperModelo".repeat(14);
   await page.route("**/api/store/catalog?*", async route => {
