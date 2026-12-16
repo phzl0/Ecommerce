@@ -181,7 +181,6 @@ public class PagamentoService {
             .statementDescriptor(nomeNaFatura)
             .build();
 
-    PreferenceClient client = new PreferenceClient();
     Preference preference = criarNoProvedor(preferenceRequest);
 
     pagamento.setCheckoutUrl(
@@ -368,7 +367,8 @@ public class PagamentoService {
 
   @Transactional
   public String iniciarFluxoPagamento(Long pedidoId, MetodoPagamento metodoPagamento) {
-    if (pedidoService.buscarPorId(pedidoId).isRecompensa() || pedidoService.buscarPorId(pedidoId).getPedidoOrigemId()!=null)
+    Pedido pedido = pedidoService.buscarPorId(pedidoId);
+    if (pedido.isRecompensa() || pedido.getPedidoOrigemId() != null)
       throw new IllegalStateException("Recompensas não exigem pagamento.");
     if (!paymentsEnabled) return "/pedidos/" + pedidoId + "?paymentsDisabled=true";
     try {
@@ -378,12 +378,12 @@ public class PagamentoService {
               .orElseGet(
                   () -> {
                     Pagamento novo = new Pagamento();
-                    novo.setPedido(pedidoService.buscarPorId(pedidoId));
+                    novo.setPedido(pedido);
                     return novo;
                   });
 
       pagamento.setMetodo(metodoPagamento);
-      pagamento.setValor(pedidoService.buscarPorId(pedidoId).getTotal());
+      pagamento.setValor(pedido.getTotal());
 
       pagamentoRepository.save(pagamento);
 

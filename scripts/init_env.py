@@ -11,7 +11,10 @@ if path.exists():
     print(".env já existe. Nenhuma configuração foi alterada.")
     raise SystemExit(0)
 def quote(value):
-    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+    # O Compose só interpreta escapes entre aspas duplas; "$" também precisa de escape ali.
+    for char in ("\\", '"', "$"):
+        value = value.replace(char, "\\" + char)
+    return '"' + value + '"'
 
 
 parser = argparse.ArgumentParser(description="Cria a configuração local da loja.")
