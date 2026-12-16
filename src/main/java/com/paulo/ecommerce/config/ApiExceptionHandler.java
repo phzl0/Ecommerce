@@ -33,7 +33,15 @@ public class ApiExceptionHandler {
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  public ResponseEntity<Map<String, String>> validation(MethodArgumentNotValidException error) {
-    return ResponseEntity.badRequest().body(Map.of("message", "Confira os campos informados."));
+  public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException error) {
+    var campos = new java.util.LinkedHashMap<String, String>();
+    for (var campo : error.getBindingResult().getFieldErrors())
+      campos.putIfAbsent(campo.getField(), campo.getDefaultMessage() == null ? "Confira este campo." : campo.getDefaultMessage());
+    return ResponseEntity.badRequest().body(Map.of("message", "Confira os campos informados.", "campos", campos));
+  }
+
+  @ExceptionHandler(CamposInvalidosException.class)
+  public ResponseEntity<Map<String, Object>> camposInvalidos(CamposInvalidosException error) {
+    return ResponseEntity.badRequest().body(Map.of("message", error.getMessage(), "campos", error.getCampos()));
   }
 }

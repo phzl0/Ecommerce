@@ -4,6 +4,7 @@ import com.paulo.ecommerce.model.RecuperacaoSenha;
 import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.RecuperacaoSenhaRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
+import com.paulo.ecommerce.service.email.EmailEnvio;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import org.springframework.core.env.Environment;
@@ -23,18 +24,26 @@ public class RecuperacaoSenhaService {
   private final PasswordEncoder encoder;
   private final SessionRegistry sessions;
   private final Environment environment;
+  private final EmailEnvio envio;
 
   public RecuperacaoSenhaService(UsuarioRepository usuarios, RecuperacaoSenhaRepository tokens,
-      EmailService email, PasswordEncoder encoder, SessionRegistry sessions, Environment environment) {
+      EmailService email, PasswordEncoder encoder, SessionRegistry sessions, Environment environment,
+      EmailEnvio envio) {
     this.usuarios = usuarios;
     this.tokens = tokens;
     this.email = email;
     this.encoder = encoder;
     this.sessions = sessions;
     this.environment = environment;
+    this.envio = envio;
   }
 
+  /** Precisa de e-mail configurado; sem ele, a tela não oferece uma recuperação que nunca chegaria. */
   public boolean habilitada() {
+    return envio.habilitado() || demonstracaoLocal();
+  }
+
+  public boolean demonstracaoLocal() {
     return environment.matchesProfiles("local & !prod")
         && environment.getProperty("app.local-demo-enabled", Boolean.class, false);
   }

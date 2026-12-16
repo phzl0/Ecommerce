@@ -200,11 +200,11 @@ test("catalog, private pass, checkout without live charges and profile", async (
     ["Nome completo", "Cliente navegador"],
     ["Telefone", "11999999999"],
     ["CEP", "01001000"],
-    ["Endereço", "Rua teste"],
+    ["Rua ou avenida", "Rua teste"],
     ["Número", "10"],
     ["Bairro", "Centro"],
     ["Cidade", "São Paulo"],
-    ["Estado", "SP"],
+    ["UF", "SP"],
   ]) {
     const input = page.getByLabel(label, { exact: true });
     await input.fill(value);

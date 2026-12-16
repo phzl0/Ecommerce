@@ -29,8 +29,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await expect(page.getByRole("alert")).toContainText("A confirmação deve ser igual");
   await page.getByLabel("Confirme a senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
-  await expect(page).toHaveURL(/\/login\?.*sucesso=true/);
-  await login(page, email, password);
+  // A conta nova já entra, sem digitar a senha de novo.
+  await expect(page.getByRole("link", { name: /Entregar em Adicionar endereço/ })).toBeVisible();
 
   const drawer = page.getByRole("dialog", { name: "Menu da loja" });
   await expect(page.locator(".lc-nav-bottom")).toBeHidden();
@@ -88,9 +88,9 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await page.locator(".lc-detail-actions").getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
     await expect(page.getByText("Adicionado à sacola", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Comprar agora", exact: true }).first().click();
-    await expect(page.getByLabel("CEP", { exact: true })).toHaveValue("01001000");
+    await expect(page.getByLabel("CEP", { exact: true })).toHaveValue("01001-000");
     for (const [label, value] of [
-      ["Nome completo", "Cliente Evento"], ["Telefone", "11999999999"],
+      ["Telefone", "11999999999"],
     ]) {
       await page.getByLabel(label, { exact: true }).fill(value);
     }
@@ -286,6 +286,9 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   await page.getByLabel("Senha", { exact: true }).fill(original);
   await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
+  await expect(page).toHaveURL(/\/conta$/, { timeout: 15_000 });
+  await page.context().clearCookies(); // outro aparelho, sem sessão
+  await page.goto("/login");
   await page.getByRole("link", { name: "Esqueci minha senha" }).click();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByRole("button", { name: "Enviar link" }).click();
@@ -340,8 +343,8 @@ test("requires the current password to change it and ends other sessions", async
   await page.getByLabel(/Declaro que tenho 18 anos/).check();
   await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
-  await expect(page).toHaveURL(/\/login\?.*sucesso=true/);
-  await login(page, email, original, "/perfil");
+  await expect(page).toHaveURL(/\/conta$/, { timeout: 15_000 });
+  await page.goto("/perfil");
 
   const other = await browser.newContext();
   const otherPage = await other.newPage();

@@ -58,13 +58,16 @@ export async function requestJson(url, options = {}) {
     const body = await response.text();
     let message = "Não foi possível concluir a solicitação.";
     let code = "REQUEST_FAILED";
+    let campos;
     try {
       const parsed = JSON.parse(body);
       message = parsed.message || message;
       code = parsed.code || code;
+      campos = parsed.campos;
     } catch {}
     const error = new Error(message || "Falha ao processar a solicitacao.");
     error.code = code;
+    error.campos = campos;
     error.status = response.status;
     throw error;
   }

@@ -235,6 +235,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Cabeçalho e celular (16/12/2026):** onde o Mercado Livre usa amarelo, a LEVEL usa o verde-claro `#91ffab` (`--lc-header`); botões seguem no verde-escuro e o modo escuro mantém o cabeçalho cinza. No celular: cabeçalho de uma linha com degradê no início, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
+- **Compra sem atrito (16/12/2026):** o CEP preenche o endereço, que fica salvo na conta (o cliente pode desmarcar); pedido só digital não pede endereço; a conta nova já entra; a sacola se ajusta ao estoque. Sinônimos da busca ficam em `SinonimosBusca.java`.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
@@ -310,7 +311,7 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Pagamento real Mercado Pago (PIX/cartão) | Seção 5, P0.2 | Credenciais de teste + webhook em URL HTTPS pública |
 | Proxy confiável para IP do cliente | P1.5 | Configurar o proxy da hospedagem e restringir `X-Forwarded-For` a ele |
 | Cookie seguro e HTTPS | Seção 10 | Domínio + certificado; `COOKIE_SECURE=true` |
-| E-mail transacional real | Seção 8 | Provedor definido + domínio com SPF/DKIM (localmente usa Mailpit) |
+| E-mail transacional real | Seção 8 | Provedor definido + domínio com SPF/DKIM (localmente usa Mailpit). A recuperação de senha liga sozinha quando há servidor de e-mail (`SPRING_MAIL_HOST`); conferir `APP_URL` com o domínio final, porque o link sai dele |
 | Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
 | Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
 | Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |

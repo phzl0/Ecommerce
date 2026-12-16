@@ -9,6 +9,20 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public class CheckoutRequest {
+  /** Campos obrigatórios só quando o pedido tem produto físico. */
+  public interface Entrega {}
+
+  /** Guarda o endereço desta compra na conta do cliente. */
+  private boolean salvarEndereco;
+
+  public boolean isSalvarEndereco() {
+    return salvarEndereco;
+  }
+
+  public void setSalvarEndereco(boolean value) {
+    salvarEndereco = value;
+  }
+
   @Size(max = 60)
   private String cupom;
 
@@ -32,39 +46,39 @@ public class CheckoutRequest {
     idempotencyKey = value;
   }
 
-  @NotBlank
-  @Size(max = 120)
+  @NotBlank(groups = Entrega.class, message = "Informe quem vai receber.")
+  @Size(max = 120, message = "Use até 120 caracteres.")
   private String nome;
 
-  @NotBlank
-  @Size(max = 20)
+  @NotBlank(groups = Entrega.class, message = "Informe um telefone para contato.")
+  @Size(max = 20, message = "Use até 20 caracteres.")
   private String telefone;
 
-  @NotBlank
-  @Pattern(regexp = "\\d{5}-?\\d{3}")
+  @NotBlank(groups = Entrega.class, message = "Informe o CEP.")
+  @Pattern(regexp = "\\d{5}-?\\d{3}", message = "O CEP tem 8 números.")
   private String cep;
 
-  @NotBlank
-  @Size(max = 160)
+  @NotBlank(groups = Entrega.class, message = "Informe a rua ou avenida.")
+  @Size(max = 160, message = "Use até 160 caracteres.")
   private String endereco;
 
-  @NotBlank
-  @Size(max = 20)
+  @NotBlank(groups = Entrega.class, message = "Informe o número.")
+  @Size(max = 20, message = "Use até 20 caracteres.")
   private String numero;
 
-  @Size(max = 80)
+  @Size(max = 80, message = "Use até 80 caracteres.")
   private String complemento;
 
-  @NotBlank
-  @Size(max = 80)
+  @NotBlank(groups = Entrega.class, message = "Informe o bairro.")
+  @Size(max = 80, message = "Use até 80 caracteres.")
   private String bairro;
 
-  @NotBlank
-  @Size(max = 80)
+  @NotBlank(groups = Entrega.class, message = "Informe a cidade.")
+  @Size(max = 80, message = "Use até 80 caracteres.")
   private String cidade;
 
-  @NotBlank
-  @Size(min = 2, max = 2)
+  @NotBlank(groups = Entrega.class, message = "Informe a UF.")
+  @Size(min = 2, max = 2, message = "Use a sigla, como SP.")
   private String estado;
 
   @NotBlank

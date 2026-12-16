@@ -100,6 +100,15 @@ function safeDestination(value) {
     ? value : "/conta";
 }
 
+/** Entra com a conta recém-criada pelo mesmo login de sempre. Se não der, a pessoa entra à mão. */
+async function signIn({ email, senha }, csrf) {
+  try {
+    await fetch("/auth/login", { method: "POST", credentials: "same-origin", redirect: "manual", body: new URLSearchParams({ email, senha, _csrf: csrf }) });
+    const me = await fetch("/api/auth/me", { credentials: "same-origin" });
+    return me.ok && (await me.json()).authenticated;
+  } catch { return false; }
+}
+
 export function AuthPage({ type, auth, route, postJson, csrf }) {
   const query = new URLSearchParams(route.split("?")[1]);
   const destination = safeDestination(query.get("returnUrl"));
@@ -141,7 +150,8 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
       if (type === "register") {
         await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha,
           cpf: form.cpf || "", maioridade: !!form.maioridade, aceiteTermos: !!form.aceiteTermos });
-        window.location.assign(`/login${context}&sucesso=true`);
+        if (await signIn(form, csrf)) window.location.assign(destination);
+        else window.location.assign(`/login${context}&sucesso=true`);
       } else if (type === "forgot") {
         await postJson("/api/auth/password/forgot", { email: form.email });
         setFeedback({ text: "Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha." });
@@ -156,7 +166,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     }
   }
 
-  const unavailable = (type === "forgot" || type === "reset") && auth.ready && !auth.ambienteLocal;
+  const unavailable = (type === "forgot" || type === "reset") && auth.ready && !auth.recuperacaoSenha;
   return html`
     <main className="lc-auth-page">
       <${Brand} />
@@ -166,7 +176,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
           role=${notice.error ? "alert" : "status"}>${notice.text}</p>` : null}
         ${auth.authenticated && (type === "login" || type === "register")
           ? html`<p>Você já está conectado.</p><a className="lc-btn lc-btn-primary" href=${destination}>Continuar</a>`
-          : unavailable ? html`<p>A recuperação de senha está disponível apenas no ambiente de teste.</p>`
+          : unavailable ? html`<p>A recuperação de senha está fora do ar agora.${auth.emailAtendimento ? ` Escreva para ${auth.emailAtendimento}.` : " Tente de novo mais tarde."}</p>`
           : type === "reset" && !token
             ? html`<p role="alert">Abra o link completo recebido por e-mail.</p><a href="/recuperar-senha">Solicitar outro link</a>`
           : html`<form action=${type === "login" ? "/auth/login" : undefined} method="post"
@@ -217,7 +227,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
                   <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span>
               </label>` : null}
-              ${type === "login" && auth.ambienteLocal ? html`<a className="lc-auth-help" href="/recuperar-senha">Esqueci minha senha</a>` : null}
+              ${type === "login" && auth.recuperacaoSenha ? html`<a className="lc-auth-help" href="/recuperar-senha">Esqueci minha senha</a>` : null}
               <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy || !auth.ready || !csrf}>
                 ${busy ? "Aguarde…" : type === "forgot" ? "Enviar link" : authTitles[type]}
               </button>

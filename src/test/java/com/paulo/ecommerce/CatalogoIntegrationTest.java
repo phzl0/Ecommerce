@@ -45,7 +45,8 @@ class CatalogoIntegrationTest {
   assertThrows(IllegalArgumentException.class,()->produto(p.getNome(),"G",m.getId()));
   catalogo.definirVisibilidade(p.getId(),false);
   assertFalse(catalogo.disponivelNaLoja(m));assertThrows(RuntimeException.class,()->loja.carregarProduto(m.getId()));
-  assertThrows(com.paulo.ecommerce.exception.EstoqueInsuficienteException.class,()->pedidos.cotar(null,null,List.of(new CheckoutItemRequest(m.getId(),1))));
+  var cotacao=pedidos.cotar(null,null,List.of(new CheckoutItemRequest(m.getId(),1)));
+  assertEquals(0,cotacao.estoques().get(m.getId()));assertEquals(0,cotacao.total().signum());
  }
  @Test void galleryOrderingAndRemovalAreBoundedAndChildFallsBackToParent(){
   var p=produto("Galeria","P",null);var m=produto(p.getNome(),"M",p.getId());

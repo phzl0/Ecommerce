@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
 import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, orderStatusLabel, paymentStatusLabel, postJson, putJson, requireLogin } from "./common.js";
+import { AddressFields, addressErrors, focusFirstError } from "./endereco.js";
 
 const menu = [
   ["/conta", "Minha conta", "home"],
@@ -152,20 +153,18 @@ export function ConfirmEmailPage({ auth, onConfirmed }) {
   </div></main>`;
 }
 
-const addressFields = [
-  ["apelido", "Apelido (opcional)", 40],
-  ["cep", "CEP", 9, "postal-code"], ["endereco", "Rua ou avenida", 120, "address-line1"],
-  ["numero", "Número", 20], ["complemento", "Complemento (opcional)", 80, "address-line2"],
-  ["bairro", "Bairro", 80], ["cidade", "Cidade", 80, "address-level2"], ["estado", "UF", 2, "address-level1"],
-];
-
-const emptyAddress = Object.fromEntries(addressFields.map(([field]) => [field, ""]));
+const emptyAddress = Object.fromEntries(["apelido", "cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado"].map(field => [field, ""]));
 
 export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }) {
   const [form, setForm] = useState(null); // null = só a lista; com id = editando
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const values = form || (addresses.length ? null : emptyAddress);
+  const [errors, setErrors] = useState({});
+  const change = patch => {
+    setForm(current => ({ ...(current || emptyAddress), ...patch }));
+    setErrors(current => Object.fromEntries(Object.entries(current).filter(([field]) => !(field in patch))));
+  };
 
   async function run(request, title, text) {
     setBusy(true);
@@ -182,6 +181,9 @@ export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }
 
   const save = event => {
     event.preventDefault();
+    const invalid = addressErrors(values);
+    setErrors(invalid);
+    if (Object.keys(invalid).length) { focusFirstError(event.currentTarget); return; }
     run(() => values.id ? putJson(`/api/account/addresses/${values.id}`, values) : postJson("/api/account/addresses", values),
       "Endereço salvo", `${values.cidade} · ${formatCep(values.cep.replace(/\D/g, ""))}`);
   };
@@ -199,27 +201,21 @@ export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }
           <p>${saved.endereco}, ${saved.numero}${saved.complemento ? ` · ${saved.complemento}` : ""} · ${saved.bairro}<br />
             ${saved.cidade} / ${saved.estado} · ${formatCep(saved.cep)}</p></div>
         <div className="lc-inline-actions">
-          <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setForm({ ...saved, apelido: saved.apelido || "" })}>Editar</button>
+          <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => { setErrors({}); setForm({ ...saved, apelido: saved.apelido || "" }); }}>Editar</button>
           ${!saved.principal ? html`<button type="button" className="lc-btn lc-btn-ghost" disabled=${busy}
             onClick=${() => run(() => putJson(`/api/account/addresses/${saved.id}/principal`, {}), "Endereço principal alterado", saved.cidade)}>Usar como principal</button>` : null}
           <button type="button" className="lc-btn lc-btn-ghost" disabled=${busy}
             onClick=${() => run(() => deleteJson(`/api/account/addresses/${saved.id}`), "Endereço removido", saved.endereco)}>Remover</button>
         </div></li>`)}
     </ul>` : null}
-    ${values ? html`<form key=${values.id || "new"} className="lc-checkout-card lc-address-form" onSubmit=${save}>
+    ${values ? html`<form key=${values.id || "new"} className="lc-checkout-card lc-address-form" noValidate onSubmit=${save}>
       <h2>${values.id ? "Editar endereço" : "Novo endereço"}</h2>
-      <div className="lc-form-grid two">
-        ${addressFields.map(([field, label, max, autocomplete]) => html`
-          <label key=${field}>${label}<input value=${values[field] || ""} maxLength=${max}
-            autoComplete=${autocomplete} required=${!["apelido", "complemento"].includes(field)}
-            placeholder=${field === "apelido" ? "Ex.: Casa, Trabalho" : undefined}
-            inputMode=${field === "cep" ? "numeric" : undefined}
-            pattern=${field === "cep" ? "[0-9]{5}-?[0-9]{3}" : undefined}
-            onChange=${event => setForm({ ...values, [field]: event.target.value })} /></label>`)}
-      </div>
+      <div className="lc-form-grid two"><label>Apelido (opcional)<input value=${values.apelido || ""} maxLength="40" placeholder="Ex.: Casa, Trabalho"
+        onChange=${event => change({ apelido: event.target.value })} /></label></div>
+      <${AddressFields} values=${values} onChange=${change} errors=${errors} />
       <div className="lc-inline-actions">
         <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar endereço"}</button>
-        ${addresses.length ? html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setForm(null)}>Cancelar</button>` : null}
+        ${addresses.length ? html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${() => { setErrors({}); setForm(null); }}>Cancelar</button>` : null}
       </div>
     </form>` : addresses.length < 10 ? html`<button type="button" className="lc-btn lc-btn-primary" onClick=${() => setForm(emptyAddress)}>Adicionar outro endereço</button>` : null}
   </main>`;
