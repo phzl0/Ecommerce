@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/account")
 public class AccountApiController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ProdutoService catalogo;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CadastroTitular titular;
 
   private static final DateTimeFormatter DATE_TIME_FORMATTER =
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -56,22 +57,45 @@ public class AccountApiController {
         usuario.getNome(),
         usuario.getEmail(),
         usuario.getRole().name(),
-        totalPedidos);
+        totalPedidos,
+        com.paulo.ecommerce.service.Cpf.mascarar(usuario.getCpf()),
+        titular.completo(usuario));
+  }
+
+  public record CompletarCadastroRequest(String cpf, boolean maioridade, boolean aceiteTermos) {}
+
+  /** Contas antigas, criadas antes da exigência de CPF, completam o cadastro para comprar. */
+  @PutMapping("/cadastro")
+  public AccountProfileResponse completarCadastro(
+      @RequestBody CompletarCadastroRequest request, @AuthenticationPrincipal UserDetails userDetails) {
+    usuarioService.completarCadastro(
+        userDetails.getUsername(), request.cpf(), request.maioridade(), request.aceiteTermos());
+    return profile(userDetails);
   }
 
   @PutMapping("/profile")
   public AccountProfileResponse updateProfile(
-      @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal UserDetails userDetails) {
+      @RequestBody UpdateProfileRequest request,
+      @AuthenticationPrincipal UserDetails userDetails,
+      jakarta.servlet.http.HttpServletRequest http) {
     Usuario usuario = usuarioService.buscarPorEmail(userDetails.getUsername());
+    var sessao = http.getSession(false);
     Usuario atualizado =
-        usuarioService.atualizarPerfil(usuario.getId(), request.nome(), request.senha());
+        usuarioService.atualizarPerfil(
+            usuario.getId(),
+            request.nome(),
+            request.senha(),
+            request.senhaAtual(),
+            sessao == null ? null : sessao.getId());
     int totalPedidos = pedidoService.listarPorUsuario(atualizado.getEmail()).size();
     return new AccountProfileResponse(
         atualizado.getId(),
         atualizado.getNome(),
         atualizado.getEmail(),
         atualizado.getRole().name(),
-        totalPedidos);
+        totalPedidos,
+        com.paulo.ecommerce.service.Cpf.mascarar(atualizado.getCpf()),
+        titular.completo(atualizado));
   }
 
   @GetMapping("/orders")
@@ -149,7 +173,9 @@ public class AccountApiController {
         pagamento == null || pagamento.getPagoEm() == null
             ? null
             : pagamento.getPagoEm().format(DATE_TIME_FORMATTER),
-        toItems(pedido));
+        toItems(pedido),
+        com.paulo.ecommerce.service.FreteService.previsao(pedido.getPrazoEntregaMin(), pedido.getPrazoEntregaMax(),
+            com.paulo.ecommerce.service.FreteService.inicioContagem(pedido)));
   }
 
   private List<AccountOrderItemResponse> toItems(Pedido pedido) {

@@ -20,5 +20,26 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
   boolean existsByEmail(String email);
 
+  boolean existsByCpf(String cpf);
+
   long countByRole(Usuario.Role role);
+
+  java.util.List<Usuario> findByRole(Usuario.Role role);
+
+  /** Busca de clientes no admin: nome ou e-mail (parcial) ou CPF (só dígitos, exato). */
+  @org.springframework.data.jpa.repository.Query(
+      "select u from Usuario u where u.role = com.paulo.ecommerce.model.Usuario.Role.CLIENTE"
+          + " and (:busca = '' or lower(u.nome) like concat('%', :busca, '%')"
+          + " or lower(u.email) like concat('%', :busca, '%') or u.cpf = :cpf)"
+          + " and (:somenteBloqueados = false or u.bloqueado = true)")
+  org.springframework.data.domain.Page<Usuario> buscarClientes(
+      @org.springframework.data.repository.query.Param("busca") String busca,
+      @org.springframework.data.repository.query.Param("cpf") String cpf,
+      @org.springframework.data.repository.query.Param("somenteBloqueados") boolean somenteBloqueados,
+      org.springframework.data.domain.Pageable pagina);
+
+  /** Clientes cadastrados no intervalo: id e data de cadastro. */
+  @org.springframework.data.jpa.repository.Query("select u.id, u.criadoEm from Usuario u where u.role = com.paulo.ecommerce.model.Usuario.Role.CLIENTE"
+      + " and u.criadoEm >= :inicio and u.criadoEm < :fim")
+  java.util.List<Object[]> clientesCadastrados(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio, @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
 }

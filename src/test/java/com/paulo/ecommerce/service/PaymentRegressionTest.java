@@ -45,7 +45,9 @@ class PaymentRegressionTest {
     when(mp.getStatus()).thenReturn("approved");
     when(mp.getTransactionAmount()).thenReturn(new BigDecimal("100"));
     doReturn(mp).when(service).consultarPagamento(1L);
-    assertThrows(IllegalStateException.class, () -> service.processarWebhook("1", "payment"));
+    assertThrows(
+        com.paulo.ecommerce.exception.PagamentoDivergenteException.class,
+        () -> service.processarWebhook("1", "payment"));
     verifyNoInteractions(passes);
     when(mp.getTransactionAmount()).thenReturn(new BigDecimal("124.90"));
     service.processarWebhook("1", "payment");

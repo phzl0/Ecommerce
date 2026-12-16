@@ -9,4 +9,8 @@ public record AuthStatusResponse(
     Long avatarPasse,
     Long badgePasse,
     String role,
-    boolean ambienteLocal) {}
+    boolean ambienteLocal,
+    boolean cadastroCompleto,
+    boolean cpfPendente,
+    boolean termosPendentes,
+    String emailAtendimento) {}

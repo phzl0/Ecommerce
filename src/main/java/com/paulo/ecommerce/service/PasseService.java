@@ -46,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PasseService {
+  @org.springframework.beans.factory.annotation.Autowired private CadastroTitular titular;
   @org.springframework.beans.factory.annotation.Autowired private MissaoGestaoService gestaoMissoes;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PasseMissaoAcaoRepository acoesMissoes;
   @org.springframework.beans.factory.annotation.Autowired private FidelidadeService fidelidade;
@@ -715,6 +716,7 @@ public class PasseService {
   @Transactional
   public Long criarPedidoPremium(String email) {
     Usuario usuario = buscarUsuario(email);
+    titular.verificar(usuario);
     PasseTemporada temporada = obterPasseAtual();
     if (validadePremium(usuario, temporada, LocalDateTime.now()) != null)
       throw new IllegalStateException("Seu Passe Premium já está ativo.");

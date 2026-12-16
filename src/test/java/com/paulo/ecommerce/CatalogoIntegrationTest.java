@@ -58,7 +58,7 @@ class CatalogoIntegrationTest {
  @Test void orderKeepsSkuAndBonusAndRefundReversesTheAwardOnce(){
   var p=produto("Nome comprado","M",null);p.setXpExtra(80);p.setXpExtraInicio(LocalDateTime.now().minusHours(1));p.setXpExtraFim(LocalDateTime.now().plusDays(1));produtos.flush();
   assertEquals(160,pedidos.cotar(null,null,List.of(new CheckoutItemRequest(p.getId(),2))).xpExtra());
-  var u=new Usuario();u.setNome("Cliente catálogo");u.setEmail("catalogo@example.test");u.setSenha("hashed");usuarios.saveAndFlush(u);
+  var u=new Usuario();u.setNome("Cliente catálogo");u.setEmail("catalogo@example.test");u.setSenha("hashed");TestCpf.titular(u);usuarios.saveAndFlush(u);
   var f=new CheckoutForm();f.setNomeDestinatario(u.getNome());f.setTelefoneContato("11999999999");f.setCep("06400000");f.setLogradouro("Rua Teste");f.setNumero("10");f.setBairro("Centro");f.setCidade("Barueri");f.setUf("SP");
   var pedido=pedidos.finalizarPedidoApi(u.getEmail(),f,List.of(new CheckoutItemRequest(p.getId(),2)),"catalogo-key-001");
   String sku=p.getSku();p.setNome("Novo nome");p.setTamanho("G");p.setXpExtra(999);produtos.flush();

@@ -30,7 +30,7 @@ class FidelidadeIntegrationTest {
   @Autowired PasseTemporadaRepository temporadas;
 
   private Usuario cliente() {
-    var u = new Usuario(); u.setNome("Cliente"); u.setEmail("fidelidade@example.test"); u.setSenha("hashed-test");
+    var u = new Usuario(); u.setNome("Cliente"); u.setEmail("fidelidade@example.test"); u.setSenha("hashed-test");TestCpf.titular(u);
     return usuarios.saveAndFlush(u);
   }
 

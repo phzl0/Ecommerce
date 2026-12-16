@@ -1,10 +1,13 @@
 package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.service.PagamentoService;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Controller
 @RequestMapping("/pagamento")
@@ -13,12 +16,15 @@ public class PagamentoController {
   private final com.paulo.ecommerce.service.WebhookSignature signature;
   private final PagamentoService pagamentoService;
   private final com.paulo.ecommerce.service.PedidoService pedidoService;
+  private final com.paulo.ecommerce.service.ConciliacaoPagamentoService conciliacao;
 
   public PagamentoController(
       PagamentoService pagamentoService,
       com.paulo.ecommerce.service.PedidoService pedidoService,
-      com.paulo.ecommerce.service.WebhookSignature signature) {
+      com.paulo.ecommerce.service.WebhookSignature signature,
+      com.paulo.ecommerce.service.ConciliacaoPagamentoService conciliacao) {
     this.signature = signature;
+    this.conciliacao = conciliacao;
     this.pedidoService = pedidoService;
     this.pagamentoService = pagamentoService;
   }
@@ -95,23 +101,29 @@ public class PagamentoController {
       @RequestHeader(name = "x-request-id", required = false) String requestId) {
     if (!signature.valid(signed, requestId, dataId)) return ResponseEntity.status(401).build();
     if (!"payment".equals(type)) return ResponseEntity.noContent().build();
+    if (dataId == null || !dataId.matches("[0-9]{1,20}")) return ResponseEntity.badRequest().build();
     try {
-      pagamentoService.processarWebhook(dataId, type);
+      // Divergências (pedido encerrado, valor diferente...) são registradas para conciliação e
+      // respondem 200: repetir a notificação não resolveria.
+      conciliacao.processar(dataId);
       return ResponseEntity.ok().build();
-    } catch (RuntimeException error) {
+    } catch (RuntimeException temporaria) {
+      // Só falhas temporárias (provedor indisponível, pagamentos desligados) pedem nova tentativa.
       return ResponseEntity.status(503).build();
     }
   }
 
   private String buildPaymentRedirect(String status, String preferenceId, Long pedidoId) {
-    StringBuilder redirect =
-        new StringBuilder("redirect:/pagamento/retorno?status=").append(status);
+    var redirect =
+        UriComponentsBuilder.fromPath("/pagamento/retorno").queryParam("status", status);
+    Map<String, Object> valores = new HashMap<>();
     if (preferenceId != null && !preferenceId.isBlank()) {
-      redirect.append("&preferenceId=").append(preferenceId);
+      redirect.queryParam("preferenceId", "{preferenceId}");
+      valores.put("preferenceId", preferenceId);
     }
     if (pedidoId != null) {
-      redirect.append("&pedidoId=").append(pedidoId);
+      redirect.queryParam("pedidoId", pedidoId);
     }
-    return redirect.toString();
+    return "redirect:" + redirect.encode().buildAndExpand(valores).toUriString();
   }
 }

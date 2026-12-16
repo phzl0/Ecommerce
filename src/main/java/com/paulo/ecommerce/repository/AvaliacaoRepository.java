@@ -10,6 +10,9 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 
     List<Avaliacao> findByProdutoIdOrderByCriadoEmDesc(Long produtoId);
 
+    @Query("select a from Avaliacao a join fetch a.usuario join a.produto p where p.id = :raiz or p.produtoPrincipalId = :raiz order by a.criadoEm desc, a.id desc")
+    List<Avaliacao> listarPorFamilia(Long raiz);
+
     Optional<Avaliacao> findByUsuarioIdAndProdutoId(Long usuarioId, Long produtoId);
 
     boolean existsByUsuarioIdAndProdutoId(Long usuarioId, Long produtoId);
@@ -18,4 +21,12 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
     Double mediaNotasPorProduto(Long produtoId);
 
     long countByProdutoId(Long produtoId);
+
+    /** [id do produto principal, média, total], somando as variações de cada família. */
+    @Query("""
+        select coalesce(p.produtoPrincipalId, p.id), avg(a.nota), count(a) from Avaliacao a join a.produto p
+        where p.id in :familias or p.produtoPrincipalId in :familias
+        group by coalesce(p.produtoPrincipalId, p.id)
+        """)
+    List<Object[]> resumoPorFamilia(java.util.Collection<Long> familias);
 }

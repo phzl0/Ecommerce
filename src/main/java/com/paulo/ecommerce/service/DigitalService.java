@@ -15,6 +15,7 @@ import org.springframework.security.access.AccessDeniedException;
 @Transactional
 public class DigitalService {
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
+  @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private CodigosAlertaService alertas;
   private final DigitalConfigRepository configs;
   private final DigitalArquivoRepository arquivos;
   private final DigitalCodigoRepository codigos;
@@ -70,6 +71,7 @@ public class DigitalService {
   // Caller owns the order/customer lock and product locks in ascending order.
   public void reservar(Pedido pedido) {
     if(pedido.getTemporadaPasseId()!=null || pedido.isRecompensa()) return;
+    var consumidos=new java.util.HashMap<Long,Integer>();
     for(var item:pedido.getItens().stream().sorted(Comparator.comparing(i->i.getProduto().getId())).toList()) {
       if(item.getTipo()!=Produto.Tipo.DIGITAL || entregas.existsByItemId(item.getId())) continue;
       var cfg=configs.findById(item.getProduto().getId()).orElseThrow(()->new IllegalStateException("Conteúdo digital ainda não configurado: "+item.getNomeSnapshot()));
@@ -82,7 +84,9 @@ public class DigitalService {
         if(!livres.isEmpty()) {var c=livres.get(n);c.estado="RESERVADO";e.codigoId=c.id;}
         entregas.save(e);
       }
+      if(!livres.isEmpty()) {consumidos.merge(cfg.produtoId,livres.size(),Integer::sum);}
     }
+    if(!consumidos.isEmpty()) alertas.verificar(consumidos);
   }
   public void liberar(Pedido pedido) {
     if(pedido.getPagamento()==null || pedido.getPagamento().getStatus()!=Pagamento.StatusPagamento.APROVADO)

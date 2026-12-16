@@ -41,14 +41,14 @@
 
             <div class="detalhe-acoes" th:if="${produto.estoque > 0}">
                 <div class="quantidade-control">
-                    <button onclick="alterarQtd(-1)" type="button">-</button>
+                    <button data-qtd-delta="-1" type="button">-</button>
                     <input type="number" id="quantidade" value="1" min="1"
                            th:max="${produto.estoque}">
-                    <button onclick="alterarQtd(1)" type="button">+</button>
+                    <button data-qtd-delta="1" type="button">+</button>
                 </div>
                 <button class="btn btn-primary btn-add"
                         th:data-id="${produto.id}"
-                        onclick="adicionarComQtd()">
+                        data-adicionar-qtd>
                     Adicionar ao carrinho
                 </button>
             </div>
@@ -70,7 +70,7 @@
                     <img th:src="${rel.imagemUrl != null ? rel.imagemUrl : '/images/sem-foto.png'}"
                          th:alt="${rel.nome}" class="produto-img">
                     <div class="produto-info">
-                        <span class="produto-marca" th:text="${rel.marca != null ? rel.marca : 'MinhaLoja'}"></span>
+                        <span class="produto-marca" th:text="${rel.marca != null ? rel.marca : 'LEVEL COMMERCE'}"></span>
                         <h3 th:text="${rel.nome}">Nome</h3>
                         <p class="produto-preco"
                            th:text="'R$ ' + ${#numbers.formatDecimal(rel.preco, 1, 'POINT', 2, 'COMMA')}">
@@ -117,17 +117,6 @@
 </div>
 
 <script th:src="@{/js/carrinho.js}"></script>
-<script>
-    function alterarQtd(delta) {
-        const input = document.getElementById('quantidade');
-        const novoVal = Math.max(1, parseInt(input.value) + delta);
-        input.value = novoVal;
-    }
-    function adicionarComQtd() {
-        const btn = document.querySelector('.btn-add');
-        const qtd = parseInt(document.getElementById('quantidade').value);
-        adicionarAoCarrinho(btn.dataset.id, qtd);
-    }
-</script>
+<script th:src="@{/js/paginas.js}"></script>
 </body>
 </html>

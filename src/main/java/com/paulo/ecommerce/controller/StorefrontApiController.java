@@ -46,9 +46,54 @@ public class StorefrontApiController {
     return storefrontService.carregarCatalogo(busca, categoriaId, precoMin, precoMax, ordenacao,cor,tamanho,tipo,pagina);
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FreteService frete;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CepService ceps;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.ProdutoRepository produtos;
+
+  public record FreteProduto(BigDecimal valor, Integer prazoMin, Integer prazoMax, boolean gratis, String uf, String cidade, int horaCorte) {}
+
+  /** Frete de 1 unidade até o CEP (ou UF) informado, para a página do produto. Mesmo cálculo do checkout. */
+  @GetMapping("/products/{id}/shipping")
+  public FreteProduto frete(@PathVariable Long id, @RequestParam(required = false) String cep,
+      @RequestParam(required = false) String uf) {
+    var produto = produtos.findById(id).filter(com.paulo.ecommerce.model.Produto::isAtivo)
+        .orElseThrow(() -> new com.paulo.ecommerce.exception.RecursoNaoEncontradoException("Produto", id));
+    String cidade = null;
+    if (cep != null && !cep.isBlank()) {
+      var endereco = ceps.buscarCep(cep);
+      if (endereco.isErro() || endereco.getUf() == null) throw new IllegalArgumentException("CEP não encontrado. Confira os números.");
+      uf = endereco.getUf();
+      cidade = endereco.getLocalidade();
+    }
+    if (com.paulo.ecommerce.service.FreteService.regiaoDaUf(uf) == null) throw new IllegalArgumentException("Informe um CEP válido.");
+    var c = frete.cotar(uf, java.util.List.of(new com.paulo.ecommerce.service.FreteService.Item(produto, 1)), produto.getPreco());
+    return new FreteProduto(c.valor(), c.prazoMin(), c.prazoMax(), c.gratis(), uf.toUpperCase(java.util.Locale.ROOT), cidade, frete.config().getHoraCorte());
+  }
+
   @GetMapping("/products/{id}")
   public StoreProductDetailResponse produto(@PathVariable Long id) {
     return storefrontService.carregarProduto(id);
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PerguntaService perguntas;
+
+  public record PerguntaRequest(
+      @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 10, max = 500) String pergunta,
+      @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(min = 8, max = 80) String chave) {}
+
+  /** Perguntas respondidas (públicas) e, para quem está logado, as suas ainda sem resposta. */
+  @GetMapping("/products/{id}/questions")
+  public com.paulo.ecommerce.service.PerguntaService.Vitrine perguntas(
+      @PathVariable Long id, java.security.Principal usuario) {
+    return perguntas.vitrine(id, usuario == null ? null : usuario.getName());
+  }
+
+  @PostMapping("/products/{id}/questions")
+  public com.paulo.ecommerce.service.PerguntaService.Vitrine perguntar(
+      @PathVariable Long id, @jakarta.validation.Valid @RequestBody PerguntaRequest request,
+      java.security.Principal usuario) {
+    perguntas.perguntar(id, usuario.getName(), request.pergunta(), request.chave());
+    return perguntas.vitrine(id, usuario.getName());
   }
 
   @PostMapping("/products/{id}/reviews")

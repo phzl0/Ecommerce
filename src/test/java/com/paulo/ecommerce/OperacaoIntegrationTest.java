@@ -37,7 +37,7 @@ class OperacaoIntegrationTest {
  @Autowired EstoqueReservaRepository reservas;
  @Autowired PlatformTransactionManager transactions;
  @Autowired MockMvc mvc;
- private Usuario cliente(String email) {var u=new Usuario();u.setNome("Cliente digital");u.setEmail(email);u.setSenha("hashed-test");return usuarios.saveAndFlush(u);}
+ private Usuario cliente(String email) {var u=new Usuario();u.setNome("Cliente digital");u.setEmail(email);u.setSenha("hashed-test");TestCpf.titular(u);return usuarios.saveAndFlush(u);}
  private Produto produto(Produto.Tipo tipo,int saldo) {var p=new Produto();p.setNome("Produto "+UUID.randomUUID());p.setTipo(tipo);p.setPreco(BigDecimal.TEN);p.setEstoque(saldo);return produtos.saveAndFlush(p);}
  private CheckoutForm endereco() {var f=new CheckoutForm();f.setNomeDestinatario("Cliente");f.setTelefoneContato("11999999999");f.setCep("06400000");f.setLogradouro("Rua Teste");f.setNumero("10");f.setBairro("Centro");f.setCidade("Barueri");f.setUf("SP");return f;}
  private Pedido comprar(Usuario u,Produto... ps) {return pedidos.finalizarPedidoApi(u.getEmail(),endereco(),Arrays.stream(ps).map(p->new CheckoutItemRequest(p.getId(),1)).toList(),UUID.randomUUID().toString());}
@@ -72,6 +72,19 @@ class OperacaoIntegrationTest {
   second.getPagamento().setStatus(Pagamento.StatusPagamento.REEMBOLSADO);pedidos.atualizarStatus(second.getId(),Pedido.Status.CANCELADO);
   assertEquals("REVOGADO",e.estado);assertEquals(1,p.getEstoque());assertEquals(1,codigos.countByProdutoIdAndEstado(p.getId(),"INUTILIZADO"));
   assertThrows(org.springframework.security.access.AccessDeniedException.class,()->digitais.revelar(u.getEmail(),e.id));
+ }
+ @Test void storeIsWarnedOnceWhenCodesReachMinimumAndAgainWhenSoldOut(@Autowired CodigosAlertaService alertas,
+   @Autowired NotificacaoRepository notificacoes) {
+  var admin=cliente("codes-admin@example.test");admin.setRole(Usuario.Role.ADMIN);usuarios.saveAndFlush(admin);
+  var u=cliente("codes-low@example.test");var p=produto(Produto.Tipo.DIGITAL,0);p.setEstoqueMinimo(2);produtos.saveAndFlush(p);
+  assertEquals(4,digitais.importarCodigos(p.getId(),"K1\nK2\nK3\nK4","teste"));
+  java.util.function.Supplier<List<String>> avisos=()->notificacoes.findTop30ByUsuarioIdOrderByIdDesc(admin.getId()).stream().map(n->n.titulo).filter(t->t.startsWith("Códigos")).toList();
+  comprar(u,p);assertTrue(avisos.get().isEmpty(),"4 → 3: acima do mínimo");
+  assertTrue(alertas.baixos().stream().noneMatch(s->s.produtoId().equals(p.getId())));
+  comprar(u,p);assertEquals(1,avisos.get().size(),"3 → 2: cruzou o mínimo");assertTrue(avisos.get().get(0).startsWith("Códigos acabando"));
+  comprar(u,p);assertEquals(1,avisos.get().size(),"2 → 1: já avisado");
+  assertEquals(1,alertas.baixos().stream().filter(s->s.produtoId().equals(p.getId())).findFirst().orElseThrow().livres());
+  comprar(u,p);assertEquals(2,avisos.get().size());assertTrue(avisos.get().get(0).startsWith("Códigos esgotados"));
  }
  @Test void customerCannotAdjustStockAndExpiryRestoresOnlyOnce() throws Exception {
   var u=cliente("expiry-digital@example.test");var p=produto(Produto.Tipo.FISICO,5);var order=comprar(u,p);

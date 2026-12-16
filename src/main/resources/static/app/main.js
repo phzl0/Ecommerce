@@ -3,11 +3,11 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from "https://esm.sh/react@18";
-import { createRoot } from "https://esm.sh/react-dom@18/client";
-import htm from "https://esm.sh/htm@3.1.1";
+  createRoot,
+  htm,
+} from "./vendor/react-bundle.js";
 
-import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu } from "./experience.js";
+import { AuthPage, Brand, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength, formatCpf } from "./experience.js";
 
 const html = htm.bind(React.createElement);
 const BRAND = "LEVEL COMMERCE";
@@ -223,11 +223,14 @@ async function requestJson(url, options = {}) {
   if (!response.ok) {
     const body = await response.text();
     let message = "Não foi possível concluir a solicitação.";
+    let code = "REQUEST_FAILED";
     try {
-      message = JSON.parse(body).message || message;
+      const parsed = JSON.parse(body);
+      message = parsed.message || message;
+      code = parsed.code || code;
     } catch {}
     const error = new Error(message || "Falha ao processar a solicitacao.");
-    error.code = "REQUEST_FAILED";
+    error.code = code;
     error.status = response.status;
     throw error;
   }
@@ -554,8 +557,15 @@ function CategoryStrip({ categories }) {
   </nav>`;
 }
 
+/** Preço normal e, quando houver, o preço só para pagamento com Pix. */
+function Price({ product, className }) {
+  const off = product.precoPix ? Math.floor((1 - product.precoPix / product.preco) * 100 + 1e-6) : 0;
+  return html`<strong className=${className}>${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}</strong>
+    ${product.precoPix ? html`<span className="lc-price-pix"><strong>${currency(product.precoPix)}</strong> no Pix${off > 0 ? ` (${off}% OFF)` : ""}</span>` : null}`;
+}
+
 function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
-  return html`<article className="lc-product-card lc-shelf-card">
+  return html`<article className="lc-product-card lc-shelf-card" data-soldout=${product.estoque <= 0}>
     <${AppLink} href=${href} className="lc-product-card-link">
       <div className="lc-product-visual">
         <img src=${product.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async"
@@ -568,7 +578,10 @@ function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
         <h3>${product.nome}</h3>
         <p>${product.descricaoCurta?.trim() || "Veja os detalhes do produto."}</p>
         ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${product.xpExtra} XP extra</span>` : null}
-        <strong className="lc-card-price">${product.temVariacoes ? html`<small>A partir de </small>` : null}${currency(product.preco)}</strong>
+        ${product.totalAvaliacoes ? html`<span className="lc-card-rating" aria-label=${`Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`}>★ ${product.mediaAvaliacoes.toLocaleString("pt-BR", { minimumFractionDigits: 1 })} <small>(${product.totalAvaliacoes})</small></span>` : null}
+        <div className="lc-card-offer"><${Price} product=${product} className="lc-card-price" />
+          ${product.estoque <= 0 ? html`<span className="lc-card-soldout">Esgotado</span>`
+            : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>
       </div>
     <//>
   </article>`;
@@ -832,6 +845,101 @@ function CatalogPage({ route }) {
   </main>`;
 }
 
+/** Frete por CEP e políticas da compra, à vista antes de comprar (como no Mercado Livre). */
+/** Perguntas e respostas: respondidas são públicas e sem nome; as suas pendentes só você vê. */
+function ProductQuestions({ productId, auth }) {
+  const [data, setData] = useState(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("");
+  const key = useRef(crypto.randomUUID());
+  useEffect(() => {
+    let active = true; setData(null);
+    getJson(`/api/store/products/${productId}/questions`).then(d => { if (active) setData(d); }).catch(() => { if (active) setData({ respondidas: [], minhasPendentes: [] }); });
+    return () => { active = false; };
+  }, [productId, auth.authenticated]);
+  async function send(event) {
+    event.preventDefault(); if (busy) return; setBusy(true); setError("");
+    try {
+      setData(await postJson(`/api/store/products/${productId}/questions`, { pergunta: text.trim(), chave: key.current }));
+      key.current = crypto.randomUUID(); setText("");
+    } catch (e) {
+      if (e.code === "AUTH_REQUIRED") { requireLogin(`/produto/${productId}`); return; }
+      setError(e.message || "Não foi possível enviar a pergunta.");
+    } finally { setBusy(false); }
+  }
+  const termo = filter.trim().toLowerCase();
+  const respondidas = (data?.respondidas || []).filter(q => !termo || (q.pergunta + " " + q.resposta).toLowerCase().includes(termo));
+  return html`<section className="lc-section lc-product-questions" aria-labelledby="perguntas-titulo">
+    <h2 id="perguntas-titulo">Perguntas e respostas</h2>
+    ${auth.authenticated ? html`<form className="lc-question-form" onSubmit=${send}>
+        <label>Pergunte à loja<textarea required minLength="10" maxLength="500" value=${text} onChange=${e => setText(e.target.value)}
+          placeholder="Ex.: é compatível com PS5? Qual o tamanho do cabo?"></textarea></label>
+        <p className="lc-checkout-note">A resposta aparece aqui para todos, sem o seu nome, e você é avisado por e-mail. Não escreva dados pessoais.</p>
+        ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+        <button className="lc-btn lc-btn-primary" disabled=${busy || text.trim().length < 10}>Perguntar</button>
+      </form>`
+      : html`<p className="lc-checkout-note">Tem alguma dúvida? <${AppLink} href=${buildLoginUrl(`/produto/${productId}`)}>Entre na sua conta<//> para perguntar à loja.</p>`}
+    ${data?.minhasPendentes?.length ? html`<div className="lc-question-mine"><h3>Suas perguntas aguardando resposta</h3>
+      ${data.minhasPendentes.map(q => html`<p key=${q.id}>${q.pergunta}</p>`)}</div>` : null}
+    ${data === null ? html`<p role="status">Carregando perguntas…</p>`
+      : data.respondidas.length ? html`
+        ${data.respondidas.length > 4 ? html`<label className="lc-question-filter">Buscar nas perguntas<input type="search" value=${filter} onChange=${e => setFilter(e.target.value)} placeholder="Ex.: garantia, tamanho" /></label>` : null}
+        <ul className="lc-question-list">${respondidas.map(q => html`<li key=${q.id}>
+          <p className="lc-question-q">${q.pergunta}</p>
+          <p className="lc-question-a">↳ ${q.resposta} <time>${dataBr(q.respondidaEm.slice(0, 10))}</time></p>
+        </li>`)}</ul>
+        ${!respondidas.length ? html`<p className="lc-checkout-note">Nenhuma pergunta encontrada para “${filter}”.</p>` : null}`
+      : html`<p className="lc-checkout-note">Ainda não há perguntas sobre este produto.</p>`}
+  </section>`;
+}
+
+function ProductTrust({ product, address }) {
+  const fisico = product.tipo !== "DIGITAL";
+  const [cep, setCep] = useState("");
+  const [quote, setQuote] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const calcular = params => {
+    setBusy(true); setError("");
+    return getJson(`/api/store/products/${product.id}/shipping?${new URLSearchParams(params)}`)
+      .then(setQuote).catch(e => { setQuote(null); setError(e.message || "Não foi possível calcular o frete."); })
+      .finally(() => setBusy(false));
+  };
+  useEffect(() => {
+    setQuote(null); setError("");
+    if (fisico && address?.estado) calcular({ uf: address.estado });
+  }, [product.id, address?.estado]);
+  const prazo = q => q.prazoMin ? `chega em ${q.prazoMin}${q.prazoMax !== q.prazoMin ? ` a ${q.prazoMax}` : ""} dias úteis após o pagamento` : "";
+  return html`<section className="lc-product-trust" aria-label="Entrega e garantias">
+    ${fisico ? html`<div className="lc-trust-shipping">
+      ${quote ? html`<p><strong>${quote.gratis || Number(quote.valor) === 0 ? "Frete grátis" : `Frete ${currency(quote.valor)}`}</strong>
+        ${quote.cidade || quote.uf ? ` para ${quote.cidade ? `${quote.cidade}/` : ""}${quote.uf}` : ""} · ${prazo(quote)}</p>
+        ${quote.prazoMin ? html`<p className="lc-checkout-note">Pagamento aprovado até ${quote.horaCorte}h em dia útil conta no mesmo dia.</p>` : null}` : null}
+      <form className="lc-trust-cep" onSubmit=${e => { e.preventDefault(); calcular({ cep: cep.replace(/\D/g, "") }); }}>
+        <label>Calcular frete e prazo<input inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength="9"
+          value=${cep} onChange=${e => setCep(e.target.value)} /></label>
+        <button className="lc-btn lc-btn-ghost" disabled=${busy || cep.replace(/\D/g, "").length !== 8}>${busy ? "Calculando…" : "Calcular"}</button>
+      </form>
+      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+    </div>` : null}
+    <ul className="lc-trust-list">
+      ${fisico ? html`
+        <li><strong>Cancelamento grátis</strong> enquanto o pedido não é enviado, com reembolso total.</li>
+        <li><strong>Devolução grátis em até 7 dias</strong> após receber, por arrependimento: a loja paga o frete de volta.</li>
+        <li><strong>Troca por defeito em até 90 dias</strong> após receber.</li>
+        <li><strong>Não recebeu?</strong> Passou a previsão, você avisa no pedido e a loja reenvia ou reembolsa.</li>`
+      : html`
+        <li><strong>Entrega na hora:</strong> o código fica em Minha conta assim que o pagamento é aprovado.</li>
+        <li><strong>Código inválido ou com defeito?</strong> Trocamos ou devolvemos o valor.</li>
+        <li>Pode cancelar com reembolso antes da liberação do código.</li>`}
+      <li><strong>Pagamento seguro</strong> pelo Mercado Pago, com Pix ou cartão.</li>
+    </ul>
+    <a className="lc-trust-terms" href="/termos" target="_blank" rel="noopener">Ver regras completas</a>
+  </section>`;
+}
+
 function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, reviewRequested, address }) {
   const [product, setProduct] = useState(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -840,6 +948,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
   const [reviewMissions, setReviewMissions] = useState([]);
   const [submittingReview, setSubmittingReview] = useState(false);
   const reviewSection = useRef(null);
+  const zoom = useRef(null);
   const reviewSubmitted = useRef(false);
   const productInteraction = useRef(false);
 
@@ -925,13 +1034,20 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
       </nav>
       <section className="lc-detail-shell">
         <div className="lc-detail-visual">
-          <img
-            src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"}
-            alt=${product.nome}
-            onError=${event => {
-              if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
-            }}
-          />
+          <button type="button" className="lc-zoom-open" aria-label="Ampliar foto" onClick=${() => zoom.current.showModal()}>
+            <img
+              src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"}
+              alt=${product.nome}
+              onError=${event => {
+                if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
+              }}
+            />
+          </button>
+          <dialog className="lc-zoom" ref=${zoom} aria-label=${`Foto ampliada de ${product.nome}`}
+            onClick=${event => { if (event.target === zoom.current) zoom.current.close(); }}>
+            <button type="button" className="lc-btn lc-btn-ghost" autoFocus onClick=${() => zoom.current.close()}>Fechar ×</button>
+            <img src=${product.imagens?.[galleryIndex] || product.imagemUrl || "/images/sem-foto.png"} alt=${product.nome} />
+          </dialog>
           ${product.imagens?.length > 1 ? html`<div className="lc-product-thumbnails">${product.imagens.map((foto, index) => html`<button key=${foto} type="button" aria-label=${`Ver foto ${index + 1}`} aria-pressed=${galleryIndex === index} onClick=${() => setGalleryIndex(index)}><img src=${foto} alt="" /></button>`)}</div>` : null}
         </div>
         <div className="lc-detail-copy">
@@ -950,7 +1066,9 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
               : "Ainda sem avaliações"}</a>
           </div>
           ${product.variacoes?.length > 1 ? html`<label className="lc-variant-picker">Escolha uma opção<select value=${product.id} onChange=${e => { setProduct(null); navigate(`/produto/${e.target.value}`); }}>${product.variacoes.map(v => html`<option key=${v.id} value=${v.id}>${v.opcao} — ${currency(v.preco)}${v.estoque <= 0 ? " · Sem estoque" : ""}</option>`)}</select></label>` : product.opcao ? html`<p>${product.opcao}</p>` : null}
-          <p className="lc-detail-price">${currency(product.preco)}</p>
+          <div className="lc-detail-offer"><${Price} product=${product} className="lc-detail-price" />
+            <p className="lc-checkout-note">Em até 12x no cartão, com juros. O valor das parcelas aparece no Mercado Pago.</p>
+            ${product.promocaoFim ? html`<p className="lc-checkout-note">Desconto no Pix válido até ${new Date(product.promocaoFim).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</p>` : null}</div>
           ${product.descricaoCurta ? html`<p className="lc-detail-short">${product.descricaoCurta}</p>` : null}
           <p className="lc-detail-stock" data-available=${product.estoque > 0}>
             ${product.estoque > 0 ? "Em estoque" : "Produto indisponível"}
@@ -977,6 +1095,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
               ${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}
             <//>
           </p>
+          <${ProductTrust} product=${product} address=${address} />
         </div>
       </section>
 
@@ -984,10 +1103,19 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
         <h2>Descrição do produto</h2>
         <p>${product.descricao || "Descrição detalhada em breve."}</p>
       </section>
+      ${product.fichaTecnica?.length ? html`<section className="lc-section lc-product-description" aria-labelledby="ficha-titulo">
+        <h2 id="ficha-titulo">Características</h2>
+        <table className="lc-spec-table"><tbody>${product.fichaTecnica.map((c, i) => html`<tr key=${i}><th scope="row">${c.nome}</th><td>${c.valor}</td></tr>`)}</tbody></table>
+      </section>` : null}
 
       <section id="avaliacoes-do-produto" className="lc-section lc-review-grid">
         <div className="lc-checkout-card">
           <h3>Avaliações de clientes</h3>
+          ${product.totalAvaliacoes ? html`<ul className="lc-star-summary" aria-label="Avaliações por nota">
+            ${product.notasPorEstrela.map((total, i) => html`<li key=${i}><span>${5 - i} ★</span>
+              <meter min="0" max=${product.totalAvaliacoes} value=${total} aria-hidden="true"></meter>
+              <span>${total}<span className="lc-sr-only"> ${total === 1 ? "avaliação" : "avaliações"}</span></span></li>`)}
+          </ul>` : null}
           <div className="lc-pass-history">
             ${
               product.avaliacoes?.length
@@ -1063,6 +1191,7 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
           }
         </div>
       </section>
+      <${ProductQuestions} productId=${productId} auth=${auth} />
       <section className="lc-section">
         <${SectionHeader}
           title="Produtos relacionados"
@@ -1084,10 +1213,13 @@ function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, notify, rev
   `;
 }
 
-function useCheckoutQuote(items, coupon) {
+function useCheckoutQuote(items, coupon, uf, pagamento) {
+  const estado = /^[A-Za-z]{2}$/.test((uf || "").trim()) ? uf.trim().toUpperCase() : undefined;
   const body = JSON.stringify({
     itens: items.map(item => ({ produtoId: item.id, quantidade: item.quantity })),
     cupom: coupon.trim(),
+    uf: estado,
+    pagamento,
   });
   const [state, setState] = useState(null);
   const hasItems = items.length > 0;
@@ -1114,17 +1246,20 @@ function PurchaseTotals({ quote, loading, error }) {
     ${error || (loading ? "Calculando os valores da compra…" : "Nenhum produto nesta compra.")}
   </p>`;
   return html`
-    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(quote.subtotal)}</strong></div>
-    <div className="lc-summary-line"><span>Frete</span><strong>${Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
+    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix))}</strong></div>
+    ${Number(quote.descontoPix) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(quote.descontoPix)}</strong></div>` : null}
+    <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "Informe o endereço" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
+    ${quote.prazoMin ? html`<p className="lc-checkout-note lc-delivery-estimate">Chega em ${quote.prazoMin}${quote.prazoMax !== quote.prazoMin ? ` a ${quote.prazoMax}` : ""} dias úteis após a aprovação do pagamento.</p>` : null}
     ${Number(quote.desconto) > 0 ? html`<div className="lc-summary-line lc-summary-discount">
       <span>Desconto</span><strong>− ${currency(quote.desconto)}</strong>
     </div>` : null}
-    <div className="lc-summary-line lc-summary-total"><span>Total</span><strong>${currency(quote.total)}</strong></div>${quote.xpExtra > 0 ? html`<p className="lc-checkout-note">Esta compra concede +${quote.xpExtra} XP extra após o pagamento aprovado. Se houver reembolso, o progresso correspondente será revertido.</p>` : null}`;
+    <div className="lc-summary-line lc-summary-total"><span>Total</span><strong>${currency(quote.total)}</strong></div>
+    ${Number(quote.economiaPix) > Number(quote.descontoPix) ? html`<p className="lc-price-pix" role="note">Pague com Pix e economize ${currency(quote.economiaPix)} nos produtos.</p>` : null}${quote.xpExtra > 0 ? html`<p className="lc-checkout-note">Esta compra concede +${quote.xpExtra} XP extra após o pagamento aprovado. Se houver reembolso, o progresso correspondente será revertido.</p>` : null}`;
 }
 
 function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, setCoupon }) {
   const [draft, setDraft] = useState(coupon);
-  const { quote, loading, error } = useCheckoutQuote(items, coupon);
+  const { quote, loading, error } = useCheckoutQuote(items, coupon, address?.estado);
   const addressHref = "/conta/endereco?voltar=sacola";
 
   return html`<main className="lc-page lc-cart-page">
@@ -1204,7 +1339,46 @@ function CartPage({ items, updateQuantity, removeItem, auth, address, coupon, se
   </main>`;
 }
 
-function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
+function CompleteRegistration({ onDone, intro, askCpf = true }) {
+  const [cpf, setCpf] = useState("");
+  const [adult, setAdult] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await putJson("/api/account/cadastro", { cpf, maioridade: adult, aceiteTermos: terms });
+      onDone();
+    } catch (failure) {
+      if (failure.code === "AUTH_REQUIRED") requireLogin();
+      else setError(failure.message || "Não foi possível completar o cadastro.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return html`<form className="lc-checkout-card lc-complete-registration" onSubmit=${submit}
+    aria-labelledby="complete-registration-title">
+    <h2 id="complete-registration-title">Complete seu cadastro</h2>
+    <p>${intro || (askCpf ? "Para comprar, a conta precisa estar no nome de um adulto responsável, com CPF."
+      : "Nossos termos de uso ou a política de privacidade mudaram. Confira e aceite para continuar comprando.")}</p>
+    ${error ? html`<p className="lc-form-notice error" role="alert">${error}</p>` : null}
+    ${askCpf ? html`<label>CPF do titular<input inputMode="numeric" autoComplete="off" required maxLength="14"
+      placeholder="000.000.000-00" value=${cpf} onChange=${event => setCpf(formatCpf(event.target.value))} /></label>` : null}
+    <label className="lc-check"><input type="checkbox" required checked=${adult}
+      onChange=${event => setAdult(event.target.checked)} />
+      Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.</label>
+    <label className="lc-check"><input type="checkbox" required checked=${terms}
+      onChange=${event => setTerms(event.target.checked)} />
+      <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+      <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
+    <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy}>${busy ? "Salvando…" : "Salvar e continuar"}</button>
+  </form>`;
+}
+
+function CheckoutPage({ items, auth, clearCart, address, initialCoupon, onAuthRefresh }) {
   const [paymentConfig, setPaymentConfig] = useState(null);
   useEffect(() => {
     if (auth.authenticated)
@@ -1215,7 +1389,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
   const [form, setForm] = useState(() => ({ ...initialCheckoutForm(), ...address, cupom: initialCoupon }));
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom);
+  const { quote, loading, error: quoteError } = useCheckoutQuote(items, form.cupom, form.estado, form.pagamento);
 
   const checkoutAttempt = useRef(null);
   const requestInProgress = useRef(false);
@@ -1257,6 +1431,10 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
         requireLogin();
         return;
       }
+      if (error.code === "CADASTRO_INCOMPLETO") {
+        onAuthRefresh?.();
+        return;
+      }
       setMessage(
         error.status === 400 ? error.message : "Não foi possível iniciar o pagamento agora.",
       );
@@ -1276,6 +1454,8 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
               <p>Informe onde receber e confira as condições da compra.</p>
             </div>
           </div>
+          ${auth.authenticated && !auth.cadastroCompleto
+            ? html`<${CompleteRegistration} askCpf=${auth.cpfPendente} onDone=${() => onAuthRefresh?.()} />` : null}
           <section className="lc-checkout-card" aria-labelledby="checkout-delivery">
             <h2 id="checkout-delivery"><span className="lc-checkout-step" aria-hidden="true">1</span> Endereço de entrega</h2>
             ${address ? html`<button type="button" className="lc-btn lc-btn-ghost lc-use-address"
@@ -1354,7 +1534,6 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
               ${[
                 ["pix", "Pix"],
                 ["cartao", "Cartão de crédito"],
-                ["boleto", "Boleto bancario"],
               ].map(
                 ([value, label]) => html`
                   <button
@@ -1399,7 +1578,7 @@ function CheckoutPage({ items, auth, clearCart, address, initialCoupon }) {
               ? html`<button
                   className="lc-btn lc-btn-primary"
                   onClick=${submitCheckout}
-                  disabled=${submitting || items.length === 0}
+                  disabled=${submitting || items.length === 0 || !auth.cadastroCompleto}
                 >
                   ${submitting ? "Enviando..." : paymentConfig && !paymentConfig.enabled ? "Criar pedido de demonstração" : "Ir para pagamento"}
                 </button>`
@@ -1480,7 +1659,7 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
       .then(response => {
         if (!active) return;
         setProfile(response);
-        setForm({ nome: response.nome || "", senha: "" });
+        setForm({ nome: response.nome || "", senha: "", senhaAtual: "" });
       })
       .catch(error => {
         if (!active) return;
@@ -1497,8 +1676,8 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
     try {
       const response = await putJson("/api/account/profile", form);
       setProfile(response);
-      setForm({ nome: response.nome, senha: "" });
-      notify("Perfil atualizado");
+      setForm({ nome: response.nome, senha: "", senhaAtual: "" });
+      notify(form.senha ? "Senha alterada. Outras sessões foram encerradas." : "Perfil atualizado");
       onAuthRefresh();
     } catch (error) {
       if (error.code === "AUTH_REQUIRED") requireLogin();
@@ -1534,17 +1713,25 @@ function ProfilePage({ auth, route, onAuthRefresh, notify }) {
               <label>Nome completo<input required minLength="2" maxLength="100" autoComplete="name"
                 value=${form.nome} onChange=${event => setForm({...form, nome: event.target.value})} /></label>
               <label>E-mail<input type="email" value=${profile.email} readOnly /></label>
+              ${profile.cpfMascarado ? html`<label>CPF<input value=${profile.cpfMascarado} readOnly /></label>` : null}
             </div>
           </fieldset>
           <fieldset><legend>Segurança</legend>
-            <label>Nova senha<input type="password" autoComplete="new-password" minLength="12"
+            <label>Nova senha<input type="password" autoComplete="new-password" minLength="8" maxLength="72"
+              aria-describedby="profile-password-strength"
               value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})}
               placeholder="Deixe em branco para manter" /></label>
+            ${form.senha ? html`<${PasswordStrength} password=${form.senha} id="profile-password-strength" />` : null}
+            ${form.senha ? html`<label>Senha atual<input type="password" autoComplete="current-password" required
+              value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}
           </fieldset>
           <button type="submit" className="lc-btn lc-btn-primary" disabled=${saving}>
             ${saving ? "Salvando…" : "Salvar alterações"}
           </button>
         </form>
+        ${!profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
+          intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}
+          onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}
         <nav className="lc-profile-shortcuts" aria-label="Atalhos da conta">
           <h2>Gerenciar conta</h2>
           <${AppLink} href="/conta/endereco">Endereço de entrega →<//>
@@ -1569,7 +1756,7 @@ function OrderProduct({ item }) {
   </li>`;
 }
 
-function OrdersPage() {
+function OrdersPage({ addToCart, notify }) {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(false);
 
@@ -1612,6 +1799,7 @@ function OrdersPage() {
               <ul className="lc-order-products">${order.itens.slice(3).map((item, index) => html`<${OrderProduct} key=${index} item=${item} />`)}</ul>
             </details>` : null}
             <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-primary">Ver detalhes do pedido<//>
+            <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
           </article>`)}
         </div>`}
     </section>
@@ -1619,7 +1807,179 @@ function OrdersPage() {
 }
 
 const operationLabels = { NA_FILA: "Aguardando separação", SEPARANDO: "Em separação", CONFERIDO: "Conferido para envio", ENVIADO: "Enviado", ENTREGUE: "Entregue", PENDENTE: "Aguardando pagamento", CANCELADO: "Cancelado", SEM_ENVIO: "Não exige entrega física", SOLICITADA: "Em análise", AUTORIZADA: "Retorno autorizado", RECEBIDA: "Recebido e conferido", CONCLUIDA: "Atendimento concluído", RECUSADA: "Solicitação recusada" };
-function OrderOperation({ order, notify }) {
+const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");
+
+function OrderTimeline({ steps }) {
+  if (!steps?.length) return null;
+  const states = { FEITO: "concluído", ATUAL: "próxima etapa", PENDENTE: "pendente", CANCELADO: "" };
+  return html`<ol className="lc-timeline" aria-label="Etapas do pedido">
+    ${steps.map(step => html`<li key=${step.titulo} data-state=${step.estado} aria-current=${step.estado === "ATUAL" ? "step" : undefined}>
+      <strong>${step.titulo}</strong>
+      ${step.em ? html`<time>${new Date(step.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>` : null}
+      ${states[step.estado] ? html`<span className="lc-sr-only">, ${states[step.estado]}</span>` : null}
+    </li>`)}
+  </ol>`;
+}
+
+/** Repõe na sacola o que ainda está à venda, com preço e estoque atuais. */
+function BuyAgain({ order, addToCart, notify }) {
+  const [busy, setBusy] = useState(false);
+  if (!["ENVIADO", "ENTREGUE", "CONFIRMADO"].includes(order.status) || !(Number(order.total) > 0)) return null;
+  async function run() {
+    if (busy) return; setBusy(true);
+    const found = await Promise.all(order.itens.map(item =>
+      getJson(`/api/store/products/${item.produtoId}`).then(product => ({ product, quantity: item.quantidade })).catch(() => null)));
+    const added = found.filter(Boolean).filter(({ product, quantity }) =>
+      addToCart({ ...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "") }, Math.min(quantity, product.estoque)));
+    setBusy(false);
+    if (!added.length) return notify("Nenhum item disponível agora", "Os produtos deste pedido estão esgotados ou fora de venda.", true);
+    if (added.length < order.itens.length) notify("Alguns itens não estão mais disponíveis", "Confira a sacola antes de continuar.", true);
+    navigate("/sacola");
+  }
+  return html`<button type="button" className="lc-btn lc-btn-ghost" disabled=${busy} onClick=${run}>${busy ? "Adicionando…" : "Comprar novamente"}</button>`;
+}
+
+/** "Não recebi meu pedido": aparece quando a previsão de entrega já passou. */
+function NotReceived({ data, url, notify, refresh }) {
+  const [open, setOpen] = useState(false);
+  const [relato, setRelato] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const key = useRef(crypto.randomUUID());
+  const aberta = data.reclamacoes?.find(r => r.estado === "ABERTA");
+  const ultima = data.reclamacoes?.find(r => r.estado === "RESOLVIDA");
+  async function send(event) {
+    event.preventDefault(); if (busy) return; setBusy(true); setError("");
+    try {
+      await postJson(`${url}/not-received`, { relato, chave: key.current });
+      key.current = crypto.randomUUID(); setRelato(""); setOpen(false);
+      await refresh(); notify("Reclamação aberta. A loja vai responder pelo atendimento do pedido.");
+    } catch (e) { setError(e.message || "Não foi possível abrir a reclamação."); }
+    finally { setBusy(false); }
+  }
+  if (aberta) return html`<div className="lc-claim lc-claim-open" role="status">
+    <strong>Reclamação aberta: pedido não recebido</strong>
+    <p>A loja responde até ${new Date(aberta.responderAte).toLocaleDateString("pt-BR")}. Se o pacote chegar antes, toque em "Recebi o pedido".</p>
+    ${aberta.reembolsoAutomaticoEm ? html`<p>Sem resposta até ${new Date(aberta.reembolsoAutomaticoEm).toLocaleDateString("pt-BR")}, o reembolso total é aprovado automaticamente.</p>` : null}
+  </div>`;
+  return html`<div>
+    ${data.entregaAte && !data.podeReclamarNaoRecebido && ["ENVIADO", "NA_FILA", "SEPARANDO", "CONFERIDO"].includes(data.rastreio.etapa)
+      ? html`<p className="lc-checkout-note">Previsão de entrega: até ${dataBr(data.entregaAte)}. Se não chegar até lá, você poderá avisar aqui.</p>` : null}
+    ${ultima ? html`<p className="lc-checkout-note">Reclamação encerrada: <strong>${ultima.resolucao}</strong>${ultima.resposta ? ` — ${ultima.resposta}` : ""}</p>` : null}
+    ${data.podeReclamarNaoRecebido ? html`<div className="lc-claim">
+      <p><strong>Seu pedido ainda não chegou?</strong> A previsão era até ${dataBr(data.entregaAte)}.</p>
+      ${open ? html`<form className="lc-operation-form" onSubmit=${send}>
+        ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+        <label>Conte o que aconteceu<textarea required minLength="10" maxLength="1000" value=${relato}
+          placeholder="Ex.: o rastreio parou há 5 dias e nada foi entregue."
+          onChange=${e => setRelato(e.target.value)}></textarea></label>
+        <p className="lc-checkout-note">A loja tem ${data.prazoRespostaDias} ${data.prazoRespostaDias === 1 ? "dia útil" : "dias úteis"} para responder: reenviar o pedido, reembolsar ou mostrar a comprovação da entrega.</p>
+        <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar reclamação</button>
+      </form>` : html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setOpen(true)}>Não recebi meu pedido</button>`}
+    </div>` : null}
+  </div>`;
+}
+
+/** Cancelar compra paga antes do envio: reembolso total em análise, envio bloqueado. */
+function CancelPaid({ info, url, notify, refresh, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [impact, setImpact] = useState(null);
+  const [motivo, setMotivo] = useState("");
+  const [ciente, setCiente] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const key = useRef(crypto.randomUUID());
+  if (!info) return null;
+  if (info.solicitadoEm) return html`<div className="lc-claim lc-claim-open" role="status">
+    <strong>Cancelamento solicitado em ${dataBr(info.solicitadoEm.slice(0, 10))}</strong>
+    ${info.aprovado
+      ? html`<p>O pedido não será enviado. O reembolso de ${currency(info.valor)} foi aprovado e volta para a mesma forma de pagamento.</p>`
+      : html`<p>O pedido não será enviado. O reembolso de ${currency(info.valor)} está em análise e volta para a mesma forma de pagamento.${info.confirmarAte ? ` Se a loja não responder até ${dataBr(info.confirmarAte)}, ele é aprovado automaticamente.` : ""}</p>`}
+  </div>`;
+  if (!info.podeCancelar) return info.bloqueio && info.bloqueio.startsWith("Códigos") ? html`<p className="lc-checkout-note">${info.bloqueio}</p>` : null;
+  async function start() {
+    setOpen(true); setError(""); setImpact(null);
+    try { setImpact(await getJson(`${url}/cancel-impact`)); }
+    catch (e) { setError(e.message || "Não foi possível calcular o reembolso."); }
+  }
+  async function send(event) {
+    event.preventDefault(); if (busy || !impact || !ciente) return; setBusy(true); setError("");
+    try {
+      await postJson(`${url}/cancel`, { motivo, chave: key.current, token: impact.token, ciente });
+      setOpen(false); await refresh(); onChanged?.(); notify("Cancelamento solicitado. Você recebe um e-mail quando o reembolso for concluído.");
+    } catch (e) { setError(e.message || "Não foi possível cancelar."); key.current = crypto.randomUUID(); start(); }
+    finally { setBusy(false); }
+  }
+  return html`<div className="lc-claim">
+    <p><strong>Desistiu?</strong> Enquanto o pedido não é enviado, você pode cancelar e receber ${currency(info.valor)} de volta.</p>
+    ${open ? html`<form className="lc-operation-form" onSubmit=${send}>
+      ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+      <label>Motivo (opcional)<select value=${motivo} onChange=${e => setMotivo(e.target.value)}>
+        <option value="">Prefiro não dizer</option><option>Comprei por engano</option><option>Encontrei mais barato</option>
+        <option>Demora na entrega</option><option>Não preciso mais</option></select></label>
+      ${impact ? html`<div className="lc-impact-notice" role="status"><p>Reembolso: <strong>${currency(impact.valor)}</strong>, na mesma forma de pagamento.</p><p>${impact.mensagem}</p></div>`
+        : !error ? html`<p role="status">Calculando reembolso…</p>` : null}
+      <label className="lc-impact-check"><input type="checkbox" required checked=${ciente} onChange=${e => setCiente(e.target.checked)} />Entendi: o pedido não será enviado e o progresso ganho com ele será retirado quando o reembolso for confirmado.</label>
+      <div className="lc-inline-actions"><button className="lc-btn lc-btn-primary" disabled=${busy || !impact || !ciente}>Confirmar cancelamento</button>
+      <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setOpen(false)}>Voltar</button></div>
+    </form>` : html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${start}>Cancelar compra</button>`}
+  </div>`;
+}
+
+const starLabel = n => `${n} ${n === 1 ? "estrela" : "estrelas"}`;
+
+/** Um produto do pedido: estrelas + comentário opcional; usa a mesma API da página do produto. */
+function OrderReviewItem({ item, notify, refresh }) {
+  const [nota, setNota] = useState(item.nota || 0);
+  const [comentario, setComentario] = useState(item.comentario || "");
+  const [editing, setEditing] = useState(!item.nota);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function send(event) {
+    event.preventDefault(); if (busy) return;
+    if (!nota) { setError("Escolha de 1 a 5 estrelas."); return; }
+    setBusy(true); setError("");
+    try {
+      await postJson(`/api/store/products/${item.produtoId}/reviews`, { nota, comentario: comentario.trim() || null });
+      setEditing(false); await refresh(); notify("Avaliação enviada. Obrigado!");
+    } catch (e) { setError(e.message || "Não foi possível enviar a avaliação."); }
+    finally { setBusy(false); }
+  }
+  return html`<article className="lc-order-review">
+    ${item.imagem ? html`<img src=${item.imagem} alt="" loading="lazy" />` : null}
+    <div>
+      <strong>${item.nome}</strong>
+      ${!editing ? html`<p className="lc-order-review-done"><span aria-label=${starLabel(item.nota)}>${"★".repeat(item.nota)}${"☆".repeat(5 - item.nota)}</span>
+          ${item.comentario ? html` · ${item.comentario}` : null}
+          <button type="button" className="lc-link-button" onClick=${() => setEditing(true)}>Editar</button></p>`
+        : html`<form onSubmit=${send}>
+          <div className="lc-stars" role="radiogroup" aria-label=${`Nota para ${item.nome}`}>
+            ${[1, 2, 3, 4, 5].map(n => html`<button type="button" key=${n} role="radio" aria-checked=${nota === n}
+              aria-label=${starLabel(n)} className=${n <= nota ? "on" : ""} onClick=${() => setNota(n)}>★</button>`)}
+          </div>
+          <label>Comentário (opcional)<textarea maxLength="500" value=${comentario}
+            placeholder="O que achou? Qualidade, tamanho, se chegou como esperado…" onChange=${e => setComentario(e.target.value)}></textarea></label>
+          ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}
+          <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar avaliação</button>
+        </form>`}
+    </div>
+  </article>`;
+}
+
+/** Pedido de avaliação depois da entrega (ou da liberação do digital). */
+function OrderReviews({ items, notify, refresh, focus }) {
+  const ref = useRef(null);
+  useEffect(() => { if (focus && ref.current) { ref.current.scrollIntoView({ block: "start" }); ref.current.focus({ preventScroll: true }); } }, [focus]);
+  if (!items?.length) return null;
+  const faltam = items.filter(i => !i.nota).length;
+  return html`<div className="lc-checkout-card lc-order-reviews" id="avaliar" ref=${ref} tabIndex="-1">
+    <h3>${faltam ? "Avalie sua compra" : "Suas avaliações"}</h3>
+    ${faltam ? html`<p className="lc-checkout-note">Sua nota aparece na página do produto e ajuda outros clientes a escolher. Avaliar também conta nas missões do passe.</p>` : null}
+    ${items.map(i => html`<${OrderReviewItem} key=${i.produtoId} item=${i} notify=${notify} refresh=${refresh} />`)}
+  </div>`;
+}
+
+function OrderOperation({ order, notify, onChanged, focusReview }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -1656,6 +2016,14 @@ function OrderOperation({ order, notify }) {
     } catch(e) { setError(e.message || "Não foi possível enviar. Tente novamente."); if(kind === "requests") setImpactVersion(v=>v+1); }
     finally { setBusy(false); }
   }
+  async function confirmReceipt() {
+    if (busy) return;
+    if (!window.confirm("Confirma que recebeu todos os itens deste pedido?")) return;
+    setBusy(true); setError("");
+    try { await postJson(`${url}/received`, {}); await refresh(); notify("Recebimento confirmado. Obrigado!"); onChanged?.(); }
+    catch (e) { setError(e.message || "Não foi possível confirmar o recebimento."); }
+    finally { setBusy(false); }
+  }
   const available = data?.itens.filter(i => i.disponivel > 0) || [];
   const selected = available.find(i => String(i.id) === request.itemId);
   return html`<section className="lc-order-operation" aria-label="Acompanhamento e atendimento">
@@ -1663,10 +2031,19 @@ function OrderOperation({ order, notify }) {
     ${data ? html`
       <div className="lc-checkout-card"><h3>Acompanhamento da entrega</h3>
         <p><strong>${operationLabels[data.rastreio.etapa] || data.rastreio.etapa}</strong></p>
+        <${OrderTimeline} steps=${data.etapas} />
         ${data.rastreio.transportadora ? html`<p>${data.rastreio.transportadora} · <strong>${data.rastreio.codigo}</strong></p>` : null}
         ${data.rastreio.url ? html`<a className="lc-btn lc-btn-ghost" href=${data.rastreio.url} target="_blank" rel="noopener noreferrer">Rastrear entrega ↗</a>` : null}
+        ${data.podeConfirmarRecebimento ? html`<div className="lc-receive-confirm">
+          <p>Já chegou? Confirme o recebimento para concluir o pedido.</p>
+          <button type="button" className="lc-btn lc-btn-primary" disabled=${busy} onClick=${confirmReceipt}>Recebi o pedido</button>
+        </div>` : null}
+        <${NotReceived} data=${data} url=${url} notify=${notify} refresh=${refresh} />
+        <${CancelPaid} info=${data.cancelamento} url=${url} notify=${notify} refresh=${refresh} onChanged=${onChanged} />
+        ${data.prazoDevolucaoAte ? html`<p className="lc-checkout-note">Devolução por arrependimento até ${new Date(data.prazoDevolucaoAte).toLocaleDateString("pt-BR")} · troca por defeito até ${new Date(data.prazoTrocaAte).toLocaleDateString("pt-BR")}. O frete de volta é por nossa conta: depois de aprovar o pedido, enviamos as instruções de postagem.</p>` : null}
         ${data.digitais.length ? html`<h4>Conteúdo digital</h4><ul>${data.digitais.map((d,i)=>html`<li key=${i}>${d.titulo} · ${d.estado === "LIBERADO" ? "Disponível" : d.estado === "REVOGADO" ? "Acesso revogado" : "Aguardando pagamento"}</li>`)}</ul><${AppLink} href="/conta/digitais">Acessar produtos digitais<//>` : null}
       </div>
+      <${OrderReviews} items=${data.avaliacoes} notify=${notify} refresh=${refresh} focus=${focusReview} />
       <details className="lc-checkout-card"><summary>Troca ou devolução de produto físico</summary>
         <p>A solicitação será analisada pela loja. Aguarde as orientações de retorno antes de enviar o produto.</p>
         ${data.podeSolicitar && available.length ? html`<form className="lc-operation-form" onSubmit=${e => submit(e,"requests")}>
@@ -1683,7 +2060,7 @@ function OrderOperation({ order, notify }) {
           <label className="lc-impact-check"><input type="checkbox" required checked=${ciente} onChange=${e=>setCiente(e.target.checked)} />Li o aviso sobre reembolso, troca e progresso.</label>
           <button className="lc-btn lc-btn-primary" disabled=${busy || !impact || !ciente}>Enviar solicitação</button>
         </form>` : html`<p>Para outras dúvidas ou situações, utilize o atendimento abaixo.</p>`}
-        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p>${d.resposta ? html`<p>${d.resposta}</p>` : null}</article>`)}
+        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p>${d.resposta ? html`<p>${d.resposta}</p>` : null}${d.codigoPostagem ? html`<p className="lc-return-code">Código de postagem: <strong>${d.codigoPostagem}</strong><br />Poste até ${dataBr(d.postarAte)}. O frete é por conta da loja.</p>` : null}</article>`)}
       </details>
       ${data.pedidoOrigemId ? html`<div className="lc-checkout-card"><h3>Remessa de troca</h3><p>Sem nova cobrança ou ganhos de XP, VIP e eventos.</p><${AppLink} href=${`/pedidos/${data.pedidoOrigemId}`}>Ver pedido original<//></div>` : null}
       ${data.trocas.length ? html`<div className="lc-checkout-card"><h3>Pedidos de troca</h3>${data.trocas.map(t=>html`<p key=${t.id}><${AppLink} href=${`/pedidos/${t.id}`}>${t.numero} · ${orderStatusLabel(t.status)}<//></p>`)}</div>` : null}
@@ -1696,7 +2073,7 @@ function OrderOperation({ order, notify }) {
   </section>`;
 }
 
-function OrderDetailPage({ orderId, route, notify }) {
+function OrderDetailPage({ orderId, route, notify, addToCart }) {
   const [order, setOrder] = useState(null);
   const { params } = parseRoute(route);
   const [message, setMessage] = useState(
@@ -1753,9 +2130,7 @@ function OrderDetailPage({ orderId, route, notify }) {
         `/api/account/orders/${orderId}/payment`,
         {
           pagamento:
-            order.metodoPagamento === "BOLETO"
-              ? "boleto"
-              : order.metodoPagamento === "CARTAO_CREDITO"
+            order.metodoPagamento === "CARTAO_CREDITO"
                 ? "cartao"
                 : "pix",
         },
@@ -1810,6 +2185,8 @@ function OrderDetailPage({ orderId, route, notify }) {
                 <small>Total</small><strong>${currency(order.total)}</strong>
               </div>
             </div>
+            ${order.previsaoEntrega && !["ENTREGUE", "CANCELADO"].includes(order.status)
+              ? html`<p className="lc-checkout-note lc-delivery-estimate">${order.previsaoEntrega}.</p>` : null}
           </div>
 
           <div className="lc-checkout-card">
@@ -1834,7 +2211,7 @@ function OrderDetailPage({ orderId, route, notify }) {
             </div>
           </div>
 
-          <${OrderOperation} order=${order} notify=${notify} />
+          <${OrderOperation} order=${order} notify=${notify} onChanged=${loadOrder} focusReview=${params.get("avaliar") === "1"} />
           <div className="lc-checkout-card">
             <h3>${order.itens.some(i=>i.tipo === "FISICO") ? "Endereço de entrega" : "Dados do pedido"}</h3>
             <div className="lc-order-card-grid">
@@ -1884,6 +2261,7 @@ function OrderDetailPage({ orderId, route, notify }) {
                 `
               : null
           }
+          <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
           <button className="lc-btn lc-btn-ghost" onClick=${loadOrder}>
             Atualizar status
           </button>
@@ -2124,12 +2502,14 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
     <span className="lc-premium-badge"><${Icon} name=${pass?.premiumAtivo ? "shield" : "lock"} /></span>
     <div><strong>${pass?.premiumAtivo ? "Premium ativo" : "Trilha Premium bloqueada"}</strong>
       <small>${pass?.premiumAtivo ? `Acesso até ${new Date(pass.premiumValidoAte).toLocaleDateString("pt-BR")}`
-        : pass ? `${currency(pass.precoPremium)} nesta temporada · ${pass.temporadaPeriodo}${auth.ambienteLocal ? " · ativação de teste" : ""}`
+        : pass && !auth.ambienteLocal ? "O Passe Premium chega em breve. Por enquanto, aproveite a trilha gratuita."
+        : pass ? `${currency(pass.precoPremium)} nesta temporada · ${pass.temporadaPeriodo} · ativação de teste`
           : "Entre para acompanhar a trilha e resgatar prêmios."}</small></div>
     ${!pass ? html`<${AppLink} href=${buildLoginUrl()} className="lc-btn lc-neon-btn">Entrar<//>`
       : !pass.premiumAtivo && auth.ambienteLocal ? html`<button type="button" className="lc-btn lc-neon-btn"
         disabled=${busy !== null} onClick=${buyPremium}>Liberar Premium</button>` : null}
-    ${pass && !pass.premiumAtivo ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>` : null}
+    ${pass && !pass.premiumAtivo && auth.ambienteLocal ? html`<small>Compra válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</small>
+      <small className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</small>` : null}
   </div>`;
 
   return html`<section id="trilha-do-passe" className=${`lc-level-trail ${standalone ? "lc-page" : ""}`} aria-label=${standalone ? undefined : "Trilha de recompensas"}
@@ -2171,6 +2551,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
           <span>${item.descricao}</span><strong>+${item.xpGanho} XP</strong>
         </div>`)}
       </details>` : null}
+      ${standalone && pass && !pass.premiumAtivo ? html`<p className="lc-pass-footnote"><small>XP de compras conta na temporada do mês em que o pagamento é aprovado.</small></p>` : null}
   </section>`;
 }
 
@@ -2483,7 +2864,7 @@ function PassMissionsPage({ auth, demoProducts }) {
   </main>`;
 }
 
-function Footer() {
+function Footer({ auth }) {
   return html`<footer className="lc-footer">
     <div className="lc-footer-inner">
       <div className="lc-footer-columns">
@@ -2491,15 +2872,15 @@ function Footer() {
           <h2 id="footer-about">Institucional</h2>
           <p><strong>${BRAND}</strong></p>
           <p>Loja com missões, XP e recompensas.</p>
-          <details><summary>Privacidade</summary>
-            <p>O endereço salvo preenche a entrega. A sacola e a preferência de tema são guardadas no navegador.</p>
-          </details>
+          <a href="/termos">Termos de uso</a>
+          <a href="/privacidade">Política de privacidade</a>
         </section>
         <nav aria-labelledby="footer-support">
           <h2 id="footer-support">Suporte</h2>
           <${AppLink} href="/pedidos">Acompanhar pedido<//>
           <${AppLink} href="/conta">Minha conta<//>
           <${AppLink} href="/conta/beneficios">Meu Baú<//>
+          ${auth?.emailAtendimento ? html`<a href=${`mailto:${auth.emailAtendimento}`}>Fale conosco: ${auth.emailAtendimento}</a>` : null}
         </nav>
         <section aria-labelledby="footer-contact">
           <h2 id="footer-contact">Contato</h2>
@@ -2642,13 +3023,14 @@ function App() {
 
   const addToCartWithTracking = (product, quantity = 1) => {
     const existing = cart.items.find(item => item.id === product.id)?.quantity || 0;
-    if (existing + quantity > product.estoque) {
+    if (quantity < 1 || existing + quantity > product.estoque) {
       notify("Limite de estoque atingido", product.nome, true);
-      return;
+      return false;
     }
     cart.addItem(product, quantity);
     trackPassAction("ADD_TO_CART", 1, `cart-${product.id}`);
     notify("Adicionado à sacola", product.nome);
+    return true;
   };
 
   const buyNow = (product) => {
@@ -2705,6 +3087,7 @@ function App() {
       return html`<${CheckoutPage}
         items=${immediateCheckout ? immediateItem ? [immediateItem] : [] : cart.items}
         auth=${auth}
+        onAuthRefresh=${refreshAuth}
         address=${auth.authenticated ? address : null}
         initialCoupon=${immediateCheckout ? "" : cartCoupon}
         clearCart=${immediateCheckout ? clearImmediateCheckout : () => { cart.clearCart(); setCartCoupon(""); }}
@@ -2714,11 +3097,11 @@ function App() {
       return html`<${ProfilePage} auth=${auth} route=${route} onAuthRefresh=${refreshAuth} notify=${notify} />`;
     }
     if (path === "/pedidos") {
-      return html`<${OrdersPage} />`;
+      return html`<${OrdersPage} addToCart=${addToCartWithTracking} notify=${notify} />`;
     }
     if (path.startsWith("/pedidos/")) {
       const orderId = path.split("/")[2];
-      return html`<${OrderDetailPage} orderId=${orderId} route=${route} notify=${notify} />`;
+      return html`<${OrderDetailPage} orderId=${orderId} route=${route} notify=${notify} addToCart=${addToCartWithTracking} />`;
     }
     if (path === "/pagamento/retorno") {
       return html`<${PaymentResultPage} route=${route} />`;
@@ -2785,7 +3168,7 @@ function App() {
         auth=${auth}
       />
       ${currentScreen}
-      <${Footer} />
+      <${Footer} auth=${auth} />
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}
       </div>

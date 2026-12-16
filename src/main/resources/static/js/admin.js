@@ -38,3 +38,11 @@ sections.slice(0,12).forEach((link,index) => {
  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','admin-nav-icon');svg.setAttribute('aria-hidden','true');
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[index]);svg.append(path);link.prepend(svg);
 });
+
+// Formulários que pedem confirmação antes de enviar (substitui onsubmit inline, bloqueado pela CSP).
+document.addEventListener('submit', (event) => {
+  const form = event.target.closest('form[data-confirm]');
+  if (form && !window.confirm(form.dataset.confirm)) event.preventDefault();
+});
+
+document.querySelectorAll('[data-print]').forEach(button => button.addEventListener('click', () => window.print()));

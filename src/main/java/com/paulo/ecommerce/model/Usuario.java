@@ -56,9 +56,74 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private String senha;
 
+  /** Somente dígitos. Único por conta; não é exibido por inteiro fora do próprio cadastro. */
+  @Column(length = 11, unique = true)
+  private String cpf;
+
+  /** Momento em que o titular declarou ter 18 anos ou mais. */
+  @Column(name = "maioridade_declarada_em")
+  private java.time.LocalDateTime maioridadeDeclaradaEm;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private Role role = Role.CLIENTE;
+
+  /** Versão dos termos de uso/política de privacidade aceita pelo titular, e quando. */
+  @Column(name = "termos_versao", length = 40)
+  private String termosVersao;
+
+  @Column(name = "termos_aceitos_em")
+  private java.time.LocalDateTime termosAceitosEm;
+
+  /** Conta bloqueada pelo admin não consegue entrar; o histórico é preservado. */
+  @Column(nullable = false)
+  private boolean bloqueado;
+
+  @Column(name = "bloqueado_em")
+  private java.time.LocalDateTime bloqueadoEm;
+
+  @Column(name = "bloqueado_por")
+  private String bloqueadoPor;
+
+  @Column(name = "bloqueio_motivo", length = 300)
+  private String bloqueioMotivo;
+
+  public boolean isBloqueado() { return bloqueado; }
+  public java.time.LocalDateTime getBloqueadoEm() { return bloqueadoEm; }
+  public String getBloqueadoPor() { return bloqueadoPor; }
+  public String getBloqueioMotivo() { return bloqueioMotivo; }
+
+  public void bloquear(String admin, String motivo) {
+    this.bloqueado = true;
+    this.bloqueadoEm = java.time.LocalDateTime.now();
+    this.bloqueadoPor = admin;
+    this.bloqueioMotivo = motivo;
+  }
+
+  public void desbloquear() {
+    this.bloqueado = false;
+    this.bloqueadoEm = null;
+    this.bloqueadoPor = null;
+    this.bloqueioMotivo = null;
+  }
+
+  public String getTermosVersao() { return termosVersao; }
+  public java.time.LocalDateTime getTermosAceitosEm() { return termosAceitosEm; }
+
+  public void aceitarTermos(String versao) {
+    this.termosVersao = versao;
+    this.termosAceitosEm = java.time.LocalDateTime.now();
+  }
+
+  public String getCpf() { return cpf; }
+  public void setCpf(String cpf) { this.cpf = cpf; }
+  public java.time.LocalDateTime getMaioridadeDeclaradaEm() { return maioridadeDeclaradaEm; }
+  public void setMaioridadeDeclaradaEm(java.time.LocalDateTime quando) { this.maioridadeDeclaradaEm = quando; }
+
+  /** CPF informado e maioridade declarada (sem considerar os termos; ver CadastroTitular). */
+  public boolean cadastroCompleto() {
+    return cpf != null && maioridadeDeclaradaEm != null;
+  }
 
   @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
   private List<Pedido> pedidos;

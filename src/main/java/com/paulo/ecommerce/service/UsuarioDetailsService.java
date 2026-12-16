@@ -33,10 +33,10 @@ public class UsuarioDetailsService implements UserDetailsService {
                     throw new UsernameNotFoundException("Usuário não encontrado.");
                 });
 
-        return new org.springframework.security.core.userdetails.User(
-                usuario.getEmail(),
-                usuario.getSenha(),
-                List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRole().name()))
-        );
+        return org.springframework.security.core.userdetails.User.withUsername(usuario.getEmail())
+                .password(usuario.getSenha())
+                .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRole().name())))
+                .accountLocked(usuario.isBloqueado())
+                .build();
     }
 }

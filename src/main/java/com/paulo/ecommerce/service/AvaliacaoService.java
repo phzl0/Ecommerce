@@ -73,8 +73,56 @@ public class AvaliacaoService {
     return salva;
   }
 
+  /** Produto do pedido que o cliente pode avaliar, com a nota já dada (ou null). */
+  public record ItemAvaliacao(Long produtoId, String nome, String imagem, Integer nota, String comentario) {}
+
+  /**
+   * Pedido de avaliação após a entrega (padrão de marketplace): produto físico depois de
+   * entregue; pedido só digital depois do pagamento aprovado. Troca e recompensa ficam de fora.
+   */
+  public static boolean podePedirAvaliacao(Pedido p) {
+    boolean pago = p.getPagamento() != null
+        && p.getPagamento().getStatus() == Pagamento.StatusPagamento.APROVADO;
+    if (!pago || p.getTemporadaPasseId() != null || p.getPedidoOrigemId() != null) return false;
+    boolean fisico = p.getItens().stream().anyMatch(i -> i.getTipo() == Produto.Tipo.FISICO);
+    return p.getStatus() == Pedido.Status.ENTREGUE
+        || (!fisico && p.getStatus() == Pedido.Status.CONFIRMADO);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ItemAvaliacao> doPedido(Pedido p) {
+    if (!podePedirAvaliacao(p)) return List.of();
+    Long usuarioId = p.getUsuario().getId();
+    var vistos = new java.util.LinkedHashMap<Long, ItemAvaliacao>();
+    for (var i : p.getItens()) {
+      Long produtoId = i.getProduto().getId();
+      if (vistos.containsKey(produtoId)) continue;
+      var a = avaliacaoRepository.findByUsuarioIdAndProdutoId(usuarioId, produtoId).orElse(null);
+      vistos.put(produtoId, new ItemAvaliacao(produtoId, i.getNomeSnapshot(), i.getImagemSnapshot(),
+          a == null ? null : a.getNota(), a == null ? null : a.getComentario()));
+    }
+    return List.copyOf(vistos.values());
+  }
+
   public List<Avaliacao> listarPorProduto(Long produtoId) {
     return avaliacaoRepository.findByProdutoIdOrderByCriadoEmDesc(produtoId);
+  }
+
+  /** Avaliações do produto principal e de suas variações, da mais nova para a mais antiga. */
+  public List<Avaliacao> listarPorFamilia(Long raiz) {
+    return avaliacaoRepository.listarPorFamilia(raiz);
+  }
+
+  public record Resumo(double media, long total) {}
+
+  /** Nota média e total por produto principal, incluindo as variações. Sem avaliação = ausente. */
+  public java.util.Map<Long, Resumo> resumoPorFamilia(java.util.Collection<Long> familias) {
+    var resumo = new java.util.HashMap<Long, Resumo>();
+    if (familias.isEmpty()) return resumo;
+    for (Object[] l : avaliacaoRepository.resumoPorFamilia(familias))
+      resumo.put(((Number) l[0]).longValue(),
+          new Resumo(Math.round(((Number) l[1]).doubleValue() * 10.0) / 10.0, ((Number) l[2]).longValue()));
+    return resumo;
   }
 
   public Double mediaPorProduto(Long produtoId) {

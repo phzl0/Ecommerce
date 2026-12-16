@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { testCpf } from "./titular.js";
 
 async function login(page, email, password, destination = "/conta") {
   await page.goto("/login?returnUrl=" + encodeURIComponent(destination));
@@ -11,13 +12,16 @@ async function login(page, email, password, destination = "/conta") {
 test("registers, earns event XP from a local purchase and claims a badge", async ({ page, browser }) => {
   test.setTimeout(150_000);
   const email = "evento@example.test";
-  const password = "a-memorable-test-password";
+  const password = "a-memorable-test-password-1";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/cadastro");
   await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
   await expect(page.getByRole("search")).toHaveCount(0);
   await page.screenshot({ path: "test-results/registro-mobile.png", fullPage: true });
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Evento");
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000003));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByLabel("Confirme a senha", { exact: true }).fill("outra-senha-de-teste");
@@ -271,10 +275,13 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   const mailpit = process.env.TEST_MAILPIT_URL;
   test.skip(!mailpit, "This journey requires the Compose mail inbox.");
   const email = "recuperacao@example.test";
-  const original = "original-test-password";
-  const replacement = "replacement-test-password";
+  const original = "original-test-password-1";
+  const replacement = "replacement-test-password-1";
   await page.goto("/cadastro");
   await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Recuperação");
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000004));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(original);
   await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
@@ -307,4 +314,55 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   await setPassword();
   await expect(page.getByRole("alert")).toContainText("expirou ou já foi usado");
   await login(page, email, replacement);
+});
+
+test("terms and privacy pages are public and linked from signup", async ({ page }) => {
+  await page.goto("/cadastro");
+  const terms = page.getByRole("link", { name: "Termos de uso" }).first();
+  await expect(terms).toHaveAttribute("href", "/termos");
+  await page.goto("/termos");
+  await expect(page.getByRole("heading", { name: "Termos de uso", level: 1 })).toBeVisible();
+  await expect(page.getByText("18 anos ou mais").first()).toBeVisible();
+  await page.goto("/privacidade");
+  await expect(page.getByRole("heading", { name: "Política de privacidade", level: 1 })).toBeVisible();
+});
+
+test("requires the current password to change it and ends other sessions", async ({ page, browser }) => {
+  const email = "troca-senha@example.test";
+  const original = "original-profile-password-1";
+  const replacement = "replacement-profile-password-1";
+  await page.goto("/cadastro");
+  await page.getByLabel("Nome completo", { exact: true }).fill("Cliente Troca Senha");
+  await page.getByLabel("E-mail", { exact: true }).fill(email);
+  await page.getByLabel("Senha", { exact: true }).fill(original);
+  await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
+  await page.getByLabel("CPF do titular", { exact: true }).fill(testCpf(200000009));
+  await page.getByLabel(/Declaro que tenho 18 anos/).check();
+  await page.getByLabel(/Li e aceito os/).check();
+  await page.getByRole("button", { name: "Criar conta", exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?.*sucesso=true/);
+  await login(page, email, original, "/perfil");
+
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await login(otherPage, email, original, "/perfil");
+
+  await expect(page.getByLabel("Senha atual", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Nova senha", { exact: true }).fill(replacement);
+  await page.getByLabel("Senha atual", { exact: true }).fill("not-the-current-password");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByRole("alert")).toContainText("Senha atual incorreta.");
+
+  await page.getByLabel("Senha atual", { exact: true }).fill(original);
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByText("Senha alterada. Outras sessões foram encerradas.")).toBeVisible();
+
+  const otherResponse = await otherPage.request.get("/api/auth/me");
+  expect(JSON.stringify(await otherResponse.json().catch(() => ({})))).not.toContain(email);
+  await other.close();
+
+  const fresh = await browser.newContext();
+  const freshPage = await fresh.newPage();
+  await login(freshPage, email, replacement, "/perfil");
+  await fresh.close();
 });

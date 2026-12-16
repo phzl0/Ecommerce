@@ -68,7 +68,7 @@ public class CheckoutRequest {
   private String estado;
 
   @NotBlank
-  @Pattern(regexp = "pix|boleto|cartao")
+  @Pattern(regexp = "pix|cartao")
   private String pagamento;
 
   @Valid

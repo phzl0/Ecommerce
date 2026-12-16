@@ -1054,3 +1054,71 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-variant-picker select{width:100%;max-width:100%;min-width:0;padding:12px;border:1px solid var(--lc-border);border-radius:8px;background:var(--lc-surface);color:var(--lc-text)}
 .lc-catalog-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px;flex-wrap:wrap}
 .lc-card-price small{display:block;font-size:.7rem;font-weight:400}
+
+/* Entrega e garantias na página do produto */
+.lc-product-trust { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--lc-line, #dfe5df); border-radius: 10px; font-size: .9rem; }
+.lc-product-trust p { margin: 0 0 8px; }
+.lc-trust-cep { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+.lc-trust-cep label { display: grid; gap: 4px; font-size: .82rem; color: var(--lc-muted); }
+.lc-trust-cep input { width: 9.5rem; padding: 8px 10px; border: 1px solid var(--lc-line, #cfd8cf); border-radius: 8px; font: inherit; }
+.lc-trust-list { margin: 8px 0; padding-left: 18px; display: grid; gap: 4px; }
+.lc-trust-terms { font-size: .82rem; color: var(--lc-green-dark); }
+
+/* Perguntas e respostas do produto */
+.lc-product-questions{display:grid;gap:14px}
+.lc-question-form{display:grid;gap:8px;max-width:720px}
+.lc-question-form textarea{min-height:72px}
+.lc-question-mine{border:1px dashed rgba(121,255,87,.35);border-radius:10px;padding:10px 14px}
+.lc-question-mine h3{margin:0 0 6px;font-size:.95rem}
+.lc-question-mine p{margin:4px 0;opacity:.85}
+.lc-question-filter{display:grid;gap:4px;max-width:360px}
+.lc-question-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lc-question-list li{border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.lc-question-q{margin:0;font-weight:600}
+.lc-question-a{margin:4px 0 0;opacity:.85;white-space:pre-line}
+.lc-question-a time{font-size:.8rem;opacity:.7;margin-left:6px}
+
+.lc-card-offer{align-self:end;margin-top:auto;display:grid;gap:2px}
+.lc-price-pix{display:block;color:var(--lc-offer,#0b7a3b);font-size:.85rem}
+.lc-card-shipping{color:var(--lc-offer,#0b7a3b);font-size:.78rem;font-weight:700}
+.lc-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-color-mode="dark"]{--lc-offer:#5fe39a}
+.lc-card-rating{font-size:.8rem}
+.lc-card-soldout{font-size:.78rem;font-weight:700}
+.lc-shelf-card[data-soldout="true"] img{opacity:.55}
+.lc-detail-offer .lc-detail-price{display:block}
+
+.lc-zoom-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.lc-product-page .lc-zoom-open > img{width:100%;height:clamp(192px,22vw,264px);object-fit:contain}
+.lc-zoom{width:min(1100px,96vw);max-height:96vh;padding:12px;border:0;border-radius:12px;background:var(--lc-surface);color:inherit}
+.lc-zoom::backdrop{background:rgb(0 0 0 / 75%)}
+.lc-product-page .lc-zoom > img{display:block;width:100%;height:auto;max-height:82vh;margin-top:8px;object-fit:contain}
+.lc-spec-table{width:100%;max-width:760px;border-collapse:collapse;font-size:.95rem}
+.lc-spec-table th,.lc-spec-table td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--lc-line);overflow-wrap:anywhere}
+.lc-spec-table th{width:38%;font-weight:600}
+.lc-star-summary{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:4px;max-width:360px;font-size:.85rem}
+.lc-star-summary li{display:grid;grid-template-columns:36px 1fr 32px;gap:8px;align-items:center}
+.lc-star-summary meter{width:100%;height:12px}
+.lc-question-form label{display:grid;gap:6px;max-width:760px}
+.lc-question-form textarea{width:100%;min-height:88px;padding:10px 12px;border:1px solid var(--lc-line);border-radius:10px;background:var(--lc-surface);color:inherit;font:inherit;resize:vertical}
+
+.lc-timeline{list-style:none;display:flex;margin:12px 0 16px;padding:0}
+.lc-timeline li{position:relative;flex:1;display:grid;gap:2px;align-content:start;padding:24px 8px 0 0;font-size:.85rem}
+.lc-timeline li::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--lc-line);border-radius:50%;background:var(--lc-surface);z-index:1}
+.lc-timeline li:not(:last-child)::after{content:"";position:absolute;top:6px;left:14px;right:0;height:2px;background:var(--lc-line)}
+.lc-timeline li[data-state="FEITO"]::before{border-color:#16a34a;background:#16a34a}
+.lc-timeline li[data-state="FEITO"]:not(:last-child)::after{background:#16a34a}
+.lc-timeline li[data-state="ATUAL"]::before{border-color:#16a34a}
+.lc-timeline li[data-state="CANCELADO"]::before{border-color:#c0392b;background:#c0392b}
+.lc-timeline li[data-state="PENDENTE"] strong{font-weight:400;opacity:.75}
+@media (max-width:640px){
+  .lc-timeline{flex-direction:column}
+  .lc-timeline li{padding:0 0 16px 26px}
+  .lc-timeline li:not(:last-child)::after{top:14px;left:6px;right:auto;bottom:0;width:2px;height:auto}
+}
+.lc-return-code{padding:10px 12px;border:1px dashed var(--lc-line);border-radius:8px}
+/* Estrelas legíveis também no tema claro (antes: branco sobre branco). */
+:root:not([data-color-mode="dark"]) .lc-stars button{color:#8a9391}
+:root:not([data-color-mode="dark"]) .lc-stars button.on,
+:root:not([data-color-mode="dark"]) .lc-order-review-done{color:#a85b00}
+.lc-order-review textarea{padding:10px 12px;border-radius:10px;font:inherit}

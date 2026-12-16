@@ -3,6 +3,7 @@ package com.paulo.ecommerce.service;
 import com.mercadopago.client.preference.*;
 import com.mercadopago.exceptions.*;
 import com.mercadopago.resources.preference.Preference;
+import com.paulo.ecommerce.exception.PagamentoDivergenteException;
 import com.paulo.ecommerce.exception.RecursoNaoEncontradoException;
 import com.paulo.ecommerce.model.*;
 import com.paulo.ecommerce.model.Pagamento.*;
@@ -39,6 +40,30 @@ public class PagamentoService {
 
   @Value("${mercadopago.access-token:}")
   private String accessToken;
+
+  private String nomeNaFatura = "LEVEL";
+
+  /** Nome que aparece na fatura do cartão (P1.4). Configurável por PAYMENT_STATEMENT_DESCRIPTOR. */
+  @Value("${app.payments.statement-descriptor:LEVEL}")
+  void setNomeNaFatura(String valor) {
+    nomeNaFatura = nomeNaFatura(valor);
+  }
+
+  /**
+   * As bandeiras exibem até 22 caracteres; usamos só letras sem acento, números, espaço, ponto e
+   * hífen para não ser recusado ou cortado de forma estranha. Valor inválido impede a subida.
+   */
+  public static String nomeNaFatura(String valor) {
+    String v = valor == null ? "" : valor.strip().toUpperCase(java.util.Locale.ROOT);
+    if (!v.matches("[A-Z0-9][A-Z0-9 .-]{0,21}"))
+      throw new IllegalStateException(
+          "app.payments.statement-descriptor precisa ter de 1 a 22 caracteres: letras sem acento, números, espaço, ponto ou hífen.");
+    return v;
+  }
+
+  public String getNomeNaFatura() {
+    return nomeNaFatura;
+  }
 
   public PagamentoService(
       PagamentoRepository pagamentoRepository,
@@ -132,6 +157,15 @@ public class PagamentoService {
                     .mode("not_specified")
                     .cost(pedido.getFrete())
                     .build())
+            // Boleto fora por enquanto (decisão de 14/12/2026): compensa em até 3 dias úteis e a
+            // reserva do pedido dura 24 h. Só Pix e cartão.
+            .paymentMethods(
+                PreferencePaymentMethodsRequest.builder()
+                    // "Em até 12x" na vitrine; os juros são do cliente e aparecem no Mercado Pago.
+                    .installments(12)
+                    .excludedPaymentTypes(tiposExcluidos(pedido).stream()
+                        .map(t -> PreferencePaymentTypeRequest.builder().id(t).build()).toList())
+                    .build())
             .expires(true)
             .expirationDateTo(
                 pedido
@@ -144,10 +178,9 @@ public class PagamentoService {
             .autoReturn("approved")
             .externalReference(String.valueOf(pedidoId))
             .notificationUrl(appUrl + "/pagamento/webhook")
-            .statementDescriptor("MinhaLoja")
+            .statementDescriptor(nomeNaFatura)
             .build();
 
-    PreferenceClient client = new PreferenceClient();
     Preference preference = criarNoProvedor(preferenceRequest);
 
     pagamento.setCheckoutUrl(
@@ -164,74 +197,128 @@ public class PagamentoService {
         .orElseThrow(() -> new RecursoNaoEncontradoException("Pagamento", 0L));
   }
 
+  /**
+   * Aplica ao pedido o estado atual de um pagamento consultado no provedor.
+   *
+   * <p>Lança {@link PagamentoDivergenteException} quando o provedor confirma dinheiro (aprovação ou
+   * estorno) que não pode ser aplicado ao pedido; repetir a notificação não resolve esses casos.
+   * Lança {@link IllegalStateException} apenas para falhas temporárias ou pagamentos desativados.
+   */
   @Transactional
   public void processarWebhook(String paymentId, String type) {
     if (!paymentsEnabled || !"payment".equals(type))
       throw new IllegalStateException("Pagamentos não disponíveis.");
+    long idProvedor;
     try {
-      var mp = consultarPagamento(Long.parseLong(paymentId));
-      if (mp.getExternalReference() == null)
-        throw new IllegalArgumentException("Pagamento sem pedido.");
-      Long pedidoId = Long.parseLong(mp.getExternalReference());
-      Pedido pedido = pedidoService.bloquearPedidoParaConciliacao(pedidoId);
-      Pagamento pagamento = pagamentoRepository.findByPedidoId(pedidoId).orElseThrow();
-      if (!"BRL".equals(mp.getCurrencyId())
-          || mp.getTransactionAmount() == null
-          || mp.getTransactionAmount().compareTo(pedido.getTotal()) != 0
-          || !collectorId.equals(String.valueOf(mp.getCollectorId()))
-          || !Boolean.valueOf(liveMode).equals(mp.isLiveMode())) {
-        throw new IllegalStateException(
-            "O pagamento não corresponde ao valor, moeda, recebedor ou ambiente do pedido.");
-      }
-      if (pagamento.getMpPaymentId() != null
-          && !pagamento.getMpPaymentId().equals(paymentId)
-          && pagamento.getStatus() == StatusPagamento.APROVADO) {
-        throw new IllegalStateException(
-            "Outro pagamento já foi aprovado para este pedido; requer conciliação.");
-      }
-      switch (mp.getStatus()) {
-        case "approved" -> {
-          if (pagamento.getStatus() == StatusPagamento.APROVADO) return;
-          if (pedido.getDataPedido().isBefore(LocalDateTime.now().minusHours(24)))
-            throw new IllegalStateException("A reserva deste pedido expirou. Faça um novo pedido.");
-          if (pedido.getStatus() != Pedido.Status.PENDENTE)
-            throw new IllegalStateException(
-                "Pagamento recebido após encerramento do pedido; requer conciliação.");
-          pagamento.setMpPaymentId(paymentId);
-          confirmar(pedido, pagamento);
-        }
-        case "refunded", "charged_back" -> {
-          if (pagamento.getStatus() == StatusPagamento.REEMBOLSADO) return;
-          if (pagamento.getMpPaymentId() != null && !pagamento.getMpPaymentId().equals(paymentId))
-            throw new IllegalStateException("Estorno de tentativa diferente.");
-          var restante=pedido.getTotal().subtract(pedido.getValorReembolsado());
-          var aviso=impactosReembolso.prever(pedido,restante);
-          impactosReembolso.aplicar(pedido,restante,aviso.token());
-          pedido.setValorReembolsado(pedido.getTotal());
-          pagamento.setStatus(StatusPagamento.REEMBOLSADO);
-          if (pedido.getStatus() != Pedido.Status.CANCELADO)
-            pedidoService.atualizarStatus(pedidoId, Pedido.Status.CANCELADO);
-
-        }
-        case "rejected" -> {
-          if (pagamento.getStatus() != StatusPagamento.APROVADO
-              && pagamento.getStatus() != StatusPagamento.REEMBOLSADO)
-            pagamento.setStatus(StatusPagamento.RECUSADO);
-        }
-        case "cancelled" -> {
-          if (pagamento.getStatus() != StatusPagamento.APROVADO
-              && pagamento.getStatus() != StatusPagamento.REEMBOLSADO)
-            pagamento.setStatus(StatusPagamento.CANCELADO);
-        }
-        default -> {
-          /* Do not regress an approved payment on an old pending event. */
-        }
-      }
-      pagamentoRepository.save(pagamento);
+      idProvedor = Long.parseLong(paymentId);
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException("ID de pagamento inválido.");
+    }
+    com.mercadopago.resources.payment.Payment mp;
+    try {
+      mp = consultarPagamento(idProvedor);
     } catch (com.mercadopago.exceptions.MPException | com.mercadopago.exceptions.MPApiException e) {
       throw new IllegalStateException(
           "Não foi possível consultar o pagamento; a notificação precisa ser repetida.", e);
     }
+    String status = mp.getStatus() == null ? "" : mp.getStatus();
+    boolean movimentaDinheiro =
+        status.equals("approved") || status.equals("refunded") || status.equals("charged_back");
+    Long pedidoId = pedidoDoPagamento(mp);
+    if (pedidoId == null) {
+      if (movimentaDinheiro) throw divergencia("Pagamento sem pedido válido na referência.", paymentId, null, mp);
+      return;
+    }
+    Pedido pedido;
+    Pagamento pagamento;
+    try {
+      pedido = pedidoService.bloquearPedidoParaConciliacao(pedidoId);
+      pagamento = pagamentoRepository.findByPedidoId(pedidoId).orElseThrow();
+    } catch (RecursoNaoEncontradoException | java.util.NoSuchElementException e) {
+      if (movimentaDinheiro)
+        throw divergencia("Pedido ou tentativa de pagamento não encontrados.", paymentId, pedidoId, mp);
+      return;
+    }
+    if (!"BRL".equals(mp.getCurrencyId())
+        || mp.getTransactionAmount() == null
+        || mp.getTransactionAmount().compareTo(pedido.getTotal()) != 0
+        || !collectorId.equals(String.valueOf(mp.getCollectorId()))
+        || !Boolean.valueOf(liveMode).equals(mp.isLiveMode())) {
+      if (movimentaDinheiro)
+        throw divergencia(
+            "O pagamento não corresponde ao valor, moeda, recebedor ou ambiente do pedido.",
+            paymentId, pedidoId, mp);
+      return;
+    }
+    if (pagamento.getMpPaymentId() != null
+        && !pagamento.getMpPaymentId().equals(paymentId)
+        && pagamento.getStatus() == StatusPagamento.APROVADO) {
+      if (movimentaDinheiro)
+        throw divergencia(
+            "Outro pagamento já foi aprovado para este pedido (possível cobrança em duplicidade).",
+            paymentId, pedidoId, mp);
+      return;
+    }
+    switch (status) {
+      case "approved" -> {
+        if (pagamento.getStatus() == StatusPagamento.APROVADO) return;
+        if (pedido.getDataPedido().isBefore(LocalDateTime.now().minusHours(24)))
+          throw divergencia(
+              "Pagamento aprovado depois que a reserva do pedido expirou.", paymentId, pedidoId, mp);
+        if (pedido.getStatus() != Pedido.Status.PENDENTE)
+          throw divergencia(
+              "Pagamento aprovado com o pedido já " + pedido.getStatus().name().toLowerCase(java.util.Locale.ROOT) + ".",
+              paymentId, pedidoId, mp);
+        if (pedido.getTemporadaPasseId() != null) {
+          try {
+            passeService.validarTemporadaCompra(pedido.getTemporadaPasseId());
+          } catch (IllegalStateException e) {
+            throw divergencia(e.getMessage(), paymentId, pedidoId, mp);
+          }
+        }
+        pagamento.setMpPaymentId(paymentId);
+        confirmar(pedido, pagamento);
+      }
+      case "refunded", "charged_back" -> {
+        if (pagamento.getStatus() == StatusPagamento.REEMBOLSADO) return;
+        if (pagamento.getMpPaymentId() != null && !pagamento.getMpPaymentId().equals(paymentId))
+          throw divergencia("Estorno de uma tentativa de pagamento diferente da registrada.", paymentId, pedidoId, mp);
+        var restante=pedido.getTotal().subtract(pedido.getValorReembolsado());
+        var aviso=impactosReembolso.prever(pedido,restante);
+        impactosReembolso.aplicar(pedido,restante,aviso.token());
+        pedido.setValorReembolsado(pedido.getTotal());
+        pagamento.setStatus(StatusPagamento.REEMBOLSADO);
+        if (pedido.getStatus() != Pedido.Status.CANCELADO)
+          pedidoService.atualizarStatus(pedidoId, Pedido.Status.CANCELADO);
+
+      }
+      case "rejected" -> {
+        if (pagamento.getStatus() != StatusPagamento.APROVADO
+            && pagamento.getStatus() != StatusPagamento.REEMBOLSADO)
+          pagamento.setStatus(StatusPagamento.RECUSADO);
+      }
+      case "cancelled" -> {
+        if (pagamento.getStatus() != StatusPagamento.APROVADO
+            && pagamento.getStatus() != StatusPagamento.REEMBOLSADO)
+          pagamento.setStatus(StatusPagamento.CANCELADO);
+      }
+      default -> {
+        /* Do not regress an approved payment on an old pending event. */
+      }
+    }
+    pagamentoRepository.save(pagamento);
+  }
+
+  private static Long pedidoDoPagamento(com.mercadopago.resources.payment.Payment mp) {
+    String referencia = mp.getExternalReference();
+    if (referencia == null || !referencia.matches("[0-9]{1,18}")) return null;
+    return Long.parseLong(referencia);
+  }
+
+  private static PagamentoDivergenteException divergencia(
+      String motivo, String paymentId, Long pedidoId, com.mercadopago.resources.payment.Payment mp) {
+    return new PagamentoDivergenteException(
+        motivo, paymentId, pedidoId, mp.getStatus(), mp.getTransactionAmount(), mp.getCurrencyId());
   }
 
   public boolean simulacaoDisponivel() {
@@ -280,7 +367,8 @@ public class PagamentoService {
 
   @Transactional
   public String iniciarFluxoPagamento(Long pedidoId, MetodoPagamento metodoPagamento) {
-    if (pedidoService.buscarPorId(pedidoId).isRecompensa() || pedidoService.buscarPorId(pedidoId).getPedidoOrigemId()!=null)
+    Pedido pedido = pedidoService.buscarPorId(pedidoId);
+    if (pedido.isRecompensa() || pedido.getPedidoOrigemId() != null)
       throw new IllegalStateException("Recompensas não exigem pagamento.");
     if (!paymentsEnabled) return "/pedidos/" + pedidoId + "?paymentsDisabled=true";
     try {
@@ -290,12 +378,12 @@ public class PagamentoService {
               .orElseGet(
                   () -> {
                     Pagamento novo = new Pagamento();
-                    novo.setPedido(pedidoService.buscarPorId(pedidoId));
+                    novo.setPedido(pedido);
                     return novo;
                   });
 
-      pagamento.setMetodo(metodoPagamento);
-      pagamento.setValor(pedidoService.buscarPorId(pedidoId).getTotal());
+      pagamento.setMetodo(pedido.somentePix() ? MetodoPagamento.PIX : metodoPagamento);
+      pagamento.setValor(pedido.getTotal());
 
       pagamentoRepository.save(pagamento);
 
@@ -317,6 +405,15 @@ public class PagamentoService {
     return new PreferenceClient().create(request);
   }
 
+  /**
+   * Preço de Pix não pode ser pago no cartão: a forma é escolhida de novo na tela do Mercado Pago.
+   * O saldo em conta do comprador não pode ser excluído pela API.
+   */
+  public static List<String> tiposExcluidos(Pedido pedido) {
+    return pedido.somentePix() ? List.of("ticket", "atm", "credit_card", "debit_card", "prepaid_card")
+        : List.of("ticket", "atm");
+  }
+
   public MetodoPagamento mapearMetodo(String pagamento) {
     if (pagamento == null) {
       return MetodoPagamento.PIX;
@@ -324,7 +421,7 @@ public class PagamentoService {
 
     return switch (pagamento.toLowerCase()) {
       case "cartao", "credito", "cartao_credito" -> MetodoPagamento.CARTAO_CREDITO;
-      case "boleto" -> MetodoPagamento.BOLETO;
+      case "boleto" -> throw new IllegalArgumentException("Boleto indisponível no momento. Pague com Pix ou cartão.");
       default -> MetodoPagamento.PIX;
     };
   }

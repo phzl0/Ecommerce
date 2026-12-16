@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { testCpf } from "./titular.js";
 
 async function login(page, email, password) {
   await page.goto("/login");
@@ -24,12 +25,14 @@ test("premium reward enters the chest and ships as a normal free order", async (
 
     await page.goto("/login");
     const token = (await page.context().cookies()).find(c => c.name === "XSRF-TOKEN").value;
-    const email = "bau@example.test", password = "disposable-chest-password";
+    const email = "bau@example.test", password = "disposable-chest-password-1";
     const signup = await page.request.post("/auth/cadastro", {
-      form: { nome: "Cliente Baú", email, senha: password, _csrf: decodeURIComponent(token) },
+      form: { nome: "Cliente Baú", email, senha: password, cpfTitular: testCpf(200000002), maioridade: "true", aceiteTermos: "true",
+        _csrf: decodeURIComponent(token) },
       maxRedirects: 0,
     });
     expect(signup.status()).toBe(302);
+    expect(signup.headers().location).toContain("sucesso=true");
     await login(page, email, password);
     await page.goto("/passe/missoes");
     await page.getByRole("tab", { name: "Premium", exact: true }).click();

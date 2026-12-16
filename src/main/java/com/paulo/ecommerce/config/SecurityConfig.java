@@ -46,9 +46,12 @@ public class SecurityConfig {
               jakarta.servlet.FilterChain chain)
               throws java.io.IOException, jakarta.servlet.ServletException {
             if ("POST".equals(request.getMethod())
-                && "/auth/login".equals(request.getServletPath())
-                && rateLimit.isBlockeado(request.getRemoteAddr())) {
-              response.sendError(429, "Muitas tentativas. Aguarde antes de tentar novamente.");
+                && (request.getContextPath() + "/auth/login").equals(request.getRequestURI())
+                && (rateLimit.isBlockeado(request.getRemoteAddr())
+                    || rateLimit.contaBloqueada(request.getParameter("email")))) {
+              // Volta para o login com aviso, sem dizer se o bloqueio é do IP ou da conta.
+              response.setStatus(303);
+              response.setHeader("Location", "/login?tentativas=true");
               return;
             }
             chain.doFilter(request, response);
@@ -77,7 +80,7 @@ public class SecurityConfig {
                         csp ->
                             csp.policyDirectives(
                                 "default-src 'self'; "
-                                    + "script-src 'self' 'unsafe-inline' https://esm.sh; "
+                                    + "script-src 'self'; "
                                     + "style-src 'self' 'unsafe-inline' https:; "
                                     + "img-src 'self' data: https:; "
                                     + "font-src 'self' data: https:; "
@@ -104,7 +107,9 @@ public class SecurityConfig {
                         "/eventos",
                         "/pagamento/retorno",
                         "/passe",
-                        "/passe/missoes")
+                        "/passe/missoes",
+                        "/termos",
+                        "/privacidade")
                     .permitAll()
                     .requestMatchers(
                         "/auth/**",
@@ -115,7 +120,7 @@ public class SecurityConfig {
                         "/app/**",
                         "/index.html")
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews")
+                    .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews", "/api/store/products/*/questions")
                     .hasAnyRole("CLIENTE", "ADMIN")
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
                         "/api/auth/password/forgot", "/api/auth/password/reset", "/api/events")
@@ -162,7 +167,10 @@ public class SecurityConfig {
                     .failureHandler(
                         (request, response, exception) -> {
                           String returnUrl = request.getParameter("returnUrl");
-                          String redirect = "/login?erro=true";
+                          String redirect =
+                              exception instanceof org.springframework.security.authentication.LockedException
+                                  ? "/login?bloqueada=true"
+                                  : "/login?erro=true";
                           if (safeReturn(returnUrl)) {
                             redirect +=
                                 "&returnUrl="

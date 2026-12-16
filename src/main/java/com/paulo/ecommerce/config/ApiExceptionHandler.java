@@ -25,6 +25,13 @@ public class ApiExceptionHandler {
                 error.getMessage() == null ? "Solicitação inválida." : error.getMessage()));
   }
 
+  /** 409 com código próprio: a vitrine mostra o formulário para completar o cadastro. */
+  @ExceptionHandler(CadastroIncompletoException.class)
+  public ResponseEntity<Map<String, String>> cadastroIncompleto(CadastroIncompletoException error) {
+    return ResponseEntity.status(HttpStatus.CONFLICT)
+        .body(Map.of("message", error.getMessage(), "code", CadastroIncompletoException.CODIGO));
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<Map<String, String>> validation(MethodArgumentNotValidException error) {
     return ResponseEntity.badRequest().body(Map.of("message", "Confira os campos informados."));

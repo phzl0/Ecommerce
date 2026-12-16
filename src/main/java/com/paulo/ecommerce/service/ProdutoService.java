@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProdutoService {
 
   @org.springframework.beans.factory.annotation.Autowired private EstoqueService estoque;
+  @org.springframework.beans.factory.annotation.Autowired private ConfiguracaoService configuracoes;
   private final ProdutoRepository produtoRepository;
 
   public ProdutoService(ProdutoRepository produtoRepository) {
@@ -99,6 +100,8 @@ public class ProdutoService {
   public Produto salvarCadastro(Produto cadastro, Integer estoqueOriginal) {
     validarSkuComercial(cadastro);
     validarCatalogo(cadastro);
+    validarPromocao(cadastro);
+    cadastro.setFichaTecnica(normalizarFicha(cadastro.getFichaTecnica()));
     if (cadastro.getId() == null) {
       cadastro.setAtivo(cadastro.getPublicacao()==Produto.Publicacao.PUBLICADO);
       var novo=salvar(cadastro); estoque.registrar(novo,novo.getEstoque(),"ENTRADA","Cadastro inicial","administrador");return novo;
@@ -117,6 +120,11 @@ public class ProdutoService {
     produto.setTipo(cadastro.getTipo());
     produto.setCategoria(cadastro.getCategoria());
     produto.setPreco(cadastro.getPreco());
+    produto.setFichaTecnica(cadastro.getFichaTecnica());
+    produto.setCusto(cadastro.getCusto());
+    produto.setPrecoPromocional(cadastro.getPrecoPromocional());
+    produto.setPromocaoInicio(cadastro.getPromocaoInicio());
+    produto.setPromocaoFim(cadastro.getPromocaoFim());
     produto.setDescricaoCurta(cadastro.getDescricaoCurta());
     produto.setDescricao(cadastro.getDescricao());
     produto.setDestaque(cadastro.isDestaque());
@@ -155,6 +163,45 @@ public class ProdutoService {
     }else if(p.getId()!=null && !p.opcao().isBlank() && produtoRepository.findByProdutoPrincipalIdOrderByIdAsc(p.getId()).stream().anyMatch(v->v.opcao().equalsIgnoreCase(p.opcao())))throw new IllegalArgumentException("Combinação já usada por uma variação.");
     if(p.getXpExtra()<0||p.getXpExtra()>10000||p.getXpExtra()>0&&(p.getXpExtraInicio()==null||p.getXpExtraFim()==null||!p.getXpExtraFim().isAfter(p.getXpExtraInicio())))throw new IllegalArgumentException("XP extra exige um período válido e valor de 1 a 10.000 por unidade.");
     if(p.getTipo()==Produto.Tipo.DIGITAL){p.setPesoKg(null);p.setComprimentoCm(null);p.setLarguraCm(null);p.setAlturaCm(null);}
+  }
+  /** Preço no Pix exige custo conhecido e margem mínima preservada. Encerrado não trava o cadastro. */
+  private void validarPromocao(Produto p) {
+    if (p.getCusto() != null && (p.getCusto().signum() <= 0 || p.getCusto().scale() > 2))
+      throw new IllegalArgumentException("Confira o custo do produto.");
+    BigDecimal promo = p.getPrecoPromocional();
+    if (promo == null) {
+      p.setPromocaoInicio(null);
+      p.setPromocaoFim(null);
+      return;
+    }
+    if (p.getPromocaoInicio() != null && p.getPromocaoFim() != null && !p.getPromocaoFim().isAfter(p.getPromocaoInicio()))
+      throw new IllegalArgumentException("O fim do desconto no Pix precisa ser depois do início.");
+    if (p.getPromocaoFim() != null && !p.getPromocaoFim().isAfter(java.time.LocalDateTime.now())) return;
+    if (promo.signum() <= 0 || promo.scale() > 2 || promo.compareTo(p.getPreco()) >= 0)
+      throw new IllegalArgumentException("O preço no Pix precisa ser menor que o preço normal.");
+    if (p.getCusto() == null)
+      throw new IllegalArgumentException("Informe o custo do produto para dar desconto no Pix sem perder a margem.");
+    int margem = configuracoes.loja().margemMinimaPromocao;
+    BigDecimal minimo = p.getCusto().multiply(BigDecimal.valueOf(100))
+        .divide(BigDecimal.valueOf(100L - margem), 2, java.math.RoundingMode.CEILING);
+    if (promo.compareTo(minimo) < 0)
+      throw new IllegalArgumentException("Preço no Pix abaixo da margem mínima de " + margem
+          + "%. O menor preço no Pix para este custo é R$ " + minimo.toPlainString().replace('.', ',') + ".");
+  }
+  private static String normalizarFicha(String texto) {
+    if (texto == null || texto.isBlank()) return null;
+    var linhas = texto.lines().map(String::strip).filter(l -> !l.isEmpty()).toList();
+    if (linhas.size() > 30) throw new IllegalArgumentException("A ficha técnica aceita até 30 características.");
+    var prontas = new java.util.ArrayList<String>();
+    for (String linha : linhas) {
+      int i = linha.indexOf(':');
+      String nome = i < 0 ? "" : linha.substring(0, i).strip();
+      String valor = i < 0 ? "" : linha.substring(i + 1).strip();
+      if (nome.isEmpty() || valor.isEmpty() || nome.length() > 60 || valor.length() > 200)
+        throw new IllegalArgumentException("Ficha técnica: use uma característica por linha, como \"Conexão: USB-C\". Confira: " + linha.substring(0, Math.min(60, linha.length())));
+      prontas.add(nome + ": " + valor);
+    }
+    return String.join("\n", prontas);
   }
   private String limpar(String v){return v==null||v.isBlank()?null:v.strip();}
   private void copiarCatalogo(Produto a,Produto b){

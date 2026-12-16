@@ -1,9 +1,50 @@
-import React, { useEffect, useState } from "https://esm.sh/react@18";
-import htm from "https://esm.sh/htm@3.1.1";
+import React, { useEffect, useState, htm } from "./vendor/react-bundle.js";
 
 const html = htm.bind(React.createElement);
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Máscara de CPF durante a digitação: 000.000.000-00 */
+/**
+ * Mesma regra do servidor (UsuarioService.validarSenha): 8+ caracteres, até 72 bytes, letras,
+ * números e um caractere especial. A força só orienta; quem decide é o servidor.
+ */
+export function passwordStrength(password = "") {
+  const chars = [...password];
+  const checks = [
+    { ok: chars.length >= 8, label: "8 caracteres ou mais" },
+    { ok: /\p{L}/u.test(password), label: "Letras" },
+    { ok: /\p{N}/u.test(password), label: "Números" },
+    { ok: /[^\p{L}\p{N}\s]/u.test(password), label: "Um caractere especial (! @ # $ %…)" },
+  ];
+  const tooLong = new TextEncoder().encode(password).length > 72;
+  const valid = checks.every(c => c.ok) && !tooLong;
+  const mixedCase = /\p{Lu}/u.test(password) && /\p{Ll}/u.test(password);
+  const specials = (password.match(/[^\p{L}\p{N}\s]/gu) || []).length;
+  const strong = valid && (chars.length >= 16 || (chars.length >= 12 && (mixedCase || specials >= 2)));
+  const level = !password ? 0 : !valid ? 1 : strong ? 3 : 2;
+  return { checks, tooLong, valid, level, label: ["", "Fraca", "Média", "Forte"][level] };
+}
+
+export function PasswordStrength({ password, id }) {
+  const s = passwordStrength(password);
+  return html`<div className="lc-password-strength" id=${id} aria-live="polite">
+    <div className=${`lc-strength-bar level-${s.level}`} aria-hidden="true"><span></span><span></span><span></span></div>
+    ${password ? html`<p className="lc-strength-label">Força da senha: <strong>${s.label}</strong></p>` : null}
+    <ul className="lc-strength-checks">
+      ${s.checks.map(c => html`<li key=${c.label} className=${c.ok ? "ok" : ""}>${c.ok ? "✓" : "•"} ${c.label}</li>`)}
+      ${s.tooLong ? html`<li>A senha ficou longa demais. Reduza o tamanho.</li>` : null}
+    </ul>
+  </div>`;
+}
+
+export function formatCpf(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  return digits
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+}
 
 export function Icon({ name }) {
   const paths = {
@@ -60,9 +101,10 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     setForm({ ...form, [field]: event.target.value });
     setFeedback(null);
   };
-  const tooLong = new TextEncoder().encode(form.senha).length > 72;
-  const validLength = form.senha.trim().length > 0 && form.senha.length >= 12 && !tooLong;
-  const notice = feedback || (query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
+  const validLength = passwordStrength(form.senha).valid;
+  const notice = feedback || (query.has("bloqueada") ? { error: true, text: "Esta conta está bloqueada. Fale com o atendimento." }
+    : query.has("tentativas") ? { error: true, text: "Muitas tentativas de entrar. Aguarde 15 minutos e tente de novo." }
+    : query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
     : query.has("reset") ? { text: "Senha atualizada. Entre com sua nova senha." }
     : query.has("sucesso") ? { text: "Conta criada. Entre para continuar." }
     : query.has("logout") ? { text: "Você saiu da sua conta." } : null);
@@ -78,7 +120,8 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     setBusy(true);
     try {
       if (type === "register") {
-        await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha });
+        await postJson("/api/auth/register", { nome: form.nome, email: form.email, senha: form.senha,
+          cpf: form.cpf || "", maioridade: !!form.maioridade, aceiteTermos: !!form.aceiteTermos });
         window.location.assign(`/login${context}&sucesso=true`);
       } else if (type === "forgot") {
         await postJson("/api/auth/password/forgot", { email: form.email });
@@ -116,6 +159,11 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 <input name="nome" autoComplete="name" required minLength="2" maxLength="100"
                   value=${form.nome} onChange=${update("nome")} />
               </label>` : null}
+              ${type === "register" ? html`<label>CPF do titular
+                <input name="cpf" inputMode="numeric" autoComplete="off" required maxLength="14"
+                  placeholder="000.000.000-00" value=${form.cpf || ""}
+                  onChange=${(event) => { setForm({ ...form, cpf: formatCpf(event.target.value) }); setFeedback(null); }} />
+              </label>` : null}
               ${type !== "reset" ? html`<label>E-mail
                 <input name="email" type="email" autoComplete=${type === "login" ? "username" : "email"}
                   maxLength="254" required value=${form.email} onChange=${update("email")} />
@@ -123,7 +171,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
               ${type !== "forgot" ? html`<label>${type === "reset" ? "Nova senha" : "Senha"}
                 <span className="lc-password-field">
                   <input name="senha" aria-label=${type === "reset" ? "Nova senha" : "Senha"} type=${visible ? "text" : "password"} required
-                    minLength=${createsPassword ? 12 : undefined}
+                    minLength=${createsPassword ? 8 : undefined}
                     maxLength=${createsPassword ? 72 : undefined}
                     autoComplete=${createsPassword ? "new-password" : "current-password"}
                     aria-describedby=${createsPassword ? "password-hint" : undefined}
@@ -134,15 +182,22 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
                 </span>
               </label>` : null}
               ${createsPassword ? html`
-                <p id="password-hint" className=${validLength ? "lc-password-ok" : "lc-auth-hint"}>
-                  ${validLength ? "✓ Comprimento válido."
-                    : tooLong ? "A senha ficou longa demais. Reduza o tamanho."
-                    : "Use pelo menos 12 caracteres. Prefira uma frase que só você conheça."}
-                </p>
+                <${PasswordStrength} password=${form.senha} id="password-hint" />
                 <label>Confirme a senha
                   <input type=${visible ? "text" : "password"} aria-label="Confirme a senha" required autoComplete="new-password"
                     value=${form.confirmar} onChange=${update("confirmar")} />
                 </label>` : null}
+              ${type === "register" ? html`<label className="lc-check">
+                <input type="checkbox" name="maioridade" required checked=${!!form.maioridade}
+                  onChange=${(event) => { setForm({ ...form, maioridade: event.target.checked }); setFeedback(null); }} />
+                Declaro que tenho 18 anos ou mais e sou responsável pelas compras feitas nesta conta.
+              </label>` : null}
+              ${type === "register" ? html`<label className="lc-check">
+                <input type="checkbox" name="aceiteTermos" required checked=${!!form.aceiteTermos}
+                  onChange=${(event) => { setForm({ ...form, aceiteTermos: event.target.checked }); setFeedback(null); }} />
+                <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+                  <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span>
+              </label>` : null}
               ${type === "login" && auth.ambienteLocal ? html`<a className="lc-auth-help" href="/recuperar-senha">Esqueci minha senha</a>` : null}
               <button type="submit" className="lc-btn lc-btn-primary" disabled=${busy || !auth.ready || !csrf}>
                 ${busy ? "Aguarde…" : type === "forgot" ? "Enviar link" : authTitles[type]}

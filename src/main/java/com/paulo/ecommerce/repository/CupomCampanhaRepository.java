@@ -1,0 +1,21 @@
+package com.paulo.ecommerce.repository;
+
+import com.paulo.ecommerce.model.CupomCampanha;
+import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+
+public interface CupomCampanhaRepository extends JpaRepository<CupomCampanha, Long> {
+  Optional<CupomCampanha> findByCodigo(String codigo);
+
+  boolean existsByCodigo(String codigo);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select c from CupomCampanha c where c.codigo = :codigo")
+  Optional<CupomCampanha> findLockedByCodigo(String codigo);
+
+  List<CupomCampanha> findAllByOrderByIdDesc();
+}

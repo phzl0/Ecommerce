@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cliente — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='clientes')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow"><a th:href="@{/admin/clientes}">‹ Clientes</a></span>
+            <h1 th:text="${d.cliente.nome}"></h1>
+            <p class="admin-subtitle" th:text="${d.cliente.email}"></p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="dados-titulo">
+            <h2 id="dados-titulo">Dados da conta</h2>
+            <dl class="admin-details">
+                <dt>CPF</dt><dd th:text="${d.cpfMascarado ?: 'Pendente (conta anterior à exigência)'}"></dd>
+                <dt>Maioridade declarada</dt><dd th:text="${d.cliente.maioridadeDeclaradaEm != null} ? ${#temporals.format(d.cliente.maioridadeDeclaradaEm, 'dd/MM/yyyy HH:mm')} : 'Pendente'"></dd>
+                <dt>Termos aceitos</dt><dd th:text="${d.cliente.termosVersao != null} ? ${d.cliente.termosVersao + ' em ' + #temporals.format(d.cliente.termosAceitosEm, 'dd/MM/yyyy HH:mm')} : 'Pendente'"></dd>
+                <dt>Cadastro</dt><dd th:text="${d.cliente.criadoEm != null} ? ${#temporals.format(d.cliente.criadoEm, 'dd/MM/yyyy HH:mm')} : '—'"></dd>
+                <dt>Pedidos</dt><dd th:text="${d.resumo.pedidos} + ' · R$ ' + ${#numbers.formatDecimal(d.resumo.valorPago, 1, 'POINT', 2, 'COMMA')} + ' pagos'"></dd>
+                <dt>Passe do mês</dt><dd th:text="${d.temporada == null} ? 'Sem temporada neste mês' : (${d.nivelPasse == null} ? ${d.temporada} + ': sem progresso' : ${d.temporada} + ': nível ' + ${d.nivelPasse} + ' · ' + ${d.xpPasse} + ' XP')"></dd>
+            </dl>
+        </section>
+
+        <section class="form-card" aria-labelledby="situacao-titulo">
+            <h2 id="situacao-titulo">Situação</h2>
+            <div th:if="${d.cliente.bloqueado}">
+                <p><strong>Conta bloqueada</strong> em <span th:text="${#temporals.format(d.cliente.bloqueadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+                    por <span th:text="${d.cliente.bloqueadoPor}"></span>.</p>
+                <p>Motivo: <span th:text="${d.cliente.bloqueioMotivo}"></span></p>
+                <form th:action="@{/admin/clientes/{id}/desbloquear(id=${d.cliente.id})}" method="post">
+                    <button type="submit" class="admin-button">Desbloquear conta</button>
+                </form>
+            </div>
+            <form th:unless="${d.cliente.bloqueado}" th:action="@{/admin/clientes/{id}/bloquear(id=${d.cliente.id})}" method="post" class="admin-filter">
+                <label>Motivo do bloqueio<input name="motivo" minlength="5" maxlength="300" required placeholder="Ex.: contas duplicadas para acumular recompensas"></label>
+                <button type="submit" class="admin-button">Bloquear conta</button>
+            </form>
+            <p class="admin-subtitle">O bloqueio impede o login e encerra as sessões abertas. Pedidos e histórico são preservados.</p>
+        </section>
+
+        <section class="form-card" aria-labelledby="pedidos-titulo">
+            <h2 id="pedidos-titulo">Pedidos recentes</h2>
+            <p th:if="${d.pedidos.isEmpty()}">Nenhum pedido.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Pedidos do cliente" th:unless="${d.pedidos.isEmpty()}">
+            <table class="admin-table">
+                <thead><tr><th>Pedido</th><th>Data</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${d.pedidos}">
+                    <td><a th:href="@{/admin/pedidos/{id}(id=${p.id})}" th:text="'#' + ${p.id}"></a></td>
+                    <td th:text="${#temporals.format(p.dataPedido, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${p.status}"></td>
+                    <td th:text="'R$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

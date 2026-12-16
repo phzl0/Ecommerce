@@ -29,6 +29,16 @@ public class Pedido extends BaseEntity {
   private Long pedidoOrigemId;
   public BigDecimal getValorReembolsado() { return valorReembolsado; }
   public void setValorReembolsado(BigDecimal valor) { valorReembolsado=valor; }
+  private java.time.LocalDateTime cancelamentoSolicitadoEm;
+  @Column(length=500)
+  private String cancelamentoMotivo;
+  public java.time.LocalDateTime getCancelamentoSolicitadoEm() { return cancelamentoSolicitadoEm; }
+  public String getCancelamentoMotivo() { return cancelamentoMotivo; }
+  public void setCancelamentoSolicitado(java.time.LocalDateTime quando, String motivo) { cancelamentoSolicitadoEm=quando; cancelamentoMotivo=motivo; }
+  /** Lembrete (físico) ou pedido de avaliação (só digital) já tratado: um por pedido. */
+  private java.time.LocalDateTime avaliacaoLembradaEm;
+  public java.time.LocalDateTime getAvaliacaoLembradaEm() { return avaliacaoLembradaEm; }
+  public void setAvaliacaoLembradaEm(java.time.LocalDateTime quando) { avaliacaoLembradaEm=quando; }
   public Long getPedidoOrigemId() { return pedidoOrigemId; }
   public void setPedidoOrigemId(Long valor) { pedidoOrigemId=valor; }
   public BigDecimal valorElegivel() { return valorElegivel(valorReembolsado); }
@@ -95,8 +105,26 @@ public class Pedido extends BaseEntity {
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal frete = BigDecimal.ZERO;
 
+  /** Previsão em dias úteis após a aprovação do pagamento (só pedidos com item físico). */
+  @Column(name = "prazo_entrega_min") private Integer prazoEntregaMin;
+  @Column(name = "prazo_entrega_max") private Integer prazoEntregaMax;
+  /** Hora de corte em vigor na compra; null em pedidos antigos, prêmios e trocas (conta do próprio dia). */
+  @Column(name = "hora_corte") private Integer horaCorte;
+  public Integer getHoraCorte() { return horaCorte; }
+  public void setHoraCorte(Integer hora) { horaCorte = hora; }
+  public Integer getPrazoEntregaMin() { return prazoEntregaMin; }
+  public Integer getPrazoEntregaMax() { return prazoEntregaMax; }
+  public void setPrazoEntrega(Integer min, Integer max) { prazoEntregaMin = min; prazoEntregaMax = max; }
+
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal desconto = BigDecimal.ZERO;
+
+  /** Economia por pagar com Pix, já descontada do subtotal. Maior que zero = pedido só aceita Pix. */
+  @Column(name = "desconto_pix", nullable = false, precision = 10, scale = 2)
+  private BigDecimal descontoPix = BigDecimal.ZERO;
+  public BigDecimal getDescontoPix() { return descontoPix; }
+  public void setDescontoPix(BigDecimal valor) { descontoPix = valor; }
+  public boolean somentePix() { return descontoPix.signum() > 0; }
 
   private String enderecoEntrega;
   private String nomeDestinatario;

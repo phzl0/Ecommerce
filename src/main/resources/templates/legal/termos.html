@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{legal/fragmentos :: head('Termos de uso')}"></head>
+<body>
+<main class="legal">
+    <div th:replace="~{legal/fragmentos :: topo('termos')}"></div>
+    <h1>Termos de uso</h1>
+    <p class="versao">Versão <span th:text="${versao}"></span></p>
+
+    <h2>1. Quem somos</h2>
+    <div th:replace="~{legal/fragmentos :: empresa}"></div>
+    <p>A LEVEL é uma loja on-line em que compras e interações geram XP, níveis num passe por temporada,
+        missões, eventos e recompensas. Estes termos valem para o uso do site e para todas as compras.</p>
+
+    <h2>2. Conta e titular</h2>
+    <ul>
+        <li>A conta só pode ser criada por pessoa com <strong>18 anos ou mais</strong>, identificada por CPF.
+            Cada CPF pode ter uma única conta.</li>
+        <li>O titular é responsável por todas as compras e ações feitas na conta, inclusive por menores de idade
+            que a usem sob sua supervisão.</li>
+        <li>Mantenha sua senha em sigilo. Se suspeitar de uso indevido, troque a senha e fale com o atendimento.</li>
+        <li>Podemos suspender contas usadas para fraude, contas duplicadas ou abuso das mecânicas de recompensa.</li>
+    </ul>
+
+    <h2>3. Compras, preços e pagamento</h2>
+    <ul>
+        <li>Preços, descontos, frete e XP são calculados pela loja no momento do pedido e aparecem antes do pagamento.</li>
+        <li>O pagamento é processado pelo Mercado Pago. Não armazenamos dados de cartão.</li>
+        <li>Formas de pagamento: Pix e cartão de crédito, pelo Mercado Pago.</li>
+        <li>O pedido só é confirmado depois que o pagamento é aprovado. Pedidos não pagos expiram e o estoque reservado é liberado.</li>
+    </ul>
+
+    <h2>4. Produtos digitais</h2>
+    <ul>
+        <li>Códigos e arquivos digitais são liberados na sua conta depois da confirmação do pagamento.</li>
+        <li>Você pode cancelar e receber o reembolso <strong>antes</strong> da liberação do código ou arquivo.
+            Depois de liberado, o produto digital não pode ser devolvido, salvo defeito ou código inválido.</li>
+    </ul>
+
+    <h2>5. Produtos físicos, troca e arrependimento</h2>
+    <ul>
+        <li>O frete e a previsão de entrega (em dias úteis após a aprovação do pagamento) são calculados pelo endereço
+            e mostrados antes da compra. O rastreio aparece em "Meus pedidos" quando disponível.</li>
+        <li>Se o pedido não chegar até o fim da previsão, você pode abrir a reclamação "Não recebi meu pedido" no detalhe
+            do pedido. Respondemos em até <span th:text="${diasRespostaReclamacao}">2</span> dias úteis com reenvio, reembolso ou a comprovação de entrega da transportadora. Se não respondermos
+            nesse prazo, o reembolso total é aprovado automaticamente.</li>
+        <li>Enquanto o pedido não for enviado, você pode cancelar a compra pelo detalhe do pedido e receber de volta
+            tudo o que pagou, inclusive o frete, na mesma forma de pagamento. Se a separação ainda não começou, o reembolso
+            é aprovado na hora; se já começou, confirmamos em poucos dias úteis ou ele é aprovado automaticamente.</li>
+        <li>Você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento, sem justificativa
+            (Código de Defesa do Consumidor, art. 49), com reembolso integral. O frete da devolução é pago pela loja.</li>
+        <li>Produto com defeito pode ser trocado em até <strong>90 dias</strong> após o recebimento (CDC, art. 26),
+            também com o frete de volta pago pela loja.</li>
+        <li>Trocas e devoluções são solicitadas pelo detalhe do pedido. Ao receber, confirme o recebimento em "Meus pedidos":
+            os prazos acima contam a partir dessa confirmação ou da confirmação de entrega da transportadora.</li>
+    </ul>
+
+    <h2>6. Passe, XP, missões e recompensas</h2>
+    <ul>
+        <li>As recompensas são <strong>determinísticas</strong>: cumprir a regra garante o benefício informado.
+            Não há sorteio, roleta, caixa surpresa ou qualquer mecânica de sorte.</li>
+        <li>O XP de compra só é creditado depois da confirmação do pagamento e entra na temporada do mês em que o
+            pagamento foi aprovado, e não no mês em que o pedido foi feito. Se não houver temporada ativa nesse momento,
+            a compra não gera XP de passe.</li>
+        <li>Se um pedido for cancelado, devolvido, reembolsado ou contestado, o XP e os benefícios obtidos com ele são
+            estornados, inclusive níveis, missões, VIP e eventos que dependiam dessa compra.</li>
+        <li>Cada temporada tem início e fim. As regras de uma temporada publicada não mudam enquanto ela estiver ativa.</li>
+        <li>Recompensas físicas têm o prazo de entrega informado na página do passe. Cupons são pessoais,
+            de uso único e seguem as condições do momento do resgate.</li>
+        <li>XP, níveis e recompensas não têm valor em dinheiro e não podem ser vendidos ou transferidos.</li>
+        <li>O Passe Premium, quando vendido, segue as regras de compra destes termos.</li>
+    </ul>
+
+    <h2>7. Condutas proibidas</h2>
+    <p>Não é permitido criar contas falsas ou duplicadas, automatizar ações para ganhar XP, explorar falhas do sistema,
+        usar meios de pagamento de terceiros sem autorização ou revender recompensas.</p>
+
+    <h2>8. Privacidade</h2>
+    <p>O tratamento dos seus dados pessoais está descrito na <a href="/privacidade">Política de privacidade</a>.</p>
+
+    <h2>9. Mudanças nestes termos</h2>
+    <p>Quando estes termos mudarem, a nova versão será publicada nesta página e você precisará aceitá-la antes
+        da próxima compra. Pedidos anteriores seguem a versão vigente na data da compra.</p>
+
+    <h2>10. Contato e foro</h2>
+    <p>Dúvidas e reclamações: <span th:text="${email}"></span>. Fica eleito o foro do domicílio do consumidor.</p>
+</main>
+</body>
+</html>

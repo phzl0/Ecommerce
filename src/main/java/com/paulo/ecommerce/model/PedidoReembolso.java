@@ -20,4 +20,6 @@ public class PedidoReembolso {
  @Column(length=1500) public String resolucaoAnalise;
  @Column(length=254) public String analisadoPor;
  public LocalDateTime analisadoEm;
+ /** Aprovado pela regra da loja (prazo vencido), sem ação do admin. */
+ @Column(name="aprovado_automatico_em") public LocalDateTime aprovadoAutomaticoEm;
 }

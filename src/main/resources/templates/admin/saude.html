@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Saúde da loja — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='saude')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">OPERAÇÃO</span><h1>Saúde da loja</h1>
+            <p class="admin-subtitle">O que o cliente sente: atraso, cancelamento, reclamação e devolução. Quanto menor, melhor.</p>
+        </div></header>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <section class="form-card" aria-labelledby="saude-agora">
+            <h2 id="saude-agora">Para resolver agora</h2>
+            <div class="metrics-grid">
+                <a class="metric-card" th:href="@{/admin/expedicao(urgentes=true)}">
+                    <p class="metric-label">Envios atrasados</p><p class="metric-value" th:text="${postagem.atrasados}"></p>
+                </a>
+                <a class="metric-card" th:href="@{/admin/expedicao(urgentes=true)}">
+                    <p class="metric-label">Vencem hoje</p><p class="metric-value" th:text="${postagem.venceHoje}"></p>
+                </a>
+                <a class="metric-card" th:href="@{/admin/atendimento}">
+                    <p class="metric-label">Reclamações abertas</p><p class="metric-value" th:text="${reclamacoesAbertas}"></p>
+                </a>
+                <a class="metric-card" th:href="@{/admin/atendimento}">
+                    <p class="metric-label">Devoluções para analisar</p><p class="metric-value" th:text="${devolucoesAbertas}"></p>
+                </a>
+                <a class="metric-card" th:href="@{/admin/perguntas}">
+                    <p class="metric-label">Perguntas sem resposta</p><p class="metric-value" th:text="${perguntasAbertas}"></p>
+                </a>
+            </div>
+        </section>
+        <section class="form-card" aria-labelledby="saude-periodo">
+            <h2 id="saude-periodo">No período</h2>
+            <form th:action="@{/admin/saude}" method="get" class="admin-filter admin-table-toolbar" aria-label="Período">
+                <label>De<input type="date" name="inicio" th:value="${s.periodo.inicio}" required></label>
+                <label>Até<input type="date" name="fim" th:value="${s.periodo.fim}" required></label>
+                <button type="submit" class="admin-button">Atualizar</button>
+            </form>
+            <p class="admin-subtitle" th:text="${s.pedidos + ' pedido(s) físico(s) pago(s) feitos no período. Prêmios e remessas de troca ficam de fora.'}"></p>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <p class="metric-label">Envios atrasados</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(s.atrasados.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${s.atrasados.parte + ' de ' + s.atrasados.total + ' já enviados ou vencidos'}"></small>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Cancelados antes do envio</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(s.cancelados.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${s.cancelados.parte + ' de ' + s.cancelados.total + ' · ' + s.canceladosPeloCliente + ' a pedido do cliente'}"></small>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Com reclamação</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(s.reclamados.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${s.reclamados.parte + ' de ' + s.reclamados.total + ' · não recebi'}"></small>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Com troca ou devolução</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(s.devolvidos.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${s.devolvidos.parte + ' de ' + s.devolvidos.total + ' · sem contar as recusadas'}"></small>
+                </div>
+            </div>
+            <p><small>O atraso usa os "dias para postar" configurados hoje em Frete e prazos.</small></p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

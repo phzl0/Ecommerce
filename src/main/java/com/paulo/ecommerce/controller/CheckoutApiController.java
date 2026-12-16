@@ -38,19 +38,25 @@ public class CheckoutApiController {
 
   public record CotacaoRequest(
       @NotEmpty @Size(max = 100) List<@NotNull @Valid CheckoutItemRequest> itens,
-      @Size(max = 60) String cupom) {}
+      @Size(max = 60) String cupom,
+      @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z]{2}") String uf,
+      @Size(max = 20) String pagamento) {}
 
   @PostMapping("/quote")
   public PedidoService.Cotacao cotar(
       @Valid @RequestBody CotacaoRequest request, @AuthenticationPrincipal UserDetails user) {
-    return pedidoService.cotar(user == null ? null : user.getUsername(), request.cupom(), request.itens());
+    return pedidoService.cotar(user == null ? null : user.getUsername(), request.cupom(), request.itens(), request.uf(),
+        request.pagamento() != null && pagamentoService.mapearMetodo(request.pagamento()) == Pagamento.MetodoPagamento.PIX);
   }
 
   @PostMapping("/orders")
   public CheckoutResponse criarPedido(
       @Valid @RequestBody CheckoutRequest request,
       @AuthenticationPrincipal UserDetails userDetails) {
+    // Antes de criar o pedido: define o preço e recusa formas indisponíveis.
+    Pagamento.MetodoPagamento metodo = pagamentoService.mapearMetodo(request.getPagamento());
     CheckoutForm form = new CheckoutForm();
+    form.setPix(metodo == Pagamento.MetodoPagamento.PIX);
     form.setCupom(request.getCupom());
     form.setNomeDestinatario(request.getNome());
     form.setTelefoneContato(request.getTelefone());
@@ -67,7 +73,6 @@ public class CheckoutApiController {
         pedidoService.finalizarPedidoApi(
             userDetails.getUsername(), form, request.getItens(), request.getIdempotencyKey());
 
-    Pagamento.MetodoPagamento metodo = pagamentoService.mapearMetodo(request.getPagamento());
     String redirectUrl;
     try {
       redirectUrl = pagamentoService.iniciarFluxoPagamento(pedido.getId(), metodo);

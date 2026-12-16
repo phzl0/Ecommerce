@@ -53,8 +53,23 @@
                 <a th:href="@{/admin/pedidos(status='CONFIRMADO',envio=true)}">
                     <span>Pedidos para envio</span><strong th:text="${pedidosParaEnvio}">0</strong>
                 </a>
+                <a th:href="@{/admin/expedicao(urgentes=true)}" th:classappend="${postagem.atrasados > 0} ? 'admin-priority-alert'">
+                    <span>Envios atrasados</span><strong th:text="${postagem.atrasados}">0</strong>
+                </a>
+                <a href="/admin/reembolsos" th:classappend="${cancelamentos > 0} ? 'admin-priority-alert'">
+                    <span>Cancelamentos a reembolsar</span><strong th:text="${cancelamentos}">0</strong>
+                </a>
+                <a th:href="@{/admin/expedicao(urgentes=true)}">
+                    <span>Postar hoje</span><strong th:text="${postagem.venceHoje}">0</strong>
+                </a>
                 <a th:href="@{/admin/produtos(semEstoque=true)}">
                     <span>Produtos sem estoque</span><strong th:text="${produtosSemEstoque}">0</strong>
+                </a>
+                <a href="/admin/perguntas" th:classappend="${perguntasPendentes > 0} ? 'admin-priority-alert'">
+                    <span>Perguntas sem resposta</span><strong th:text="${perguntasPendentes}">0</strong>
+                </a>
+                <a href="/admin/digitais" th:classappend="${codigosBaixos > 0} ? 'admin-priority-alert'">
+                    <span>Códigos digitais acabando</span><strong th:text="${codigosBaixos}">0</strong>
                 </a>
                 <a th:href="@{/admin/produtos(estoqueBaixo=true)}">
                     <span>Estoque baixo</span><strong th:text="${estoqueBaixo}">0</strong>

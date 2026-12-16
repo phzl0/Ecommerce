@@ -14,6 +14,23 @@ import org.springframework.data.repository.query.Param;
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
   java.util.List<Pedido> findByPedidoOrigemId(Long pedidoOrigemId);
 
+  /** Pedidos físicos entregues na janela [de, ate] que ainda não receberam o lembrete de avaliação. */
+  @Query("""
+    select p.id from Pedido p, PedidoExpedicao e where e.pedidoId = p.id
+    and p.status = com.paulo.ecommerce.model.Pedido.Status.ENTREGUE and p.avaliacaoLembradaEm is null
+    and e.entregueEm between :de and :ate order by p.id""")
+  List<Long> paraLembreteAvaliacao(LocalDateTime de, LocalDateTime ate, Pageable page);
+
+  /** Pedidos só digitais com todos os códigos liberados, o último na janela [de, ate], sem pedido de avaliação. */
+  @Query("""
+    select d.pedidoId from DigitalEntrega d, Pedido p where p.id = d.pedidoId
+    and p.status = com.paulo.ecommerce.model.Pedido.Status.CONFIRMADO and p.avaliacaoLembradaEm is null
+    and not exists (select i.id from ItemPedido i where i.pedido = p and i.tipo = com.paulo.ecommerce.model.Produto.Tipo.FISICO)
+    group by d.pedidoId
+    having sum(case when d.estado = 'LIBERADO' then 0 else 1 end) = 0 and max(d.liberadoEm) between :de and :ate
+    order by d.pedidoId""")
+  List<Long> paraAvaliacaoDigital(LocalDateTime de, LocalDateTime ate, Pageable page);
+
   @EntityGraph(attributePaths={"usuario","pagamento"})
   @Query("""
     select p from Pedido p left join PedidoExpedicao e on e.pedidoId=p.id left join p.pagamento pg
@@ -23,6 +40,22 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     and (:etapa='' or coalesce(e.etapa,'NA_FILA')=:etapa)
     """)
   Page<Pedido> filaExpedicao(String etapa,Pageable pagina);
+
+  /** Pedidos físicos liberados para envio que ainda não saíram (para o alerta de postagem). */
+  @EntityGraph(attributePaths={"usuario","pagamento"})
+  @Query("""
+    select p from Pedido p left join PedidoExpedicao e on e.pedidoId=p.id left join p.pagamento pg
+    where p.status='CONFIRMADO' and p.temporadaPasseId is null
+    and (p.recompensa=true or p.pedidoOrigemId is not null or pg.status='APROVADO')
+    and exists(select i.id from ItemPedido i where i.pedido=p and i.tipo='FISICO')
+    and coalesce(e.etapa,'NA_FILA') not in ('ENVIADO','ENTREGUE')
+    and p.cancelamentoSolicitadoEm is null
+    order by p.dataPedido asc
+    """)
+  java.util.List<Pedido> aguardandoEnvio(Pageable limite);
+
+  /** Pagos com cancelamento pedido pelo cliente, ainda não cancelados (reembolso a confirmar). */
+  java.util.List<Pedido> findTop100ByCancelamentoSolicitadoEmIsNotNullAndStatusNotOrderByCancelamentoSolicitadoEmAsc(Pedido.Status status);
 
   java.util.Optional<Pedido> findByUsuarioIdAndCheckoutKey(Long usuarioId, String checkoutKey);
 
@@ -111,4 +144,36 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
         ORDER BY p.dataPedido DESC, p.id DESC
         """)
   List<Pedido> findPedidosRecentes(@Param("inicio") LocalDateTime inicio, Pageable pagina);
+
+  /** Por cliente: total de pedidos, valor pago (pedidos confirmados em diante) e último pedido. */
+  @Query(
+      """
+        SELECT p.usuario.id, COUNT(p),
+          COALESCE(SUM(CASE WHEN p.status IN (com.paulo.ecommerce.model.Pedido.Status.CONFIRMADO,
+            com.paulo.ecommerce.model.Pedido.Status.ENVIADO, com.paulo.ecommerce.model.Pedido.Status.ENTREGUE)
+            THEN p.total ELSE 0 END), 0),
+          MAX(p.dataPedido)
+        FROM Pedido p WHERE p.usuario.id IN :usuarios GROUP BY p.usuario.id
+        """)
+  List<Object[]> resumoPorCliente(@Param("usuarios") java.util.Collection<Long> usuarios);
+
+  /** Compras anteriores que não foram canceladas (ignora recompensas, trocas e o próprio pedido). */
+  @Query(
+      """
+        SELECT COUNT(p) FROM Pedido p WHERE p.usuario.id = :usuarioId
+          AND p.status <> com.paulo.ecommerce.model.Pedido.Status.CANCELADO
+          AND p.recompensa = false AND p.pedidoOrigemId IS NULL AND p.id <> :exceto
+        """)
+  long comprasAnteriores(@Param("usuarioId") Long usuarioId, @Param("exceto") Long exceto);
+
+  /** Pedidos do período com cliente, itens e pagamento (relatórios; período limitado pelo serviço). */
+  @Query(
+      """
+        SELECT DISTINCT p FROM Pedido p
+        LEFT JOIN FETCH p.usuario
+        LEFT JOIN FETCH p.itens
+        WHERE p.dataPedido >= :inicio AND p.dataPedido < :fim
+        ORDER BY p.dataPedido ASC
+        """)
+  List<Pedido> doPeriodo(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
 }

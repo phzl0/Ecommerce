@@ -6,6 +6,11 @@
 <header class="admin-header"><div><span class="admin-eyebrow">OPERAÇÃO DA LOJA</span><h1>Produtos digitais</h1></div><a class="admin-button secondary" href="/admin/produtos">Produtos</a></header>
 <p th:if="${msg}" th:text="${msg}" class="alert alert-sucesso" role="status"></p><p th:if="${erro}" th:text="${erro}" class="alert alert-erro" role="alert"></p>
 
+<section class="form-card admin-impact-notice" th:unless="${codigosBaixos.empty}" role="status"><h2>Códigos acabando</h2>
+<p>A loja é avisada (sino e e-mail de atendimento) quando uma venda deixa o saldo no estoque mínimo e quando esgota. Ajuste o mínimo de cada produto em "Estoque".</p>
+<div class="admin-table-wrap" role="region" aria-label="Códigos acabando" tabindex="0"><table class="admin-table"><thead><tr><th>Produto</th><th>Disponíveis</th><th>Avisar com</th><th></th></tr></thead><tbody>
+<tr th:each="s : ${codigosBaixos}"><td th:text="${s.nome}"></td><td><strong th:text="${s.esgotado ? 'ESGOTADO' : s.livres}"></strong></td><td th:text="${s.minimo}"></td><td><a class="btn-link" th:href="@{/admin/digitais(produtoId=${s.produtoId})}">Importar códigos</a> · <a class="btn-link" th:href="@{/admin/estoque(produtoId=${s.produtoId})}">Mudar mínimo</a></td></tr>
+</tbody></table></div></section>
 <p class="admin-subtitle">Configure o conteúdo antes de vender. Arquivos e códigos só são liberados após pagamento aprovado.</p>
 <form class="admin-filter" method="get"><label for="digital-product">Produto</label><select id="digital-product" name="produtoId" required><option value="">Selecione</option><option th:each="p : ${produtos}" th:value="${p.id}" th:text="${p.nome}" th:selected="${selecionado != null and selecionado.id == p.id}"></option></select><button class="admin-button">Gerenciar conteúdo</button></form>
 <section class="form-card" th:if="${selecionado != null}"><h2 th:text="${selecionado.nome}"></h2><p th:text="${config == null ? 'Escolha o formato de entrega. Para mudar depois, crie outro SKU.' : 'Formato: ' + config.modo}"></p>

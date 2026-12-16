@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Linha do tempo do pedido -->
+<table th:fragment="etapas" th:if="${!#lists.isEmpty(etapas)}" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px;">
+  <tr>
+    <td th:each="e : ${etapas}" align="center" valign="top" style="padding:0 2px;font-size:12px;line-height:1.35;">
+      <div th:style="${e.feita} ? 'height:6px;border-radius:3px;background:#087230;margin-bottom:6px;' : 'height:6px;border-radius:3px;background:#dfe5df;margin-bottom:6px;'">&nbsp;</div>
+      <span th:text="${e.nome}" th:style="${e.atual} ? 'font-weight:700;color:#080d09;' : (${e.feita} ? 'color:#24412a;' : 'color:#8a948c;')">Etapa</span>
+    </td>
+  </tr>
+</table>
+
+<!-- Resumo do pedido -->
+<div th:fragment="resumo">
+  <p style="margin:0 0 6px;font-size:13px;color:#5b665e;">Pedido <strong style="color:#080d09;" th:text="${numero}">LV-0001</strong></p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:14px;margin-bottom:16px;">
+    <tr th:each="i : ${itens}">
+      <td style="padding:10px 0;border-bottom:1px solid #e6ebe6;" th:text="${i.nome}">Produto</td>
+      <td style="padding:10px 8px;border-bottom:1px solid #e6ebe6;color:#5b665e;white-space:nowrap;" th:text="${i.quantidade} + 'x'">1x</td>
+      <td align="right" style="padding:10px 0;border-bottom:1px solid #e6ebe6;white-space:nowrap;" th:text="${i.valor}">R$ 0,00</td>
+    </tr>
+    <tr><td colspan="2" style="padding:8px 0 2px;color:#5b665e;">Produtos</td><td align="right" style="padding:8px 0 2px;" th:text="${subtotal}">R$ 0,00</td></tr>
+    <tr th:if="${frete != null}"><td colspan="2" style="padding:2px 0;color:#5b665e;">Frete</td><td align="right" style="padding:2px 0;" th:text="${frete}">R$ 0,00</td></tr>
+    <tr th:if="${desconto != null}"><td colspan="2" style="padding:2px 0;color:#087230;">Desconto</td><td align="right" style="padding:2px 0;color:#087230;" th:text="'− ' + ${desconto}">R$ 0,00</td></tr>
+    <tr><td colspan="2" style="padding:8px 0 0;font-weight:700;font-size:16px;">Total</td><td align="right" style="padding:8px 0 0;font-weight:700;font-size:16px;" th:text="${total}">R$ 0,00</td></tr>
+  </table>
+  <p th:if="${endereco != null}" style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#5b665e;">
+    <strong style="color:#1d241f;">Entrega em:</strong> <span th:text="${endereco}">Endereço</span>
+    <br th:if="${previsao != null}"><span th:if="${previsao != null}" th:text="${previsao} + '.'">Previsão</span>
+  </p>
+</div>
+
+<!-- Parágrafo padrão -->
+<p th:fragment="paragrafo(texto)" style="margin:0 0 16px;font-size:15px;line-height:1.6;" th:text="${texto}">Texto</p>
+</body>
+</html>

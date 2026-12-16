@@ -5,6 +5,17 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CheckoutForm {
+  /** Cliente escolheu Pix: aplica o preço no Pix dos produtos que têm. */
+  private boolean pix;
+
+  public boolean isPix() {
+    return pix;
+  }
+
+  public void setPix(boolean value) {
+    pix = value;
+  }
+
   @Size(max = 60)
   private String cupom;
 
