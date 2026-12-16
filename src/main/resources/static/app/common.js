@@ -43,7 +43,7 @@ export async function requestJson(url, options = {}) {
     credentials: "same-origin",
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(options.headers || {}),
     },
   });
@@ -85,6 +85,10 @@ export function postJson(url, body) {
     headers: { "X-XSRF-TOKEN": getCsrfToken() },
     body: JSON.stringify(body),
   });
+}
+
+export function postForm(url, form) {
+  return requestJson(url, { method: "POST", headers: { "X-XSRF-TOKEN": getCsrfToken() }, body: form });
 }
 
 export function deleteJson(url) {

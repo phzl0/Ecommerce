@@ -16,6 +16,15 @@ public class ProductImageStorage {
   private boolean enabled;
 
   public String save(MultipartFile file) throws IOException {
+    return "/media/products/" + gravar(file, "products");
+  }
+
+  public Path caminho(String pasta, String nome) {
+    return Paths.get(directory, pasta).toAbsolutePath().normalize().resolve(nome);
+  }
+
+  /** Regrava a imagem (o que descarta metadados como a localização da foto) e devolve o nome do arquivo. */
+  public String gravar(MultipartFile file, String pasta) throws IOException {
     if (!enabled)
       throw new IllegalStateException(
           "Uploads desativados neste ambiente. Configure armazenamento persistente.");
@@ -34,11 +43,11 @@ public class ProductImageStorage {
           throw new IllegalArgumentException("A resolução da imagem é muito grande.");
         var image = reader.read(0);
         String name = java.util.UUID.randomUUID() + "." + (format.equals("jpeg") ? "jpg" : "png");
-        Path root = Paths.get(directory, "products").toAbsolutePath().normalize();
+        Path root = Paths.get(directory, pasta).toAbsolutePath().normalize();
         Files.createDirectories(root);
         if (!ImageIO.write(image, format, root.resolve(name).toFile()))
           throw new IOException("Não foi possível salvar a imagem.");
-        return "/media/products/" + name;
+        return name;
       } finally {
         reader.dispose();
       }

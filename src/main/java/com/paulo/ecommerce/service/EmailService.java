@@ -339,6 +339,7 @@ public class EmailService {
   /** Entrega depois do commit (se houver transação); antes disso o pedido pode ainda ser desfeito. */
   private void despachar(EmailMensagem mensagem) {
     if (mensagem == null) return; // e-mail desligado no admin
+    if (mensagem.para().endsWith(PrivacidadeService.DOMINIO_EXCLUIDO)) return; // conta excluída pelo titular
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
       TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
         @Override

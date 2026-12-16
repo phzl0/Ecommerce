@@ -91,6 +91,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
           </div>
         </details>
         ${links.slice(1).map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
+        <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
         ${adminLink}
       </nav>
       <nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>
@@ -101,6 +102,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
             <button type="button" autoFocus aria-label="Fechar menu" onClick=${closeDrawer}>×</button></header>
           <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) closeDrawer(); }}>
             ${links.map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
+            <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
             ${adminLink}
             ${categories.length ? html`<details><summary>Categorias</summary>
               ${categories.map(category => html`<${AppLink} key=${category.id}
@@ -132,6 +134,7 @@ export function Footer({ auth }) {
         </section>
         <nav aria-labelledby="footer-support">
           <h2 id="footer-support">Suporte</h2>
+          <${AppLink} href="/ajuda">Central de ajuda<//>
           <${AppLink} href="/pedidos">Acompanhar pedido<//>
           <${AppLink} href="/conta">Minha conta<//>
           <${AppLink} href="/conta/beneficios">Meu Baú<//>

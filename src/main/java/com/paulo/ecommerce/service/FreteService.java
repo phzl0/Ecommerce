@@ -89,8 +89,8 @@ public class FreteService {
   }
 
   /**
-   * Texto da previsão: com o pagamento aprovado, vira um intervalo de datas (dias úteis, sem
-   * feriados); antes disso, o prazo em dias úteis a partir da aprovação.
+   * Texto da previsão: com o pagamento aprovado, vira um intervalo de datas (dias úteis, ver
+   * {@link DiasUteis}); antes disso, o prazo em dias úteis a partir da aprovação.
    */
   public static String previsao(Integer min, Integer max, java.time.LocalDate aprovadoEm) {
     if (min == null || max == null) return null;
@@ -105,7 +105,7 @@ public class FreteService {
 
   /**
    * Dia em que o prazo começa a contar: aprovado até a hora de corte, em dia útil, conta no próprio
-   * dia; depois dela ou no fim de semana, no próximo dia útil. Null se ainda não foi pago.
+   * dia; depois dela ou em fim de semana e feriado, no próximo dia útil. Null se ainda não foi pago.
    */
   public static java.time.LocalDate inicioContagem(com.paulo.ecommerce.model.Pedido p) {
     var pg = p.getPagamento();
@@ -115,7 +115,7 @@ public class FreteService {
   static java.time.LocalDate inicioContagem(LocalDateTime em, Integer horaCorte) {
     var dia = em.toLocalDate();
     if (horaCorte == null) return dia;
-    boolean util = dia.getDayOfWeek().getValue() <= 5;
+    boolean util = DiasUteis.util(dia);
     return util && em.getHour() < horaCorte ? dia : somarDiasUteis(dia, 1);
   }
 
@@ -123,7 +123,7 @@ public class FreteService {
     var d = inicio;
     for (int n = 0; n < dias; ) {
       d = d.plusDays(1);
-      if (d.getDayOfWeek().getValue() <= 5) n++;
+      if (DiasUteis.util(d)) n++;
     }
     return d;
   }

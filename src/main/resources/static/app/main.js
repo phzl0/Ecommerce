@@ -14,6 +14,9 @@ import { Footer, NavBar } from "./layout.js";
 import { HomePage, ProductShelf } from "./home.js";
 import { CatalogPage } from "./catalog.js";
 import { ProductDetailPage } from "./product.js";
+import { HelpPage } from "./ajuda.js";
+import { PhotoList, PhotoPicker } from "./fotos.js";
+import { PrivacyPage } from "./privacidade.js";
 import { FavoritesPage, loadFavorites } from "./favoritos.js";
 import { cartItem, useCart } from "./sacola.js";
 import { AccountPage, AddressPage, ConfirmEmailPage, EmailNotice } from "./conta.js";
@@ -912,6 +915,8 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [messagePhotos, setMessagePhotos] = useState([]);
+  const [requestPhotos, setRequestPhotos] = useState([]);
   const [busy, setBusy] = useState(false);
   const [request, setRequest] = useState({ itemId: "", quantidade: 1, tipo: "DEVOLUCAO", motivo: "" });
   const messageKey = useRef(crypto.randomUUID());
@@ -937,10 +942,10 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
   async function submit(event, kind) {
     event.preventDefault(); if(busy || (kind === "requests" && (!impact || !ciente))) return; setBusy(true); setError("");
     try {
-      await postJson(`${url}/${kind}`,kind === "messages" ? { mensagem: message, chave: messageKey.current }
-        : {...request, itemId: Number(request.itemId), quantidade: Number(request.quantidade), chave: requestKey.current, token: impact?.token, ciente });
-      if(kind === "messages") { setMessage(""); messageKey.current = crypto.randomUUID(); }
-      else { setRequest({ itemId: "", quantidade: 1, tipo: "DEVOLUCAO", motivo: "" }); requestKey.current = crypto.randomUUID(); }
+      await postJson(`${url}/${kind}`,kind === "messages" ? { mensagem: message, chave: messageKey.current, fotos: messagePhotos }
+        : {...request, itemId: Number(request.itemId), quantidade: Number(request.quantidade), chave: requestKey.current, token: impact?.token, ciente, fotos: requestPhotos });
+      if(kind === "messages") { setMessage(""); setMessagePhotos([]); messageKey.current = crypto.randomUUID(); }
+      else { setRequest({ itemId: "", quantidade: 1, tipo: "DEVOLUCAO", motivo: "" }); setRequestPhotos([]); requestKey.current = crypto.randomUUID(); }
       await refresh(); notify(kind === "messages" ? "Mensagem registrada no atendimento." : "Solicitação enviada para análise.");
     } catch(e) { setError(e.message || "Não foi possível enviar. Tente novamente."); if(kind === "requests") setImpactVersion(v=>v+1); }
     finally { setBusy(false); }
@@ -980,6 +985,7 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
           <label>Quantidade<input type="number" min="1" max=${selected?.disponivel || 1} required value=${request.quantidade} onChange=${e=>setRequest({...request,quantidade:e.target.value})} /></label>
           <label>Tipo de solicitação<select aria-label="Tipo de solicitação" value=${request.tipo} onChange=${e=>setRequest({...request,tipo:e.target.value})}><option value="DEVOLUCAO">Devolução</option><option value="TROCA">Troca</option></select></label>
           <label>Motivo<textarea required minLength="10" maxLength="1000" value=${request.motivo} onChange=${e=>setRequest({...request,motivo:e.target.value})}></textarea></label>
+          <${PhotoPicker} ids=${requestPhotos} onChange=${setRequestPhotos} label="Fotos do produto (opcional, ajudam na análise)" />
           ${impact ? html`<div className="lc-impact-notice" role="status">
             ${request.tipo === "TROCA" ? html`<p>A troca não gera novos XP, pontos VIP ou pontos de eventos. Se a solução mudar para reembolso, o progresso será recalculado:</p>` : null}
             <p>${impact.mensagem}</p><p>Estimativa para os itens selecionados: ${currency(impact.valor)}, sem frete. O valor final será analisado pela loja; os pontos só serão retirados na confirmação do reembolso.</p>
@@ -989,15 +995,16 @@ function OrderOperation({ order, notify, onChanged, focusReview }) {
           <label className="lc-impact-check"><input type="checkbox" required checked=${ciente} onChange=${e=>setCiente(e.target.checked)} />Li o aviso sobre reembolso, troca e progresso.</label>
           <button className="lc-btn lc-btn-primary" disabled=${busy || !impact || !ciente}>Enviar solicitação</button>
         </form>` : html`<p>Para outras dúvidas ou situações, utilize o atendimento abaixo.</p>`}
-        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p>${d.resposta ? html`<p>${d.resposta}</p>` : null}${d.codigoPostagem ? html`<p className="lc-return-code">Código de postagem: <strong>${d.codigoPostagem}</strong><br />Poste até ${dataBr(d.postarAte)}. O frete é por conta da loja.</p>` : null}</article>`)}
+        ${data.solicitacoes.map(d=>html`<article key=${d.id} className="lc-service-entry"><strong>Solicitação #${d.id} · ${operationLabels[d.estado]}</strong><p>${d.tipo === "TROCA" ? "Troca" : "Devolução"} · ${d.quantidade} unidade(s)</p><p>${d.motivo}</p><${PhotoList} ids=${d.fotos} />${d.resposta ? html`<p>${d.resposta}</p>` : null}${d.codigoPostagem ? html`<p className="lc-return-code">Código de postagem: <strong>${d.codigoPostagem}</strong><br />Poste até ${dataBr(d.postarAte)}. O frete é por conta da loja.</p>` : null}</article>`)}
       </details>
       ${data.pedidoOrigemId ? html`<div className="lc-checkout-card"><h3>Remessa de troca</h3><p>Sem nova cobrança ou ganhos de XP, VIP e eventos.</p><${AppLink} href=${`/pedidos/${data.pedidoOrigemId}`}>Ver pedido original<//></div>` : null}
       ${data.trocas.length ? html`<div className="lc-checkout-card"><h3>Pedidos de troca</h3>${data.trocas.map(t=>html`<p key=${t.id}><${AppLink} href=${`/pedidos/${t.id}`}>${t.numero} · ${orderStatusLabel(t.status)}<//></p>`)}</div>` : null}
       ${data.reembolsos.length ? html`<div className="lc-checkout-card"><h3>Reembolsos</h3><p>Total confirmado: ${currency(data.valorReembolsado)}</p>${data.reembolsos.map(r=>html`<article className="lc-service-entry" key=${r.id}><strong>Reembolso #${r.id} · ${currency(r.valor)} · ${r.estado === "PENDENTE" ? "Em análise" : r.estado === "CONFIRMADO" ? "Confirmado (simulação local)" : "Cancelado"}</strong><p>${r.impacto}</p>${r.analiseBeneficios ? html`<p>Benefícios resgatados em análise pela equipe.</p>` : null}</article>`)}</div>` : null}
       <div className="lc-checkout-card"><h3>Atendimento do pedido</h3><form className="lc-operation-form" onSubmit=${e=>submit(e,"messages")}>
         <label>Mensagem para a loja<textarea required minLength="2" maxLength="2000" value=${message} onChange=${e=>setMessage(e.target.value)}></textarea></label>
+        <${PhotoPicker} ids=${messagePhotos} onChange=${setMessagePhotos} />
         <button className="lc-btn lc-btn-primary" disabled=${busy}>Enviar mensagem</button></form>
-        ${data.mensagens.length ? data.mensagens.map(m=>html`<article key=${m.id} className="lc-service-entry"><strong>${m.autor}</strong><time>${new Date(m.criadoEm).toLocaleString("pt-BR")}</time><p>${m.mensagem}</p></article>`) : html`<p>Nenhuma mensagem neste pedido.</p>`}
+        ${data.mensagens.length ? data.mensagens.map(m=>html`<article key=${m.id} className="lc-service-entry"><strong>${m.autor}</strong><time>${new Date(m.criadoEm).toLocaleString("pt-BR")}</time><p>${m.mensagem}</p><${PhotoList} ids=${m.fotos} /></article>`) : html`<p>Nenhuma mensagem neste pedido.</p>`}
       </div>` : !error ? html`<p role="status">Carregando acompanhamento…</p>` : null}
   </section>`;
 }
@@ -1941,6 +1948,8 @@ function App() {
 
   const currentScreen = useMemo(() => {
     if (path === "/conta") return html`<${AccountPage} auth=${auth} />`;
+    if (path === "/ajuda") return html`<${HelpPage} auth=${auth} />`;
+    if (path === "/conta/privacidade") return html`<${PrivacyPage} auth=${auth} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
     if (path === "/conta/endereco") {

@@ -47,17 +47,25 @@ public class PosVendaService {
   if(!p.getUsuario().getEmail().equalsIgnoreCase(email))throw new AccessDeniedException("Pedido pertence a outra conta.");
   return p;
  }
- public void mensagemCliente(Long pedido,String email,String texto,String chave) {
-  var p=cliente(pedido,email);validar(chave,8,72,"identificador");mensagem(p,texto,"CLI:"+chave,email,true,true);
+ @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
+ public void mensagemCliente(Long pedido,String email,String texto,String chave) {mensagemCliente(pedido,email,texto,chave,List.of());}
+ public void mensagemCliente(Long pedido,String email,String texto,String chave,List<Long> fotos) {
+  var p=cliente(pedido,email);validar(chave,8,72,"identificador");var m=mensagem(p,texto,"CLI:"+chave,email,true,true);
+  anexos.vincular(p.getUsuario().getId(),fotos,AnexoCliente.Contexto.ATENDIMENTO,m.id);
+ }
+ public Long solicitarComAviso(Long pedido,String email,Long item,int quantidade,String tipo,String motivo,String chave,String token,boolean ciente,List<Long> fotos){
+  Long id=solicitarComAviso(pedido,email,item,quantidade,tipo,motivo,chave,token,ciente);
+  anexos.vincular(pedidos.buscarPorIdDoUsuario(pedido,email).getUsuario().getId(),fotos,AnexoCliente.Contexto.DEVOLUCAO,id);return id;
  }
  public void mensagemAdmin(Long pedido,String autor,String texto,String chave,boolean publico) {
   var p=pedidos.bloquearPedido(pedido);validar(chave,8,72,"identificador");mensagem(p,texto,"ADM:"+chave,autor,publico,false);
  }
- private void mensagem(Pedido p,String texto,String chave,String autor,boolean publico,boolean cliente) {
+ private PedidoAtendimento mensagem(Pedido p,String texto,String chave,String autor,boolean publico,boolean cliente) {
   validar(texto,2,2000,"mensagem");validar(chave,8,80,"identificador");
-  if(mensagens.findByPedidoIdAndChave(p.getId(),chave).isPresent()) return;
+  var existente=mensagens.findByPedidoIdAndChave(p.getId(),chave);if(existente.isPresent())return existente.get();
   var m=new PedidoAtendimento();m.pedidoId=p.getId();m.chave=chave;m.mensagem=texto.strip();m.autor=autor;m.publico=publico;m.cliente=cliente;mensagens.save(m);
   if(publico&&!cliente)notificar(p,"Nova resposta no atendimento");
+  return m;
  }
  public Long solicitar(Long pedido,String email,Long itemId,int quantidade,String tipo,String motivo,String chave) {
   var p=cliente(pedido,email);validar(chave,8,80,"identificador");validar(motivo,10,1000,"motivo");
@@ -114,8 +122,8 @@ public class PosVendaService {
   if(v==null || v.strip().length()<min || v.length()>max)throw new IllegalArgumentException("Confira o campo "+campo+" ("+min+" a "+max+" caracteres).");
  }
  public record Rastreio(String etapa,String transportadora,String codigo,String url,LocalDateTime enviadoEm,LocalDateTime entregueEm) {}
- public record MensagemView(Long id,String mensagem,String autor,LocalDateTime criadoEm) {}
- public record SolicitacaoView(Long id,Long itemId,int quantidade,String tipo,String estado,String motivo,String resposta,int reposta,Long pedidoTrocaId,String codigoPostagem,java.time.LocalDate postarAte) {}
+ public record MensagemView(Long id,String mensagem,String autor,LocalDateTime criadoEm,List<Long> fotos) {}
+ public record SolicitacaoView(Long id,Long itemId,int quantidade,String tipo,String estado,String motivo,String resposta,int reposta,Long pedidoTrocaId,String codigoPostagem,java.time.LocalDate postarAte,List<Long> fotos) {}
  public record ItemView(Long id,String nome,int quantidade,long disponivel) {}
  @Transactional(readOnly=true)
  public Map<String,Object> acompanhar(Long id,String email) {
@@ -125,8 +133,10 @@ public class PosVendaService {
   if(p.getStatus()==Pedido.Status.CANCELADO && (e==null || e.enviadoEm==null) && !Set.of("ENVIADO","ENTREGUE").contains(etapa))etapa="CANCELADO";
   var rastreio=new Rastreio(etapa,e==null?null:e.transportadora,e==null?null:e.codigo,e==null?null:e.url,e==null?null:e.enviadoEm,e==null?null:e.entregueEm);
   var mapa=new LinkedHashMap<String,Object>();mapa.put("rastreio",rastreio);mapa.put("etapas",LinhaDoTempoPedido.montar(p,e,fisico,digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->d.liberadoEm).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null)));mapa.put("fisico",fisico);
-  mapa.put("mensagens",mensagens.findTop100ByPedidoIdAndPublicoTrueOrderByIdDesc(id).stream().map(m->new MensagemView(m.id,m.mensagem,m.cliente?"Você":"Atendimento LEVEL",m.criadoEm)).toList());
-  mapa.put("solicitacoes",devolucoes.findByPedidoIdOrderByIdDesc(id).stream().map(d->new SolicitacaoView(d.id,d.itemId,d.quantidade,d.tipo,d.estado,d.motivo,d.resposta,d.reposta,d.pedidoTrocaId,"AUTORIZADA".equals(d.estado)?d.codigoPostagem:null,"AUTORIZADA".equals(d.estado)?d.postarAte:null)).toList());
+  var conversa=mensagens.findTop100ByPedidoIdAndPublicoTrueOrderByIdDesc(id);var fotosConversa=anexos.de(AnexoCliente.Contexto.ATENDIMENTO,conversa.stream().map(m->m.id).toList());
+  mapa.put("mensagens",conversa.stream().map(m->new MensagemView(m.id,m.mensagem,m.cliente?"Você":"Atendimento LEVEL",m.criadoEm,fotosConversa.getOrDefault(m.id,List.of()))).toList());
+  var retornos=devolucoes.findByPedidoIdOrderByIdDesc(id);var fotosRetornos=anexos.de(AnexoCliente.Contexto.DEVOLUCAO,retornos.stream().map(d->d.id).toList());
+  mapa.put("solicitacoes",retornos.stream().map(d->new SolicitacaoView(d.id,d.itemId,d.quantidade,d.tipo,d.estado,d.motivo,d.resposta,d.reposta,d.pedidoTrocaId,"AUTORIZADA".equals(d.estado)?d.codigoPostagem:null,"AUTORIZADA".equals(d.estado)?d.postarAte:null,fotosRetornos.getOrDefault(d.id,List.of()))).toList());
   mapa.put("itens",p.getItens().stream().filter(i->i.getTipo()==Produto.Tipo.FISICO && p.getTemporadaPasseId()==null).map(i->new ItemView(i.getId(),i.getNomeSnapshot(),i.getQuantidade(),Math.max(0,i.getQuantidade()-devolucoes.quantidadeSolicitada(i.getId())))).toList());
   mapa.put("digitais",digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->Map.of("titulo",d.titulo,"estado",d.estado)).toList());
   mapa.put("pedidoOrigemId",p.getPedidoOrigemId());

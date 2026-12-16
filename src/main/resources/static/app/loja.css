@@ -294,3 +294,28 @@ html, body { background: var(--lc-canvas); }
 @media (max-width: 640px) {
   .lc-favorites-page .lc-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
+
+/* Fotos, central de ajuda e privacidade */
+.lc-photo-picker { display: grid; justify-items: start; gap: 8px; font-size: .9rem; }
+.lc-photo-picker small { color: var(--lc-muted); }
+.lc-photo-add { position: relative; cursor: pointer; }
+.lc-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.lc-photo-add:focus-within { outline: 2px solid var(--lc-green); outline-offset: 2px; }
+.lc-photo-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.lc-photo-list li { position: relative; }
+.lc-photo-list img { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid var(--lc-line); }
+.lc-photo-list button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #2b2f36; color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.lc-help-search { display: grid; gap: 6px; max-width: 480px; margin-top: 14px; font-weight: 500; }
+.lc-help-page > section { margin-top: 24px; }
+.lc-help-page h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.1rem; }
+.lc-help-page h2 svg { color: var(--lc-green); }
+.lc-help-page details { border-bottom: 1px solid var(--lc-line); background: var(--lc-surface); }
+.lc-help-page summary { padding: 14px 18px; font-weight: 500; cursor: pointer; }
+.lc-help-page details p { max-width: 72ch; margin: 0; padding: 0 18px 16px; color: var(--lc-muted); line-height: 1.6; }
+.lc-help-contact { padding: 20px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-privacy-page { display: grid; gap: 16px; }
+.lc-privacy-page h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.lc-privacy-page p { max-width: 72ch; line-height: 1.6; }
+.lc-btn-danger { border: 1px solid #b3261e; background: #b3261e; color: #fff; }
+.lc-help-search input { min-height: 44px; padding: 8px 14px; border: 1px solid var(--lc-field-line); border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font: inherit; }
+.lc-privacy-page .lc-impact-check { align-items: center; }

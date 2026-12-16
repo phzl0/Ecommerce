@@ -6,6 +6,8 @@ export function AccountPage({ auth }) {
   const options = auth.authenticated ? [
     ["/pedidos", "Meus pedidos", "Acompanhe pagamentos, envios e entregas.", "box"],
     ["/conta/favoritos", "Favoritos", "Produtos que você guardou para ver depois.", "heart"],
+    ["/conta/privacidade", "Privacidade e dados", "Baixe seus dados ou exclua a conta.", "shield"],
+    ["/ajuda", "Central de ajuda", "Entrega, trocas, Pix, passe e conta.", "help"],
     ["/conta/endereco", "Endereços de entrega", "Guarde casa, trabalho e outros lugares.", "pin"],
     ["/perfil", "Dados da conta", "Atualize seu nome e sua senha.", "user"],
     ["/conta/digitais", "Meus produtos digitais", "Abra os códigos e arquivos que você comprou.", "key"],
