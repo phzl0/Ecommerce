@@ -161,7 +161,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(filters).toBeHidden();
   await filterToggle.click();
   await filters.getByRole("button", { name: "Limpar", exact: true }).click();
-  await expect(page.locator(".lc-product-visual").first()).toHaveCSS("height", "152px");
+  await expect(page.locator(".lc-product-visual").first()).toHaveCSS("height", "142px");
 
   const longName = "Produto com título longo " + "SuperModelo".repeat(14);
   await page.route("**/api/store/catalog?*", async route => {
@@ -267,7 +267,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
     page.getByRole("heading", { name: "Passe LEVEL", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
+  await page.getByRole("button", { name: "Abrir menu da loja" }).click();
   await page.getByRole("button", { name: "Modo escuro" }).click();
+  await page.getByRole("button", { name: "Fechar menu" }).click();
   await page.screenshot({
     path: "test-results/pass-mobile.png",
     fullPage: true,

@@ -3,40 +3,66 @@ import { Icon } from "./experience.js";
 import { RecentlyViewed } from "./vistos.js";
 import { AppLink, ProductCard, SectionHeader, currency, formatCep, html, moveCarousel } from "./common.js";
 
+/** Banners lado a lado: deslizam com o dedo, trocam sozinhos e param enquanto alguém usa. */
 function BannerCarousel({ banners }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [focused, setFocused] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const track = useRef(null);
+  const show = index => {
+    const slide = track.current?.children[index];
+    if (slide) track.current.scrollTo({
+      left: slide.offsetLeft - track.current.children[0].offsetLeft,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
 
   useEffect(() => {
-    if (banners.length < 2 || focused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => setActiveIndex(index => (index + 1) % banners.length), 5500);
-    return () => window.clearInterval(interval);
-  }, [banners.length, focused]);
+    if (banners.length < 2 || paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => show((activeIndex + 1) % banners.length), 5500);
+    return () => window.clearTimeout(timer);
+  }, [banners.length, paused, activeIndex]);
 
-  const banner = banners[activeIndex];
-  if (!banner) return null;
-
+  if (!banners.length) return null;
   return html`
-    <section className="lc-hero-full" aria-label="Campanhas em destaque"
-      onFocus=${() => setFocused(true)}
-      onBlur=${event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-      <img key=${banner.imagemUrl} src=${banner.imagemUrl} alt="" fetchPriority="high"
-        onError=${event => { event.currentTarget.hidden = true; }} />
-      <div className="lc-hero-inner">
-        <span className="lc-eyebrow">${banner.destaque}</span>
-        <h1>${banner.titulo}</h1>
-        <p>${banner.subtitulo}</p>
-        <${AppLink} href=${banner.ctaHref} className="lc-btn lc-btn-primary">${banner.ctaLabel}<//>
-        <div className="lc-hero-dots">
-          ${banners.map((item, index) => html`
-            <button key=${item.titulo} type="button"
-              aria-label=${`Mostrar destaque ${index + 1}: ${item.titulo}`}
-              aria-pressed=${index === activeIndex}
-              onClick=${() => setActiveIndex(index)}></button>
-          `)}
-        </div>
+    <section className="lc-hero" aria-label="Campanhas em destaque"
+      onFocus=${() => setPaused(true)} onPointerDown=${() => setPaused(true)}
+      onBlur=${event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+      <div className="lc-hero-track" ref=${track} onScroll=${event => {
+        const { scrollLeft, children } = event.currentTarget;
+        const step = children.length > 1 ? children[1].offsetLeft - children[0].offsetLeft : 1;
+        setActiveIndex(Math.min(children.length - 1, Math.round(scrollLeft / step)));
+      }}>
+        ${banners.map((banner, index) => html`<div key=${banner.titulo} className="lc-hero-full">
+          <img src=${banner.imagemUrl} alt="" fetchPriority=${index ? "low" : "high"}
+            onError=${event => { event.currentTarget.hidden = true; }} />
+          <div className="lc-hero-inner">
+            <span className="lc-eyebrow">${banner.destaque}</span>
+            <${index ? "h2" : "h1"} className="lc-hero-title">${banner.titulo}<//>
+            <p>${banner.subtitulo}</p>
+            <${AppLink} href=${banner.ctaHref} className="lc-btn lc-btn-primary">${banner.ctaLabel}<//>
+          </div>
+        </div>`)}
       </div>
+      ${banners.length > 1 ? html`<div className="lc-hero-dots">
+        ${banners.map((item, index) => html`
+          <button key=${item.titulo} type="button"
+            aria-label=${`Mostrar destaque ${index + 1}: ${item.titulo}`}
+            aria-pressed=${index === activeIndex}
+            onClick=${() => show(index)}></button>
+        `)}
+      </div>` : null}
     </section>`;
+}
+
+/** Só no celular: aviso de uma linha e atalhos redondos, logo abaixo do banner. */
+function QuickAccess() {
+  return html`<${AppLink} href="/ajuda" className="lc-home-strip"><${Icon} name="refresh" /><span><strong>Devolução grátis</strong> em até 7 dias depois de receber</span><//>
+    <nav className="lc-quick" aria-label="Acesso rápido">
+      ${[["/catalogo?pix=true", "Ofertas", "tag"], ["/passe", "Passe", "star"], ["/passe/missoes", "Missões", "pulse"],
+        ["/conta/beneficios", "Meu Baú", "gift"], ["/conta/favoritos", "Favoritos", "heart"], ["/conta/digitais", "Digitais", "key"],
+        ["/ajuda", "Ajuda", "help"]].map(([href, label, icon]) => html`<${AppLink} key=${href} href=${href}>
+        <span><${Icon} name=${icon} /></span>${label}<//>`)}
+    </nav>`;
 }
 
 /** Atalhos logo abaixo do banner: conta, entrega, pagamento, devolução e passe. */
@@ -97,7 +123,11 @@ export function HomePage({ data, auth, address, trail }) {
     <main className="lc-home">
       <${BannerCarousel} banners=${data.banners} />
       <div className="lc-page lc-home-content">
+        <${QuickAccess} />
         <${Shortcuts} auth=${auth} address=${address} />
+        ${auth.ready && !auth.authenticated ? html`<div className="lc-home-signup"><strong>Crie uma conta para ganhar XP nas suas compras</strong>
+          <a href="/cadastro" className="lc-btn lc-btn-primary">Criar conta</a>
+          <p>Já tem uma conta? <a href="/login">Entrar</a></p></div>` : null}
         <${ProductShelf} title="Destaques da loja" products=${data.destaques} />
         <${RecentlyViewed} />
         <section className="lc-section lc-home-categories">
