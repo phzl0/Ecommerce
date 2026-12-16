@@ -26,8 +26,10 @@
                 <label>Frete grátis a partir de (R$, vazio = nunca)<input name="gratisAcima" type="number" step="0.01" min="0" th:value="${config.gratisAcima}"></label>
                 <label>Peso de produto sem peso cadastrado (kg)<input name="pesoPadraoKg" type="number" step="0.001" min="0.001" max="100" required th:value="${config.pesoPadraoKg}"></label>
                 <label>Dias úteis para postar após o pagamento<input name="diasPostagem" type="number" min="0" max="30" required th:value="${config.diasPostagem}"></label>
+                <label>Hora de corte (1 a 23h)<input name="horaCorte" type="number" min="1" max="23" required th:value="${config.horaCorte}"></label>
             </div>
             <p><small>O prazo mostrado ao cliente = dias para postar + prazo de transporte da região, em dias úteis após a aprovação do pagamento.
+                Pagamento aprovado antes da hora de corte, em dia útil, conta no mesmo dia; depois dela ou no fim de semana, conta no próximo dia útil. Mudar a hora só vale para pedidos novos.
                 O valor = preço até 1 kg + adicional por kg (ou fração) acima disso.</small></p>
         </section>
 

@@ -23,7 +23,7 @@ public class ConfiguracaoService {
   /** Valores da seção "Prazos, limites e alertas". */
   public record Prazos(String emailAlertas, int reclamacaoDiasResposta, int reclamacaoDiasSemPrevisao,
       int reclamacaoDiasReembolsoAuto, int cancelamentoDiasConfirmar, int perguntasMaxPendentes,
-      int avaliacaoLembreteDias, int avaliacaoDigitalDias) {}
+      int avaliacaoLembreteDias, int avaliacaoDigitalDias, int margemMinimaPromocao) {}
 
   public record EmailView(EmailTipo tipo, boolean ativo, String assunto, String intro) {}
 
@@ -52,11 +52,13 @@ public class ConfiguracaoService {
     faixa(v.perguntasMaxPendentes(), 1, 50, "Perguntas aguardando resposta por cliente: de 1 a 50.");
     faixa(v.avaliacaoLembreteDias(), 1, 30, "Lembrete de avaliação: de 1 a 30 dias após a entrega.");
     faixa(v.avaliacaoDigitalDias(), 0, 30, "Avaliação de pedido digital: de 0 a 30 dias após liberar o código.");
+    faixa(v.margemMinimaPromocao(), 0, 90, "Margem mínima em promoção: de 0 a 90%.");
     var c = lojas.findById((short) 1).orElseGet(LojaConfig::new);
     c.emailAlertas = alertas; c.reclamacaoDiasResposta = v.reclamacaoDiasResposta();
     c.reclamacaoDiasSemPrevisao = v.reclamacaoDiasSemPrevisao(); c.reclamacaoDiasReembolsoAuto = v.reclamacaoDiasReembolsoAuto();
     c.cancelamentoDiasConfirmar = v.cancelamentoDiasConfirmar(); c.perguntasMaxPendentes = v.perguntasMaxPendentes();
     c.avaliacaoLembreteDias = v.avaliacaoLembreteDias(); c.avaliacaoDigitalDias = v.avaliacaoDigitalDias();
+    c.margemMinimaPromocao = v.margemMinimaPromocao();
     c.atualizadoEm = LocalDateTime.now(); c.atualizadoPor = admin;
     lojas.save(c);
   }

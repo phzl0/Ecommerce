@@ -85,14 +85,14 @@ class FreteIntegrationTest {
   void adminEditsAreValidatedAndApplied() {
     frete.tabela();
     var item = List.of(new FreteService.Item(produto(Produto.Tipo.FISICO, "0.500"), 1));
-    frete.salvar(List.of(new FreteService.Ajuste("SUDESTE", r("15.00"), r("3.00"), 1, 3)), null, r("0.4"), 0, "admin@test");
+    frete.salvar(List.of(new FreteService.Ajuste("SUDESTE", r("15.00"), r("3.00"), 1, 3)), null, r("0.4"), 0, 12, "admin@test");
     var c = frete.cotar("MG", item, r("1000"));
     assertEquals(0, r("15.00").compareTo(c.valor()), "frete grátis desligado");
     assertEquals(1, c.prazoMin());
     assertThrows(IllegalArgumentException.class, () -> frete.salvar(
-        List.of(new FreteService.Ajuste("SUDESTE", r("15"), r("3"), 5, 2)), null, r("0.4"), 0, "admin@test"));
+        List.of(new FreteService.Ajuste("SUDESTE", r("15"), r("3"), 5, 2)), null, r("0.4"), 0, 12, "admin@test"));
     assertThrows(IllegalArgumentException.class, () -> frete.salvar(
-        List.of(new FreteService.Ajuste("SUDESTE", r("-1"), r("3"), 1, 2)), null, r("0.4"), 0, "admin@test"));
+        List.of(new FreteService.Ajuste("SUDESTE", r("-1"), r("3"), 1, 2)), null, r("0.4"), 0, 12, "admin@test"));
   }
 
   @Test

@@ -58,6 +58,10 @@ class MigrationIntegrationTest {
         assertTrue(result.next());
         assertEquals(1, result.getInt(1));
       }
+      try (var row = sql.executeQuery("select count(*) from pg_indexes where schemaname='" + schema
+          + "' and indexname in ('idx_produtos_ativo','idx_pedidos_status','idx_itens_pedido','idx_avaliacoes_produto')")) {
+        assertTrue(row.next());assertEquals(4,row.getInt(1));
+      }
       assertTrue(sql.execute("select checkout_url from pagamentos limit 0"));
       assertTrue(sql.execute("select id from eventos_semanais limit 0"));
       assertTrue(sql.execute("select id from notificacoes limit 0"));

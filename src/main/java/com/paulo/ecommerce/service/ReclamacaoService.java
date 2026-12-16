@@ -110,7 +110,7 @@ public class ReclamacaoService {
     if (!fisico) return null;
     var pg = p.getPagamento();
     if (p.getPrazoEntregaMax() != null && pg != null && pg.getPagoEm() != null)
-      return FreteService.somarDiasUteis(pg.getPagoEm().toLocalDate(), p.getPrazoEntregaMax());
+      return FreteService.somarDiasUteis(FreteService.inicioContagem(p), p.getPrazoEntregaMax());
     var envio = expedicoes.findById(p.getId()).orElse(null);
     if (envio != null && envio.enviadoEm != null) return envio.enviadoEm.toLocalDate().plusDays(configuracoes.loja().reclamacaoDiasSemPrevisao);
     return null;

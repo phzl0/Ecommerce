@@ -36,6 +36,7 @@ public class AdminFreteController {
       @RequestParam(required = false) BigDecimal gratisAcima,
       @RequestParam BigDecimal pesoPadraoKg,
       @RequestParam int diasPostagem,
+      @RequestParam int horaCorte,
       Principal admin,
       RedirectAttributes flash) {
     try {
@@ -49,7 +50,7 @@ public class AdminFreteController {
         ajustes.add(new FreteService.Ajuste(regiao.get(i), valorAte1kg.get(i), valorKgAdicional.get(i),
             prazoMin.get(i), prazoMax.get(i)));
       }
-      frete.salvar(ajustes, gratisAcima, pesoPadraoKg, diasPostagem, admin.getName());
+      frete.salvar(ajustes, gratisAcima, pesoPadraoKg, diasPostagem, horaCorte, admin.getName());
       flash.addFlashAttribute("msg", "Tabela de frete salva. Vale para as próximas cotações.");
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("erro", e.getMessage());

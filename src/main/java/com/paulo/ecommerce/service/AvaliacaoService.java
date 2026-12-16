@@ -108,6 +108,23 @@ public class AvaliacaoService {
     return avaliacaoRepository.findByProdutoIdOrderByCriadoEmDesc(produtoId);
   }
 
+  /** Avaliações do produto principal e de suas variações, da mais nova para a mais antiga. */
+  public List<Avaliacao> listarPorFamilia(Long raiz) {
+    return avaliacaoRepository.listarPorFamilia(raiz);
+  }
+
+  public record Resumo(double media, long total) {}
+
+  /** Nota média e total por produto principal, incluindo as variações. Sem avaliação = ausente. */
+  public java.util.Map<Long, Resumo> resumoPorFamilia(java.util.Collection<Long> familias) {
+    var resumo = new java.util.HashMap<Long, Resumo>();
+    if (familias.isEmpty()) return resumo;
+    for (Object[] l : avaliacaoRepository.resumoPorFamilia(familias))
+      resumo.put(((Number) l[0]).longValue(),
+          new Resumo(Math.round(((Number) l[1]).doubleValue() * 10.0) / 10.0, ((Number) l[2]).longValue()));
+    return resumo;
+  }
+
   public Double mediaPorProduto(Long produtoId) {
     Double media = avaliacaoRepository.mediaNotasPorProduto(produtoId);
     return media != null ? Math.round(media * 10.0) / 10.0 : 0.0;

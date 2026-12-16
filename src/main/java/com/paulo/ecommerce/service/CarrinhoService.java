@@ -51,7 +51,7 @@ public class CarrinhoService {
         } else {
             carrinho.add(new CarrinhoItem(
                     produto.getId(), produto.nomeCompra(),
-                    produto.getImagemUrl(), produto.getPreco(), quantidade
+                    produto.getImagemUrl(), produto.precoAtual(), quantidade
             ));
         }
     }

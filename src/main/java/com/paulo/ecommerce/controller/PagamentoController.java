@@ -1,10 +1,13 @@
 package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.service.PagamentoService;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Controller
 @RequestMapping("/pagamento")
@@ -111,14 +114,16 @@ public class PagamentoController {
   }
 
   private String buildPaymentRedirect(String status, String preferenceId, Long pedidoId) {
-    StringBuilder redirect =
-        new StringBuilder("redirect:/pagamento/retorno?status=").append(status);
+    var redirect =
+        UriComponentsBuilder.fromPath("/pagamento/retorno").queryParam("status", status);
+    Map<String, Object> valores = new HashMap<>();
     if (preferenceId != null && !preferenceId.isBlank()) {
-      redirect.append("&preferenceId=").append(preferenceId);
+      redirect.queryParam("preferenceId", "{preferenceId}");
+      valores.put("preferenceId", preferenceId);
     }
     if (pedidoId != null) {
-      redirect.append("&pedidoId=").append(pedidoId);
+      redirect.queryParam("pedidoId", pedidoId);
     }
-    return redirect.toString();
+    return "redirect:" + redirect.encode().buildAndExpand(valores).toUriString();
   }
 }

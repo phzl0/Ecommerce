@@ -108,6 +108,10 @@ public class Pedido extends BaseEntity {
   /** Previsão em dias úteis após a aprovação do pagamento (só pedidos com item físico). */
   @Column(name = "prazo_entrega_min") private Integer prazoEntregaMin;
   @Column(name = "prazo_entrega_max") private Integer prazoEntregaMax;
+  /** Hora de corte em vigor na compra; null em pedidos antigos, prêmios e trocas (conta do próprio dia). */
+  @Column(name = "hora_corte") private Integer horaCorte;
+  public Integer getHoraCorte() { return horaCorte; }
+  public void setHoraCorte(Integer hora) { horaCorte = hora; }
   public Integer getPrazoEntregaMin() { return prazoEntregaMin; }
   public Integer getPrazoEntregaMax() { return prazoEntregaMax; }
   public void setPrazoEntrega(Integer min, Integer max) { prazoEntregaMin = min; prazoEntregaMax = max; }

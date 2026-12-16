@@ -62,6 +62,28 @@ class PosVendaIntegrationTest {
   assertEquals(Pagamento.StatusPagamento.APROVADO,p.getPagamento().getStatus());
   assertThrows(IllegalArgumentException.class,()->atendimento.solicitar(p.getId(),email,item.getId(),1,"TROCA","Solicitação além do total permitido","return-test-002"));
  }
+ @Test void timelineFollowsTheOrderAndReturnCodeReachesOnlyTheOwner() throws Exception {
+  var p=pedido();String email=p.getUsuario().getEmail();
+  assertEquals(List.of("FEITO","FEITO","ATUAL","PENDENTE","PENDENTE"),etapas(p,email));
+  despachar(p);assertEquals(List.of("FEITO","FEITO","FEITO","FEITO","ATUAL"),etapas(p,email));
+  var id=atendimento.solicitar(p.getId(),email,p.getItens().get(0).getId(),1,"DEVOLUCAO","Produto não serviu para mim","return-code-01");
+  var hoje=java.time.LocalDate.now();
+  assertThrows(IllegalArgumentException.class,()->atendimento.informarPostagem(p.getId(),id,"AB",hoje.plusDays(5),"Retorno autorizado","operador"));
+  assertThrows(IllegalArgumentException.class,()->atendimento.informarPostagem(p.getId(),id,"AB12345",hoje.minusDays(1),"Retorno autorizado","operador"));
+  assertEquals("SOLICITADA",devolucoes.findById(id).orElseThrow().estado);
+  mvc.perform(post("/admin/pedidos/"+p.getId()+"/solicitacoes/"+id+"/postagem").with(user("admin@example.test").roles("ADMIN")).with(csrf())
+    .param("codigo","AB12345").param("postarAte",hoje.plusDays(5).toString()).param("resposta","Retorno autorizado")).andExpect(status().is3xxRedirection());
+  assertEquals("AUTORIZADA",devolucoes.findById(id).orElseThrow().estado);
+  atendimento.informarPostagem(p.getId(),id,"CD67890",hoje.plusDays(9),null,"operador");
+  String json=mvc.perform(get("/api/account/orders/"+p.getId()+"/operation").with(user(email).roles("CLIENTE"))).andReturn().getResponse().getContentAsString();
+  assertTrue(json.contains("CD67890"));assertFalse(json.contains("AB12345"));
+  atendimento.atualizar(p.getId(),id,"receber",1,"Recebido e conferido","operador");
+  assertThrows(IllegalStateException.class,()->atendimento.informarPostagem(p.getId(),id,"EF11111",hoje.plusDays(9),"x","operador"));
+ }
+ private List<String> etapas(Pedido p,String email) throws Exception {
+  String json=mvc.perform(get("/api/account/orders/"+p.getId()+"/operation").with(user(email).roles("CLIENTE"))).andReturn().getResponse().getContentAsString();
+  return com.jayway.jsonpath.JsonPath.read(json,"$.etapas[*].estado");
+ }
  @Test void privateNotesNeverAppearInCustomerApiAndOtherCustomersCannotAccess() throws Exception {
   var p=pedido();var email=p.getUsuario().getEmail();
   atendimento.mensagemAdmin(p.getId(),"admin@example.test","NOTA INTERNA SIGILOSA","admin-note-001",false);

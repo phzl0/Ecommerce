@@ -76,6 +76,23 @@ public class Produto extends BaseEntity{
     @Min(0) @Max(10000) @Column(nullable=false) private int xpExtra;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
+    /** Uma característica por linha, no formato "Nome: valor". */
+    @Column(columnDefinition="TEXT") private String fichaTecnica;
+    public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
+    @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal precoPromocional;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoInicio;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoFim;
+    /** Custo interno: usado só para proteger a margem; nunca sai nas APIs da loja. */
+    @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal custo;
+    public BigDecimal getPrecoPromocional(){return precoPromocional;} public void setPrecoPromocional(BigDecimal v){precoPromocional=v;}
+    public java.time.LocalDateTime getPromocaoInicio(){return promocaoInicio;} public void setPromocaoInicio(java.time.LocalDateTime v){promocaoInicio=v;}
+    public java.time.LocalDateTime getPromocaoFim(){return promocaoFim;} public void setPromocaoFim(java.time.LocalDateTime v){promocaoFim=v;}
+    public BigDecimal getCusto(){return custo;} public void setCusto(BigDecimal v){custo=v;}
+    public boolean emPromocao(){var agora=java.time.LocalDateTime.now();return precoPromocional!=null&&promocaoInicio!=null&&promocaoFim!=null&&!agora.isBefore(promocaoInicio)&&agora.isBefore(promocaoFim);}
+    /** Preço cobrado agora: o promocional durante o período, senão o normal. */
+    public BigDecimal precoAtual(){return emPromocao()?precoPromocional:preco;}
+    /** Preço normal para o "de/por"; null fora de promoção. */
+    public BigDecimal precoOriginal(){return emPromocao()?preco:null;}
     public Publicacao getPublicacao(){return publicacao;}
     public void setPublicacao(Publicacao v){publicacao=v;}
     public Long getProdutoPrincipalId(){return produtoPrincipalId;}

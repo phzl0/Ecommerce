@@ -103,6 +103,22 @@ public class FreteService {
         : "Previsão de entrega: entre " + de.format(f) + " e " + ate.format(f);
   }
 
+  /**
+   * Dia em que o prazo começa a contar: aprovado até a hora de corte, em dia útil, conta no próprio
+   * dia; depois dela ou no fim de semana, no próximo dia útil. Null se ainda não foi pago.
+   */
+  public static java.time.LocalDate inicioContagem(com.paulo.ecommerce.model.Pedido p) {
+    var pg = p.getPagamento();
+    return pg == null || pg.getPagoEm() == null ? null : inicioContagem(pg.getPagoEm(), p.getHoraCorte());
+  }
+
+  static java.time.LocalDate inicioContagem(LocalDateTime em, Integer horaCorte) {
+    var dia = em.toLocalDate();
+    if (horaCorte == null) return dia;
+    boolean util = dia.getDayOfWeek().getValue() <= 5;
+    return util && em.getHour() < horaCorte ? dia : somarDiasUteis(dia, 1);
+  }
+
   static java.time.LocalDate somarDiasUteis(java.time.LocalDate inicio, int dias) {
     var d = inicio;
     for (int n = 0; n < dias; ) {
@@ -134,10 +150,11 @@ public class FreteService {
   }
 
   @Transactional
-  public void salvar(List<Ajuste> ajustes, BigDecimal gratisAcima, BigDecimal pesoPadraoKg, int diasPostagem, String admin) {
+  public void salvar(List<Ajuste> ajustes, BigDecimal gratisAcima, BigDecimal pesoPadraoKg, int diasPostagem, int horaCorte, String admin) {
     if (pesoPadraoKg == null || pesoPadraoKg.compareTo(new BigDecimal("0.001")) < 0 || pesoPadraoKg.compareTo(new BigDecimal("100")) > 0)
       throw new IllegalArgumentException("Peso padrão: de 0,001 a 100 kg.");
     if (diasPostagem < 0 || diasPostagem > 30) throw new IllegalArgumentException("Dias para postar: de 0 a 30.");
+    if (horaCorte < 1 || horaCorte > 23) throw new IllegalArgumentException("Hora de corte: de 1 a 23.");
     if (gratisAcima != null && gratisAcima.signum() < 0) throw new IllegalArgumentException("Frete grátis: valor inválido.");
     tabela();
     for (Ajuste a : ajustes) {
@@ -158,6 +175,7 @@ public class FreteService {
     c.gratisAcima = gratisAcima == null || gratisAcima.signum() == 0 ? null : gratisAcima.setScale(2, RoundingMode.HALF_UP);
     c.pesoPadraoKg = pesoPadraoKg.setScale(3, RoundingMode.HALF_UP);
     c.diasPostagem = diasPostagem;
+    c.horaCorte = horaCorte;
     configs.save(c);
   }
 

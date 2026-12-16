@@ -89,6 +89,9 @@
                               placeholder="Descreva o produto com mais detalhes"></textarea>
                 </div>
 
+                <div class="form-group"><label for="fichaTecnica">Ficha técnica</label>
+                    <textarea th:field="*{fichaTecnica}" rows="6" aria-describedby="ficha-ajuda" placeholder="Conexão: USB-C&#10;DPI: 16000&#10;Compatível com: Windows, macOS, PS5"></textarea>
+                    <small id="ficha-ajuda" class="table-subtext">Uma característica por linha, no formato "Nome: valor". Até 30. Variações sem ficha usam a do produto principal.</small></div>
                 <h2>Opções desta unidade</h2><p class="table-subtext">Cada combinação tem seu próprio SKU. Preencha as opções antes de criar outras variações.</p>
                 <div class="form-row"><div class="form-group"><label for="tamanho">Tamanho</label><input th:field="*{tamanho}" maxlength="40" placeholder="M"></div><div class="form-group"><label for="cor">Cor</label><input th:field="*{cor}" maxlength="40" placeholder="Preto"></div></div>
                 <div class="form-group"><label for="modelo">Modelo</label><input th:field="*{modelo}" maxlength="80" placeholder="Modelo ou edição"></div>
@@ -112,6 +115,11 @@
                     </div>
                 </div>
 
+                <div class="form-group"><label for="custo">Custo do produto (R$)</label><input type="number" th:field="*{custo}" step="0.01" min="0.01" aria-describedby="custo-ajuda"><small id="custo-ajuda" class="table-subtext">Só a loja vê. Necessário para promoções.</small><span class="erro" th:if="${#fields.hasErrors('custo')}" th:errors="*{custo}"></span></div>
+                <h2>Promoção</h2><p class="table-subtext">A loja mostra "de/por" durante o período e volta sozinha ao preço normal. Preços abaixo da margem mínima (<a href="/admin/configuracoes">Configurações</a>) são recusados. Cupons ainda somam desconto por cima.</p>
+                <div class="form-group"><label for="precoPromocional">Preço promocional (R$)</label><input type="number" th:field="*{precoPromocional}" step="0.01" min="0.01" placeholder="Em branco = sem promoção"><span class="erro" th:if="${#fields.hasErrors('precoPromocional')}" th:errors="*{precoPromocional}"></span></div>
+                <div class="form-group"><label for="promocaoInicio">Início da promoção</label><input type="datetime-local" th:field="*{promocaoInicio}"></div>
+                <div class="form-group"><label for="promocaoFim">Fim da promoção</label><input type="datetime-local" th:field="*{promocaoFim}"></div>
                 </section>
                 <section class="form-card" aria-labelledby="product-image">
                 <h2>Campanha de XP extra</h2><p class="table-subtext">Bônus por unidade, além do XP da compra. Registrado no pedido e liberado após pagamento aprovado; reembolsos revertem o progresso correspondente.</p>

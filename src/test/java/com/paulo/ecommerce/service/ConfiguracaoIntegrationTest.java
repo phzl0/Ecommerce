@@ -52,15 +52,15 @@ class ConfiguracaoIntegrationTest {
   @Test
   void deadlinesLimitsAndAlertAddressComeFromAdmin() {
     assertEquals(2, reclamacoes.diasParaResponder());
-    configuracoes.salvarLoja(new ConfiguracaoService.Prazos("operacao@example.test", 4, 20, 3, 5, 8, 7, 3), "admin@example.test");
+    configuracoes.salvarLoja(new ConfiguracaoService.Prazos("operacao@example.test", 4, 20, 3, 5, 8, 7, 3, 20), "admin@example.test");
     assertEquals(4, reclamacoes.diasParaResponder());
     assertEquals(8, configuracoes.loja().perguntasMaxPendentes);
     assertEquals(3, configuracoes.loja().reclamacaoDiasReembolsoAuto);
     assertEquals(5, configuracoes.loja().cancelamentoDiasConfirmar);
     assertEquals("operacao@example.test", emails.alertaLoja("Teste", "Mensagem", "Abrir", "/admin").para());
-    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos(null, 0, 20, 1, 2, 8, 7, 3), "admin"));
-    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos("não é e-mail", 2, 20, 1, 2, 8, 7, 3), "admin"));
-    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos(null, 2, 20, 11, 2, 8, 7, 3), "admin"));
+    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos(null, 0, 20, 1, 2, 8, 7, 3, 20), "admin"));
+    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos("não é e-mail", 2, 20, 1, 2, 8, 7, 3, 20), "admin"));
+    assertThrows(IllegalArgumentException.class, () -> configuracoes.salvarLoja(new ConfiguracaoService.Prazos(null, 2, 20, 11, 2, 8, 7, 3, 20), "admin"));
   }
 
   @Test
@@ -73,7 +73,7 @@ class ConfiguracaoIntegrationTest {
             .param("emailAlertas", "").param("reclamacaoDiasResposta", "3").param("reclamacaoDiasSemPrevisao", "15")
             .param("reclamacaoDiasReembolsoAuto", "1").param("cancelamentoDiasConfirmar", "2")
             .param("perguntasMaxPendentes", "5")
-            .param("avaliacaoLembreteDias", "7").param("avaliacaoDigitalDias", "3"))
+            .param("avaliacaoLembreteDias", "7").param("avaliacaoDigitalDias", "3").param("margemMinimaPromocao", "25"))
         .andExpect(status().is3xxRedirection());
     assertEquals(3, reclamacoes.diasParaResponder());
     mvc.perform(post("/admin/configuracoes/emails/pedido-enviado").with(user("adm@example.test").roles("ADMIN")).with(csrf())

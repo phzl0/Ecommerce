@@ -161,6 +161,8 @@ public class PagamentoService {
             // reserva do pedido dura 24 h. Só Pix e cartão.
             .paymentMethods(
                 PreferencePaymentMethodsRequest.builder()
+                    // "Em até 12x" na vitrine; os juros são do cliente e aparecem no Mercado Pago.
+                    .installments(12)
                     .excludedPaymentTypes(
                         List.of(
                             PreferencePaymentTypeRequest.builder().id("ticket").build(),
@@ -181,7 +183,6 @@ public class PagamentoService {
             .statementDescriptor(nomeNaFatura)
             .build();
 
-    PreferenceClient client = new PreferenceClient();
     Preference preference = criarNoProvedor(preferenceRequest);
 
     pagamento.setCheckoutUrl(
@@ -368,7 +369,8 @@ public class PagamentoService {
 
   @Transactional
   public String iniciarFluxoPagamento(Long pedidoId, MetodoPagamento metodoPagamento) {
-    if (pedidoService.buscarPorId(pedidoId).isRecompensa() || pedidoService.buscarPorId(pedidoId).getPedidoOrigemId()!=null)
+    Pedido pedido = pedidoService.buscarPorId(pedidoId);
+    if (pedido.isRecompensa() || pedido.getPedidoOrigemId() != null)
       throw new IllegalStateException("Recompensas não exigem pagamento.");
     if (!paymentsEnabled) return "/pedidos/" + pedidoId + "?paymentsDisabled=true";
     try {
@@ -378,12 +380,12 @@ public class PagamentoService {
               .orElseGet(
                   () -> {
                     Pagamento novo = new Pagamento();
-                    novo.setPedido(pedidoService.buscarPorId(pedidoId));
+                    novo.setPedido(pedido);
                     return novo;
                   });
 
       pagamento.setMetodo(metodoPagamento);
-      pagamento.setValor(pedidoService.buscarPorId(pedidoId).getTotal());
+      pagamento.setValor(pedido.getTotal());
 
       pagamentoRepository.save(pagamento);
 
