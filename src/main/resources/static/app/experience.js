@@ -59,6 +59,7 @@ export function Icon({ name }) {
     menu: "M4 6h16M4 12h16M4 18h16",
     check: "m5 12 4 4L19 6",
     mail: "M2 5h20v14H2zM2 6l10 8 10-8",
+    help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17.5v.1",
     truck: "M1 4h14v12H1zM15 9h4l4 4v3h-8M8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
     card: "M2 5h20v14H2zM2 10h20M6 15h4",
     refresh: "M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5",
@@ -124,6 +125,7 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
     : query.has("erro") ? { error: true, text: "E-mail ou senha incorretos." }
     : query.has("reset") ? { text: "Senha atualizada. Entre com sua nova senha." }
     : query.has("sucesso") ? { text: "Conta criada. Entre para continuar." }
+    : query.has("excluida") ? { text: "Sua conta foi excluída. Obrigado por ter comprado com a gente." }
     : query.has("logout") ? { text: "Você saiu da sua conta." } : null);
 
   async function submit(event) {

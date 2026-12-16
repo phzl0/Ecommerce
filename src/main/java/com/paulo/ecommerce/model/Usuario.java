@@ -100,6 +100,25 @@ public class Usuario extends BaseEntity {
   @Column(name = "bloqueio_motivo", length = 300)
   private String bloqueioMotivo;
 
+  /** Preenchido quando o titular excluiu a conta; os dados pessoais já foram apagados. */
+  @Column(name = "excluida_em")
+  private java.time.LocalDateTime excluidaEm;
+
+  public java.time.LocalDateTime getExcluidaEm() { return excluidaEm; }
+
+  /** Apaga o que identifica o titular. O registro fica para os pedidos, que a lei manda guardar. */
+  public void anonimizar(String emailInvalido, String senhaInutil) {
+    nome = "Cliente";
+    email = emailInvalido;
+    senha = senhaInutil;
+    cpf = null;
+    avatarPasse = null;
+    badgePasse = null;
+    emailConfirmadoEm = null;
+    excluidaEm = java.time.LocalDateTime.now();
+    bloquear("Titular", "Conta excluída pelo titular");
+  }
+
   public boolean isBloqueado() { return bloqueado; }
   public java.time.LocalDateTime getBloqueadoEm() { return bloqueadoEm; }
   public String getBloqueadoPor() { return bloqueadoPor; }

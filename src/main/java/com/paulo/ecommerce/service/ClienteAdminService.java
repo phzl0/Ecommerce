@@ -119,6 +119,7 @@ public class ClienteAdminService {
   public void desbloquear(Long id) {
     Usuario cliente = cliente(id);
     if (!cliente.isBloqueado()) throw new IllegalArgumentException("Esta conta não está bloqueada.");
+    if (cliente.getExcluidaEm() != null) throw new IllegalArgumentException("O titular excluiu esta conta; ela não pode ser reativada.");
     cliente.desbloquear();
     usuarios.save(cliente);
   }

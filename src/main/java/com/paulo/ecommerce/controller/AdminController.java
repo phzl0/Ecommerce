@@ -17,6 +17,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminController {
   @org.springframework.beans.factory.annotation.Autowired
   private com.paulo.ecommerce.service.ProductImageStorage imageStorage;
+  @org.springframework.beans.factory.annotation.Autowired
+  private com.paulo.ecommerce.service.AnexoService anexos;
 
   @org.springframework.beans.factory.annotation.Autowired
   private com.paulo.ecommerce.service.PagamentoService payments;
@@ -284,8 +286,12 @@ public class AdminController {
     model.addAttribute("statusOpcoes", pedidoService.acoesOperacionais(pedido).stream().filter(s->s==Pedido.Status.CANCELADO).toList());
     model.addAttribute("expedicao", expedicoes.findById(id).orElse(null));
     model.addAttribute("itensFisicos", pedido.getItens().stream().filter(i->i.getTipo()==Produto.Tipo.FISICO && pedido.getTemporadaPasseId()==null).toList());
-    model.addAttribute("atendimentos", atendimentos.findTop100ByPedidoIdOrderByIdDesc(id));
-    model.addAttribute("devolucoes", devolucoes.findByPedidoIdOrderByIdDesc(id));
+    var conversa = atendimentos.findTop100ByPedidoIdOrderByIdDesc(id);
+    var retornos = devolucoes.findByPedidoIdOrderByIdDesc(id);
+    model.addAttribute("atendimentos", conversa);
+    model.addAttribute("devolucoes", retornos);
+    model.addAttribute("fotosAtendimento", anexos.de(com.paulo.ecommerce.model.AnexoCliente.Contexto.ATENDIMENTO, conversa.stream().map(m -> m.id).toList()));
+    model.addAttribute("fotosDevolucao", anexos.de(com.paulo.ecommerce.model.AnexoCliente.Contexto.DEVOLUCAO, retornos.stream().map(d -> d.id).toList()));
     model.addAttribute("reembolsos", reembolsos.findByPedidoIdOrderByIdDesc(id));
     model.addAttribute("reclamacoes", reclamacoes.resumo(pedido));
     model.addAttribute("prazoPostagem", postagem.prazos().get(id));
