@@ -63,6 +63,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
               ${auth.authenticated ? html`
                 <${AppLink} href="/perfil">Meu perfil<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
                 <${AppLink} href="/pedidos">Meus pedidos<//>
+                <${AppLink} href="/conta/favoritos">Meus favoritos<//>
                 <${AppLink} href="/conta/beneficios">Meu Baú<//>
                 <${AppLink} href="/conta">Gerenciar conta<//>
                 <form action="/auth/logout" method="post">
@@ -72,6 +73,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
             </nav>
           </details>
           ${auth.authenticated ? html`<${AppLink} href="/pedidos" className="lc-nav-tool lc-nav-orders"><span>Compras</span><//>` : null}
+          <${AppLink} href="/conta/favoritos" className="lc-nav-tool lc-nav-favorites"><${Icon} name="heart" /><span>Favoritos</span><//>
           ${auth.authenticated ? html`<${NotificationMenu} ...${notificationProps} />` : null}
           <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
             <${Icon} name="bag" /><span>Sacola</span><strong>${totalItems}</strong>

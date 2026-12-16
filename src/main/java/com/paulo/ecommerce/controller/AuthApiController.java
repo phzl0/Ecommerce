@@ -35,13 +35,14 @@ public class AuthApiController {
   public AuthStatusResponse me(@AuthenticationPrincipal UserDetails userDetails) {
     if (userDetails == null) {
       return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.habilitada(), false, false, false,
-          emailAtendimento());
+          emailAtendimento(), false);
     }
 
     var usuario = usuarios.buscarPorEmail(userDetails.getUsername());
     return new AuthStatusResponse(true, usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getTemaPasse(),
         usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.habilitada(),
-        titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario), emailAtendimento());
+        titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario), emailAtendimento(),
+        usuario.getEmailConfirmadoEm() != null);
   }
 
   @org.springframework.beans.factory.annotation.Value("${app.empresa.email:}")
@@ -54,7 +55,7 @@ public class AuthApiController {
 
   public record Cadastro(@NotBlank @Size(max = 100) String nome,
       @NotBlank @Email @Size(max = 254) String email,
-      @NotBlank @Size(min = 12, max = 72) String senha,
+      @NotBlank @Size(min = 8, max = 72) String senha,
       @NotBlank @Size(max = 14) String cpf,
       boolean maioridade,
       boolean aceiteTermos) {}
@@ -77,7 +78,7 @@ public class AuthApiController {
 
   public record PedidoRecuperacao(@NotBlank @Email @Size(max = 254) String email) {}
   public record Redefinicao(@NotBlank @Size(max = 64) String token,
-      @NotBlank @Size(min = 12, max = 72) String senha) {}
+      @NotBlank @Size(min = 8, max = 72) String senha) {}
 
   @PostMapping("/password/forgot")
   @ResponseStatus(HttpStatus.ACCEPTED)
@@ -91,6 +92,16 @@ public class AuthApiController {
     if (!permitir("redefinir:" + http.getRemoteAddr()))
       throw new IllegalArgumentException("Muitas tentativas. Aguarde antes de tentar novamente.");
     recuperacao.redefinir(request.token(), request.senha());
+  }
+
+  public record Confirmacao(@NotBlank @Size(max = 64) String token) {}
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ConfirmacaoEmailService confirmacao;
+
+  @PostMapping("/email/confirm")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void confirmarEmail(@Valid @RequestBody Confirmacao request) {
+    confirmacao.confirmar(request.token());
   }
 
   private boolean permitir(String chave) {

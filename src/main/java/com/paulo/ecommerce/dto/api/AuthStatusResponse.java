@@ -13,4 +13,5 @@ public record AuthStatusResponse(
     boolean cadastroCompleto,
     boolean cpfPendente,
     boolean termosPendentes,
-    String emailAtendimento) {}
+    String emailAtendimento,
+    boolean emailConfirmado) {}

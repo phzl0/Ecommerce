@@ -66,6 +66,7 @@ public class UsuarioService {
     novo.aceitarTermos(titular.versaoTermos());
     Usuario salvo = usuarioRepository.saveAndFlush(novo);
     emailService.enviarBoasVindas(salvo); // enviado após o commit
+    confirmacaoEmail.enviar(salvo);
     return salvo;
   }
 
@@ -124,6 +125,7 @@ public class UsuarioService {
   }
 
   @org.springframework.beans.factory.annotation.Autowired private CadastroTitular titular;
+  @org.springframework.beans.factory.annotation.Autowired private ConfirmacaoEmailService confirmacaoEmail;
 
   private static void exigirAceite(boolean aceitaTermos) {
     if (!aceitaTermos)

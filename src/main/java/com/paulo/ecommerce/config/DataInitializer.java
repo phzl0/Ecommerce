@@ -45,6 +45,7 @@ public class DataInitializer {
         admin.setEmail(adminEmail.trim());
         admin.setSenha(passwordEncoder.encode(adminPassword));
         admin.setRole(Usuario.Role.ADMIN);
+        admin.setEmailConfirmadoEm(java.time.LocalDateTime.now()); // conta criada por configuração, sem e-mail de confirmação
         usuarioRepository.save(admin);
         log.info("Administrador inicial criado a partir das variáveis de ambiente.");
       }

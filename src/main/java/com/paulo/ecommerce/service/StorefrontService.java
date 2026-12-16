@@ -129,7 +129,7 @@ public class StorefrontService {
     }
 
     /** Monta os cards buscando notas e regra de frete grátis uma única vez para a lista. */
-    private List<StoreProductCardResponse> cards(List<Produto> lista) {
+    List<StoreProductCardResponse> cards(List<Produto> lista) {
         if (lista.isEmpty()) return List.of();
         var notas = avaliacaoService.resumoPorFamilia(lista.stream().map(Produto::getId).toList());
         var gratisAcima = frete.config().gratisAcima;

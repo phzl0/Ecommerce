@@ -98,6 +98,14 @@ public class AccountApiController {
         titular.completo(atualizado));
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ConfirmacaoEmailService confirmacaoEmail;
+
+  @PostMapping("/email/resend")
+  @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.ACCEPTED)
+  public void reenviarConfirmacao(@AuthenticationPrincipal UserDetails userDetails) {
+    confirmacaoEmail.reenviar(userDetails.getUsername());
+  }
+
   @GetMapping("/orders")
   public List<AccountOrderSummaryResponse> orders(
       @AuthenticationPrincipal UserDetails userDetails) {
