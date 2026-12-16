@@ -124,7 +124,7 @@ public class StorefrontService {
         var ficha = produto.getFichaTecnica() == null ? raiz.getFichaTecnica() : produto.getFichaTecnica();
         // Avaliações de todas as variações, como no card.
         var avaliacoes = avaliacaoService.listarPorFamilia(raiz.getId());
-        var fotos = anexos.de(com.paulo.ecommerce.model.AnexoCliente.Contexto.AVALIACAO, avaliacoes.stream().limit(5).map(com.paulo.ecommerce.model.Avaliacao::getId).toList());
+        var fotos = anexos.de(com.paulo.ecommerce.model.AnexoCliente.Contexto.AVALIACAO, avaliacoes.stream().limit(50).map(com.paulo.ecommerce.model.Avaliacao::getId).toList());
         var resumo = avaliacaoService.resumoPorFamilia(List.of(raiz.getId())).getOrDefault(raiz.getId(), new AvaliacaoService.Resumo(0, 0));
 
         return new StoreProductDetailResponse(
@@ -143,7 +143,7 @@ public class StorefrontService {
                 toCategory(raiz.getCategoria()),
                 relacionados,
                 avaliacoes.stream()
-                        .limit(5)
+                        .limit(50)
                         .map(avaliacao -> new StoreReviewResponse(
                                 nomePublico(avaliacao.getUsuario().getNome()),
                                 avaliacao.getNota(),

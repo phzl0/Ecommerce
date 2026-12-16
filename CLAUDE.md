@@ -232,6 +232,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
 - **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
 - **Visual (16/12/2026):** estrutura no padrão Mercado Livre, verde da marca e cinza escuro no lugar do preto. Cores em `static/app/level-brand.css`, estrutura em `loja.css`. O visual da gamificação é ajustado na Fase B.
+- **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
