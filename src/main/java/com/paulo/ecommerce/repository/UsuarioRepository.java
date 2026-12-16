@@ -5,6 +5,9 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+  @org.springframework.data.jpa.repository.Query("select u.id from Usuario u where u.avisoDescontoEm is not null and u.bloqueado = false and exists (select f.id from Favorito f where f.usuarioId = u.id) order by u.id")
+  java.util.List<Long> queremAvisoDeDesconto();
+
   @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
   @org.springframework.data.jpa.repository.Query("select x from Usuario x where x.email = :value")
   java.util.Optional<Usuario> findLockedByEmail(

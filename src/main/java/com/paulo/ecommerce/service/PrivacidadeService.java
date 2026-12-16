@@ -70,13 +70,15 @@ public class PrivacidadeService {
     dados.put("geradoEm", LocalDateTime.now());
     dados.put("cadastro", mapa("nome", u.getNome(), "email", u.getEmail(), "cpf", u.getCpf(), "criadoEm", u.getCriadoEm(),
         "emailConfirmadoEm", u.getEmailConfirmadoEm(), "maioridadeDeclaradaEm", u.getMaioridadeDeclaradaEm(),
-        "termosVersao", u.getTermosVersao(), "termosAceitosEm", u.getTermosAceitosEm()));
+        "termosVersao", u.getTermosVersao(), "termosAceitosEm", u.getTermosAceitosEm(),
+        "avisoDeDescontoDesde", u.getAvisoDescontoEm()));
     dados.put("enderecos", enderecos.findByUsuarioIdOrderByPrincipalDescIdDesc(u.getId()).stream().map(e ->
         mapa("apelido", e.apelido, "cep", e.cep, "endereco", e.endereco, "numero", e.numero, "complemento", e.complemento,
             "bairro", e.bairro, "cidade", e.cidade, "estado", e.estado, "principal", e.principal)).toList());
     dados.put("pedidos", pedidos.findByUsuarioIdOrderByDataPedidoDesc(u.getId()).stream().map(this::pedido).toList());
     dados.put("favoritos", consulta("select p.nome, f.criadoEm from Favorito f, Produto p where p.id = f.produtoId and f.usuarioId = :u order by f.id", u, "produto", "criadoEm"));
     dados.put("sacola", consulta("select p.nome, s.quantidade from SacolaItem s, Produto p where p.id = s.produtoId and s.usuarioId = :u order by s.id", u, "produto", "quantidade"));
+    dados.put("avisosDeEstoque", consulta("select p.nome, a.criadoEm from AvisoEstoque a, Produto p where p.id = a.produtoId and a.usuarioId = :u order by a.id", u, "produto", "criadoEm"));
     dados.put("avaliacoes", consulta("select a.produto.nome, a.nota, a.comentario, a.criadoEm from Avaliacao a where a.usuario.id = :u order by a.id", u, "produto", "nota", "comentario", "criadoEm"));
     dados.put("perguntas", consulta("select p.nome, q.pergunta, q.resposta, q.criadaEm from ProdutoPergunta q, Produto p where p.id = q.produtoId and q.usuarioId = :u order by q.id", u, "produto", "pergunta", "resposta", "criadaEm"));
     dados.put("historicoXp", consulta("select h.temporada.nome, h.descricao, h.xpGanho, h.xpEstornado, h.criadoEm from PasseXpHistorico h where h.usuario.id = :u order by h.id", u, "temporada", "descricao", "xp", "xpEstornado", "criadoEm"));
@@ -156,7 +158,7 @@ public class PrivacidadeService {
 
     Long id = u.getId();
     anexos.apagarDoUsuario(id);
-    for (String entidade : List.of("Favorito", "SacolaItem", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha"))
+    for (String entidade : List.of("Favorito", "SacolaItem", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha"))
       banco.createQuery("delete from " + entidade + " x where x.usuarioId = :u").setParameter("u", id).executeUpdate();
     String substituto = "excluida-" + id + DOMINIO_EXCLUIDO;
     u.anonimizar(substituto, senhas.encode(UUID.randomUUID().toString()));

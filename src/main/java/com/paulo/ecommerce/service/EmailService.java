@@ -131,6 +131,30 @@ public class EmailService {
         "Você perguntou: " + pergunta + "\n\nResposta da loja: " + resposta);
   }
 
+  // ── Avisos de produto ───────────────────────────────
+
+  public void enviarAvisoEstoque(Usuario usuario, String produto, Long produtoId) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Voltou ao estoque", produto + " já pode ser comprado.", "aviso-estoque");
+    m.put("produto", produto);
+    m.put("botaoTexto", "Ver produto");
+    m.put("botaoUrl", appUrl + "/produto/" + produtoId);
+    despachar(render(m, produto + " voltou ao estoque",
+        produto + " está disponível de novo. O estoque pode acabar: este aviso não reserva o produto."));
+  }
+
+  public void enviarFavoritoComDesconto(Usuario usuario, List<AvisoProdutoService.Oferta> ofertas) {
+    var linhas = ofertas.stream().limit(10).map(o -> new Linha(o.nome(), 1, moeda(o.preco()))).toList();
+    var m = base(usuario.getEmail(), usuario.getNome(), "Favorito com desconto no Pix",
+        "Um produto que você guardou está mais barato no Pix.", "favorito-desconto");
+    m.put("ofertas", linhas);
+    m.put("produto", linhas.get(0).nome());
+    m.put("botaoTexto", "Ver meus favoritos");
+    m.put("botaoUrl", appUrl + "/conta/favoritos");
+    despachar(render(m, linhas.size() == 1 ? linhas.get(0).nome() + " está com desconto no Pix" : "Seus favoritos estão com desconto no Pix",
+        String.join("\n", linhas.stream().map(l -> l.nome() + ": " + l.valor() + " no Pix").toList())
+            + "\n\nVocê pediu para receber este aviso. Para parar, desmarque a opção em Minha conta, Favoritos."));
+  }
+
   // ── Avaliação ───────────────────────────────────────
 
   /** Lembrete após a entrega (físico) ou pedido de avaliação de pedido só digital. */

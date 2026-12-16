@@ -68,6 +68,13 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private Role role = Role.CLIENTE;
 
+  /** Consentimento para e-mails de favorito com desconto; null = não quer receber. */
+  @Column(name = "aviso_desconto_em")
+  private java.time.LocalDateTime avisoDescontoEm;
+
+  public java.time.LocalDateTime getAvisoDescontoEm() { return avisoDescontoEm; }
+  public void setAvisoDescontoEm(java.time.LocalDateTime value) { avisoDescontoEm = value; }
+
   /** Quando o cliente abriu o link enviado ao e-mail do cadastro; null = ainda não confirmou. */
   @Column(name = "email_confirmado_em")
   private java.time.LocalDateTime emailConfirmadoEm;
@@ -115,6 +122,7 @@ public class Usuario extends BaseEntity {
     avatarPasse = null;
     badgePasse = null;
     emailConfirmadoEm = null;
+    avisoDescontoEm = null;
     excluidaEm = java.time.LocalDateTime.now();
     bloquear("Titular", "Conta excluída pelo titular");
   }

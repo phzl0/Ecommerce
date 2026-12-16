@@ -27,6 +27,17 @@ public class AvaliacaoService {
     this.passeService = passeService;
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
+
+  /** {@code fotos} é a lista final da avaliação; null mantém as que já estavam. */
+  @Transactional
+  public Avaliacao avaliar(Long produtoId, String emailUsuario, Integer nota, String comentario, List<Long> fotos) {
+    var avaliacao = avaliar(produtoId, emailUsuario, nota, comentario);
+    if (fotos != null)
+      anexos.substituir(avaliacao.getUsuario().getId(), fotos, AnexoCliente.Contexto.AVALIACAO, avaliacao.getId());
+    return avaliacao;
+  }
+
   @Transactional
   public Avaliacao avaliar(Long produtoId, String emailUsuario, Integer nota, String comentario) {
     Usuario usuario =
@@ -74,7 +85,7 @@ public class AvaliacaoService {
   }
 
   /** Produto do pedido que o cliente pode avaliar, com a nota já dada (ou null). */
-  public record ItemAvaliacao(Long produtoId, String nome, String imagem, Integer nota, String comentario) {}
+  public record ItemAvaliacao(Long produtoId, String nome, String imagem, Integer nota, String comentario, List<Long> fotos) {}
 
   /**
    * Pedido de avaliação após a entrega (padrão de marketplace): produto físico depois de
@@ -99,7 +110,8 @@ public class AvaliacaoService {
       if (vistos.containsKey(produtoId)) continue;
       var a = avaliacaoRepository.findByUsuarioIdAndProdutoId(usuarioId, produtoId).orElse(null);
       vistos.put(produtoId, new ItemAvaliacao(produtoId, i.getNomeSnapshot(), i.getImagemSnapshot(),
-          a == null ? null : a.getNota(), a == null ? null : a.getComentario()));
+          a == null ? null : a.getNota(), a == null ? null : a.getComentario(),
+          a == null ? List.of() : anexos.de(AnexoCliente.Contexto.AVALIACAO, List.of(a.getId())).getOrDefault(a.getId(), List.of())));
     }
     return List.copyOf(vistos.values());
   }

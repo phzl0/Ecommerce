@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
+import { StockAlert } from "./avisos.js";
 import { FavoriteButton } from "./favoritos.js";
+import { PhotoList, PhotoPicker } from "./fotos.js";
+import { RecentlyViewed, rememberViewed } from "./vistos.js";
 import {
   AppLink, BRAND, Price, ProductCard, SectionHeader, buildLoginUrl, currency, dataBr, formatCep, getJson, html,
   navigate, postJson, requireLogin, reviewMissionLabel, takeReviewReminder, trackPassAction,
@@ -106,6 +109,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [reviewForm, setReviewForm] = useState({ nota: "5", comentario: "" });
+  const [reviewPhotos, setReviewPhotos] = useState([]);
   const [reviewMessage, setReviewMessage] = useState("");
   const [reviewMissions, setReviewMissions] = useState([]);
   const [submittingReview, setSubmittingReview] = useState(false);
@@ -118,7 +122,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
     let active = true;
     productInteraction.current = false;
     setProduct(null); setGalleryIndex(0); setQuantity(1); reviewSubmitted.current = false; setReviewMissions([]); setReviewMessage("");
-    getJson(`/api/store/products/${productId}`).then(data => { if (active) setProduct(data); })
+    getJson(`/api/store/products/${productId}`).then(data => { if (active) { setProduct(data); rememberViewed(data.familiaId || data.id); } })
       .catch(() => { if (active) setProduct(false); });
     return () => { active = false; };
   }, [productId]);
@@ -166,12 +170,14 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
         {
           nota: Number(reviewForm.nota),
           comentario: reviewForm.comentario,
+          fotos: reviewPhotos.length ? reviewPhotos : null,
         },
       );
       reviewSubmitted.current = true;
       setProduct(response);
       setReviewMissions([]);
       setReviewForm({ nota: "5", comentario: "" });
+      setReviewPhotos([]);
       notify("Avaliação enviada");
     } catch (error) {
       if (error.code === "AUTH_REQUIRED") {
@@ -248,6 +254,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
           <p className="lc-detail-stock" data-available=${product.estoque > 0}>
             ${product.estoque > 0 ? "Em estoque" : "Produto indisponível"}
           </p>
+          ${product.estoque > 0 ? null : html`<${StockAlert} productId=${product.id} auth=${auth} />`}
           ${product.estoque > 1 ? html`<label className="lc-buy-quantity">Quantidade
             <select value=${quantity} onChange=${e => setQuantity(Number(e.target.value))}>
               ${Array.from({ length: Math.min(product.estoque, 10) }, (_, i) => html`<option key=${i} value=${i + 1}>${i + 1} ${i ? "unidades" : "unidade"}</option>`)}
@@ -296,6 +303,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
                         <p>
                           ${review.comentario || "Cliente avaliou sem comentário adicional."}
                         </p>
+                        <${PhotoList} ids=${review.fotos} url=${id => `/api/store/review-photos/${id}`} label=${`Foto de ${review.autor}`} />
                         <small>${review.criadoEm}</small>
                       </div>
                     `,
@@ -336,6 +344,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
                         />
                       </label>
                     </div>
+                    <${PhotoPicker} ids=${reviewPhotos} onChange=${setReviewPhotos} label="Fotos (opcional, aparecem na página do produto)" />
                     ${reviewMessage ? html`<p className="lc-checkout-note" role="alert">${reviewMessage}</p>` : null}
                     <button type="submit" className="lc-btn lc-btn-primary" disabled=${submittingReview}>
                       Enviar avaliação
@@ -373,6 +382,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
           )}
         </div>
       </section>
+      <${RecentlyViewed} except=${product.familiaId || product.id} />
 
     </main>
   `;

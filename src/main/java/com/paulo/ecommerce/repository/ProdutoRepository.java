@@ -16,16 +16,31 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
   List<Produto> findByProdutoPrincipalIdOrderByIdAsc(Long principal);
   @Query("select p from Produto p where p.id=:principal or p.produtoPrincipalId=:principal order by p.id")
   List<Produto> familia(Long principal);
+  /** Uma linha por SKU publicado: produto principal, nome, marca, código, modelo, cor e categoria. */
+  @Query("""
+    select p.id, p.nome, coalesce(s.marca, p.marca), s.sku, s.modelo, s.cor, c.nome
+    from Produto p join Produto s on (s.id = p.id or s.produtoPrincipalId = p.id) left join p.categoria c
+    where p.produtoPrincipalId is null and p.ativo = true and p.publicacao = 'PUBLICADO'
+      and s.ativo = true and s.publicacao = 'PUBLICADO'
+    order by p.id, s.id
+    """)
+  List<Object[]> textosDeBusca();
+
+  @Query("select distinct p.marca from Produto p where p.produtoPrincipalId is null and p.ativo = true and p.publicacao = 'PUBLICADO' and p.marca is not null and p.marca <> '' order by p.marca")
+  List<String> marcasNaLoja();
+
   String FILTRO = """
-    from Produto p where p.produtoPrincipalId is null and p.ativo=true and p.publicacao='PUBLICADO'
+    from Produto p where (:comBusca=false or p.id in :achados) and p.produtoPrincipalId is null and p.ativo=true and p.publicacao='PUBLICADO'
     and (:categoriaId is null or p.categoria.id=:categoriaId)
     and exists(select s.id from Produto s where (s.id=p.id or s.produtoPrincipalId=p.id)
       and s.ativo=true and s.publicacao='PUBLICADO'
-      and (:busca='' or lower(p.nome) like lower(concat('%',:busca,'%')) or lower(coalesce(p.marca,'')) like lower(concat('%',:busca,'%')) or lower(coalesce(s.sku,'')) like lower(concat('%',:busca,'%')) or lower(coalesce(s.modelo,'')) like lower(concat('%',:busca,'%')))
+      and (:marca='' or lower(coalesce(s.marca,p.marca,''))=lower(:marca))
+      and (:pix=false or (s.precoPromocional is not null and (s.promocaoInicio is null or s.promocaoInicio<=:agora) and (s.promocaoFim is null or s.promocaoFim>:agora)))
       and (:cor='' or lower(coalesce(s.cor,''))=lower(:cor))
       and (:tamanho='' or lower(coalesce(s.tamanho,''))=lower(:tamanho))
       and (:tipo='' or str(s.tipo)=:tipo)
       and (:precoMin is null or s.preco>=:precoMin) and (:precoMax is null or s.preco<=:precoMax))
+    and (:freteGratis=false or (p.tipo='FISICO' and (select min(v.preco) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO')>=:gratisAcima))
     """;
   @EntityGraph(attributePaths={"categoria"})
   @Query(value="select p " + FILTRO + """
@@ -36,7 +51,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     case when :ordem='nome-desc' then p.nome end desc,
     case when :ordem='relevancia' then p.destaque end desc,p.nome asc,p.id asc
     """,countQuery="select count(p) "+FILTRO)
-  Page<Produto> catalogo(String busca,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,String ordem,Pageable page);
+  Page<Produto> catalogo(boolean comBusca,java.util.Collection<Long> achados,String marca,boolean pix,java.time.LocalDateTime agora,boolean freteGratis,java.math.BigDecimal gratisAcima,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,String ordem,Pageable page);
 
   List<Produto> findByTipoOrderByNomeAsc(Produto.Tipo tipo);
   Optional<Produto> findBySku(String sku);

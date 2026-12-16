@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
+    /** Avaliações com foto, das mais novas para as mais antigas (conferência no admin). */
+    @Query("select a from Avaliacao a join fetch a.usuario join fetch a.produto where exists (select x.id from AnexoCliente x where x.contexto = com.paulo.ecommerce.model.AnexoCliente.Contexto.AVALIACAO and x.referenciaId = a.id) order by a.id desc")
+    List<Avaliacao> comFotos(org.springframework.data.domain.Pageable limite);
+
 
     List<Avaliacao> findByProdutoIdOrderByCriadoEmDesc(Long produtoId);
 

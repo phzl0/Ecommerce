@@ -319,3 +319,26 @@ html, body { background: var(--lc-canvas); }
 .lc-btn-danger { border: 1px solid #b3261e; background: #b3261e; color: #fff; }
 .lc-help-search input { min-height: 44px; padding: 8px 14px; border: 1px solid var(--lc-field-line); border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font: inherit; }
 .lc-privacy-page .lc-impact-check { align-items: center; }
+
+/* Busca com sugestões, avisos e filtros */
+.lc-search { position: relative; overflow: visible; }
+.lc-search input { border-radius: 4px 0 0 4px; }
+.lc-search button { border-radius: 0 4px 4px 0; }
+.lc-search-options { position: absolute; z-index: 60; top: calc(100% + 4px); left: 0; right: 0; max-height: min(70vh, 480px); margin: 0; padding: 6px 0; overflow-y: auto; border-radius: 6px; background: #fff; color: #262a30; list-style: none; box-shadow: 0 8px 24px rgb(0 0 0 / 28%); }
+.lc-search-options[hidden] { display: none; }
+.lc-search-options li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px; font-size: .92rem; cursor: pointer; }
+.lc-search-options li:hover, .lc-search-options li[aria-selected="true"] { background: #e8f3ec; }
+.lc-search-options img { width: 40px; height: 40px; object-fit: contain; }
+.lc-search-options svg { justify-self: center; color: #0b8246; }
+.lc-search-options span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-search-options small { color: #5c636d; }
+.lc-search-approx { margin: 6px 0 0; }
+.lc-filter-card .lc-filter-check { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.lc-filter-card .lc-filter-check input { width: 18px; height: 18px; min-height: 0; margin: 0; }
+.lc-stock-alert { display: grid; gap: 8px; margin-bottom: 12px; }
+.lc-stock-alert p { margin: 0; font-size: .9rem; color: var(--lc-muted); }
+.lc-stock-alert .lc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.lc-discount-alert { margin: 0 0 16px; padding: 14px 18px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-discount-alert label { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.lc-discount-alert input { flex: none; width: 18px; height: 18px; margin: 0; }
+.lc-discount-alert small { display: block; margin-top: 2px; color: var(--lc-muted); }

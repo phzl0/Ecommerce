@@ -31,6 +31,10 @@ public enum EmailTipo {
       "Recebemos o seu pedido de cancelamento. O pedido não será enviado."),
   PERGUNTA_RESPONDIDA("pergunta-respondida", "Pergunta respondida", "Quando a loja responde uma pergunta sobre produto.", false, true,
       "A loja respondeu sua pergunta sobre {produto}."),
+  AVISO_ESTOQUE("aviso-estoque", "Voltou ao estoque", "Quando volta um produto que o cliente pediu para ser avisado.", false, true,
+      "O produto que você estava esperando voltou ao estoque."),
+  FAVORITO_DESCONTO("favorito-desconto", "Favorito com desconto", "Só para quem pediu: um favorito entrou em desconto no Pix.", false, true,
+      "Um produto que você guardou nos favoritos está mais barato no Pix."),
   ALERTA_LOJA("alerta-loja", "Alertas para a loja", "Vai para o e-mail de alertas (ex.: códigos digitais acabando).", false, false,
       "Texto gerado pelo alerta.");
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
+import { RecentlyViewed } from "./vistos.js";
 import { AppLink, ProductCard, SectionHeader, currency, formatCep, html, moveCarousel } from "./common.js";
 
 function BannerCarousel({ banners }) {
@@ -98,6 +99,7 @@ export function HomePage({ data, auth, address, trail }) {
       <div className="lc-page lc-home-content">
         <${Shortcuts} auth=${auth} address=${address} />
         <${ProductShelf} title="Destaques da loja" products=${data.destaques} />
+        <${RecentlyViewed} />
         <section className="lc-section lc-home-categories">
           <${SectionHeader} title="Compre por categoria" actionLabel="Todas as categorias" />
           <${CategoryStrip} categories=${data.categorias} />

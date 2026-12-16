@@ -11,4 +11,6 @@ public class Favorito {
   /** Sempre o produto principal da família. */
   @Column(name = "produto_id", nullable = false) public Long produtoId;
   @Column(nullable = false) public LocalDateTime criadoEm;
+  /** Último preço no Pix avisado ao cliente; volta a null quando o desconto acaba. */
+  @Column(name = "desconto_avisado") public java.math.BigDecimal descontoAvisado;
 }

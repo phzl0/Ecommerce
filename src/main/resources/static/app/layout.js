@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
+import { SearchBox } from "./busca.js";
 import { Brand, Icon, NotificationMenu } from "./experience.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 
 export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, dark, toggleTheme, address }) {
   const { path } = parseRoute(route);
-  const [search, setSearch] = useState(() => parseRoute(location.pathname + location.search).params.get("busca") || "");
   const account = useRef(null);
   const drawer = useRef(null);
   const closeAccount = () => { if (account.current) account.current.open = false; };
@@ -25,7 +25,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <${Icon} name="pin" />
     <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
-  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
+  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/catalogo?pix=true", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
   const adminLink = auth.role === "ADMIN" || (!auth.authenticated && auth.ambienteLocal)
     ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
 
@@ -37,15 +37,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
             onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${Brand} />
         </div>
-        <form className="lc-search" role="search" onSubmit=${(event) => {
-          event.preventDefault();
-          onSearch(search.trim());
-        }}>
-          <input type="search" aria-label="Buscar produtos" value=${search}
-            onChange=${(event) => setSearch(event.target.value)}
-            placeholder="Buscar produtos, marcas e muito mais…" />
-          <button type="submit" aria-label="Buscar"><${Icon} name="search" /></button>
-        </form>
+        <${SearchBox} onSearch=${onSearch} route=${route} />
         <nav className="lc-nav-tools" aria-label="Sua conta e compras">
           <button className="lc-theme-toggle" type="button" aria-label="Modo escuro"
             aria-pressed=${dark} title=${dark ? "Ativar tema claro" : "Ativar tema escuro"} onClick=${toggleTheme}>
