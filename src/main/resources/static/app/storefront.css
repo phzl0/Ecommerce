@@ -209,7 +209,6 @@ body a {
 
 .lc-filter-card,
 .lc-product-card,
-.lc-detail-shell,
 .lc-category-pill {
   border: 1px solid var(--lc-border);
   box-shadow: var(--lc-shadow);
@@ -254,7 +253,6 @@ body a {
 }
 
 .lc-product-copy h3,
-.lc-detail-copy h1,
 .lc-section-header h2 {
   display: block;
   margin-bottom: 6px;
@@ -279,7 +277,6 @@ body a {
 .lc-category-pill span,
 .lc-product-copy p,
 .lc-section-header p,
-.lc-detail-short,
 .lc-filter-card label,
 .lc-cart-item span,
 .lc-checkout-note {
@@ -332,7 +329,6 @@ body a {
 }
 
 .lc-product-visual img,
-.lc-detail-visual img,
 .lc-cart-item img {
   width: 100%;
   height: 100%;
@@ -455,40 +451,13 @@ body a {
   background: var(--lc-surface-alt);
 }
 
-.lc-detail-shell {
-  display: grid;
-  grid-template-columns: 1fr 0.95fr;
-  gap: 20px;
-  background: var(--lc-surface);
-  border-radius: 22px;
-  padding: 20px;
-}
 
-.lc-detail-visual {
-  border-radius: 18px;
-  overflow: hidden;
-  min-height: 420px;
-  background: var(--lc-green-soft);
-}
 
-.lc-detail-copy {
-  padding: 8px 4px;
-}
 
-.lc-detail-copy h1 {
-  font-size: clamp(1.8rem, 4vw, 3.1rem);
-  line-height: 0.98;
-  margin: 0 0 10px;
-}
 
 .lc-detail-price {
   margin: 0 0 8px;
   font-size: 1.7rem;
-}
-.lc-detail-stock {
-  margin: 0 0 18px;
-  color: var(--lc-green);
-  font-weight: 700;
 }
 
 .lc-rich-copy {
@@ -688,38 +657,10 @@ body a {
   font-size: 0.88rem;
 }
 
-.lc-review-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  color: var(--lc-muted);
-}
 
-.lc-review-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 18px;
-}
 
-.lc-review-card {
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--lc-border);
-  background: var(--lc-surface-alt);
-}
 
-.lc-review-card-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
-}
 
-.lc-review-card p,
-.lc-review-card small {
-  color: var(--lc-muted);
-}
 
 .lc-payment-options {
   display: grid;
@@ -861,8 +802,6 @@ body a {
   .lc-benefits-bar,
   .lc-catalog-shell,
   .lc-profile-grid,
-  .lc-detail-shell,
-  .lc-review-grid,
   .lc-order-detail-shell,
   .lc-cart-shell,
   .lc-checkout-shell,
