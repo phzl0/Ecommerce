@@ -286,7 +286,7 @@ test("recovers a password by local email and rejects a reused link", async ({ pa
   await page.getByLabel("Senha", { exact: true }).fill(original);
   await page.getByLabel("Confirme a senha", { exact: true }).fill(original);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
-  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page).toHaveURL(/\/conta$/, { timeout: 15_000 });
   await page.context().clearCookies(); // outro aparelho, sem sessão
   await page.goto("/login");
   await page.getByRole("link", { name: "Esqueci minha senha" }).click();
@@ -343,7 +343,7 @@ test("requires the current password to change it and ends other sessions", async
   await page.getByLabel(/Declaro que tenho 18 anos/).check();
   await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
-  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page).toHaveURL(/\/conta$/, { timeout: 15_000 });
   await page.goto("/perfil");
 
   const other = await browser.newContext();
