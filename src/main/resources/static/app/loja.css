@@ -147,6 +147,15 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 /* Conta e pedidos */
 .lc-checkout-card .lc-check { display: flex; gap: 10px; margin-top: 10px; }
 .lc-checkout-card .lc-check input { flex: none; }
+.lc-field { display: grid; align-content: start; gap: 4px; min-width: 0; }
+:is(.lc-checkout-card, .lc-cart-page, .lc-checkout-page) { --lc-error: #b3261e; }
+:root[data-color-mode="dark"] :is(.lc-checkout-card, .lc-cart-page, .lc-checkout-page) { --lc-error: #ffb4ab; }
+.lc-checkout-card .lc-field input[aria-invalid="true"] { border: 1px solid var(--lc-error); }
+.lc-field-error, .lc-cart-limit { color: var(--lc-error); font-size: .8rem; }
+.lc-cart-limit { margin: 0; }
+.lc-cep-row { align-items: end; }
+.lc-cep-row .lc-checkout-note { margin: 0 0 12px; }
+.lc-cart-item[data-soldout="true"] :is(img, .lc-cart-item-total) { opacity: .45; }
 .lc-complete-registration p { margin: 0; }
 .lc-pass-terms { display: grid; gap: 4px; margin-top: 12px; font-size: .84rem; }
 .lc-pass-terms p { margin: 0; }

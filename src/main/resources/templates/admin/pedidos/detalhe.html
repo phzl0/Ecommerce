@@ -33,7 +33,7 @@
                         <div><dt>E-mail</dt><dd th:text="${pedido.usuario.email}"></dd></div>
                         <div th:if="${pedido.nomeDestinatario != null}"><dt>Destinatário</dt><dd th:text="${pedido.nomeDestinatario}"></dd></div>
                         <div th:if="${pedido.telefoneContato != null}"><dt>Telefone</dt><dd th:text="${pedido.telefoneContato}"></dd></div>
-                        <div><dt>Endereço</dt><dd th:text="${pedido.enderecoEntrega}"></dd></div>
+                        <div><dt>Endereço</dt><dd th:text="${pedido.enderecoEntrega ?: 'Entrega digital, sem endereço'}"></dd></div>
                         <div th:if="${pedido.cidadeEntrega != null}"><dt>Cidade e CEP</dt>
                             <dd th:text="${pedido.cidadeEntrega + ' / ' + pedido.estadoEntrega + ' · ' + pedido.cepEntrega}"></dd></div>
                     </dl>

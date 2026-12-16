@@ -4,10 +4,13 @@ import com.paulo.ecommerce.dto.CheckoutForm;
 import com.paulo.ecommerce.dto.api.CheckoutRequest;
 import com.paulo.ecommerce.dto.api.CheckoutItemRequest;
 import com.paulo.ecommerce.dto.api.CheckoutResponse;
+import com.paulo.ecommerce.exception.CamposInvalidosException;
 import com.paulo.ecommerce.model.Pagamento;
+import com.paulo.ecommerce.service.EnderecoCompraService;
 import com.paulo.ecommerce.service.PagamentoService;
 import com.paulo.ecommerce.service.PedidoService;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -23,12 +26,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/checkout")
 public class CheckoutApiController {
 
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CheckoutApiController.class);
+
   private final PedidoService pedidoService;
   private final PagamentoService pagamentoService;
 
-  public CheckoutApiController(PedidoService pedidoService, PagamentoService pagamentoService) {
+  private final EnderecoCompraService enderecos;
+  private final Validator validator;
+
+  public CheckoutApiController(PedidoService pedidoService, PagamentoService pagamentoService,
+      EnderecoCompraService enderecos, Validator validator) {
     this.pedidoService = pedidoService;
     this.pagamentoService = pagamentoService;
+    this.enderecos = enderecos;
+    this.validator = validator;
   }
 
   @org.springframework.web.bind.annotation.GetMapping("/config")
@@ -55,6 +66,8 @@ public class CheckoutApiController {
       @AuthenticationPrincipal UserDetails userDetails) {
     // Antes de criar o pedido: define o preço e recusa formas indisponíveis.
     Pagamento.MetodoPagamento metodo = pagamentoService.mapearMetodo(request.getPagamento());
+    boolean entrega = pedidoService.precisaEntrega(request.getItens());
+    if (entrega) exigirEndereco(request);
     CheckoutForm form = new CheckoutForm();
     form.setPix(metodo == Pagamento.MetodoPagamento.PIX);
     form.setCupom(request.getCupom());
@@ -73,6 +86,15 @@ public class CheckoutApiController {
         pedidoService.finalizarPedidoApi(
             userDetails.getUsername(), form, request.getItens(), request.getIdempotencyKey());
 
+    if (entrega && request.isSalvarEndereco()) {
+      try {
+        enderecos.guardar(userDetails.getUsername(), request);
+      } catch (RuntimeException error) {
+        // Conveniência: nunca pode derrubar um pedido já criado.
+        log.warn("Endereço do pedido {} não foi salvo na conta: {}", pedido.getId(), error.getClass().getSimpleName());
+      }
+    }
+
     String redirectUrl;
     try {
       redirectUrl = pagamentoService.iniciarFluxoPagamento(pedido.getId(), metodo);
@@ -80,5 +102,12 @@ public class CheckoutApiController {
       redirectUrl = "/pedidos/" + pedido.getId() + "?paymentError=true";
     }
     return new CheckoutResponse(pedido.getId(), pedido.getNumero(), redirectUrl);
+  }
+
+  private void exigirEndereco(CheckoutRequest request) {
+    var campos = new java.util.LinkedHashMap<String, String>();
+    for (var erro : validator.validate(request, CheckoutRequest.Entrega.class))
+      campos.put(erro.getPropertyPath().toString(), erro.getMessage());
+    if (!campos.isEmpty()) throw new CamposInvalidosException(campos);
   }
 }

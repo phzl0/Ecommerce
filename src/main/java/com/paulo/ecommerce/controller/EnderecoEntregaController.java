@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/account")
 public class EnderecoEntregaController {
-  static final int LIMITE = 10;
+  static final int LIMITE = com.paulo.ecommerce.service.EnderecoCompraService.LIMITE;
   private final EnderecoEntregaRepository enderecos;
   private final UsuarioRepository usuarios;
 

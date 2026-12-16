@@ -29,6 +29,11 @@ public class EmailEnvio {
   @Value("${app.empresa.email:}")
   private String emailAtendimento;
 
+  /** Há servidor de e-mail configurado neste ambiente. */
+  public boolean habilitado() {
+    return mailSender != null;
+  }
+
   @Async
   public void enviar(EmailMensagem mensagem) {
     if (mailSender == null) {

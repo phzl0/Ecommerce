@@ -111,7 +111,7 @@ public class PedidoService {
   public record Cotacao(BigDecimal subtotal, BigDecimal frete, BigDecimal desconto, BigDecimal total,
       Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
       Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf,
-      BigDecimal descontoPix, BigDecimal economiaPix) {}
+      BigDecimal descontoPix, BigDecimal economiaPix, Map<Long, Integer> estoques, boolean soDigital) {}
 
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
     return cotar(email, cupom, itens, null, false);
@@ -121,6 +121,8 @@ public class PedidoService {
    * {@code uf} da entrega: sem ela, pedidos com item físico ainda não têm frete (precisaUf).
    * {@code precos} e o frete usam o preço normal; {@code subtotal} já sai com o desconto do Pix, se
    * escolhido. {@code economiaPix} é quanto se ganha (ou se ganharia) pagando com Pix.
+   * {@code estoques} traz quanto dá para comprar de cada item (0 = fora de venda): acima disso a conta
+   * considera só o que existe, e a vitrine ajusta a sacola. Criar o pedido continua recusando a diferença.
    */
   @Transactional(readOnly = true)
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens, String uf, boolean pix) {
@@ -131,17 +133,17 @@ public class PedidoService {
     BigDecimal noPix = BigDecimal.ZERO;
     int xpExtra = 0;
     List<FreteService.Item> paraFrete = new ArrayList<>();
+    Map<Long, Integer> estoques = new HashMap<>();
+    quantidades.keySet().forEach(id -> estoques.put(id, 0));
     for (var produto : produtoRepository.findAllById(quantidades.keySet())) {
-      int quantidade = quantidades.get(produto.getId());
+      if (!catalogo.disponivelNaLoja(produto) || produto.getEstoque() <= 0) continue;
+      estoques.put(produto.getId(), produto.getEstoque());
+      int quantidade = Math.min(quantidades.get(produto.getId()), produto.getEstoque());
       paraFrete.add(new FreteService.Item(produto, quantidade));
-      validarDisponibilidade(produto, quantidade);
       precos.put(produto.getId(), produto.getPreco());
       xpExtra = Math.addExact(xpExtra, Math.multiplyExact(produto.xpExtraAtual(), quantidade));
       cheio = cheio.add(produto.getPreco().multiply(BigDecimal.valueOf(quantidade)));
       noPix = noPix.add(produto.precoPara(true).multiply(BigDecimal.valueOf(quantidade)));
-    }
-    if (precos.size() != quantidades.size()) {
-      throw new IllegalArgumentException("Um produto da sacola não está mais disponível.");
     }
     validarSubtotal(cheio);
     BigDecimal economiaPix = cheio.subtract(noPix);
@@ -167,7 +169,15 @@ public class PedidoService {
     }
     return new Cotacao(subtotal, frete, desconto, subtotal.add(frete).subtract(desconto), precos, cupomErro, xpExtra,
         cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(), cotacaoFrete.gratis(), precisaUf,
-        pix ? economiaPix : BigDecimal.ZERO, economiaPix);
+        pix ? economiaPix : BigDecimal.ZERO, economiaPix, estoques,
+        !paraFrete.isEmpty() && paraFrete.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO));
+  }
+
+  /** Só pedidos com produto físico precisam de endereço, destinatário e telefone. */
+  @Transactional(readOnly = true)
+  public boolean precisaEntrega(List<CheckoutItemRequest> itens) {
+    return produtoRepository.findAllById(itens.stream().map(CheckoutItemRequest::produtoId).distinct().toList())
+        .stream().anyMatch(p -> p.getTipo() == Produto.Tipo.FISICO);
   }
 
   private Pedido criarPedido(
@@ -181,14 +191,15 @@ public class PedidoService {
     Pedido pedido = new Pedido();
     pedido.setUsuario(usuario);
     pedido.setNumero("LC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 26));
-    pedido.setNomeDestinatario(checkoutForm.getNomeDestinatario());
+    String destinatario = checkoutForm.getNomeDestinatario();
+    pedido.setNomeDestinatario(destinatario == null || destinatario.isBlank() ? usuario.getNome() : destinatario);
     pedido.setTelefoneContato(checkoutForm.getTelefoneContato());
     pedido.setCepEntrega(checkoutForm.getCep());
     pedido.setCidadeEntrega(checkoutForm.getCidade());
-    pedido.setEstadoEntrega(checkoutForm.getUf().toUpperCase(Locale.ROOT));
+    pedido.setEstadoEntrega(checkoutForm.getUf() == null ? null : checkoutForm.getUf().toUpperCase(Locale.ROOT));
     pedido.setComplementoEntrega(checkoutForm.getComplemento());
     pedido.setObservacoes(checkoutForm.getObservacoes());
-    pedido.setEnderecoEntrega(checkoutForm.getEnderecoCompleto());
+    pedido.setEnderecoEntrega(checkoutForm.getLogradouro() == null ? null : checkoutForm.getEnderecoCompleto());
     List<ItemPedido> itens = new ArrayList<>();
     for (CheckoutItemRequest ci :
         itensCarrinho.stream()
@@ -227,6 +238,7 @@ public class PedidoService {
     pedido.setDescontoPix(cheio.subtract(subtotal));
     var frete = freteService.cotar(pedido.getEstadoEntrega(),
         itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), cheio);
+    if (frete.valor() == null) throw new IllegalArgumentException("Informe o endereço de entrega.");
     pedido.setFrete(frete.valor());
     pedido.setPrazoEntrega(frete.prazoMin(), frete.prazoMax());
     pedido.setHoraCorte(frete.prazoMax() == null ? null : freteService.config().getHoraCorte());

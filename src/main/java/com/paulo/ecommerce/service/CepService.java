@@ -13,7 +13,11 @@ public class CepService {
     private final RestTemplate restTemplate;
 
     public CepService() {
-        this.restTemplate = new RestTemplate();
+        // Sem limite, uma queda do ViaCEP prenderia a tela de quem está comprando.
+        var conexao = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        conexao.setConnectTimeout(3000);
+        conexao.setReadTimeout(3000);
+        this.restTemplate = new RestTemplate(conexao);
     }
 
     public EnderecoDTO buscarCep(String cep) {

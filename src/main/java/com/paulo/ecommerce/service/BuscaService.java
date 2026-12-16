@@ -3,7 +3,6 @@ package com.paulo.ecommerce.service;
 import com.paulo.ecommerce.repository.ProdutoRepository;
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Busca da loja por nome, marca, código, modelo, cor e categoria, sem diferenciar acentos. Só quando
- * nada bate exatamente, aceita pequenos erros de digitação. Percorre o catálogo em memória: bom até
+ * Busca da loja por nome, marca, código, modelo, cor e categoria, sem diferenciar acentos e com
+ * sinônimos ({@link SinonimosBusca}). Só quando nada bate exatamente, aceita pequenos erros de digitação. Percorre o catálogo em memória: bom até
  * alguns milhares de produtos; acima disso, trocar por busca textual do PostgreSQL.
  */
 @Service
@@ -51,7 +50,12 @@ public class BuscaService {
   private static int pontosExatos(Ficha f, List<String> termos) {
     int total = 0;
     for (String termo : termos) {
-      if (!f.texto().contains(termo)) return 0;
+      if (!f.texto().contains(termo)) {
+        // Outro nome do mesmo produto vale menos do que a palavra digitada.
+        if (SinonimosBusca.de(termo).stream().noneMatch(nome -> f.palavras().stream().anyMatch(p -> p.startsWith(nome)))) return 0;
+        total += 1;
+        continue;
+      }
       boolean noNome = f.nome().contains(termo);
       boolean comeco = f.palavras().stream().anyMatch(p -> p.startsWith(termo));
       total += 1 + (noNome ? 2 : 0) + (comeco ? 2 : 0);
@@ -91,8 +95,7 @@ public class BuscaService {
 
   static List<String> palavras(String texto) {
     if (texto == null) return List.of();
-    return Arrays.stream(normalizar(texto.length() > 100 ? texto.substring(0, 100) : texto).split(" "))
-        .filter(p -> !p.isEmpty()).distinct().limit(8).toList();
+    return SinonimosBusca.termos(normalizar(texto.length() > 100 ? texto.substring(0, 100) : texto)).stream().limit(8).toList();
   }
 
   /** Minúsculas, sem acento, só letras, números e hífen (códigos de produto). */
