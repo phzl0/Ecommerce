@@ -33,8 +33,6 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <header className="lc-nav-shell">
       <div className="lc-nav-top">
         <div className="lc-nav-brand-area">
-          <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
-            onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${Brand} />
         </div>
         <${SearchBox} onSearch=${onSearch} route=${route} />
@@ -67,6 +65,8 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
           ${auth.authenticated ? html`<${AppLink} href="/pedidos" className="lc-nav-tool lc-nav-orders"><span>Compras</span><//>` : null}
           <${AppLink} href="/conta/favoritos" className="lc-nav-tool lc-nav-favorites"><${Icon} name="heart" /><span>Favoritos</span><//>
           ${auth.authenticated ? html`<${NotificationMenu} ...${notificationProps} />` : null}
+          <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
+            onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
             <${Icon} name="bag" /><span>Sacola</span><strong>${totalItems}</strong>
           <//>
@@ -86,25 +86,44 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
         ${adminLink}
       </nav>
-      <nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>
-      <dialog className="lc-mobile-drawer" ref=${drawer} aria-labelledby="drawer-title"
-        onClick=${event => { if (event.target === drawer.current) closeDrawer(); }}>
-        <div className="lc-mobile-drawer-inner">
-          <header><strong id="drawer-title">Menu da loja</strong>
-            <button type="button" autoFocus aria-label="Fechar menu" onClick=${closeDrawer}>×</button></header>
-          <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) closeDrawer(); }}>
-            ${links.map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
-            <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
-            ${adminLink}
-            ${categories.length ? html`<details><summary>Categorias</summary>
-              ${categories.map(category => html`<${AppLink} key=${category.id}
-                href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
-            </details>` : null}
-          </nav>
-        </div>
-      </dialog>
+      ${path === "/" ? null : html`<nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>`}
+      <${MobileMenu} drawer=${drawer} close=${closeDrawer} auth=${auth} path=${path} categories=${categories}
+        dark=${dark} toggleTheme=${toggleTheme} adminLink=${adminLink} />
     </header>
   `;
+}
+
+/** Menu do celular: tela cheia, com a conta no topo e tudo o que no computador fica no cabeçalho. */
+function MobileMenu({ drawer, close, auth, path, categories, dark, toggleTheme, adminLink }) {
+  const item = ([href, label, icon]) => html`<${AppLink} key=${href} href=${href} current=${path === href}><${Icon} name=${icon} /><span>${label}</span><//>`;
+  return html`<dialog className="lc-mobile-drawer" ref=${drawer} aria-label="Menu da loja">
+    <header>
+      <span className="lc-drawer-avatar" aria-hidden="true">${auth.authenticated ? (auth.nome || "?").trim().charAt(0).toUpperCase() : html`<${Icon} name="user" />`}</span>
+      <div onClick=${event => { if (event.target.closest("a")) close(); }}>
+        <strong>${auth.authenticated ? `Olá, ${(auth.nome || "").trim().split(" ")[0]}` : "Boas-vindas"}</strong>
+        ${auth.authenticated ? html`<${AppLink} href="/conta">Minha conta ›<//>`
+          : html`<span><a href="/login">Entrar</a> ou <a href="/cadastro">criar conta</a></span>`}
+      </div>
+      <button type="button" autoFocus aria-label="Fechar menu" onClick=${close}>×</button>
+    </header>
+    <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) close(); }}>
+      ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"], ["/catalogo?pix=true", "Ofertas", "tag"]].map(item)}
+      ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>
+        ${categories.map(category => html`<${AppLink} key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
+      </details>` : null}
+      ${[["/passe", "Passe mensal", "star"], ["/passe/missoes", "Missões", "pulse"]].map(item)}
+      ${auth.authenticated ? html`<hr />${[["/pedidos", "Meus pedidos", "box"], ["/conta/favoritos", "Favoritos", "heart"],
+        ["/conta/digitais", "Produtos digitais", "key"], ["/conta/vip", "Meu VIP", "shield"], ["/conta/beneficios", "Meu Baú", "gift"],
+        ["/perfil", "Meu perfil", "user"]].map(item)}` : null}
+      <hr />
+      ${item(["/ajuda", "Ajuda", "help"])}
+      <button type="button" aria-label="Modo escuro" aria-pressed=${dark} onClick=${toggleTheme}>
+        <${Icon} name=${dark ? "sun" : "moon"} /><span>Modo escuro</span><small>${dark ? "Ligado" : "Desligado"}</small></button>
+      ${adminLink}
+      ${auth.authenticated ? html`<form action="/auth/logout" method="post"><input type="hidden" name="_csrf" value=${getCsrfToken()} />
+        <button type="submit">Sair</button></form>` : null}
+    </nav>
+  </dialog>`;
 }
 
 export function Footer({ auth }) {

@@ -97,8 +97,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await page.getByRole("button", { name: "Criar pedido de demonstração" }).click();
     await expect(page).toHaveURL(/\/pedidos\/\d+/);
     const orderId = new URL(page.url()).pathname.split("/").pop();
-    await page.locator(".lc-account-popover summary").click();
-    const accountMenu = page.getByRole("navigation", { name: "Menu da conta" });
+    await page.getByRole("button", { name: "Abrir menu da loja" }).click();
+    const accountMenu = page.getByRole("navigation", { name: "Menu lateral" });
     await expect(accountMenu.getByRole("link", { name: "Meu perfil" })).toBeVisible();
     await accountMenu.getByRole("link", { name: "Meus pedidos" }).click();
     const orderCard = page.locator(".lc-orders-page .lc-order-card").first();

@@ -52,7 +52,6 @@
   box-shadow: inset 0 -2px var(--lc-accent);
   font-weight: 750;
 }
-.lc-brand-badge { }
 .lc-search { background: #fff; color-scheme: light; }
 .lc-theme-toggle {
   display: grid;
@@ -117,7 +116,7 @@
   margin-inline: auto;
   padding: 32px 24px 48px;
 }
-.lc-hero-inner h1 {
+.lc-hero-title {
   margin: 8px 0 16px;
   max-width: 16ch;
   font-size: clamp(2rem, 5vw, 3.6rem);
@@ -263,11 +262,6 @@
   .lc-level-pass-progress, .lc-level-trail-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .lc-rail-labels { padding-right: 8px; font-size: .75rem; }
   .lc-rail-track { grid-auto-columns: 128px; }
-}
-@media (max-width: 374px) {
-  .lc-nav-top .lc-brand strong > span { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
 }
 
 /* Compact storefront layouts shared by the catalog, checkout and account. */
@@ -815,29 +809,6 @@
 .lc-account-popover .lc-popover-panel a:hover, .lc-account-popover .lc-popover-panel button:hover {
   background: var(--lc-surface-alt);
 }
-.lc-mobile-drawer {
-  position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; border: 0;
-  width: min(320px, 88vw); max-width: none; height: 100dvh; max-height: none;
-  background: var(--lc-surface); color: var(--lc-text);
-}
-.lc-mobile-drawer[open] { animation: lc-drawer-enter 180ms ease-out; }
-.lc-mobile-drawer::backdrop { background: rgb(0 0 0 / 65%); }
-html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
-.lc-mobile-drawer-inner { min-height: 100%; padding: 16px; }
-.lc-mobile-drawer header {
-  display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px;
-  border-bottom: 1px solid var(--lc-line); margin-bottom: 8px;
-}
-.lc-mobile-drawer header button {
-  width: 40px; height: 40px; background: var(--lc-surface-alt); color: var(--lc-text);
-  border: 1px solid var(--lc-line); border-radius: 8px; font-size: 1.3rem; cursor: pointer;
-}
-.lc-mobile-drawer nav { display: grid; gap: 4px; }
-.lc-mobile-drawer :is(a, summary) { display: block; padding: 10px 8px; border-radius: 6px; overflow-wrap: anywhere; }
-.lc-mobile-drawer summary { cursor: pointer; }
-.lc-mobile-drawer details a { padding-inline-start: 16px; }
-.lc-mobile-drawer [aria-current="page"] { color: var(--lc-green-dark); background: var(--lc-surface-alt); font-weight: 750; }
-@keyframes lc-drawer-enter { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 
 .lc-order-products { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .lc-order-product {
@@ -858,30 +829,15 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 
 @media (max-width: 800px) {
   .lc-nav-shell .lc-nav-bottom { display: none; }
-  .lc-mobile-address { display: block; padding: 0 16px 8px; }
-  .lc-mobile-address .lc-nav-address { display: inline-flex; gap: 8px; max-width: 100%; border: 0; }
-  .lc-account-popover { position: static; }
-  .lc-account-popover .lc-popover-panel { inset-inline-end: 16px; }
-  .lc-menu-toggle {
-    display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px;
-    padding: 0; background: transparent; border: 1px solid var(--lc-ink-line); border-radius: 8px; color: #fff; cursor: pointer;
-  }
   .lc-level-pass > #eventos { scroll-margin-top: 16px; }
 }
 @media (max-width: 600px) {
   .lc-level-trail { --lc-reward-width: 128px; }
 }
 @media (max-width: 480px) {
-  .lc-account-popover summary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lc-order-product { grid-template-columns: 48px minmax(0, 1fr); }
   .lc-order-product img { width: 48px; height: 48px; }
   .lc-order-product .lc-btn { grid-column: 2; justify-self: start; }
-}
-@media (max-width: 420px) {
-  .lc-nav-brand-area .lc-brand > strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lc-mobile-drawer[open] { animation: none; }
 }
 
 .lc-bau-list, .lc-vip-levels { display: grid; gap: 16px; margin-block: 24px; }

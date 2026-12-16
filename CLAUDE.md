@@ -232,6 +232,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
 - **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
 - **Visual (16/12/2026):** estrutura no padrão Mercado Livre, verde da marca e cinza escuro no lugar do preto. Cores em `static/app/level-brand.css`, estrutura em `loja.css`. O visual da gamificação é ajustado na Fase B.
+- **Cabeçalho e celular (16/12/2026):** onde o Mercado Livre usa amarelo, a LEVEL usa o verde-claro `#91ffab` (`--lc-header`); botões seguem no verde-escuro e o modo escuro mantém o cabeçalho cinza. No celular: cabeçalho de uma linha com degradê no início, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.

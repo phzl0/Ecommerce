@@ -41,10 +41,10 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 /* Início */
 .lc-hero-full { min-height: 340px; }
 .lc-hero-full::after { background: linear-gradient(90deg, rgb(43 47 54 / 94%) 0%, rgb(43 47 54 / 80%) 38%, rgb(43 47 54 / 10%) 78%); }
-.lc-home > .lc-hero-full .lc-hero-inner { padding-block: 24px 108px; }
-.lc-hero-inner h1 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
+.lc-hero .lc-hero-inner { padding-block: 16px 124px; }
+.lc-hero-title { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
 .lc-hero-inner p { margin-bottom: 18px; }
-.lc-hero-dots { bottom: 74px; }
+.lc-hero-dots { bottom: 86px; left: max(24px, calc((100% - 1200px) / 2)); z-index: 2; }
 .lc-hero-dots button::after { background: rgb(255 255 255 / 55%); }
 .lc-home-content { gap: 32px; padding-bottom: 32px; }
 .lc-home-content > * { min-width: 0; margin-block: 0; }
@@ -173,7 +173,6 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 @media (max-width: 1290px) { .lc-shelf-arrow.prev { left: 4px; } .lc-shelf-arrow.next { right: 4px; } }
 @media (max-width: 1000px) { .lc-cart-options { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 800px) {
-  .lc-nav-top { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
   .lc-nav-orders { display: none; }
   .lc-home-products { grid-auto-columns: calc((100% - 2 * 10px) / 2.4); gap: 10px; }
   .lc-shelf-arrow { display: none; }
@@ -186,14 +185,10 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 @media (max-width: 640px) {
   .lc-hero-full { min-height: 300px; }
   .lc-hero-full::after { background: linear-gradient(90deg, rgb(43 47 54 / 94%), rgb(43 47 54 / 72%)); }
-  .lc-home > .lc-hero-full .lc-hero-inner { padding-block: 24px 112px; }
-  .lc-shelf-card .lc-product-visual { height: 152px; }
+  .lc-favorites-page .lc-product-visual { height: 152px; }
   .lc-shelf-card .lc-product-copy { padding: 12px; }
   .lc-card-price { font-size: 1.15rem; }
   .lc-section-header { flex-direction: row; align-items: baseline; justify-content: space-between; }
-  .lc-home-categories .lc-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .lc-home-categories .lc-category-pill { min-height: 96px; padding: 8px; font-size: .78rem; }
-  .lc-catalog-shell .lc-product-grid, .lc-product-page .lc-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lc-cart-page .lc-cart-item { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 14px; }
   .lc-cart-page .lc-cart-item img { width: 56px; height: 56px; }
   .lc-cart-item-actions { grid-column: 1 / -1; justify-content: space-between; gap: 10px; }

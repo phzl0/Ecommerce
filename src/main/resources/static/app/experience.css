@@ -130,7 +130,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-password-field input { grid-column: 1 / -1; grid-row: 1; padding-right: 88px; }
 .lc-password-field button { grid-column: 2; grid-row: 1; margin: 4px; padding: 0 8px; }
 .lc-auth-card .lc-btn { width: 100%; }
-.lc-auth-card a, .lc-auth-return { text-decoration: underline; text-underline-offset: 3px; color: var(--lc-green-dark); }
+.lc-auth-card a:not(.lc-btn), .lc-auth-return { text-decoration: underline; text-underline-offset: 3px; color: var(--lc-green-dark); }
 .lc-auth-help, .lc-auth-hint, .lc-password-ok, .lc-auth-return, .lc-auth-switch { font-size: .875rem; }
 .lc-auth-hint, .lc-password-ok { margin: -8px 0 0; color: var(--lc-muted); }
 .lc-password-ok { color: var(--lc-green-dark); }
