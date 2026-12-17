@@ -1,20 +1,15 @@
 /* Cabeçalho verde-claro e versão de celular. Estrutura e medidas do Mercado Livre em 16/12/2026 (390px e
-   cabeçalho de computador). O amarelo deles (#fff159) virou #91ffab: mesma intensidade, em verde. */
-:root { --lc-header: #91ffab; --lc-header-text: #262a30; --lc-header-muted: #35513f; --lc-header-strong: #075c30; --lc-header-hover: rgb(7 92 48 / 12%); }
-:root[data-color-mode="dark"] { --lc-header: var(--lc-ink); --lc-header-text: #fff; --lc-header-muted: #c4cad2; --lc-header-strong: var(--lc-accent); --lc-header-hover: rgb(255 255 255 / 10%); }
+   cabeçalho de computador). As cores vêm de level-brand.css. */
 
 .lc-nav-shell { background: var(--lc-header); color: var(--lc-header-text); box-shadow: 0 1px 0 rgb(0 0 0 / 10%); }
 .lc-nav-shell .lc-brand { color: inherit; }
-.lc-brand-badge { background: #0b6a3a; color: #fff; }
-.lc-brand-badge > span { color: #91ffab; }
 .lc-search { box-shadow: 0 1px 2px rgb(0 0 0 / 20%); }
-.lc-nav-bottom > a, .lc-nav-bottom .lc-nav-popover summary, .lc-theme-toggle { color: var(--lc-header-text); }
+.lc-nav-bottom > a, .lc-nav-bottom .lc-nav-popover summary { color: var(--lc-header-text); }
 .lc-nav-tool:hover, .lc-nav-bottom > a:hover, .lc-nav-popover summary:hover,
 .lc-nav-bottom > a[aria-current="page"], .lc-nav-bottom .lc-admin-link { color: var(--lc-header-strong); }
-.lc-theme-toggle:hover { border-color: var(--lc-header-strong); }
 .lc-nav-address > svg { color: var(--lc-header-strong); }
 .lc-nav-address small { color: var(--lc-header-muted); }
-.lc-nav-bag strong, .lc-count { background: #0b6a3a; color: #fff; }
+.lc-nav-bag strong, .lc-count { background: var(--lc-green); color: var(--lc-primary-fg); }
 
 /* Banners */
 .lc-hero { position: relative; }
@@ -22,8 +17,6 @@
 .lc-hero-track > .lc-hero-full { flex: 0 0 100%; scroll-snap-align: center; }
 .lc-home-strip, .lc-quick, .lc-home-signup { display: none; }
 
-/* Entrar e criar conta: faixa verde-clara atrás do cartão */
-#root:has(> .lc-auth-page) { background: linear-gradient(var(--lc-header) 0 248px, transparent 248px); }
 .lc-auth-page > .lc-brand { color: var(--lc-header-text); }
 .lc-auth-card { border: 0; border-radius: 6px; }
 
@@ -36,7 +29,7 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
 .lc-mobile-drawer header > div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 14px; line-height: 20px; }
 .lc-mobile-drawer header strong { overflow: hidden; font-size: 20px; font-weight: 600; line-height: 25px; text-overflow: ellipsis; white-space: nowrap; }
 .lc-mobile-drawer header span a { text-decoration: underline; }
-.lc-drawer-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0b6a3a; font-size: 22px; }
+.lc-drawer-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lc-surface-alt); color: var(--lc-green); font-size: 22px; }
 .lc-mobile-drawer header button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 28px; font-weight: 300; line-height: 1; cursor: pointer; }
 .lc-mobile-drawer nav { display: grid; padding: 8px 0 24px; }
 .lc-mobile-drawer nav :is(a, summary, button) { display: flex; align-items: center; gap: 24px; width: 100%; min-height: 47px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
@@ -57,13 +50,13 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
   .lc-nav-shell { box-shadow: none; }
   .lc-nav-brand-area .lc-brand > strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lc-brand-badge { width: 34px; height: 34px; }
-  .lc-nav-top .lc-search { position: static; grid-column: auto; grid-row: auto; border-radius: 2px; background: #fff; }
+  .lc-nav-top .lc-search { position: static; grid-column: auto; grid-row: auto; border-radius: 2px; }
   .lc-search input { order: 1; min-height: 34px; padding: 0 8px 0 0; font-size: 16px; text-overflow: ellipsis; }
   .lc-search button { min-height: 34px; padding-inline: 10px 6px; border: 0; background: none; }
   .lc-search button svg { width: 18px; height: 18px; }
   .lc-search-options { inset-inline: 8px; top: 46px; }
   .lc-nav-tools { grid-column: auto; grid-row: auto; gap: 0; }
-  .lc-nav-tools > .lc-theme-toggle, .lc-nav-tools > .lc-account-popover { display: none; }
+  .lc-nav-tools > .lc-account-popover { display: none; }
   .lc-menu-toggle { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
   .lc-nav-tools :is(.lc-nav-bag, .lc-notification-menu summary) { position: relative; display: grid; place-items: center; width: 44px; height: 48px; min-height: 0; padding: 0; }
   .lc-nav-tools :is(.lc-nav-bag strong, .lc-count) { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; font-size: 11px; line-height: 17px; text-align: center; }

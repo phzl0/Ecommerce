@@ -10,7 +10,7 @@
 .lc-step[data-state="pendente"] { box-shadow: none; background: transparent; border: 1px solid var(--lc-line); }
 .lc-step[data-state="pendente"] h2 { color: var(--lc-muted); font-weight: 500; }
 .lc-step[data-state="pendente"] .lc-checkout-step { background: var(--lc-line); color: var(--lc-text); }
-.lc-step[data-state="atual"] .lc-checkout-step { background: var(--lc-green); color: #fff; }
+.lc-step[data-state="atual"] .lc-checkout-step { background: var(--lc-green); color: var(--lc-primary-fg); }
 .lc-step > header button { min-height: 44px; padding: 0 4px; }
 .lc-step-summary { padding-left: 32px; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .lc-step-summary p { margin: 0; }
@@ -39,8 +39,8 @@
 .lc-payment-result h1 { margin: 0 0 8px; font-size: 1.5rem; outline: none; }
 .lc-payment-result p { margin: 0 0 4px; }
 .lc-result-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--lc-line); color: var(--lc-text); font-size: 1.6rem; font-weight: 700; }
-.lc-payment-result[data-state="ok"] .lc-result-mark { background: var(--lc-green); color: #fff; }
-.lc-payment-result[data-state="erro"] .lc-result-mark { background: #b3261e; color: #fff; }
+.lc-payment-result[data-state="ok"] .lc-result-mark { background: var(--lc-green); color: var(--lc-primary-fg); }
+.lc-payment-result[data-state="erro"] .lc-result-mark { background: var(--lc-error); color: var(--lc-primary-fg); }
 .lc-result-date { color: var(--lc-green); font-size: 1.15rem; }
 .lc-result-summary { display: grid; gap: 8px; padding-block: 16px; border-block: 1px solid var(--lc-line); }
 

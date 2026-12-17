@@ -1,14 +1,3 @@
-:root {
-  --lc-green: #1d7a48;
-  --lc-green-dark: #0d4225;
-  --lc-green-soft: #dcefe4;
-  --lc-black: #2b2f36;
-  --lc-white: #f8fbf9;
-  --lc-border: rgba(8, 17, 11, 0.08);
-  --lc-text: #152119;
-  --lc-muted: #5a685e;
-  --lc-shadow: 0 18px 40px rgba(13, 66, 37, 0.1);
-}
 
 * {
   box-sizing: border-box;
@@ -18,13 +7,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(29, 122, 72, 0.1),
-      transparent 22%
-    ),
-    linear-gradient(180deg, #f7fbf8 0%, #eff7f1 42%, #f8fbf9 100%);
+  background: var(--lc-canvas);
   color: var(--lc-text);
   font-family: "Segoe UI", system-ui, sans-serif;
   overflow-x: hidden;
@@ -42,8 +25,7 @@ body a {
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: blur(18px);
-  background: rgba(248, 251, 249, 0.92);
+  background: var(--lc-ink);
   border-bottom: 1px solid var(--lc-border);
 }
 
@@ -97,9 +79,8 @@ body a {
   display: grid;
   place-items: center;
   font-weight: 800;
-  background: linear-gradient(145deg, var(--lc-green), #23a160);
-  color: white;
-  box-shadow: 0 10px 24px rgba(29, 122, 72, 0.24);
+  background: var(--lc-brand);
+  color: var(--lc-text);
 }
 
 .lc-search {
@@ -110,7 +91,6 @@ body a {
   background: var(--lc-surface);
   border: 1px solid var(--lc-border);
   border-radius: 999px;
-  box-shadow: 0 8px 18px rgba(8, 17, 11, 0.04);
 }
 
 .lc-search input,
@@ -134,8 +114,8 @@ body a {
   min-height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  background: var(--lc-black);
-  color: white;
+  background: var(--lc-green);
+  color: var(--lc-primary-fg);
   cursor: pointer;
 }
 
@@ -176,7 +156,7 @@ body a {
   padding: 0 6px;
   border-radius: 999px;
   background: var(--lc-green);
-  color: white;
+  color: var(--lc-text);
   font-size: 0.76rem;
 }
 
@@ -238,18 +218,18 @@ body a {
   transform: translateY(-1px);
 }
 .lc-btn-primary {
-  background: var(--lc-black);
-  color: white;
+  background: var(--lc-green);
+  color: var(--lc-primary-fg);
 }
 .lc-btn-secondary {
   background: var(--lc-surface);
   color: var(--lc-text);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--lc-line);
 }
 .lc-btn-ghost {
   background: var(--lc-surface);
   color: var(--lc-green-dark);
-  border: 1px solid rgba(29, 122, 72, 0.18);
+  border: 1px solid var(--lc-line);
 }
 
 .lc-product-copy h3,
@@ -359,12 +339,12 @@ body a {
 }
 
 .lc-tag {
-  background: rgba(8, 17, 11, 0.78);
-  color: white;
+  background: var(--lc-ink);
+  color: var(--lc-text);
 }
 .lc-outline-tag {
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--lc-black);
+  background: var(--lc-surface-alt);
+  color: var(--lc-text);
 }
 
 .lc-product-copy {
@@ -508,7 +488,7 @@ body a {
   padding: 16px;
   border-radius: 16px;
   background: var(--lc-surface);
-  border: 1px dashed rgba(8, 17, 11, 0.12);
+  border: 1px dashed var(--lc-line);
 }
 
 .lc-account-grid {
@@ -607,24 +587,24 @@ body a {
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(29, 122, 72, 0.08);
+  background: var(--lc-green-soft);
   color: var(--lc-green-dark);
 }
 
 .lc-status-pill.cancelado {
-  background: rgba(8, 17, 11, 0.1);
-  color: var(--lc-black);
+  background: var(--lc-surface-alt);
+  color: var(--lc-text);
 }
 
 .lc-status-pill.pendente {
-  background: rgba(29, 122, 72, 0.08);
+  background: var(--lc-green-soft);
   color: var(--lc-green-dark);
 }
 
 .lc-status-pill.confirmado,
 .lc-status-pill.entregue,
 .lc-status-pill.enviado {
-  background: rgba(29, 122, 72, 0.14);
+  background: var(--lc-green-soft);
   color: var(--lc-green-dark);
 }
 
@@ -681,7 +661,7 @@ body a {
 
 .lc-payment-option.ativo {
   border-color: var(--lc-green);
-  background: rgba(29, 122, 72, 0.08);
+  background: var(--lc-green-soft);
   color: var(--lc-green-dark);
   font-weight: 700;
 }
@@ -760,7 +740,7 @@ body a {
   min-height: 30px;
   padding: 0 10px;
   color: var(--lc-green-dark);
-  border-color: rgba(29, 122, 72, 0.24);
+  border-color: var(--lc-line);
 }
 
 .lc-pass-mini-btn:hover {
@@ -828,11 +808,6 @@ body a {
   }
 }
 
-body[data-tema="azul"] {
-  --lc-green: #1d4ed8;
-  --lc-green-dark: #172554;
-  --lc-green-soft: #dbeafe;
-}
 
 /* Prevent intrinsic input widths from overlapping narrow checkout columns. */
 .lc-form-grid > label {

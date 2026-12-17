@@ -13,7 +13,7 @@
 .lc-filter-switch + .lc-filter-switch { margin-top: -12px; }
 .lc-filter-switch small { color: var(--lc-muted); font-weight: 400; }
 .lc-filter-switch i { position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--lc-field-line); }
-.lc-filter-switch i::after { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; content: ""; transition: transform 120ms; }
+.lc-filter-switch i::after { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--lc-text); content: ""; transition: transform 120ms; }
 .lc-filter-switch[aria-checked="true"] i { background: var(--lc-green); }
 .lc-filter-switch[aria-checked="true"] i::after { transform: translateX(14px); }
 .lc-filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-size: .85rem; }
@@ -39,7 +39,7 @@
 .lc-saved-items h2 { margin: 0 0 12px; font-size: 1rem; }
 .lc-saved-items ul, .lc-cart-coupons ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .lc-saved-items li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--lc-line); }
-.lc-saved-items img { width: 64px; height: 64px; border-radius: 6px; background: #fff; object-fit: contain; }
+.lc-saved-items img { width: 64px; height: 64px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
 .lc-saved-items li > div { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .lc-saved-items strong { font-weight: 500; }
 .lc-saved-items p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }

@@ -794,13 +794,6 @@ function App() {
   const route = useRoute();
   const { path } = parseRoute(route);
   usePageTitle(pageTitle(path));
-  const [dark, setDark] = useState(() => document.documentElement.dataset.colorMode === "dark");
-  const toggleTheme = () => {
-    const mode = dark ? "light" : "dark";
-    document.documentElement.dataset.colorMode = mode;
-    try { localStorage.setItem("level-commerce-color-mode", mode); } catch {}
-    setDark(!dark);
-  };
     const [cartCoupon, setCartCoupon] = useState("");
   const [immediateItem, setImmediateItem] = useState(() => readStorage(BUY_NOW_KEY, null, sessionStorage));
   const immediateCheckout = parseRoute(route).params.get("modo") === "imediato";
@@ -1043,8 +1036,6 @@ function App() {
         onSearch=${searchAndNavigate}
         categories=${homeData?.categorias || []}
         route=${route}
-        dark=${dark}
-        toggleTheme=${toggleTheme}
         address=${auth.authenticated ? address : null}
         notificationProps=${{
           box: notificationBox, refresh: refreshNotifications, openLink: navigate,

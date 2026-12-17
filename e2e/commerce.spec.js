@@ -45,7 +45,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("heading", { name: "Minha coleção" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(page.getByText("Trilha Premium bloqueada")).toBeVisible();
-  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(43, 47, 54)");
+  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(20, 26, 20)");
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
   const intro = page.getByRole("complementary", { name: "Como subir de nível" });
   await expect(intro).toContainText("Suba de nível com compras, missões e eventos");
@@ -128,16 +128,8 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page).toHaveURL(/\/passe#eventos$/);
   await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
   await navigation.getByRole("link", { name: "Início", exact: true }).click();
-  const themeToggle = page.getByRole("button", { name: "Modo escuro" });
-  await expect(themeToggle).toHaveAttribute("aria-pressed", "false");
-  await page.screenshot({ path: "test-results/home-light-desktop.png" });
-  await themeToggle.click();
-  await page.reload();
-  await expect(themeToggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();
-  await page.screenshot({ path: "test-results/home-dark-desktop.png" });
-  await themeToggle.click();
+  await page.screenshot({ path: "test-results/home-desktop.png" });
 
   await page.goto("/conta");
   await page.getByRole("link", { name: /Cupons e recompensas/ }).click();
@@ -278,7 +270,6 @@ test("catalog, private pass, checkout without live charges and profile", async (
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await page.getByRole("button", { name: "Abrir menu da loja" }).click();
-  await page.getByRole("button", { name: "Modo escuro" }).click();
   await page.getByRole("button", { name: "Fechar menu" }).click();
   await page.screenshot({
     path: "test-results/pass-mobile.png",
