@@ -202,10 +202,9 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-favorite[aria-pressed="true"] svg { fill: currentColor; }
 .lc-favorite.with-label { color: var(--lc-green-dark); padding: 4px; }
 .lc-shelf-card { position: relative; }
-.lc-shelf-card .lc-favorite {
-  position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; color: var(--lc-green);
-  background: rgb(10 13 10 / 82%); box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
-}
+.lc-favorite-item { display: grid; grid-template-rows: 1fr auto; justify-items: start; }
+.lc-favorite-item > .lc-product-card { width: 100%; }
+.lc-favorite-item > .lc-favorite { min-height: 40px; font-size: .875rem; }
 .lc-favorites-page .lc-product-grid { grid-template-columns: repeat(auto-fill, minmax(204px, 1fr)); gap: 14px; }
 .lc-address-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 14px; margin: 0 0 16px; padding: 0; list-style: none; }
 .lc-address-list li { display: grid; align-content: space-between; gap: 12px; padding: 18px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); overflow-wrap: anywhere; }
@@ -274,3 +273,13 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-discount-alert label { display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .lc-discount-alert input { flex: none; width: 18px; height: 18px; margin: 0; }
 .lc-discount-alert small { display: block; margin-top: 2px; color: var(--lc-muted); }
+
+/* Logos dos meios de pagamento */
+.lc-pay-logos { display: flex; flex-wrap: wrap; gap: 5px; }
+.lc-pay-logos img { width: 38px; height: 24px; border: 1px solid #dbe3d7; border-radius: 4px; background: #fff; object-fit: cover; }
+.lc-pay-logos img:is([src$="pix.svg"], [src$="mercadopago.svg"]) { padding: 2px; object-fit: contain; }
+.lc-pay-logos img[src$="mercadopago.svg"] { padding: 0; }
+.lc-footer-promises > div { align-content: start; }
+.lc-footer-promises .lc-pay-logos { justify-content: center; margin-top: 10px; }
+.lc-pdp-provider { display: flex; align-items: center; gap: 8px; margin-top: 8px !important; color: var(--lc-muted); }
+.lc-detail-actions .lc-btn { gap: 8px; }

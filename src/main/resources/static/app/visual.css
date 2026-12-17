@@ -120,6 +120,5 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
   :is(.lc-home-products, .lc-catalog-shell) .lc-product-copy { gap: 4px; padding: 0 4px 0 0; }
   :is(.lc-home-products, .lc-catalog-shell) .lc-mission-product-tag { justify-self: start; }
   :is(.lc-home-products, .lc-catalog-shell) .lc-product-copy h3 { min-height: 0; font-size: 14px; line-height: 18px; }
-  :is(.lc-home-products, .lc-catalog-shell) .lc-favorite { top: 112px; right: auto; left: 112px; width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .lc-mobile-drawer[open] { animation: none; } }

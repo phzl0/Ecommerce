@@ -3,7 +3,7 @@ import { Icon } from "./experience.js";
 import { DiscountAlert } from "./avisos.js";
 import { AppLink, ProductCard, buildLoginUrl, deleteJson, getJson, html, putJson, requireLogin } from "./common.js";
 
-// Estado único dos favoritos: o coração do card, o da página do produto e a lista ficam iguais.
+// Estado único dos favoritos: o coração da página do produto e a lista ficam iguais.
 let state = { account: null, ids: new Set() };
 const listeners = new Set();
 const publish = next => { state = next; listeners.forEach(listener => listener(next)); };
@@ -26,7 +26,7 @@ function useFavorites() {
   return value;
 }
 
-export function FavoriteButton({ id, name, label }) {
+export function FavoriteButton({ id, name, text }) {
   const { account, ids } = useFavorites();
   const [busy, setBusy] = useState(false);
   const active = ids.has(id);
@@ -47,9 +47,9 @@ export function FavoriteButton({ id, name, label }) {
       else window.dispatchEvent(new CustomEvent("level-notice", { detail: { title: "Não foi possível atualizar os favoritos", text: error.message, error: true } }));
     } finally { setBusy(false); }
   }
-  return html`<button type="button" className=${`lc-favorite ${label ? "with-label" : ""}`} aria-pressed=${active} disabled=${busy}
+  return html`<button type="button" className=${`lc-favorite ${text ? "with-label" : ""}`} aria-pressed=${active} disabled=${busy}
     aria-label=${`${active ? "Remover dos favoritos" : "Adicionar aos favoritos"}: ${name}`} onClick=${toggle}>
-    <${Icon} name="heart" />${label ? html`<span>${active ? "Salvo nos favoritos" : "Salvar nos favoritos"}</span>` : null}
+    ${text || html`<${Icon} name="heart" />`}
   </button>`;
 }
 
@@ -74,8 +74,9 @@ export function FavoritesPage({ auth }) {
     <${DiscountAlert} auth=${auth} />
     ${error ? html`<p role="alert" className="lc-form-notice error">Não foi possível carregar seus favoritos.</p>`
       : !products ? html`<p role="status">Carregando favoritos…</p>`
-      : visible.length ? html`<div className="lc-product-grid">${visible.map(product => html`<${ProductCard} key=${product.id} product=${product} />`)}</div>`
-      : html`<div className="lc-empty-state"><p>Toque no coração de um produto para guardá-lo aqui e ver depois.</p>
+      : visible.length ? html`<div className="lc-product-grid">${visible.map(product => html`<div key=${product.id} className="lc-favorite-item"><${ProductCard} product=${product} />
+        <${FavoriteButton} id=${product.id} name=${product.nome} text="Remover" /></div>`)}</div>`
+      : html`<div className="lc-empty-state"><p>Abra um produto e toque no coração para guardá-lo aqui e ver depois.</p>
         <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver catálogo<//></div>`}
   </main>`;
 }

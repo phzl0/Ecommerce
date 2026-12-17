@@ -112,7 +112,7 @@ export function CheckoutPage({ items, auth, clearCart, address, addresses, initi
         <h1>Finalizar compra</h1>
         ${auth.ready && !auth.authenticated ? html`<section className="lc-checkout-card lc-checkout-login">
             <h2>Entre para continuar</h2>
-            <p>Sua sacola fica guardada. Com a conta você acompanha a entrega e fala com a loja.</p>
+            <p>Seu carrinho fica guardado. Com a conta você acompanha a entrega e fala com a loja.</p>
             <${AppLink} href=${buildLoginUrl()} className="lc-btn lc-btn-primary">Entrar para pagar<//>
           </section>`
         : auth.ready && !auth.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${auth.cpfPendente} onDone=${() => onAuthRefresh?.()} />`
@@ -172,7 +172,7 @@ export function CheckoutPage({ items, auth, clearCart, address, addresses, initi
         <${PurchaseTotals} quote=${quote} loading=${loading} error=${quoteError} />
         ${short.length ? html`<p className="lc-cart-limit" role="alert">${short.map(item => stock[item.id]
           ? `${item.nome}: só temos ${stock[item.id]} em estoque.` : `${item.nome} está indisponível.`).join(" ")}
-          ${" "}<${AppLink} href=${immediate ? `/produto/${short[0].id}` : "/sacola"}>${immediate ? "Voltar ao produto" : "Ajustar na sacola"}<//></p>` : null}
+          ${" "}<${AppLink} href=${immediate ? `/produto/${short[0].id}` : "/sacola"}>${immediate ? "Voltar ao produto" : "Ajustar no carrinho"}<//></p>` : null}
       </aside>
     </section>
   </main>`;

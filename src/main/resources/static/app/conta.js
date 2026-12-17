@@ -190,7 +190,7 @@ export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }
 
   return html`<main className="lc-page lc-account-page">
     <header className="lc-store-heading">
-      ${backHref === "/sacola" ? html`<${AppLink} href="/sacola">‹ Minha sacola<//>` : null}
+      ${backHref === "/sacola" ? html`<${AppLink} href="/sacola">‹ Meu carrinho<//>` : null}
       <h1>${addresses.length ? "Endereços de entrega" : "Endereço de entrega"}</h1>
       <p>O endereço principal já vem preenchido na compra. Você pode trocar na hora de pagar.</p>
     </header>

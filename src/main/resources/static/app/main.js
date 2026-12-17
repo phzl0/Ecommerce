@@ -27,7 +27,7 @@ import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStre
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PAGE_TITLES = {
-  "/": "", "/ofertas": "Ofertas", "/sacola": "Minha sacola", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda",
+  "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
   "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
@@ -902,7 +902,7 @@ function App() {
     }
     cart.addItem(product, quantity);
     trackPassAction("ADD_TO_CART", 1, `cart-${product.id}`);
-    notify("Adicionado à sacola", product.nome);
+    notify("Adicionado ao carrinho", product.nome);
     return true;
   };
 
@@ -957,7 +957,7 @@ function App() {
           removeItem=${id => {
             const item = [...cart.items, ...cart.saved].find(entry => entry.id === id);
             if (!item) return;
-            notify("Produto removido da sacola", item.nome, false, "cart", null, cart.removeItem(id));
+            notify("Produto removido do carrinho", item.nome, false, "cart", null, cart.removeItem(id));
           }}
         />
       `;

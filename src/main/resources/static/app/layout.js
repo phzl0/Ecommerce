@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { SearchBox } from "./busca.js";
 import { Brand, Icon, NotificationMenu } from "./experience.js";
+import { PaymentLogos } from "./pagamento.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 
 export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, address }) {
@@ -64,7 +65,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
           <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
             onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
-            <${Icon} name="bag" /><span>Sacola</span><strong>${totalItems}</strong>
+            <${Icon} name="cart" /><span>Carrinho</span><strong>${totalItems}</strong>
           <//>
         </nav>
       </div>
@@ -126,7 +127,7 @@ export function Footer({ auth }) {
       ${[["card", "Pague com Pix ou cartão", "Em até 12x no cartão, com juros, pelo Mercado Pago."],
         ["refresh", "Devolução grátis em 7 dias", "Desistiu depois de receber? A loja paga o frete de volta."],
         ["shield", "Compra acompanhada", "Veja cada etapa do pedido e fale com a loja por ele."]].map(([icon, title, text]) => html`
-        <div key=${icon}><${Icon} name=${icon} /><strong>${title}</strong><p>${text}</p></div>`)}
+        <div key=${icon}><${Icon} name=${icon} /><strong>${title}</strong><p>${text}</p>${icon === "card" ? html`<${PaymentLogos} />` : null}</div>`)}
     </section>
     <div className="lc-footer-inner">
       <div className="lc-footer-columns">

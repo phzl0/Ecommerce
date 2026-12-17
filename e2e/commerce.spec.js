@@ -118,7 +118,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveCount(0);
   await expect(home.locator(".lc-product-card").first().locator(".lc-product-copy p")).toBeVisible();
-  await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   await expect(home.getByRole("region", { name: "Netflix" })).toContainText("CAMPANHA FICTÍCIA");
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("Endereço e cadastro fictícios");
@@ -180,7 +180,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
     catalog.produtos[0];
   await page.goto("/catalogo");
   const card = page.locator(".lc-product-card").filter({ hasText: product.nome });
-  await expect(card.getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(card.getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   await card.getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`/produto/${product.id}$`));
   await page.locator(".lc-detail-actions").getByRole("button", { name: "Comprar agora", exact: true }).click();
@@ -283,7 +283,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const passProducts = page.locator(".lc-pass-products");
   await expect(passProducts.getByRole("heading", { name: "Produtos da loja" })).toBeVisible();
   const shelfCard = passProducts.locator("article").first();
-  await expect(shelfCard.getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(shelfCard.getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   const itemName = await shelfCard.getByRole("heading").innerText();
   await shelfCard.getByRole("link").click();
   await expect(page.getByRole("heading", { name: itemName, level: 1 })).toBeVisible();

@@ -72,11 +72,11 @@ public class SacolaService {
 
   private Map<Long, Guardado> validar(List<Entrada> itens) {
     if (itens == null || itens.size() > LIMITE_ITENS)
-      throw new IllegalArgumentException("A sacola aceita até " + LIMITE_ITENS + " produtos diferentes.");
+      throw new IllegalArgumentException("O carrinho aceita até " + LIMITE_ITENS + " produtos diferentes.");
     Map<Long, Guardado> quantidades = new LinkedHashMap<>();
     for (var item : itens) {
       if (item == null || item.id() == null || item.quantity() < 1 || item.quantity() > 999)
-        throw new IllegalArgumentException("Confira os produtos e as quantidades da sacola.");
+        throw new IllegalArgumentException("Confira os produtos e as quantidades do carrinho.");
       quantidades.merge(item.id(), item.guardado(), Guardado::com);
     }
     return quantidades;

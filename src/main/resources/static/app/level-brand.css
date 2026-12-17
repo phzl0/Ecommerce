@@ -1,7 +1,7 @@
 /* Cores da LEVEL: verde neon sobre escuro. Onde há produtos, o fundo é branco (claro.css).
    Paleta definida em 16/12/2026. As áreas listadas com :root seguem escuras dentro de uma página branca.
    Os outros estilos só usam estas variáveis; fundo, títulos e etiquetas ficam em gamer.css. */
-:root, :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-pdp) {
+:root, :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail) {
   color-scheme: dark;
   --lc-canvas: #0a0d0a;
   --lc-surface: #141a14;
@@ -38,7 +38,7 @@
   --lc-shadow-hover: 0 0 0 1px var(--lc-green);
 }
 /* Cosmético do passe: troca o verde pelo azul nos controles */
-body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-pdp) { --lc-green: #6fb7ff; --lc-green-dark: #6fb7ff; --lc-green-soft: #1a2833; --lc-primary-hover: #9accff; --lc-offer: #6fb7ff; --lc-shadow-hover: 0 0 0 1px #6fb7ff; }
+body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail) { --lc-green: #6fb7ff; --lc-green-dark: #6fb7ff; --lc-green-soft: #1a2833; --lc-primary-hover: #9accff; --lc-offer: #6fb7ff; --lc-shadow-hover: 0 0 0 1px #6fb7ff; }
 
 :focus-visible { outline-color: var(--lc-focus); }
 .lc-nav-shell { background: var(--lc-ink); border-color: var(--lc-ink-line); }

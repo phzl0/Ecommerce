@@ -83,7 +83,7 @@
 .lc-pdp-card h3 { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 18px; }
 .lc-pdp-card .lc-btn { width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; font-size: 14px; }
 .lc-pdp-store { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 18px; line-height: 23px; }
-.lc-pdp-store span { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 6px; background: var(--lc-brand); color: var(--lc-primary-fg); font-size: 24px; font-weight: 900; font-style: italic; }
+.lc-pdp-store span { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 6px; background: var(--lc-brand); color: #0a0d0a; font-size: 24px; font-weight: 900; font-style: italic; }
 
 /* Blocos abaixo: 803 de largura, títulos 24/30 */
 .lc-pdp-sections { grid-area: sections; min-width: 0; padding-right: 16px; }

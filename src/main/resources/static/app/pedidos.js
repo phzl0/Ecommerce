@@ -90,7 +90,7 @@ export function OrdersPage({ auth, addToCart, notify }) {
   </main>`;
 }
 
-/** Repõe na sacola o que ainda está à venda, com preço e estoque atuais. */
+/** Repõe no carrinho o que ainda está à venda, com preço e estoque atuais. */
 function BuyAgain({ order, addToCart, notify }) {
   const [busy, setBusy] = useState(false);
   if (!["ENVIADO", "ENTREGUE", "CONFIRMADO"].includes(order.status) || !(Number(order.total) > 0)) return null;
@@ -102,7 +102,7 @@ function BuyAgain({ order, addToCart, notify }) {
       addToCart({ ...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "") }, Math.min(quantity, product.estoque)));
     setBusy(false);
     if (!added.length) return notify("Nenhum item disponível agora", "Os produtos deste pedido estão esgotados ou fora de venda.", true);
-    if (added.length < order.itens.length) notify("Alguns itens não estão mais disponíveis", "Confira a sacola antes de continuar.", true);
+    if (added.length < order.itens.length) notify("Alguns itens não estão mais disponíveis", "Confira o carrinho antes de continuar.", true);
     navigate("/sacola");
   }
   return html`<button type="button" className="lc-btn lc-btn-ghost" disabled=${busy} onClick=${run}>${busy ? "Adicionando…" : "Comprar novamente"}</button>`;

@@ -1,5 +1,4 @@
 import React, { htm, useEffect } from "./vendor/react-bundle.js";
-import { FavoriteButton } from "./favoritos.js";
 
 export const html = htm.bind(React.createElement);
 
@@ -243,7 +242,6 @@ export function ProductCard({ product, href = `/produto/${product.id}`, badge })
             : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>
       </div>
     <//>
-    <${FavoriteButton} id=${product.id} name=${product.nome} />
   </article>`;
 }
 

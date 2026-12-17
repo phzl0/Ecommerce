@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
+import { PaymentLogos } from "./pagamento.js";
 import { rememberPlace, rememberedPlace } from "./sacola-blocos.js";
 import { AppLink, BRAND, currency, getJson, html, navigate } from "./common.js";
 
@@ -136,9 +137,9 @@ export function StoreCard() {
 export function PaymentCard() {
   return html`<section className="lc-pdp-card" id="meios-de-pagamento" aria-labelledby="pagamento-titulo">
     <h2 id="pagamento-titulo">Meios de pagamento</h2>
-    <h3>Pix</h3><p className="lc-pdp-muted">Aprovação em poucos minutos.</p>
-    <h3>Cartão de crédito</h3><p className="lc-pdp-muted">Em até 12x, com juros. O valor das parcelas aparece no Mercado Pago.</p>
-    <p className="lc-pdp-muted">Pagamento processado pelo Mercado Pago.</p>
+    <h3>Pix</h3><${PaymentLogos} of=${["pix"]} /><p className="lc-pdp-muted">Aprovação em poucos minutos.</p>
+    <h3>Cartão de crédito</h3><${PaymentLogos} of=${["cartao"]} /><p className="lc-pdp-muted">Em até 12x, com juros. O valor das parcelas aparece no Mercado Pago.</p>
+    <p className="lc-pdp-provider"><${PaymentLogos} of=${["provedor"]} /><span>Pagamento processado pelo Mercado Pago.</span></p>
   </section>`;
 }
 

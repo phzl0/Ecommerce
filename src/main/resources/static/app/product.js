@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { StockAlert } from "./avisos.js";
+import { Icon } from "./experience.js";
 import { FavoriteButton } from "./favoritos.js";
 import { PhotoPicker } from "./fotos.js";
 import { ProductShelf } from "./home.js";
@@ -200,7 +201,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
               <button className="lc-btn lc-btn-primary" disabled=${!available}
                 onClick=${buy}>Comprar agora</button>
               <button className="lc-btn lc-btn-soft" disabled=${!available}
-                onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}>Adicionar à sacola</button>
+                onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}><${Icon} name="cart" />Adicionar ao carrinho</button>
             </div>
             <p className="lc-pdp-seller">Vendido e entregue por <strong>${BRAND}</strong></p>
             ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${product.xpExtra} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}

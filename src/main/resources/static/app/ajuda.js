@@ -26,7 +26,7 @@ const topics = [
     ["O que é o Passe LEVEL?", "É um programa gratuito que muda a cada mês. Você ganha XP comprando e cumprindo missões, sobe de nível e resgata recompensas. Todas têm regra clara: nada é sorteado."],
     ["Quando recebo o XP de uma compra?", "Depois que o pagamento é aprovado, na temporada do mês da aprovação."],
     ["O que acontece com meu XP se eu devolver?", "O XP, as missões, os eventos e os pontos VIP da compra são recalculados na mesma proporção do valor reembolsado. Você vê o impacto antes de confirmar o pedido de devolução."],
-    ["Como uso um cupom que ganhei?", "Ele fica no seu Baú. É pessoal, vale uma vez e é aplicado na sacola ou na finalização da compra."],
+    ["Como uso um cupom que ganhei?", "Ele fica no seu Baú. É pessoal, vale uma vez e é aplicado no carrinho ou na finalização da compra."],
   ]],
   ["user", "Conta e privacidade", [
     ["Por que pedem meu CPF?", "A conta precisa ser de um adulto responsável pelas compras. O CPF confirma o titular e evita contas repetidas."],

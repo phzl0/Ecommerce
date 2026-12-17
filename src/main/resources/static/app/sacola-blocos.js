@@ -4,13 +4,13 @@ import { AppLink, currency, formatCep, getJson, html, readStorage } from "./comm
 
 const PLACE_KEY = "level-commerce-cep";
 
-/** CEP consultado nesta visita {cep, uf, cidade}: vale na sacola e nos produtos, e some ao fechar a aba. */
+/** CEP consultado nesta visita {cep, uf, cidade}: vale no carrinho e nos produtos, e some ao fechar a aba. */
 export const rememberedPlace = () => readStorage(PLACE_KEY, null, sessionStorage);
 export function rememberPlace(place) {
   try { sessionStorage.setItem(PLACE_KEY, JSON.stringify(place)); } catch {}
 }
 
-/** Frete da sacola para quem ainda não tem endereço, sem precisar entrar na conta. */
+/** Frete do carrinho para quem ainda não tem endereço, sem precisar entrar na conta. */
 export function CartShipping({ place, onPlace }) {
   const [cep, setCep] = useState("");
   const [editing, setEditing] = useState(!place);
@@ -56,7 +56,7 @@ export function SavedItems({ items, onMove, onRemove }) {
         if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
       }} />
       <div><${AppLink} href=${`/produto/${item.id}`}>${item.nome}<//><strong>${currency(item.preco)}</strong>
-        <p><button type="button" className="lc-link-button" aria-label=${`Mover para a sacola: ${item.nome}`} onClick=${() => onMove(item.id)}>Mover para a sacola</button>
+        <p><button type="button" className="lc-link-button" aria-label=${`Mover para o carrinho: ${item.nome}`} onClick=${() => onMove(item.id)}>Mover para o carrinho</button>
           <button type="button" className="lc-link-button" aria-label=${`Remover dos salvos: ${item.nome}`} onClick=${() => onRemove(item.id)}>Remover</button></p></div>
     </li>`)}</ul>
   </section>`;
