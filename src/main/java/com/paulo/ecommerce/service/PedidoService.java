@@ -229,6 +229,7 @@ public class PedidoService {
       item.setProduto(produto);
       item.setTipo(produto.getTipo());
       item.setXpExtraSnapshot(produto.xpExtraAtual());
+      item.setGarantiaMeses(catalogo.garantiaMeses(produto));
       item.setQuantidade(ci.quantidade());
       item.setPrecoUnitario(produto.precoPara(checkoutForm.isPix()));
       item.setPrecosDaCompra(produto.getPreco(), produto.precoPara(true));

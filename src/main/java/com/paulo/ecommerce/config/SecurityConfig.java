@@ -109,7 +109,9 @@ public class SecurityConfig {
                         "/passe",
                         "/passe/missoes",
                         "/termos",
-                        "/privacidade")
+                        "/privacidade",
+                        "/robots.txt",
+                        "/sitemap.xml")
                     .permitAll()
                     .requestMatchers(
                         "/auth/**",
@@ -203,7 +205,13 @@ public class SecurityConfig {
                     .defaultAuthenticationEntryPointFor(
                         new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint(
                             "/login?returnUrl=%2Fadmin"),
-                        new AntPathRequestMatcher("/admin/**")))
+                        new AntPathRequestMatcher("/admin/**"))
+                    // Páginas da conta abertas sem login (ex.: link do e-mail): entrar e voltar ao mesmo endereço.
+                    .defaultAuthenticationEntryPointFor(
+                        (request, response, erro) -> response.sendRedirect("/login?returnUrl="
+                            + java.net.URLEncoder.encode(request.getRequestURI(), java.nio.charset.StandardCharsets.UTF_8)),
+                        new org.springframework.security.web.util.matcher.OrRequestMatcher(
+                            new AntPathRequestMatcher("/pedidos/**"), new AntPathRequestMatcher("/perfil/**"))))
         .userDetailsService(usuarioDetailsService);
 
     return http.build();

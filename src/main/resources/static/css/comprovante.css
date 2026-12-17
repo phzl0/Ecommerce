@@ -1,0 +1,51 @@
+/* Comprovante de compra: folha clara, pronta para impressão. Cores da marca (level-brand.css). */
+@import url("/app/level-brand.css");
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--lc-canvas); color: var(--lc-text); font: 15px/1.5 "Noto Sans", "Segoe UI", system-ui, sans-serif; }
+.cp-acoes { max-width: 820px; margin: 0 auto; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cp-acoes a { color: var(--lc-green); font-weight: 600; text-decoration: none; }
+.cp-acoes a:hover { text-decoration: underline; }
+.cp-acoes button { font: inherit; font-weight: 700; border: 0; border-radius: 6px; padding: 10px 18px; background: var(--lc-green); color: var(--lc-primary-fg); cursor: pointer; }
+.cp-acoes button:focus-visible, .cp-acoes a:focus-visible { outline: 3px solid var(--lc-focus); outline-offset: 2px; }
+.cp-folha { max-width: 820px; margin: 0 auto 32px; background: var(--lc-surface); border-radius: 8px; padding: 32px; box-shadow: var(--lc-shadow); }
+.cp-topo { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-bottom: 3px solid var(--lc-green); padding-bottom: 20px; }
+.cp-marca { display: flex; gap: 12px; align-items: flex-start; }
+.cp-marca > span { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--lc-ink); color: var(--lc-green); box-shadow: inset 0 0 0 2px var(--lc-green); font-weight: 800; font-size: 24px; }
+.cp-marca strong { display: block; font-size: 17px; letter-spacing: .02em; }
+.cp-marca small, .cp-tabela small { display: block; color: var(--lc-muted); font-size: 13px; }
+.cp-titulo { text-align: right; }
+.cp-titulo h1 { margin: 0 0 4px; font-size: 20px; }
+.cp-titulo p { margin: 0; color: var(--lc-muted); }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--lc-muted); margin: 0 0 6px; }
+.cp-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--lc-line); }
+.cp-grade p { margin: 0; }
+.cp-valor { font-size: 20px; font-weight: 700; margin-top: 4px !important; }
+section[aria-labelledby] { padding-top: 20px; }
+.cp-tabela { width: 100%; border-collapse: collapse; }
+.cp-tabela th { text-align: left; font-size: 13px; color: var(--lc-muted); font-weight: 600; border-bottom: 1px solid var(--lc-line); padding: 8px 6px; }
+.cp-tabela td { vertical-align: top; border-bottom: 1px solid var(--lc-line); padding: 10px 6px; }
+.cp-tabela th:not(:first-child), .cp-tabela td:not(:first-child) { text-align: right; white-space: nowrap; }
+.cp-totais { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; max-width: 340px; margin: 16px 0 0 auto; }
+.cp-totais dt { color: var(--lc-muted); } .cp-totais dd { margin: 0; text-align: right; }
+.cp-totais .cp-total { font-weight: 700; font-size: 17px; color: var(--lc-text); border-top: 1px solid var(--lc-line); padding-top: 6px; }
+.cp-rodape { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--lc-line); font-size: 13px; color: var(--lc-muted); }
+.cp-rodape p { margin: 0 0 6px; }
+@media (max-width: 560px) {
+  .cp-folha { padding: 20px 16px; border-radius: 0; }
+  .cp-titulo { text-align: left; }
+  .cp-tabela thead { display: none; }
+  .cp-tabela tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border-bottom: 1px solid var(--lc-line); padding: 10px 0; }
+  .cp-tabela td { border: 0; padding: 0; }
+  .cp-tabela td:first-child { grid-column: 1 / -1; }
+  .cp-tabela td:nth-child(2)::before { content: "Qtd. "; color: var(--lc-muted); }
+  .cp-tabela td:nth-child(2) { text-align: left !important; }
+  .cp-tabela td:nth-child(3) { display: none; }
+}
+@media print {
+  body { background: var(--lc-surface); font-size: 12px; }
+  .cp-acoes { display: none; }
+  .cp-folha { box-shadow: none; padding: 0; margin: 0; max-width: none; }
+  .cp-marca > span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cp-topo { border-bottom-color: var(--lc-text); }
+  @page { margin: 14mm; }
+}

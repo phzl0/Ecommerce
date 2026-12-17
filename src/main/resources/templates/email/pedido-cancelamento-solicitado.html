@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org"><body>
 <div th:fragment="conteudo">
   <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Recebemos o seu pedido de cancelamento. <strong>O pedido não será enviado.</strong></p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f7f6;border-radius:10px;margin:0 0 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f6ef;border-radius:10px;margin:0 0 16px;">
     <tr><td style="padding:14px 16px;font-size:14px;line-height:1.6;">
       <strong>Reembolso:</strong> <span th:text="${valorReembolso}">R$ 0,00</span>, na mesma forma de pagamento usada na compra.<br>
       No Pix o valor volta para a conta de origem; no cartão, o estorno aparece na fatura conforme o banco emissor.<br>

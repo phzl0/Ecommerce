@@ -111,7 +111,10 @@ export function Shipping({ product, address }) {
 }
 
 export function Guarantees({ product }) {
+  const meses = product.garantiaMeses;
+  const fabrica = meses ? [["shield", `Garantia de fábrica de ${meses} ${meses === 1 ? "mês" : "meses"}.`, "Além dos 90 dias de garantia legal."]] : [];
   const items = product.tipo !== "DIGITAL" ? [
+    ...fabrica,
     ["refresh", "Devolução grátis.", "Você tem 7 dias a partir do recebimento para se arrepender."],
     ["shield", "Troca por defeito.", "Até 90 dias depois de receber."],
     ["box", "Não recebeu?", "Passou a previsão, avise no pedido: a loja reenvia ou reembolsa."],

@@ -216,6 +216,8 @@ export function OrderDetailPage({ orderId, route, notify, addToCart }) {
         ${pending ? html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${cancelOrder} disabled=${canceling}>
           ${canceling ? "Cancelando…" : "Cancelar pedido"}</button>` : null}
         <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
+        ${order.pagoEm || ["APROVADO", "REEMBOLSADO"].includes(order.pagamentoStatus)
+          ? html`<a className="lc-btn lc-btn-ghost" href=${`/pedidos/${order.id}/comprovante`}>Ver comprovante</a>` : null}
       </aside>
     </section>
   </main>`;
