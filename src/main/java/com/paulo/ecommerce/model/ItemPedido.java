@@ -40,6 +40,10 @@ public class ItemPedido extends BaseEntity  {
     @Column(length=40) private String skuSnapshot;
     private String imagemSnapshot;
     @Column(nullable=false) private int xpExtraSnapshot;
+    /** Garantia de fábrica prometida na compra, em meses. */
+    @Column(name="garantia_meses") private Integer garantiaMeses;
+    public Integer getGarantiaMeses(){return garantiaMeses;}
+    public void setGarantiaMeses(Integer v){garantiaMeses=v;}
     public String getNomeSnapshot(){return nomeSnapshot==null?produto.nomeCompra():nomeSnapshot;}
     public String getSkuSnapshot(){return skuSnapshot==null?produto.getSku():skuSnapshot;}
     public String getImagemSnapshot(){return nomeSnapshot==null?produto.getImagemUrl():imagemSnapshot;}

@@ -161,7 +161,8 @@ public class StorefrontService {
                 produto.precoPix(),produto.precoPix()!=null?produto.getPromocaoFim():null,
                 ficha==null?List.of():ficha.lines().map(l->l.split(": ",2)).filter(l->l.length==2)
                         .map(l->new StoreProductDetailResponse.Caracteristica(l[0],l[1])).toList(),
-                java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList()
+                java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList(),
+                produto.getGarantiaMeses()!=null?produto.getGarantiaMeses():raiz.getGarantiaMeses()
         );
     }
 

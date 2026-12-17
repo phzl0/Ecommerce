@@ -59,6 +59,9 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     case when :ordem='preco-desc' then (select min(v.preco) from Produto v where (v.id=p.id or v.produtoPrincipalId=p.id) and v.ativo=true and v.publicacao='PUBLICADO') end desc,
     case when :ordem='recentes' then p.criadoEm end desc,
     case when :ordem='nome-desc' then p.nome end desc,
+    case when :ordem='mais-vendidos' then (select coalesce(sum(i.quantidade),0) from ItemPedido i where (i.produto.id=p.id or i.produto.produtoPrincipalId=p.id) and i.pedido.status in ('CONFIRMADO','ENVIADO','ENTREGUE')) end desc,
+    case when :ordem='avaliados' then (select coalesce(avg(a.nota),0) from Avaliacao a where a.produto.id=p.id or a.produto.produtoPrincipalId=p.id) end desc,
+    case when :ordem='avaliados' then (select count(a) from Avaliacao a where a.produto.id=p.id or a.produto.produtoPrincipalId=p.id) end desc,
     case when :ordem='relevancia' then p.destaque end desc,p.nome asc,p.id asc
     """,countQuery="select count(p) "+FILTRO)
   Page<Produto> catalogo(boolean comBusca,java.util.Collection<Long> achados,String marca,boolean pix,java.time.LocalDateTime agora,boolean freteGratis,java.math.BigDecimal gratisAcima,Long categoriaId,java.math.BigDecimal precoMin,java.math.BigDecimal precoMax,String cor,String tamanho,String tipo,double notaMinima,String ordem,Pageable page);

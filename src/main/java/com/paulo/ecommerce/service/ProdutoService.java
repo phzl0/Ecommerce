@@ -102,6 +102,9 @@ public class ProdutoService {
     validarCatalogo(cadastro);
     validarPromocao(cadastro);
     cadastro.setFichaTecnica(normalizarFicha(cadastro.getFichaTecnica()));
+    if (cadastro.getGarantiaMeses() != null && (cadastro.getGarantiaMeses() < 0 || cadastro.getGarantiaMeses() > 120))
+      throw new IllegalArgumentException("Garantia de fábrica: de 0 a 120 meses.");
+    if (cadastro.getGarantiaMeses() != null && cadastro.getGarantiaMeses() == 0) cadastro.setGarantiaMeses(null);
     if (cadastro.getId() == null) {
       cadastro.setAtivo(cadastro.getPublicacao()==Produto.Publicacao.PUBLICADO);
       var novo=salvar(cadastro); estoque.registrar(novo,novo.getEstoque(),"ENTRADA","Cadastro inicial","administrador");return novo;
@@ -121,6 +124,7 @@ public class ProdutoService {
     produto.setCategoria(cadastro.getCategoria());
     produto.setPreco(cadastro.getPreco());
     produto.setFichaTecnica(cadastro.getFichaTecnica());
+    produto.setGarantiaMeses(cadastro.getGarantiaMeses());
     produto.setCusto(cadastro.getCusto());
     produto.setPrecoPromocional(cadastro.getPrecoPromocional());
     produto.setPromocaoInicio(cadastro.getPromocaoInicio());
@@ -147,6 +151,11 @@ public class ProdutoService {
 
   public boolean disponivelNaLoja(Produto p){
     return p.publicado()&&(p.getProdutoPrincipalId()==null||produtoRepository.findById(p.getProdutoPrincipalId()).map(Produto::publicado).orElse(false));
+  }
+  /** Garantia de fábrica em meses (a da variação ou, sem ela, a do produto principal); null = só a legal. */
+  public Integer garantiaMeses(Produto p){
+    if(p.getGarantiaMeses()!=null||p.getProdutoPrincipalId()==null)return p.getGarantiaMeses();
+    return produtoRepository.findById(p.getProdutoPrincipalId()).map(Produto::getGarantiaMeses).orElse(null);
   }
   public List<Produto> familia(Produto p){return produtoRepository.familia(p.getProdutoPrincipalId()==null?p.getId():p.getProdutoPrincipalId());}
   private void validarCatalogo(Produto p){

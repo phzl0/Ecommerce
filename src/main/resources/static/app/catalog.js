@@ -135,6 +135,8 @@ export function CatalogPage({ route }) {
       <label className="lc-catalog-sort">Ordenar por
         <select value=${filters.ordenacao} onChange=${event => navigate(catalogUrl(filters, { ordenacao: event.target.value }))}>
           <option value="relevancia">Mais relevantes</option>
+          <option value="mais-vendidos">Mais vendidos</option>
+          <option value="avaliados">Mais bem avaliados</option>
           <option value="preco-asc">Menor preço</option>
           <option value="preco-desc">Maior preço</option>
           <option value="recentes">Mais recentes</option>

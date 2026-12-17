@@ -78,6 +78,9 @@ public class Produto extends BaseEntity{
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
     /** Uma característica por linha, no formato "Nome: valor". */
     @Column(columnDefinition="TEXT") private String fichaTecnica;
+    /** Garantia do fabricante em meses; vazio = só a garantia legal. Variação sem valor usa a do produto principal. */
+    @Min(0) @Max(120) @Column(name="garantia_meses") private Integer garantiaMeses;
+    public Integer getGarantiaMeses(){return garantiaMeses;} public void setGarantiaMeses(Integer v){garantiaMeses=v;}
     public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
     /** Preço só para pagamento com Pix. */
     @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal precoPromocional;
