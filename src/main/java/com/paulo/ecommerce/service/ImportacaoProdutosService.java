@@ -2,6 +2,7 @@ package com.paulo.ecommerce.service;
 
 import com.paulo.ecommerce.model.Categoria;
 import com.paulo.ecommerce.model.Produto;
+import com.paulo.ecommerce.repository.CategoriaRepository;
 import com.paulo.ecommerce.repository.ProdutoRepository;
 import com.paulo.ecommerce.service.planilha.Planilha;
 import java.io.Serializable;
@@ -44,11 +45,11 @@ public class ImportacaoProdutosService {
 
   private final ProdutoRepository produtos;
   private final ProdutoService catalogo;
-  private final CategoriaService categorias;
+  private final CategoriaRepository categorias; // direto no banco: a lista do CategoriaService fica em cache
   private final EstoqueService estoque;
   private final TransactionTemplate transacao;
 
-  public ImportacaoProdutosService(ProdutoRepository produtos, ProdutoService catalogo, CategoriaService categorias,
+  public ImportacaoProdutosService(ProdutoRepository produtos, ProdutoService catalogo, CategoriaRepository categorias,
       EstoqueService estoque, PlatformTransactionManager transacoes) {
     this.produtos = produtos;
     this.catalogo = catalogo;
@@ -157,7 +158,7 @@ public class ImportacaoProdutosService {
 
   private Categoria categoria(String nome) {
     String alvo = Planilha.coluna(nome);
-    return categorias.listarTodas().stream().filter(c -> Planilha.coluna(c.getNome()).equals(alvo)).findFirst()
+    return categorias.findAll().stream().filter(c -> Planilha.coluna(c.getNome()).equals(alvo)).findFirst()
         .orElseThrow(() -> new IllegalArgumentException("A categoria \"" + nome + "\" não existe. Crie em Admin → Categorias."));
   }
 
@@ -221,7 +222,7 @@ public class ImportacaoProdutosService {
   }
 
   private String nomeCategoria() {
-    return categorias.listarTodas().stream().findFirst().map(Categoria::getNome).orElse("");
+    return categorias.findAll().stream().findFirst().map(Categoria::getNome).orElse("");
   }
 
   public List<List<String>> exportar() {
