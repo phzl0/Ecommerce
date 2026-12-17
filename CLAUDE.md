@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V37`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V38`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -237,6 +237,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
 - **Compra sem atrito (16/12/2026):** o CEP preenche o endereço, que fica salvo na conta (o cliente pode desmarcar); pedido só digital não pede endereço; a conta nova já entra; a sacola se ajusta ao estoque. Sinônimos da busca ficam em `SinonimosBusca.java`.
 - **Depois da compra (16/12/2026):** checkout em etapas (`checkout.js`); a chegada aparece em datas (`EstimativaEntrega`) e a frase principal do pedido vem de `SituacaoPedido`; o número é curto (`LC-` + 8). Pix e cartão podem ser trocados até o pagamento, com os preços guardados na compra (`FormaPagamentoService`). Devolução guiada em `devolucao.js`: arrependimento e "não serviu" até 7 dias; os outros motivos aceitam troca até 90.
+- **Vitrine e sacola (16/12/2026):** filtros de um toque com contagem (`FacetasService`, mesmas condições de `ProdutoRepository.FILTRO`: mudou um, mude o outro); página `/ofertas`; cupom de campanha só aparece na loja com "Mostrar na loja" marcado no admin; "Salvar para depois" fica em `sacola_itens.salvo`; frete por CEP na sacola sem login; "Foi útil" com um voto por cliente (`OpiniaoService`). Estilos em `vitrine.css`.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---

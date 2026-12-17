@@ -69,24 +69,27 @@ public class StorefrontService {
                                                  String ordenacao) {
         return carregarCatalogo(busca,categoriaId,precoMin,precoMax,ordenacao,"","","",0,Filtros.NENHUM);
     }
-    /** Filtros de marca, frete grátis e desconto no Pix. */
-    public record Filtros(String marca,boolean freteGratis,boolean pix){public static final Filtros NENHUM=new Filtros("",false,false);}
+    /** Filtros de marca, frete grátis, desconto no Pix e nota mínima (0 = qualquer). */
+    public record Filtros(String marca,boolean freteGratis,boolean pix,int nota){public static final Filtros NENHUM=new Filtros("",false,false,0);}
+    @org.springframework.beans.factory.annotation.Autowired private FacetasService facetas;
     @org.springframework.beans.factory.annotation.Autowired private BuscaService buscas;
     private static final BigDecimal SEM_FRETE_GRATIS=new BigDecimal("999999999");
-    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo(false,List.of(-1L),"",false,java.time.LocalDateTime.now(),false,SEM_FRETE_GRATIS,null,null,null,"","","",ordem,org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
+    private List<Produto> raizes(String ordem,int limite){return produtos.catalogo(false,List.of(-1L),"",false,java.time.LocalDateTime.now(),false,SEM_FRETE_GRATIS,null,null,null,"","","",0,ordem,org.springframework.data.domain.PageRequest.of(0,limite)).getContent();}
     public StoreCatalogResponse carregarCatalogo(String busca,Long categoriaId,BigDecimal min,BigDecimal max,String ordem,String cor,String tamanho,String tipo,int pagina){
         return carregarCatalogo(busca,categoriaId,min,max,ordem,cor,tamanho,tipo,pagina,Filtros.NENHUM);
     }
     public StoreCatalogResponse carregarCatalogo(String busca,Long categoriaId,BigDecimal min,BigDecimal max,String ordem,String cor,String tamanho,String tipo,int pagina,Filtros filtros){
         if(min!=null&&min.signum()<0||max!=null&&max.signum()<0||min!=null&&max!=null&&min.compareTo(max)>0)throw new IllegalArgumentException("Confira a faixa de preços.");
         if(!java.util.Set.of("","FISICO","DIGITAL").contains(tipo))throw new IllegalArgumentException("Tipo de produto inválido.");
+        if(filtros.nota()<0||filtros.nota()>5)throw new IllegalArgumentException("Nota mínima inválida.");
         boolean comBusca=busca!=null&&!busca.isBlank();
         var achados=comBusca?buscas.buscar(busca):new BuscaService.Resultado(List.of(),false);
-        var gratisAcima=filtros.freteGratis()?frete.config().gratisAcima:null;
+        var gratisAcima=frete.config().gratisAcima;
         var page=produtos.catalogo(comBusca,achados.ids().isEmpty()?List.of(-1L):achados.ids(),filtros.marca().strip(),filtros.pix(),java.time.LocalDateTime.now(),
-                filtros.freteGratis(),gratisAcima==null?SEM_FRETE_GRATIS:gratisAcima,categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,ordem,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
+                filtros.freteGratis(),gratisAcima==null?SEM_FRETE_GRATIS:gratisAcima,categoriaId,min,max,cor.strip(),tamanho.strip(),tipo,
+                filtros.nota()==0?0:filtros.nota()-0.05,ordem,org.springframework.data.domain.PageRequest.of(Math.max(0,pagina),24));
         return new StoreCatalogResponse(categoriaService.listarTodas().stream().map(this::toCategory).toList(),cards(page.getContent()),page.getTotalElements(),page.getNumber(),page.hasNext(),
-                produtos.marcasNaLoja(),achados.aproximada());
+                facetas.calcular(new FacetasService.Selecao(comBusca?achados.ids():null,categoriaId,filtros.marca().strip(),tipo,cor.strip(),tamanho.strip(),min,max,filtros.pix(),filtros.freteGratis(),gratisAcima,filtros.nota())),achados.aproximada());
     }
 
     public record Sugestoes(List<Sugestao> produtos,List<StoreCategoryResponse> categorias){}

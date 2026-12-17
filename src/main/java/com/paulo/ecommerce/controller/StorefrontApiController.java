@@ -43,9 +43,17 @@ public class StorefrontApiController {
       @RequestParam(required = false) BigDecimal precoMax,
       @RequestParam(defaultValue = "relevancia") String ordenacao,
       @RequestParam(defaultValue="") String cor,@RequestParam(defaultValue="") String tamanho,@RequestParam(defaultValue="") String tipo,@RequestParam(defaultValue="0") int pagina,
-      @RequestParam(defaultValue="") String marca,@RequestParam(defaultValue="false") boolean freteGratis,@RequestParam(defaultValue="false") boolean pix) {
+      @RequestParam(defaultValue="") String marca,@RequestParam(defaultValue="false") boolean freteGratis,@RequestParam(defaultValue="false") boolean pix,@RequestParam(defaultValue="0") int nota) {
     return storefrontService.carregarCatalogo(busca, categoriaId, precoMin, precoMax, ordenacao,cor,tamanho,tipo,pagina,
-        new StorefrontService.Filtros(marca,freteGratis,pix));
+        new StorefrontService.Filtros(marca,freteGratis,pix,nota));
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CupomCampanhaService cupons;
+
+  /** Cupons que a loja divulga. Para quem está logado, só os que ainda pode usar. */
+  @GetMapping("/coupons")
+  public java.util.List<com.paulo.ecommerce.service.CupomCampanhaService.Divulgado> cupons(java.security.Principal usuario) {
+    return cupons.divulgados(usuario == null ? null : usuario.getName());
   }
 
   @GetMapping("/suggest")

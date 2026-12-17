@@ -1,83 +1,107 @@
 import { useEffect, useMemo, useState } from "./vendor/react-bundle.js";
-import { AppLink, ProductCard, getJson, html, navigate, parseRoute } from "./common.js";
+import { AppLink, ProductCard, currency, getJson, html, navigate, parseRoute, usePageTitle } from "./common.js";
+
+const EMPTY = { busca: "", categoriaId: "", marca: "", cor: "", tamanho: "", tipo: "", nota: "", precoMin: "", precoMax: "", freteGratis: false, pix: false };
+const VISIBLE_OPTIONS = 8;
 
 export function parseCatalogFilters(route) {
   const { params } = parseRoute(route);
   return {
-    busca: params.get("busca") || "",
-    cor: params.get("cor") || "", tamanho: params.get("tamanho") || "", tipo: params.get("tipo") || "", pagina: Number(params.get("pagina")) || 0,
-    categoriaId: params.get("categoriaId") || "", marca: params.get("marca") || "",
+    ...Object.fromEntries(Object.keys(EMPTY).map(field => [field, params.get(field) || ""])),
     freteGratis: params.get("freteGratis") === "true", pix: params.get("pix") === "true",
-    precoMin: params.get("precoMin") || "",
-    precoMax: params.get("precoMax") || "",
-    ordenacao: params.get("ordenacao") || "relevancia",
+    ordenacao: params.get("ordenacao") || "relevancia", pagina: Number(params.get("pagina")) || 0,
   };
 }
 
-export function CatalogFilters({ categories, brands, initialFilters, onApply }) {
-  const [filters, setFilters] = useState(initialFilters);
-  const [expanded, setExpanded] = useState(false);
-  const change = (field, value) => setFilters(current => ({ ...current, [field]: value }));
-  const activeCount = [initialFilters.busca, initialFilters.categoriaId, initialFilters.precoMin,
-    initialFilters.precoMax, initialFilters.cor, initialFilters.tamanho, initialFilters.tipo, initialFilters.marca, initialFilters.freteGratis, initialFilters.pix].filter(Boolean).length;
+/** Endereço do catálogo com estes filtros; mudar um filtro sempre volta para a primeira página. */
+function catalogUrl(filters, changes = {}) {
+  const params = new URLSearchParams();
+  Object.entries({ ...filters, pagina: 0, ...changes }).forEach(([field, value]) => {
+    if (value && !(field === "ordenacao" && value === "relevancia")) params.set(field, value);
+  });
+  return `/catalogo${params.size ? `?${params}` : ""}`;
+}
 
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+
+/** Um toque aplica; outro toque na opção escolhida tira o filtro. */
+function FilterGroup({ title, field, options = [], filters }) {
+  const [all, setAll] = useState(false);
+  if (!options.length) return null;
+  const visible = all ? options : options.filter((option, index) => index < VISIBLE_OPTIONS || same(option.valor, filters[field]));
+  return html`<section className="lc-filter-group"><h3>${title}</h3><ul>
+    ${visible.map(option => {
+      const active = same(option.valor, filters[field]);
+      return html`<li key=${option.valor}><${AppLink} href=${catalogUrl(filters, { [field]: active ? "" : option.valor })} className=${active ? "active" : ""}>
+        ${active ? html`<span className="lc-sr-only">Remover filtro: </span>` : null}${option.nome} <small>(${option.total})</small><//></li>`;
+    })}</ul>
+    ${options.length > visible.length ? html`<button type="button" className="lc-link-button" onClick=${() => setAll(true)}>Mostrar mais<span className="lc-sr-only"> em ${title}</span></button>` : null}
+  </section>`;
+}
+
+function FilterSwitch({ label, field, total, filters }) {
+  const active = filters[field];
+  if (!total && !active) return null;
+  return html`<button type="button" className="lc-filter-switch" role="switch" aria-checked=${active}
+    onClick=${() => navigate(catalogUrl(filters, { [field]: !active }))}><span>${label} <small>(${total || 0})</small></span><i aria-hidden="true"></i></button>`;
+}
+
+function PriceFilter({ filters }) {
+  const [min, setMin] = useState(filters.precoMin);
+  const [max, setMax] = useState(filters.precoMax);
+  return html`<form className="lc-filter-group" aria-label="Filtrar por preço" onSubmit=${event => {
+      event.preventDefault();
+      const swap = min && max && Number(min) > Number(max);
+      navigate(catalogUrl(filters, { precoMin: swap ? max : min, precoMax: swap ? min : max }));
+    }}><h3>Preço</h3>
+    <div className="lc-filter-prices">
+      <input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Preço mínimo" placeholder="Mínimo" value=${min} onChange=${event => setMin(event.target.value)} />
+      <input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Preço máximo" placeholder="Máximo" value=${max} onChange=${event => setMax(event.target.value)} />
+      <button type="submit" className="lc-btn lc-btn-ghost" aria-label="Aplicar preço">Ir</button>
+    </div>
+  </form>`;
+}
+
+function CatalogFilters({ route, facets, filters, count }) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => { setExpanded(false); }, [route]);
   return html`<aside className="lc-catalog-filters" data-expanded=${expanded}>
     <button type="button" className="lc-btn lc-btn-ghost lc-filter-toggle" aria-expanded=${expanded}
-      aria-controls="catalog-filters" onClick=${() => setExpanded(!expanded)}>
-      Filtros${activeCount ? ` (${activeCount})` : ""}
-    </button>
-    <form id="catalog-filters" className="lc-filter-card" aria-label="Filtrar catálogo" onSubmit=${event => {
-      event.preventDefault();
-      onApply({ ...filters, pagina: 0 });
-      setExpanded(false);
-    }}>
-      <h2>Filtros</h2>
-      <label>Busca
-        <input value=${filters.busca} onChange=${event => change("busca", event.target.value)}
-          placeholder="Nome do produto" />
-      </label>
-      <label>Categoria
-        <select value=${filters.categoriaId} onChange=${event => change("categoriaId", event.target.value)}>
-          <option value="">Todas</option>
-          ${categories.map(category => html`<option key=${category.id} value=${category.id}>${category.nome}</option>`)}
-        </select>
-      </label>
-      <label>Marca
-        <select value=${filters.marca} onChange=${event => change("marca", event.target.value)}>
-          <option value="">Todas</option>
-          ${[...new Set([...brands, filters.marca])].filter(Boolean).map(brand => html`<option key=${brand} value=${brand}>${brand}</option>`)}
-        </select>
-      </label>
-      <label className="lc-filter-check"><input type="checkbox" checked=${filters.freteGratis} onChange=${event => change("freteGratis", event.target.checked)} />Frete grátis</label>
-      <label className="lc-filter-check"><input type="checkbox" checked=${filters.pix} onChange=${event => change("pix", event.target.checked)} />Desconto no Pix</label>
-      <div className="lc-filter-prices">
-        <label>Preço mínimo
-          <input type="number" min="0" step="0.01" value=${filters.precoMin}
-            onChange=${event => change("precoMin", event.target.value)} />
-        </label>
-        <label>Preço máximo
-          <input type="number" min="0" step="0.01" value=${filters.precoMax}
-            onChange=${event => change("precoMax", event.target.value)} />
-        </label>
-      </div>
-      <label>Cor<input value=${filters.cor} onChange=${e => change("cor", e.target.value)} placeholder="Ex.: Preto" /></label>
-      <label>Tamanho<input value=${filters.tamanho} onChange=${e => change("tamanho", e.target.value)} placeholder="Ex.: M" /></label>
-      <label>Tipo<select value=${filters.tipo} onChange=${e => change("tipo", e.target.value)}><option value="">Todos</option><option value="FISICO">Físico</option><option value="DIGITAL">Digital</option></select></label>
-      <div className="lc-filter-actions">
-        <button type="submit" className="lc-btn lc-btn-primary">Aplicar filtros</button>
-        <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => {
-          const empty = { ...parseCatalogFilters("/catalogo"), ordenacao: initialFilters.ordenacao };
-          setFilters(empty);
-          onApply(empty);
-          setExpanded(false);
-        }}>Limpar</button>
-      </div>
-    </form>
+      aria-controls="catalog-filters" onClick=${() => setExpanded(!expanded)}>Filtros${count ? ` (${count})` : ""}</button>
+    <div id="catalog-filters" className="lc-filter-card" role="group" aria-label="Filtrar catálogo">
+      <${FilterSwitch} label="Frete grátis" field="freteGratis" total=${facets.freteGratis} filters=${filters} />
+      <${FilterSwitch} label="Desconto no Pix" field="pix" total=${facets.pix} filters=${filters} />
+      <${FilterGroup} title="Categorias" field="categoriaId" options=${facets.categorias} filters=${filters} />
+      <${FilterGroup} title="Marca" field="marca" options=${facets.marcas} filters=${filters} />
+      <${PriceFilter} key=${`${filters.precoMin}-${filters.precoMax}`} filters=${filters} />
+      <${FilterGroup} title="Avaliação" field="nota" options=${facets.notas} filters=${filters} />
+      <${FilterGroup} title="Cor" field="cor" options=${facets.cores} filters=${filters} />
+      <${FilterGroup} title="Tamanho" field="tamanho" options=${facets.tamanhos} filters=${filters} />
+      <${FilterGroup} title="Tipo" field="tipo" options=${facets.tipos} filters=${filters} />
+    </div>
   </aside>`;
 }
 
+/** Filtros ligados, cada um com o seu ×. */
+function activeFilters(filters, facets, category) {
+  const name = (options, value) => options?.find(option => same(option.valor, value))?.nome || value;
+  const { precoMin, precoMax } = filters;
+  return [
+    filters.categoriaId && ["categoriaId", category?.nome || "Categoria"],
+    filters.marca && ["marca", name(facets.marcas, filters.marca)],
+    filters.nota && ["nota", `${filters.nota} estrelas ou mais`],
+    filters.cor && ["cor", name(facets.cores, filters.cor)],
+    filters.tamanho && ["tamanho", `Tamanho ${name(facets.tamanhos, filters.tamanho)}`],
+    filters.tipo && ["tipo", filters.tipo === "DIGITAL" ? "Digital" : "Físico"],
+    (precoMin || precoMax) && ["preco", precoMin && precoMax ? `${currency(precoMin)} a ${currency(precoMax)}`
+      : precoMin ? `A partir de ${currency(precoMin)}` : `Até ${currency(precoMax)}`],
+    filters.freteGratis && ["freteGratis", "Frete grátis"],
+    filters.pix && ["pix", "Desconto no Pix"],
+  ].filter(Boolean);
+}
+
 export function CatalogPage({ route }) {
-  const [data, setData] = useState({ categorias: [], produtos: [], marcas: [], total: 0 });
+  const [data, setData] = useState({ categorias: [], produtos: [], filtros: {}, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const filters = useMemo(() => parseCatalogFilters(route), [route]);
@@ -95,25 +119,21 @@ export function CatalogPage({ route }) {
     return () => { active = false; };
   }, [filters]);
 
-  const updateFilters = (nextFilters) => {
-    const params = new URLSearchParams();
-    Object.entries(nextFilters).forEach(([field, value]) => {
-      if (value && !(field === "ordenacao" && value === "relevancia")) params.set(field, value);
-    });
-    navigate(`/catalogo${params.size ? `?${params}` : ""}`);
-  };
-
   const category = data.categorias.find(item => String(item.id) === filters.categoriaId);
+  const title = filters.busca || category?.nome || (filters.pix ? "Ofertas no Pix" : "Catálogo");
+  usePageTitle(title);
+  const chips = activeFilters(filters, data.filtros, category);
+  const clearHref = catalogUrl({ ...EMPTY, busca: filters.busca, ordenacao: filters.ordenacao });
   return html`<main className="lc-page lc-catalog-page">
     <nav className="lc-breadcrumb" aria-label="Onde você está">
       <${AppLink} href="/">Início<//><span>›</span>${category ? html`<${AppLink} href="/catalogo">Catálogo<//><span>›</span><span>${category.nome}</span>` : html`<span>Catálogo</span>`}
     </nav>
     <header className="lc-catalog-heading">
-      <div><h1>${filters.busca || category?.nome || (filters.pix ? "Ofertas no Pix" : "Catálogo")}</h1>
+      <div><h1>${title}</h1>
         <p role="status">${loading ? "Atualizando produtos…" : !error && `${data.total} ${data.total === 1 ? "produto encontrado" : "produtos encontrados"}`}</p>
         ${!loading && data.buscaAproximada && data.total ? html`<p className="lc-search-approx">Não achamos "${filters.busca}" exatamente. Veja produtos parecidos.</p>` : null}</div>
       <label className="lc-catalog-sort">Ordenar por
-        <select value=${filters.ordenacao} onChange=${event => updateFilters({ ...filters, ordenacao: event.target.value, pagina: 0 })}>
+        <select value=${filters.ordenacao} onChange=${event => navigate(catalogUrl(filters, { ordenacao: event.target.value }))}>
           <option value="relevancia">Mais relevantes</option>
           <option value="preco-asc">Menor preço</option>
           <option value="preco-desc">Maior preço</option>
@@ -121,15 +141,19 @@ export function CatalogPage({ route }) {
           <option value="nome-desc">Nome Z–A</option>
         </select></label>
     </header>
+    ${chips.length ? html`<ul className="lc-filter-chips" aria-label="Filtros aplicados">
+      ${chips.map(([field, label]) => html`<li key=${field}><${AppLink} href=${catalogUrl(filters, field === "preco" ? { precoMin: "", precoMax: "" } : { [field]: "" })}>
+        <span className="lc-sr-only">Remover filtro: </span>${label}<span aria-hidden="true"> ×</span><//></li>`)}
+      <li><${AppLink} href=${clearHref} className="clear">Limpar filtros<//></li></ul>` : null}
     <section className="lc-catalog-shell">
-      <${CatalogFilters} key=${route} categories=${data.categorias} brands=${data.marcas} initialFilters=${filters} onApply=${updateFilters} />
+      <${CatalogFilters} route=${route} facets=${data.filtros} filters=${filters} count=${chips.length} />
       <div className="lc-catalog-results" aria-busy=${loading}>
         ${error ? html`<p role="alert" className="lc-form-notice error">Não foi possível carregar os produtos.</p>`
           : !loading && !data.produtos.length ? html`<p className="lc-catalog-empty">${filters.pix ? "Nenhum produto com desconto no Pix para estes filtros agora." : "Nenhum produto encontrado. Ajuste ou limpe os filtros para continuar."}</p>`
           : html`<div className="lc-product-grid">${data.produtos.map(product => html`
               <${ProductCard} key=${product.id} product=${product} />`)}
             </div>`}
-        ${!loading && !error && (data.pagina > 0 || data.temProxima) ? html`<nav className="lc-catalog-pagination" aria-label="Páginas do catálogo"><button className="lc-btn lc-btn-ghost" disabled=${data.pagina === 0} onClick=${() => updateFilters({...filters, pagina: data.pagina - 1})}>Anterior</button><span>Página ${data.pagina + 1}</span><button className="lc-btn lc-btn-ghost" disabled=${!data.temProxima} onClick=${() => updateFilters({...filters, pagina: data.pagina + 1})}>Próxima</button></nav>` : null}
+        ${!loading && !error && (data.pagina > 0 || data.temProxima) ? html`<nav className="lc-catalog-pagination" aria-label="Páginas do catálogo"><button className="lc-btn lc-btn-ghost" disabled=${data.pagina === 0} onClick=${() => navigate(catalogUrl(filters, { pagina: data.pagina - 1 }))}>Anterior</button><span>Página ${data.pagina + 1}</span><button className="lc-btn lc-btn-ghost" disabled=${!data.temProxima} onClick=${() => navigate(catalogUrl(filters, { pagina: data.pagina + 1 }))}>Próxima</button></nav>` : null}
       </div>
     </section>
   </main>`;

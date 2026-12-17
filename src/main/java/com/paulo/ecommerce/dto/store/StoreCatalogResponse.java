@@ -7,6 +7,6 @@ public record StoreCatalogResponse(
         List<StoreCategoryResponse> categorias,
         List<StoreProductCardResponse> produtos,
         long total, int pagina, boolean temProxima,
-        List<String> marcas, boolean buscaAproximada
+        com.paulo.ecommerce.service.FacetasService.Facetas filtros, boolean buscaAproximada
 ) {
 }

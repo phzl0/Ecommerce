@@ -22,6 +22,8 @@ public class CupomCampanha {
   @Column(name = "limite_por_cliente", nullable = false) public int limitePorCliente = 1;
   @Column(name = "apenas_primeira_compra", nullable = false) public boolean apenasPrimeiraCompra;
   @Column(nullable = false) public boolean ativo = true;
+  /** Aparece na página de ofertas e na sacola; senão, só vale para quem recebeu o código. */
+  @Column(nullable = false) public boolean publico;
   @Column(name = "criado_em", nullable = false) public LocalDateTime criadoEm;
   @Column(name = "criado_por") public String criadoPor;
 
@@ -37,5 +39,6 @@ public class CupomCampanha {
   public Integer getLimiteTotal() { return limiteTotal; }
   public int getLimitePorCliente() { return limitePorCliente; }
   public boolean isApenasPrimeiraCompra() { return apenasPrimeiraCompra; }
+  public boolean isPublico() { return publico; }
   public boolean isAtivo() { return ativo; }
 }

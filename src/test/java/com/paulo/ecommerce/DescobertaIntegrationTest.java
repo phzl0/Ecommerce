@@ -108,7 +108,7 @@ class DescobertaIntegrationTest {
     barato.setPrecoPromocional(new BigDecimal("9")); produtos.saveAndFlush(barato);
     encerrado.setPrecoPromocional(new BigDecimal("15")); encerrado.setPromocaoFim(LocalDateTime.now().minusDays(1)); produtos.saveAndFlush(encerrado);
     mvc.perform(get("/api/store/catalog").param("marca", "qwz")).andExpect(jsonPath("$.total").value(3))
-        .andExpect(jsonPath("$.marcas", org.hamcrest.Matchers.hasItem("Qwz")));
+        .andExpect(jsonPath("$.filtros.marcas[0].nome").value("Qwz"));
     mvc.perform(get("/api/store/catalog").param("marca", "Qwz").param("freteGratis", "true"))
         .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.produtos[0].id").value(caro.getId()));
     mvc.perform(get("/api/store/catalog").param("marca", "Qwz").param("pix", "true"))

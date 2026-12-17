@@ -151,16 +151,20 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/catalogo");
   const filterToggle = page.getByRole("button", { name: /^Filtros/ });
-  const filters = page.getByRole("form", { name: "Filtrar catálogo" });
+  const filters = page.getByRole("group", { name: "Filtrar catálogo" });
   await expect(filters).toBeHidden();
   await filterToggle.click();
-  await filters.getByLabel("Busca").fill("produto-inexistente-para-filtro");
-  await expect(page).toHaveURL(/\/catalogo$/);
-  await filters.getByRole("button", { name: "Aplicar filtros" }).click();
+  const firstCategory = filters.locator(".lc-filter-group").filter({ hasText: "Categorias" }).getByRole("link").first();
+  const expected = Number((await firstCategory.innerText()).match(/\((\d+)\)/)[1]);
+  await firstCategory.click();
+  await expect(page).toHaveURL(/categoriaId=\d+/);
+  await expect(page.getByText(`${expected} ${expected === 1 ? "produto encontrado" : "produtos encontrados"}`, { exact: true })).toBeVisible();
+  await expect(filters).toBeHidden();
+  await filterToggle.click();
+  await filters.getByLabel("Preço mínimo").fill("999999");
+  await filters.getByRole("button", { name: "Aplicar preço" }).click();
   await expect(page.getByText(/Nenhum produto encontrado/)).toBeVisible();
-  await expect(filters).toBeHidden();
-  await filterToggle.click();
-  await filters.getByRole("button", { name: "Limpar", exact: true }).click();
+  await page.getByRole("link", { name: "Limpar filtros" }).click();
   await expect(page.locator(".lc-product-visual").first()).toHaveCSS("height", "142px");
 
   const longName = "Produto com título longo " + "SuperModelo".repeat(14);

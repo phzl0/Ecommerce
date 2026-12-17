@@ -111,7 +111,7 @@ public class PedidoService {
       Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
       Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf,
       BigDecimal descontoPix, BigDecimal economiaPix, Map<Long, Integer> estoques, boolean soDigital,
-      EstimativaEntrega.Estimativa entrega) {}
+      EstimativaEntrega.Estimativa entrega, BigDecimal faltaFreteGratis) {}
 
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
     return cotar(email, cupom, itens, null, false);
@@ -123,6 +123,7 @@ public class PedidoService {
    * escolhido. {@code economiaPix} é quanto se ganha (ou se ganharia) pagando com Pix.
    * {@code estoques} traz quanto dá para comprar de cada item (0 = fora de venda): acima disso a conta
    * considera só o que existe, e a vitrine ajusta a sacola. Criar o pedido continua recusando a diferença.
+   * {@code faltaFreteGratis}: quanto falta em produtos (0 = já ganhou; null = a compra não tem essa regra).
    */
   @Transactional(readOnly = true)
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens, String uf, boolean pix) {
@@ -172,7 +173,14 @@ public class PedidoService {
         pix ? economiaPix : BigDecimal.ZERO, economiaPix, estoques,
         !paraFrete.isEmpty() && paraFrete.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO),
         EstimativaEntrega.antesDoPagamento(cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(),
-            freteService.config().getHoraCorte(), java.time.LocalDateTime.now()));
+            freteService.config().getHoraCorte(), java.time.LocalDateTime.now()),
+        faltaFreteGratis(paraFrete, cheio));
+  }
+
+  private BigDecimal faltaFreteGratis(List<FreteService.Item> itens, BigDecimal produtos) {
+    BigDecimal gratisAcima = freteService.config().gratisAcima;
+    if (gratisAcima == null || itens.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO)) return null;
+    return gratisAcima.subtract(produtos).max(BigDecimal.ZERO);
   }
 
   /** Só pedidos com produto físico precisam de endereço, destinatário e telefone. */

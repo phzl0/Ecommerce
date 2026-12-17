@@ -25,7 +25,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <${Icon} name="pin" />
     <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
-  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/catalogo?pix=true", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
+  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
   const adminLink = auth.role === "ADMIN" || (!auth.authenticated && auth.ambienteLocal)
     ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
 
@@ -107,7 +107,7 @@ function MobileMenu({ drawer, close, auth, path, categories, dark, toggleTheme, 
       <button type="button" autoFocus aria-label="Fechar menu" onClick=${close}>×</button>
     </header>
     <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) close(); }}>
-      ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"], ["/catalogo?pix=true", "Ofertas", "tag"]].map(item)}
+      ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"], ["/ofertas", "Ofertas", "tag"]].map(item)}
       ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>
         ${categories.map(category => html`<${AppLink} key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
       </details>` : null}

@@ -40,12 +40,24 @@ public class AdminCuponsController {
       @RequestParam(required = false) Integer limiteTotal,
       @RequestParam(required = false) Integer limitePorCliente,
       @RequestParam(defaultValue = "false") boolean apenasPrimeiraCompra,
+      @RequestParam(defaultValue = "false") boolean publico,
       Principal admin,
       RedirectAttributes flash) {
     try {
       var c = cupons.criar(new CupomCampanhaService.Formulario(codigo, descricao, tipo, valor, pedidoMinimo,
-          descontoMaximo, inicioEm, fimEm, limiteTotal, limitePorCliente, apenasPrimeiraCompra), admin.getName());
+          descontoMaximo, inicioEm, fimEm, limiteTotal, limitePorCliente, apenasPrimeiraCompra, publico), admin.getName());
       flash.addFlashAttribute("msg", "Cupom " + c.codigo + " criado.");
+    } catch (IllegalArgumentException e) {
+      flash.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/admin/cupons";
+  }
+
+  @PostMapping("/{id}/publico")
+  public String publico(@PathVariable Long id, @RequestParam boolean publico, RedirectAttributes flash) {
+    try {
+      cupons.alterarPublico(id, publico);
+      flash.addFlashAttribute("msg", publico ? "O cupom aparece na loja enquanto estiver vigente." : "O cupom não aparece mais na loja. O código continua valendo.");
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("erro", e.getMessage());
     }

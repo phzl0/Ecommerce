@@ -35,6 +35,7 @@
                 <label>Limite total de usos (opcional)<input name="limiteTotal" type="number" min="1"></label>
                 <label>Usos por cliente<input name="limitePorCliente" type="number" min="1" max="100" value="1"></label>
                 <label class="admin-filter-check"><input type="checkbox" name="apenasPrimeiraCompra" value="true"> Só na primeira compra</label>
+                <label class="admin-filter-check"><input type="checkbox" name="publico" value="true"> Mostrar na loja (página Ofertas e sacola)</label>
                 <button type="submit" class="admin-button">Criar cupom</button>
             </form>
         </section>
@@ -59,6 +60,10 @@
                     <td th:text="${l.usos} + (${c.limiteTotal != null} ? ' / ' + ${c.limiteTotal} : '') + ' · R$ ' + ${#numbers.formatDecimal(l.descontoConcedido, 1, 'POINT', 2, 'COMMA')}"></td>
                     <td th:text="${l.vigente} ? 'Vigente' : (${c.ativo} ? 'Fora do período' : 'Desativado')"></td>
                     <td>
+                        <form th:action="@{/admin/cupons/{id}/publico(id=${c.id})}" method="post" style="margin-bottom:8px">
+                            <input type="hidden" name="publico" th:value="${!c.publico}">
+                            <button type="submit" class="admin-button" th:text="${c.publico} ? 'Ocultar da loja' : 'Mostrar na loja'"></button>
+                        </form>
                         <form th:action="@{/admin/cupons/{id}/ativo(id=${c.id})}" method="post">
                             <input type="hidden" name="ativo" th:value="${!c.ativo}">
                             <button type="submit" class="admin-button" th:text="${c.ativo} ? 'Desativar' : 'Reativar'"></button>

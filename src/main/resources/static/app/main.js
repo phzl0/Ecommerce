@@ -8,12 +8,13 @@ import React, {
 
 import {
   AppLink, ProductCard, buildLoginUrl, currency, getCsrfToken, getJson, html, moveCarousel,
-  navigate, parseRoute, postJson, putJson, readStorage, requireLogin, reviewMissionLabel, trackPassAction,
+  navigate, parseRoute, postJson, putJson, readStorage, requireLogin, reviewMissionLabel, trackPassAction, usePageTitle,
 } from "./common.js";
 import { Footer, NavBar } from "./layout.js";
 import { HomePage, ProductShelf } from "./home.js";
 import { CatalogPage } from "./catalog.js";
 import { ProductDetailPage } from "./product.js";
+import { OffersPage } from "./ofertas.js";
 import { HelpPage } from "./ajuda.js";
 import { PrivacyPage } from "./privacidade.js";
 import { FavoritesPage, loadFavorites } from "./favoritos.js";
@@ -25,6 +26,17 @@ import { AccountLayout, AccountPage, AddressPage, ConfirmEmailPage } from "./con
 import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength } from "./experience.js";
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
+const PAGE_TITLES = {
+  "/": "", "/ofertas": "Ofertas", "/sacola": "Minha sacola", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda",
+  "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
+  "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
+  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
+  "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/login": "Entrar", "/cadastro": "Criar conta",
+  "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
+};
+/** null = a própria página define (produto e catálogo). */
+const pageTitle = path => PAGE_TITLES[path] ?? (path.startsWith("/pedidos/") ? "Detalhes da compra"
+  : /^\/(produto|catalogo)/.test(path) ? null : path.startsWith("/conta/bau/") ? "Entrega da recompensa" : "");
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
 
@@ -781,6 +793,7 @@ function HomeTrail({ auth, notifyGain }) {
 function App() {
   const route = useRoute();
   const { path } = parseRoute(route);
+  usePageTitle(pageTitle(path));
   const [dark, setDark] = useState(() => document.documentElement.dataset.colorMode === "dark");
   const toggleTheme = () => {
     const mode = dark ? "light" : "dark";
@@ -908,6 +921,7 @@ function App() {
 
   const currentScreen = useMemo(() => {
     if (path === "/conta") return html`<${AccountPage} auth=${auth} />`;
+    if (path === "/ofertas") return html`<${OffersPage} auth=${auth} notify=${notify} onUseCoupon=${code => { setCartCoupon(code); navigate("/sacola"); }} />`;
     if (path === "/ajuda") return html`<${HelpPage} auth=${auth} />`;
     if (path === "/conta/privacidade") return html`<${PrivacyPage} auth=${auth} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
@@ -936,17 +950,18 @@ function App() {
       return html`
         <${CartPage}
           items=${cart.items}
+          saved=${cart.saved}
+          saveForLater=${cart.saveForLater}
+          moveToCart=${cart.moveToCart}
           updateQuantity=${cart.updateQuantity}
           auth=${auth}
           address=${auth.authenticated ? address : null}
           coupon=${cartCoupon}
           setCoupon=${setCartCoupon}
           removeItem=${id => {
-            const index = cart.items.findIndex(item => item.id === id);
-            if (index < 0) return;
-            const item = cart.items[index];
-            cart.removeItem(id);
-            notify("Produto removido da sacola", item.nome, false, "cart", null, () => cart.restoreItem(item, index));
+            const item = [...cart.items, ...cart.saved].find(entry => entry.id === id);
+            if (!item) return;
+            notify("Produto removido da sacola", item.nome, false, "cart", null, cart.removeItem(id));
           }}
         />
       `;

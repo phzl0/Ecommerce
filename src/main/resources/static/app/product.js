@@ -4,12 +4,13 @@ import { FavoriteButton } from "./favoritos.js";
 import { PhotoPicker } from "./fotos.js";
 import { ProductShelf } from "./home.js";
 import {
-  Description, Gallery, Guarantees, Highlights, Offer, Opinions, PaymentCard, Shipping, Specs, StoreCard, Variants,
+  BuyBar, Description, Gallery, Guarantees, Highlights, Offer, PaymentCard, ShareButton, Shipping, Specs, StoreCard, Variants,
 } from "./produto-blocos.js";
+import { Opinions } from "./opinioes.js";
 import { RecentlyViewed, rememberViewed } from "./vistos.js";
 import {
   AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, takeReviewReminder,
-  trackPassAction,
+  trackPassAction, usePageTitle,
 } from "./common.js";
 
 /** Perguntas e respostas: respondidas são públicas e sem nome; as suas pendentes só você vê. */
@@ -72,6 +73,8 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
   const reviewSection = useRef(null);
   const reviewSubmitted = useRef(false);
   const productInteraction = useRef(false);
+  const buyActions = useRef(null);
+  usePageTitle(product ? product.nome : "Produto");
 
   useEffect(() => {
     let active = true;
@@ -152,6 +155,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
 
   const chosen = { ...product, nome: product.nome + (product.opcao ? ` · ${product.opcao}` : "") };
   const available = product.estoque > 0;
+  const buy = () => { productInteraction.current = true; onBuyNow(chosen, quantity); };
   const kind = product.tipo === "DIGITAL" ? "Produto digital" : null;
 
   return html`
@@ -165,6 +169,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
           <header className="lc-pdp-head">
             <p className="lc-pdp-subtitle">${[kind, product.marca || BRAND, product.sku && `SKU ${product.sku}`].filter(Boolean).join("  |  ")}</p>
             <${FavoriteButton} id=${product.familiaId || product.id} name=${product.nome} />
+            <${ShareButton} product=${product} notify=${notify} />
             ${product.destaque ? html`<p className="lc-pdp-badge">Destaque da loja</p>` : null}
             <h1>${product.nome}</h1>
             <a className="lc-pdp-rating" href="#avaliacoes-do-produto">${product.totalAvaliacoes
@@ -191,9 +196,9 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
                 </select></label> <span>(${product.estoque > 10 ? "+10" : product.estoque} disponíveis)</span>`
               : html`Quantidade: <strong>1 unidade</strong>`}</p>`
               : html`<${StockAlert} productId=${product.id} auth=${auth} />`}
-            <div className="lc-detail-actions">
+            <div className="lc-detail-actions" ref=${buyActions}>
               <button className="lc-btn lc-btn-primary" disabled=${!available}
-                onClick=${() => { productInteraction.current = true; onBuyNow(chosen, quantity); }}>Comprar agora</button>
+                onClick=${buy}>Comprar agora</button>
               <button className="lc-btn lc-btn-soft" disabled=${!available}
                 onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}>Adicionar à sacola</button>
             </div>
@@ -208,7 +213,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
           <${Specs} items=${product.fichaTecnica} />
           <${Description} text=${product.descricao} />
           <${ProductQuestions} productId=${productId} auth=${auth} />
-          <${Opinions} product=${product}>
+          <${Opinions} product=${product} auth=${auth}>
         <div className="lc-review-form" ref=${reviewSection} tabIndex="-1">
           <h3>Avaliar produto</h3>
           ${reviewMissions.length ? html`<p className="lc-mission-product-tag">${reviewMissionLabel(reviewMissions)}</p>` : null}
@@ -264,6 +269,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
       </div>
       <${ProductShelf} title="Produtos relacionados" products=${product.relacionados} />
       <${RecentlyViewed} except=${product.familiaId || product.id} />
+      ${available ? html`<${BuyBar} key=${product.id} product=${product} anchor=${buyActions} onBuy=${buy} />` : null}
     </main>
   `;
 }
