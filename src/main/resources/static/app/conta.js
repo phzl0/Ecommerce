@@ -6,6 +6,7 @@ import { AddressFields, addressErrors, focusFirstError } from "./endereco.js";
 const menu = [
   ["/conta", "Minha conta", "home"],
   ["/pedidos", "Meus pedidos", "box"],
+  ["/conta/correio", "Correio", "mail"],
   ["/conta/favoritos", "Favoritos", "heart"],
   ["/conta/digitais", "Produtos digitais", "key"],
   ["/perfil?aba=progresso", "Progresso e XP", "pulse"],
@@ -96,6 +97,7 @@ export function AccountPage({ auth }) {
       ${vip ? html`<${AppLink} href="/conta/vip"><span>VIP<strong>${vip.nivel}</strong></span><small>${vip.pontos} pontos</small><//>` : null}
     </section>` : null}
     <${AccountCards} label="Opções da conta" items=${[
+      ["/conta/correio", "Correio", "Pedidos, XP e novidades da loja.", "mail"],
       ["/perfil", "Informações do seu perfil", "Nome, e-mail e CPF do cadastro.", "user"],
       ["/perfil?aba=seguranca", "Segurança", "Troque a senha da sua conta.", "lock"],
       ["/conta/endereco", "Endereços", "Endereços salvos na sua conta.", "pin"],

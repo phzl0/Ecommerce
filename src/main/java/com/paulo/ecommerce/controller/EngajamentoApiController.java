@@ -1,5 +1,6 @@
 package com.paulo.ecommerce.controller;
 
+import com.paulo.ecommerce.model.Notificacao;
 import com.paulo.ecommerce.service.EventoSemanalService;
 import com.paulo.ecommerce.service.NotificacaoService;
 import com.paulo.ecommerce.service.UsuarioService;
@@ -45,6 +46,17 @@ public class EngajamentoApiController {
   @PostMapping("/account/notifications/read/{id}")
   public void marcarLidas(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
     notificacoes.marcarLidas(usuarioId(user), id);
+  }
+
+  @GetMapping("/account/notifications/inbox")
+  public NotificacaoService.Correio correio(@RequestParam(required = false) Notificacao.Tipo tipo,
+      @RequestParam(required = false) Long antes, @AuthenticationPrincipal UserDetails user) {
+    return notificacoes.correio(usuarioId(user), tipo, antes);
+  }
+
+  @PostMapping("/account/notifications/{id}/open")
+  public NotificacaoService.Item abrir(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
+    return notificacoes.abrir(usuarioId(user), id);
   }
 
   private Long usuarioId(UserDetails user) {

@@ -10,7 +10,7 @@ import {
 import { Opinions } from "./opinioes.js";
 import { RecentlyViewed, rememberViewed } from "./vistos.js";
 import {
-  AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, takeReviewReminder,
+  AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, starsOf, takeReviewReminder,
   trackPassAction, usePageTitle,
 } from "./common.js";
 
@@ -175,9 +175,9 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
             <h1>${product.nome}</h1>
             <a className="lc-pdp-rating" href="#avaliacoes-do-produto">${product.totalAvaliacoes
               ? html`${Number(product.mediaAvaliacoes || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
-                <span className="lc-pdp-stars" aria-hidden="true">${"★".repeat(Math.round(product.mediaAvaliacoes || 0))}${"☆".repeat(5 - Math.round(product.mediaAvaliacoes || 0))}</span>
+                <span className="lc-pdp-stars" aria-hidden="true">${starsOf(product.mediaAvaliacoes)}</span>
                 <span>(${product.totalAvaliacoes}<span className="lc-sr-only"> ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}</span>)</span>`
-              : "Ainda sem avaliações"}</a>
+              : html`<span className="lc-pdp-stars" aria-hidden="true">${starsOf(0)}</span><span>Ainda sem avaliações</span>`}</a>
           </header>
           <${Gallery} key=${product.id} product=${product} />
           <div className="lc-pdp-info">

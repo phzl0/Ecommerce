@@ -13,12 +13,12 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
   font-style: italic; font-weight: 900; letter-spacing: -.01em; text-transform: uppercase;
 }
 /* Nome de produto, de pessoa e situação do pedido são texto: fonte normal */
-.lc-page :is(.lc-pdp-head h1, .lc-order-headline h1, .lc-account-identity h1, .lc-order-card > header h2, .lc-bau-item h2, .lc-digital-list h2, .lc-mission-row h2) {
+.lc-page :is(.lc-pdp h2, .lc-pdp-head h1, .lc-order-headline h1, .lc-account-identity h1, .lc-order-card > header h2, .lc-bau-item h2, .lc-digital-list h2, .lc-mission-row h2) {
   font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none;
 }
 /* Título de seção: etiqueta verde inclinada */
-.lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2, .lc-mission-products h2, .lc-pdp-sections > section > h2, #pagamento-titulo {
-  width: fit-content; padding: 5px 20px 5px 18px; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut);
+.lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2, .lc-mission-products h2 {
+  width: fit-content; padding: 4px 16px; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut);
 }
 
 /* Cabeçalho e marca: hexágonos discretos só no começo, à esquerda */

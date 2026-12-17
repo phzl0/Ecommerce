@@ -222,6 +222,9 @@ export function Price({ product, className }) {
     ${product.precoPix ? html`<span className="lc-price-pix"><strong>${currency(product.precoPix)}</strong> no Pix${off > 0 ? ` (${off}% OFF)` : ""}</span>` : null}`;
 }
 
+/** Cinco estrelas; sem avaliações, todas vazias. */
+export const starsOf = value => "★".repeat(Math.round(value || 0)) + "☆".repeat(5 - Math.round(value || 0));
+
 export function ProductCard({ product, href = `/produto/${product.id}`, badge }) {
   return html`<article className="lc-product-card lc-shelf-card" data-soldout=${product.estoque <= 0}>
     <${AppLink} href=${href} className="lc-product-card-link">
@@ -236,7 +239,7 @@ export function ProductCard({ product, href = `/produto/${product.id}`, badge })
         <h3>${product.nome}</h3>
         <p>${product.descricaoCurta?.trim() || "Veja os detalhes do produto."}</p>
         ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${product.xpExtra} XP extra</span>` : null}
-        ${product.totalAvaliacoes ? html`<span className="lc-card-rating" aria-label=${`Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`}>★ ${product.mediaAvaliacoes.toLocaleString("pt-BR", { minimumFractionDigits: 1 })} <small>(${product.totalAvaliacoes})</small></span>` : null}
+        <span className="lc-card-rating" role="img" data-vazia=${!product.totalAvaliacoes} aria-label=${product.totalAvaliacoes ? `Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}` : "Sem avaliações"}>${starsOf(product.mediaAvaliacoes)} <small>(${product.totalAvaliacoes || 0})</small></span>
         <div className="lc-card-offer"><${Price} product=${product} className="lc-card-price" />
           ${product.estoque <= 0 ? html`<span className="lc-card-soldout">Esgotado</span>`
             : product.freteGratis ? html`<span className="lc-card-shipping">Frete grátis</span>` : null}</div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { SearchBox } from "./busca.js";
-import { Brand, Icon, NotificationMenu } from "./experience.js";
+import { Brand, Icon } from "./experience.js";
+import { NotificationMenu } from "./correio.js";
 import { PaymentLogos } from "./pagamento.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 

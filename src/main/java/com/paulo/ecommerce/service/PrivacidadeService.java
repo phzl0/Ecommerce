@@ -84,7 +84,7 @@ public class PrivacidadeService {
     dados.put("perguntas", consulta("select p.nome, q.pergunta, q.resposta, q.criadaEm from ProdutoPergunta q, Produto p where p.id = q.produtoId and q.usuarioId = :u order by q.id", u, "produto", "pergunta", "resposta", "criadaEm"));
     dados.put("historicoXp", consulta("select h.temporada.nome, h.descricao, h.xpGanho, h.xpEstornado, h.criadoEm from PasseXpHistorico h where h.usuario.id = :u order by h.id", u, "temporada", "descricao", "xp", "xpEstornado", "criadoEm"));
     dados.put("recompensas", consulta("select b.titulo, b.origem from BauItem b where b.usuarioId = :u order by b.id", u, "titulo", "origem"));
-    dados.put("notificacoes", consulta("select n.titulo, n.mensagem, n.criadoEm from Notificacao n where n.usuarioId = :u order by n.id", u, "titulo", "mensagem", "criadoEm"));
+    dados.put("notificacoes", consulta("select n.titulo, n.mensagem, n.detalhe, n.criadoEm from Notificacao n where n.usuarioId = :u order by n.id", u, "titulo", "mensagem", "textoCompleto", "criadoEm"));
     return dados;
   }
 

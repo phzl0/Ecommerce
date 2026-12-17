@@ -42,7 +42,26 @@ sections.slice(0,12).forEach((link,index) => {
 // Formulários que pedem confirmação antes de enviar (substitui onsubmit inline, bloqueado pela CSP).
 document.addEventListener('submit', (event) => {
   const form = event.target.closest('form[data-confirm]');
-  if (form && !window.confirm(form.dataset.confirm)) event.preventDefault();
+  if (!form || event.defaultPrevented) return;
+  if (form.dataset.confirmed) { delete form.dataset.confirmed; return; }
+  event.preventDefault();
+  const { submitter } = event;
+  import('/app/confirmar.js').then(({ confirmar }) => confirmar({ title: form.dataset.confirm })).then(ok => {
+    if (!ok) return;
+    form.dataset.confirmed = 'sim';
+    form.requestSubmit(submitter);
+  });
+});
+
+// Modo claro ou escuro do painel. admin-tema.js aplica a escolha ao abrir cada página.
+const themeButton = document.querySelector('button[data-admin-tema]');
+const showTheme = () => { if (themeButton) themeButton.textContent = document.documentElement.dataset.adminTema === 'claro' ? 'Modo escuro' : 'Modo claro'; };
+showTheme();
+themeButton?.addEventListener('click', () => {
+  const claro = document.documentElement.dataset.adminTema !== 'claro';
+  if (claro) document.documentElement.dataset.adminTema = 'claro'; else delete document.documentElement.dataset.adminTema;
+  try { localStorage.setItem('level-admin-tema', claro ? 'claro' : 'escuro'); } catch {}
+  showTheme();
 });
 
 document.querySelectorAll('[data-print]').forEach(button => button.addEventListener('click', () => window.print()));

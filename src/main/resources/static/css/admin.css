@@ -1,5 +1,6 @@
 /* LEVEL administration — shared operational interface. Cores em /app/level-brand.css. */
 @import url("/app/level-brand.css");
+@import url("/app/pop-ups.css");
 .admin-body{--admin-accent:var(--lc-green);--admin-ink:var(--lc-text);--admin-muted:var(--lc-muted);--admin-line:var(--lc-line);background:var(--lc-canvas);color:var(--admin-ink);font:14px/1.5 Arial,Helvetica,sans-serif;margin:0}
 
 .admin-body *{box-sizing:border-box;margin:0;padding:0}
@@ -18,7 +19,7 @@
 .sidebar-brand strong{font-size:12px;letter-spacing:.02em}
 .sidebar-brand small{font-size:12px;color:var(--admin-muted)}
 
-.sidebar-logo{display:grid;place-items:center;background:var(--lc-brand);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);font-style:italic;color:var(--lc-primary-fg);width:32px;height:32px;font-weight:900;font-size:20px}
+.sidebar-logo{display:grid;place-items:center;background:var(--lc-brand);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);font-style:italic;color:#0a0d0a;width:32px;height:32px;font-weight:900;font-size:20px}
 
 .sidebar-group{display:grid;gap:4px;padding:16px 0 0}
 .sidebar-group>span{padding:0 12px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-muted)}
@@ -247,7 +248,7 @@
 /* Impressos da expedição */
 .admin-print-box { display: inline-block; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; vertical-align: middle; }
 @media print {
-  :root { color-scheme: light; --lc-canvas: #fff; --lc-surface: #fff; --lc-surface-alt: #fff; --lc-text: #111; --lc-muted: #444; --lc-line: #bbb; --lc-field-line: #888; --lc-green: #111; --lc-green-soft: #fff; --lc-error: #111; --lc-error-soft: #fff; --lc-warning: #111; --lc-warning-soft: #fff; --lc-info: #111; }
+  :root:root:root { color-scheme: light; --lc-canvas: #fff; --lc-surface: #fff; --lc-surface-alt: #fff; --lc-text: #111; --lc-muted: #444; --lc-line: #bbb; --lc-field-line: #888; --lc-green: #111; --lc-green-soft: #fff; --lc-error: #111; --lc-error-soft: #fff; --lc-warning: #111; --lc-warning-soft: #fff; --lc-info: #111; }
   html, .admin-body { background: #fff !important; }
   .admin-sidebar, .admin-topbar, .admin-print-hide, .admin-search-dialog { display: none !important; }
   .admin-layout { display: block !important; }

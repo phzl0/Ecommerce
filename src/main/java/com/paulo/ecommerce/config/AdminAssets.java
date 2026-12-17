@@ -10,6 +10,8 @@ import org.springframework.util.DigestUtils;
 public class AdminAssets {
   private final String css = version("static/css/admin.css");
   private final String js = version("static/js/admin.js");
+  private final String tema = version("static/js/admin-tema.js");
+  public String getTema() { return tema; }
   public String getCss() { return css; }
   public String getJs() { return js; }
   private static String version(String path) {

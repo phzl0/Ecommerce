@@ -78,7 +78,7 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
   .lc-hero-track > .lc-hero-full { min-height: 148px; border-radius: 7px; }
   .lc-hero .lc-hero-inner { padding: 14px 16px 22px; }
   .lc-hero .lc-eyebrow { font-size: 10px; }
-  .lc-hero .lc-hero-title { max-width: 20ch; margin: 4px 0 10px; font-size: 19px; line-height: 1.15; }
+  .lc-hero .lc-hero-title { max-width: 20ch; margin: 4px 0 10px; font-size: 15px; line-height: 1.15; }
   .lc-hero .lc-hero-inner p { display: none; }
   .lc-hero .lc-btn { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: 13px; }
   .lc-hero-dots { bottom: -2px; left: 50%; transform: translateX(-50%); }
@@ -104,7 +104,7 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
   /* Prateleiras e categorias: cartão branco com título e itens dentro */
   .lc-home-shelf, .lc-home-categories { border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); overflow: hidden; }
   :is(.lc-home-shelf, .lc-home-categories) .lc-section-header { align-items: center; min-height: 48px; margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--lc-line); }
-  :is(.lc-home-shelf, .lc-home-categories) .lc-section-header h2 { font-size: 18px; line-height: 22px; }
+  :is(.lc-home-shelf, .lc-home-categories) .lc-section-header h2 { font-size: 12px; line-height: 18px; }
   .lc-home-products { grid-template-rows: repeat(3, auto); grid-auto-columns: 92%; gap: 0; margin: 0; padding: 0; scroll-padding: 0; }
   .lc-home-products:not(:has(> :nth-child(4))) { grid-auto-columns: 100%; }
   .lc-home-categories .lc-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px; }

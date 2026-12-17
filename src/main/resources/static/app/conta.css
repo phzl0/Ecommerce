@@ -14,7 +14,8 @@
 .lc-account-content { min-width: 0; }
 .lc-account-content > .lc-page { max-width: 1104px; margin: 0 auto; padding: 40px 39px 56px; }
 .lc-account-head, .lc-account-content .lc-store-heading { margin: 0 0 24px; }
-.lc-account-content :is(.lc-account-head, .lc-store-heading, .lc-section-header) h1, .lc-account-head h1 { margin: 0; font-size: 24px; font-weight: 600; line-height: 30px; letter-spacing: 0; }
+.lc-account-content :is(.lc-account-head, .lc-store-heading, .lc-section-header) h1, .lc-account-head h1 { margin: 0; font-size: 17px; font-weight: 600; line-height: 24px; letter-spacing: 0; }
+.lc-account-content .lc-page > :is(h2, section > h2):not([class]) { font-size: 17px; }
 .lc-account-head p { margin: 4px 0 0; color: var(--lc-muted); font-size: 14px; line-height: 18px; }
 
 /* Entrada: avatar 80, aviso, último pedido, cartões 325 com 24 de espaço */

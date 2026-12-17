@@ -40,7 +40,7 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 /* Início */
 .lc-hero-full { min-height: 340px; }
 .lc-hero .lc-hero-inner { padding-block: 16px 124px; }
-.lc-hero-title { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
+.lc-hero-title { font-size: clamp(1.26rem, 2.5vw, 1.925rem); line-height: 1.1; letter-spacing: -.02em; margin: 8px 0 10px; }
 .lc-hero-inner p { margin-bottom: 18px; }
 .lc-hero-dots { bottom: 86px; left: max(24px, calc((100% - 1200px) / 2)); z-index: 2; }
 .lc-hero-dots button::after { background: rgb(255 255 255 / 55%); }
@@ -58,7 +58,7 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-shortcut:hover, .lc-home-categories .lc-category-pill:hover { box-shadow: var(--lc-shadow-hover); }
 
 .lc-section-header { align-items: baseline; justify-content: flex-start; gap: 16px; margin-bottom: 12px; }
-.lc-section-header h2, .lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: 0; }
+.lc-section-header h2, .lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2 { font-size: .945rem; font-weight: 600; letter-spacing: 0; }
 .lc-section-header > a, .lc-home-shelf .lc-section-header a { color: var(--lc-green-dark); font-size: .9rem; font-weight: 500; }
 .lc-section-header > a { white-space: nowrap; }
 .lc-shelf-window { position: relative; }
@@ -84,7 +84,9 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-shelf-card .lc-product-copy p { -webkit-line-clamp: 1; min-height: 0; font-size: .78rem; }
 .lc-card-price { font-size: 1.35rem; font-weight: 500; color: var(--lc-text); }
 .lc-price-pix { font-size: .9rem; }
-.lc-card-rating { color: var(--lc-green-dark); }
+.lc-card-rating { color: var(--lc-green-dark); letter-spacing: 1px; }
+.lc-card-rating[data-vazia="true"] { color: var(--lc-muted); }
+.lc-card-rating small { letter-spacing: 0; }
 .lc-card-offer { gap: 4px; }
 
 .lc-home-categories .lc-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; margin: 0; }
@@ -97,13 +99,13 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-home-campaign { border-radius: 6px; min-height: 148px; padding: 20px 24px; }
 .lc-home-campaign.product img { border-radius: 6px; width: clamp(72px, 12vw, 148px); height: 104px; object-fit: cover; }
 .lc-netflix-banner { border-radius: 6px; min-height: 220px; }
-.lc-netflix-banner h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); }
+.lc-netflix-banner h2 { font-size: clamp(1.26rem, 2.8vw, 1.925rem); }
 .lc-netflix-art { font-size: clamp(2rem, 6vw, 4rem); }
 
 /* Catálogo: filtros à esquerda, resultados em grade */
 .lc-breadcrumb { flex-wrap: wrap; margin-bottom: 16px; }
 .lc-catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.lc-catalog-heading h1 { font-size: 1.6rem; font-weight: 600; overflow-wrap: anywhere; }
+.lc-catalog-heading h1 { font-size: 1.12rem; font-weight: 600; overflow-wrap: anywhere; }
 .lc-catalog-heading p { font-size: .88rem; }
 .lc-catalog-sort { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; }
 .lc-catalog-sort select { padding-inline: 10px; font-weight: 400; }

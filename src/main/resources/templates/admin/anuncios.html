@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anúncios — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='anuncios')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ENGAJAMENTO</span><h1>Anúncios</h1>
+            <p class="admin-subtitle">A mensagem chega no sino e no Correio de todas as contas ativas. Não envia e-mail. Contas criadas depois não recebem.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="novo-anuncio">
+            <h2 id="novo-anuncio">Novo anúncio</h2>
+            <form th:action="@{/admin/anuncios}" method="post" class="lc-admin-event-form" data-confirm="Enviar este anúncio para todos os clientes?">
+                <label>Título<input name="titulo" required minlength="3" maxlength="140" th:value="${titulo}" placeholder="Semana dos headsets"></label>
+                <label>Página da loja (opcional)<input name="destino" maxlength="120" th:value="${destino}" placeholder="/ofertas"></label>
+                <label class="lc-admin-full">Mensagem<textarea name="mensagem" required minlength="5" maxlength="2000" rows="6" th:text="${mensagem}"></textarea></label>
+                <button class="admin-button">Enviar anúncio</button>
+            </form>
+        </section>
+
+        <section class="form-card" aria-labelledby="anuncios-enviados">
+            <h2 id="anuncios-enviados">Enviados</h2>
+            <p th:if="${anuncios.empty}">Nenhum anúncio enviado ainda.</p>
+            <article class="admin-service-entry" th:each="a : ${anuncios}">
+                <h3 th:text="${a.titulo}"></h3>
+                <p class="table-subtext" th:text="${#temporals.format(a.criadoEm,'dd/MM/yyyy HH:mm') + ' · ' + a.destinatarios + ' conta(s) · por ' + a.criadoPor + (a.retiradoEm != null ? ' · retirado em ' + #temporals.format(a.retiradoEm,'dd/MM/yyyy HH:mm') : '')}"></p>
+                <p style="white-space:pre-line" th:text="${a.mensagem}"></p>
+                <p th:if="${a.destino != null}" class="table-subtext" th:text="${'Leva para ' + a.destino}"></p>
+                <form th:if="${a.retiradoEm == null}" method="post" th:action="@{/admin/anuncios/{id}/retirar(id=${a.id})}" data-confirm="Retirar este anúncio do Correio de todos os clientes? Não dá para desfazer.">
+                    <button class="admin-button secondary">Retirar</button>
+                </form>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

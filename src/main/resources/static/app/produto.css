@@ -79,7 +79,7 @@
 .lc-pdp-guarantees li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; color: var(--lc-muted); line-height: 18px; }
 .lc-pdp-guarantees svg { width: 16px; height: 16px; margin-top: 1px; }
 .lc-pdp-card { display: grid; gap: 8px; padding: 24px 16px 16px; border: 1px solid var(--lc-line); border-radius: 8px; scroll-margin-top: 24px; }
-.lc-pdp-card h2 { font-size: 18px; font-weight: 600; line-height: 23px; }
+.lc-pdp-card h2 { font-size: 15px; font-weight: 600; line-height: 20px; }
 .lc-pdp-card h3 { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 18px; }
 .lc-pdp-card .lc-btn { width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; font-size: 14px; }
 .lc-pdp-store { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 18px; line-height: 23px; }
@@ -87,8 +87,8 @@
 
 /* Blocos abaixo: 803 de largura, títulos 24/30 */
 .lc-pdp-sections { grid-area: sections; min-width: 0; padding-right: 16px; }
-.lc-pdp-sections > section { margin: 88px 0 0; padding: 0; border: 0; background: none; scroll-margin-top: 24px; }
-.lc-pdp-sections > section > h2 { margin: 0 0 24px; color: var(--lc-text); font-size: 22px; font-weight: 900; line-height: 30px; }
+.lc-pdp-sections > section { margin: 40px 0 0; padding: 24px 0 0; border: 0; border-top: 1px solid var(--lc-line); background: none; scroll-margin-top: 24px; }
+.lc-pdp-sections > section > h2 { margin: 0 0 24px; color: var(--lc-text); font-size: 16px; font-weight: 600; line-height: 22px; }
 .lc-pdp-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 16px 39px; }
 .lc-pdp-specs table { width: 100%; border: 1px solid var(--lc-surface-alt); border-radius: 5px; border-spacing: 0; overflow: hidden; table-layout: fixed; font-size: 12px; line-height: 18px; }
 .lc-pdp-specs :is(th, td) { padding: 15px 24px 15px 16px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -139,7 +139,7 @@
 
 /* Prateleiras depois do cartão */
 .lc-product-page .lc-home-shelf { margin-top: 48px; }
-.lc-product-page .lc-home-shelf h2 { font-size: 22px; font-weight: 900; line-height: 30px; }
+.lc-product-page .lc-home-shelf h2 { font-size: 15px; font-weight: 900; line-height: 22px; }
 
 @media (max-width: 1120px) {
   .lc-pdp-top { grid-template: "gallery" auto "head" auto "info" auto / minmax(0, 1fr); }
@@ -159,8 +159,8 @@
   .lc-pdp-thumbs { grid-auto-flow: column; justify-content: start; overflow-x: auto; }
   .lc-pdp-side { margin-top: 24px; }
   .lc-pdp-side > div { position: static; min-height: 0; gap: 16px; }
-  .lc-pdp-sections > section { margin-top: 48px; }
-  .lc-pdp-sections > section > h2 { margin-bottom: 16px; font-size: 20px; line-height: 25px; }
+  .lc-pdp-sections > section { margin-top: 24px; }
+  .lc-pdp-sections > section > h2 { margin-bottom: 12px; font-size: 15px; line-height: 20px; }
   .lc-pdp .lc-pdp-description { font-size: 16px; line-height: 22px; }
   .lc-pdp .lc-question-form { grid-template-columns: minmax(0, 1fr); }
   .lc-pdp .lc-question-form > button { grid-column: 1; grid-row: auto; }

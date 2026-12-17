@@ -36,7 +36,7 @@
 
 /* Resultado do pagamento */
 .lc-payment-result .lc-checkout-card { display: grid; gap: 20px; padding: 32px; }
-.lc-payment-result h1 { margin: 0 0 8px; font-size: 1.5rem; outline: none; }
+.lc-payment-result h1 { margin: 0 0 8px; font-size: 1.1rem; outline: none; }
 .lc-payment-result p { margin: 0 0 4px; }
 .lc-result-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--lc-line); color: var(--lc-text); font-size: 1.6rem; font-weight: 700; }
 .lc-payment-result[data-state="ok"] .lc-result-mark { background: var(--lc-green); color: var(--lc-primary-fg); }
