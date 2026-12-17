@@ -39,7 +39,7 @@
 .lc-saved-items h2 { margin: 0 0 12px; font-size: 1rem; }
 .lc-saved-items ul, .lc-cart-coupons ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .lc-saved-items li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--lc-line); }
-.lc-saved-items img { width: 64px; height: 64px; border-radius: 6px; background: #fff; object-fit: contain; }
+.lc-saved-items img { width: 64px; height: 64px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
 .lc-saved-items li > div { display: grid; gap: 4px; overflow-wrap: anywhere; }
 .lc-saved-items strong { font-weight: 500; }
 .lc-saved-items p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
@@ -50,7 +50,7 @@
 
 /* Ofertas */
 .lc-offers-page { display: grid; gap: 24px; }
-.lc-offers-page h2 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 600; }
+.lc-offers-page h2 { margin: 0 0 12px; font-size: .9rem; font-weight: 600; }
 .lc-offers-page .lc-product-grid { margin-bottom: 16px; }
 .lc-coupon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; margin: 0 0 8px; padding: 0; list-style: none; }
 .lc-coupon { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 16px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { SearchBox } from "./busca.js";
-import { Brand, Icon, NotificationMenu } from "./experience.js";
+import { Brand, Icon } from "./experience.js";
+import { NotificationMenu } from "./correio.js";
+import { PaymentLogos } from "./pagamento.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 
-export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, dark, toggleTheme, address }) {
+export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, address }) {
   const { path } = parseRoute(route);
   const account = useRef(null);
   const drawer = useRef(null);
@@ -37,10 +39,6 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         </div>
         <${SearchBox} onSearch=${onSearch} route=${route} />
         <nav className="lc-nav-tools" aria-label="Sua conta e compras">
-          <button className="lc-theme-toggle" type="button" aria-label="Modo escuro"
-            aria-pressed=${dark} title=${dark ? "Ativar tema claro" : "Ativar tema escuro"} onClick=${toggleTheme}>
-            <${Icon} name=${dark ? "sun" : "moon"} />
-          </button>
           <details className="lc-nav-popover lc-account-popover" ref=${account} onKeyDown=${event => {
             if (event.key !== "Escape" || !account.current.open) return;
             closeAccount();
@@ -68,7 +66,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
           <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
             onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
-            <${Icon} name="bag" /><span>Sacola</span><strong>${totalItems}</strong>
+            <${Icon} name="cart" /><span>Carrinho</span><strong>${totalItems}</strong>
           <//>
         </nav>
       </div>
@@ -88,13 +86,13 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
       </nav>
       ${path === "/" ? null : html`<nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>`}
       <${MobileMenu} drawer=${drawer} close=${closeDrawer} auth=${auth} path=${path} categories=${categories}
-        dark=${dark} toggleTheme=${toggleTheme} adminLink=${adminLink} />
+        adminLink=${adminLink} />
     </header>
   `;
 }
 
 /** Menu do celular: tela cheia, com a conta no topo e tudo o que no computador fica no cabeçalho. */
-function MobileMenu({ drawer, close, auth, path, categories, dark, toggleTheme, adminLink }) {
+function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
   const item = ([href, label, icon]) => html`<${AppLink} key=${href} href=${href} current=${path === href}><${Icon} name=${icon} /><span>${label}</span><//>`;
   return html`<dialog className="lc-mobile-drawer" ref=${drawer} aria-label="Menu da loja">
     <header>
@@ -117,8 +115,6 @@ function MobileMenu({ drawer, close, auth, path, categories, dark, toggleTheme, 
         ["/perfil", "Meu perfil", "user"]].map(item)}` : null}
       <hr />
       ${item(["/ajuda", "Ajuda", "help"])}
-      <button type="button" aria-label="Modo escuro" aria-pressed=${dark} onClick=${toggleTheme}>
-        <${Icon} name=${dark ? "sun" : "moon"} /><span>Modo escuro</span><small>${dark ? "Ligado" : "Desligado"}</small></button>
       ${adminLink}
       ${auth.authenticated ? html`<form action="/auth/logout" method="post"><input type="hidden" name="_csrf" value=${getCsrfToken()} />
         <button type="submit">Sair</button></form>` : null}
@@ -132,7 +128,7 @@ export function Footer({ auth }) {
       ${[["card", "Pague com Pix ou cartão", "Em até 12x no cartão, com juros, pelo Mercado Pago."],
         ["refresh", "Devolução grátis em 7 dias", "Desistiu depois de receber? A loja paga o frete de volta."],
         ["shield", "Compra acompanhada", "Veja cada etapa do pedido e fale com a loja por ele."]].map(([icon, title, text]) => html`
-        <div key=${icon}><${Icon} name=${icon} /><strong>${title}</strong><p>${text}</p></div>`)}
+        <div key=${icon}><${Icon} name=${icon} /><strong>${title}</strong><p>${text}</p>${icon === "card" ? html`<${PaymentLogos} />` : null}</div>`)}
     </section>
     <div className="lc-footer-inner">
       <div className="lc-footer-columns">

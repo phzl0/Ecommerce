@@ -1,9 +1,9 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { PhotoList } from "./fotos.js";
-import { deleteJson, getJson, html, putJson, requireLogin } from "./common.js";
+import { deleteJson, getJson, html, putJson, requireLogin, starsOf } from "./common.js";
 
 const PAGE = 5;
-const stars = value => "★".repeat(Math.round(value)) + "☆".repeat(5 - Math.round(value));
+const stars = starsOf;
 const reviewPhoto = id => `/api/store/review-photos/${id}`;
 
 function Helpful({ review, auth }) {
@@ -52,7 +52,7 @@ export function Opinions({ product, auth, children }) {
         <ul aria-label="Avaliações por nota">${product.notasPorEstrela.map((count, i) => html`<li key=${i}>
           <meter min="0" max=${total} value=${count} aria-hidden="true"></meter><span>${5 - i} ★</span>
           <span className="lc-sr-only">${count} ${count === 1 ? "avaliação" : "avaliações"}</span></li>`)}</ul>`
-        : html`<p className="lc-pdp-muted">Este produto ainda não tem avaliações.</p>`}
+        : html`<div className="lc-pdp-average"><div><span className="lc-pdp-stars" aria-hidden="true">${stars(0)}</span></div></div><p className="lc-pdp-muted">Este produto ainda não tem avaliações.</p>`}
       <p className="lc-pdp-muted">Só quem comprou na loja pode avaliar.</p>
     </div>
     <div className="lc-pdp-reviews">

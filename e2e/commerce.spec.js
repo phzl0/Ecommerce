@@ -45,7 +45,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("heading", { name: "Minha coleção" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(page.getByText("Trilha Premium bloqueada")).toBeVisible();
-  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(43, 47, 54)");
+  await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(20, 26, 20)");
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
   const intro = page.getByRole("complementary", { name: "Como subir de nível" });
   await expect(intro).toContainText("Suba de nível com compras, missões e eventos");
@@ -118,7 +118,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveCount(0);
   await expect(home.locator(".lc-product-card").first().locator(".lc-product-copy p")).toBeVisible();
-  await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   await expect(home.getByRole("region", { name: "Netflix" })).toContainText("CAMPANHA FICTÍCIA");
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("Endereço e cadastro fictícios");
@@ -128,16 +128,8 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page).toHaveURL(/\/passe#eventos$/);
   await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
   await navigation.getByRole("link", { name: "Início", exact: true }).click();
-  const themeToggle = page.getByRole("button", { name: "Modo escuro" });
-  await expect(themeToggle).toHaveAttribute("aria-pressed", "false");
-  await page.screenshot({ path: "test-results/home-light-desktop.png" });
-  await themeToggle.click();
-  await page.reload();
-  await expect(themeToggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();
-  await page.screenshot({ path: "test-results/home-dark-desktop.png" });
-  await themeToggle.click();
+  await page.screenshot({ path: "test-results/home-desktop.png" });
 
   await page.goto("/conta");
   await page.getByRole("link", { name: /Cupons e recompensas/ }).click();
@@ -188,7 +180,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
     catalog.produtos[0];
   await page.goto("/catalogo");
   const card = page.locator(".lc-product-card").filter({ hasText: product.nome });
-  await expect(card.getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(card.getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   await card.getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`/produto/${product.id}$`));
   await page.locator(".lc-detail-actions").getByRole("button", { name: "Comprar agora", exact: true }).click();
@@ -278,7 +270,6 @@ test("catalog, private pass, checkout without live charges and profile", async (
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await page.getByRole("button", { name: "Abrir menu da loja" }).click();
-  await page.getByRole("button", { name: "Modo escuro" }).click();
   await page.getByRole("button", { name: "Fechar menu" }).click();
   await page.screenshot({
     path: "test-results/pass-mobile.png",
@@ -292,7 +283,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const passProducts = page.locator(".lc-pass-products");
   await expect(passProducts.getByRole("heading", { name: "Produtos da loja" })).toBeVisible();
   const shelfCard = passProducts.locator("article").first();
-  await expect(shelfCard.getByRole("button", { name: /Comprar|sacola/ })).toHaveCount(0);
+  await expect(shelfCard.getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   const itemName = await shelfCard.getByRole("heading").innerText();
   await shelfCard.getByRole("link").click();
   await expect(page.getByRole("heading", { name: itemName, level: 1 })).toBeVisible();

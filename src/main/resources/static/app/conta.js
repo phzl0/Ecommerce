@@ -6,6 +6,7 @@ import { AddressFields, addressErrors, focusFirstError } from "./endereco.js";
 const menu = [
   ["/conta", "Minha conta", "home"],
   ["/pedidos", "Meus pedidos", "box"],
+  ["/conta/correio", "Correio", "mail"],
   ["/conta/favoritos", "Favoritos", "heart"],
   ["/conta/digitais", "Produtos digitais", "key"],
   ["/perfil?aba=progresso", "Progresso e XP", "pulse"],
@@ -96,6 +97,7 @@ export function AccountPage({ auth }) {
       ${vip ? html`<${AppLink} href="/conta/vip"><span>VIP<strong>${vip.nivel}</strong></span><small>${vip.pontos} pontos</small><//>` : null}
     </section>` : null}
     <${AccountCards} label="Opções da conta" items=${[
+      ["/conta/correio", "Correio", "Pedidos, XP e novidades da loja.", "mail"],
       ["/perfil", "Informações do seu perfil", "Nome, e-mail e CPF do cadastro.", "user"],
       ["/perfil?aba=seguranca", "Segurança", "Troque a senha da sua conta.", "lock"],
       ["/conta/endereco", "Endereços", "Endereços salvos na sua conta.", "pin"],
@@ -190,7 +192,7 @@ export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }
 
   return html`<main className="lc-page lc-account-page">
     <header className="lc-store-heading">
-      ${backHref === "/sacola" ? html`<${AppLink} href="/sacola">‹ Minha sacola<//>` : null}
+      ${backHref === "/sacola" ? html`<${AppLink} href="/sacola">‹ Meu carrinho<//>` : null}
       <h1>${addresses.length ? "Endereços de entrega" : "Endereço de entrega"}</h1>
       <p>O endereço principal já vem preenchido na compra. Você pode trocar na hora de pagar.</p>
     </header>

@@ -32,7 +32,7 @@ export function PrivacyPage({ auth }) {
       <p>Um arquivo com seu cadastro, endereços, pedidos, atendimento, avaliações, favoritos e histórico de XP.</p>
       <a className="lc-btn lc-btn-soft" href="/api/account/data" download>Baixar arquivo</a></section>
     <section className="lc-checkout-card"><h2>Excluir minha conta</h2>
-      <p>Apagamos nome, e-mail, CPF, senha, endereços, favoritos, sacola, fotos e notificações. Suas avaliações ficam na loja sem o seu nome.</p>
+      <p>Apagamos nome, e-mail, CPF, senha, endereços, favoritos, carrinho, fotos e notificações. Suas avaliações ficam na loja sem o seu nome.</p>
       <p>Você perde o XP, as recompensas, os cupons e o acesso aos produtos digitais comprados. <strong>Não dá para desfazer.</strong></p>
       <p>Os dados dos pedidos, como itens, valores e endereço de entrega, ficam guardados pelo prazo que a lei exige.</p>
       ${error ? html`<p role="alert" className="lc-form-notice error">${error}</p>` : null}

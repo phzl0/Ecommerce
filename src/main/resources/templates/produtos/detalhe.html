@@ -83,7 +83,7 @@
 
     <section class="avaliacoes-section" style="margin:3rem 0;">
         <h2>Avaliacoes dos clientes
-            <span style="font-size:1rem;font-weight:400;color:#999;">
+            <span style="font-size:1rem;font-weight:400;color:var(--lc-muted);">
             (<span th:text="${totalAvaliacoes}">0</span>)
         </span>
         </h2>
@@ -94,7 +94,7 @@
                  th:with="nota=${mediaAvaliacao}">
             <span th:each="i : ${#numbers.sequence(1,5)}"
                   th:text="${i <= nota} ? '*' : 'o'"
-                  style="color:#f59f00;font-size:1.3rem;"></span>
+                  style="color:var(--lc-warning);font-size:1.3rem;"></span>
             </div>
         </div>
 
@@ -104,13 +104,13 @@
                 <span class="estrelas-display">
                 <span th:each="i : ${#numbers.sequence(1,5)}"
                       th:text="${i <= av.nota} ? '*' : 'o'"
-                      style="color:#f59f00;"></span>
+                      style="color:var(--lc-warning);"></span>
             </span>
                 <span th:text="${#temporals.format(av.criadoEm,'dd/MM/yyyy')}"
-                      style="font-size:0.8rem;color:#aaa;margin-left:auto;"></span>
+                      style="font-size:0.8rem;color:var(--lc-muted);margin-left:auto;"></span>
             </div>
             <p th:text="${av.comentario}"
-               style="margin:6px 0 0;color:#555;font-size:0.9rem;"></p>
+               style="margin:6px 0 0;color:var(--lc-muted);font-size:0.9rem;"></p>
         </div>
     </section>
 

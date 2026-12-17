@@ -23,11 +23,13 @@ import { CartPage, CompleteRegistration } from "./compra.js";
 import { CheckoutPage } from "./checkout.js";
 import { OrderDetailPage, OrdersPage, PaymentResultPage } from "./pedidos.js";
 import { AccountLayout, AccountPage, AddressPage, ConfirmEmailPage } from "./conta.js";
-import { AuthPage, EventBadges, PassEvents, Icon, NotificationMenu, PasswordStrength } from "./experience.js";
+import { AuthPage, EventBadges, PassEvents, Icon, PasswordStrength } from "./experience.js";
+import { MailPage } from "./correio.js";
+import { GainToast, NoticeToast } from "./pop-ups.js";
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PAGE_TITLES = {
-  "/": "", "/ofertas": "Ofertas", "/sacola": "Minha sacola", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda",
+  "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
   "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
@@ -767,40 +769,17 @@ function PassMissionsPage({ auth, demoProducts }) {
   </main>`;
 }
 
-function GainToast({ item, dismiss }) {
-  useEffect(() => {
-    const timer = window.setTimeout(() => dismiss(item.id), 5000);
-    return () => window.clearTimeout(timer);
-  }, [item.id, dismiss]);
-  const [value, ...details] = item.kind === "xp" ? item.text.split(" · ") : ["", item.text];
-  return html`<div className="lc-toast lc-gain-toast">
-    <span className="lc-gain-mark" aria-hidden="true">
-      ${item.kind === "xp" ? "XP" : html`<${Icon} name="check" />`}
-    </span>
-    <div><strong>${item.title}</strong>
-      ${value ? html`<strong className="lc-gain-value">${value}</strong>` : null}
-      <span>${details.join(" · ")}</span>
-      ${item.kind === "xp" ? html`<${AppLink} href="/passe" className="lc-toast-link">Ver passe<//>` : null}
-    </div>
-    <button type="button" aria-label="Fechar aviso" onClick=${() => dismiss(item.id)}>×</button>
-  </div>`;
-}
-
 function HomeTrail({ auth, notifyGain }) {
   return html`<${RewardTrail} auth=${auth} overview=${usePassOverview(auth)} notifyGain=${notifyGain} />`;
 }
+
+/** Páginas com produtos e a conta: fundo claro (claro.css). */
+const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil)/;
 
 function App() {
   const route = useRoute();
   const { path } = parseRoute(route);
   usePageTitle(pageTitle(path));
-  const [dark, setDark] = useState(() => document.documentElement.dataset.colorMode === "dark");
-  const toggleTheme = () => {
-    const mode = dark ? "light" : "dark";
-    document.documentElement.dataset.colorMode = mode;
-    try { localStorage.setItem("level-commerce-color-mode", mode); } catch {}
-    setDark(!dark);
-  };
     const [cartCoupon, setCartCoupon] = useState("");
   const [immediateItem, setImmediateItem] = useState(() => readStorage(BUY_NOW_KEY, null, sessionStorage));
   const immediateCheckout = parseRoute(route).params.get("modo") === "imediato";
@@ -839,11 +818,15 @@ function App() {
   };
 
   const notify = (title, text = "", error = false, kind, href, undo) => {
-    setNotice({ title, text, error, kind, href, undo });
+    const time = href || undo ? 8000 : 4500;
+    setNotice({ key: Date.now(), time, title, text, error, kind, href, undo });
     window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setNotice(null), href || undo ? 8000 : 4500);
+    toastTimer.current = window.setTimeout(() => setNotice(null), time);
     if (kind !== "mission") refreshNotifications();
   };
+
+  const readNotifications = id => postJson(`/api/account/notifications/read/${id}`, {})
+    .then(refreshNotifications).catch(() => notify("Não foi possível marcar as notificações", "", true));
 
   const notifyGain = (title, text, kind) => {
     const item = { id: `gain-${++gainSerial.current}`, title, text, kind };
@@ -906,7 +889,7 @@ function App() {
     }
     cart.addItem(product, quantity);
     trackPassAction("ADD_TO_CART", 1, `cart-${product.id}`);
-    notify("Adicionado à sacola", product.nome);
+    notify("Adicionado ao carrinho", product.nome);
     return true;
   };
 
@@ -923,6 +906,8 @@ function App() {
     if (path === "/conta") return html`<${AccountPage} auth=${auth} />`;
     if (path === "/ofertas") return html`<${OffersPage} auth=${auth} notify=${notify} onUseCoupon=${code => { setCartCoupon(code); navigate("/sacola"); }} />`;
     if (path === "/ajuda") return html`<${HelpPage} auth=${auth} />`;
+    if (path === "/conta/correio") return html`<${MailPage} auth=${auth} route=${route} box=${notificationBox}
+      refresh=${refreshNotifications} readAll=${readNotifications} />`;
     if (path === "/conta/privacidade") return html`<${PrivacyPage} auth=${auth} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
@@ -961,7 +946,7 @@ function App() {
           removeItem=${id => {
             const item = [...cart.items, ...cart.saved].find(entry => entry.id === id);
             if (!item) return;
-            notify("Produto removido da sacola", item.nome, false, "cart", null, cart.removeItem(id));
+            notify("Produto removido do carrinho", item.nome, false, "cart", null, cart.removeItem(id));
           }}
         />
       `;
@@ -1025,7 +1010,7 @@ function App() {
         trail=${html`<${HomeTrail} auth=${auth} notifyGain=${notifyGain} />`}
       />
     `;
-  }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, addresses]);
+  }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, addresses, path === "/conta/correio" && notificationBox]);
 
   const searchAndNavigate = (searchTerm) => {
     const params = new URLSearchParams();
@@ -1037,19 +1022,15 @@ function App() {
     auth=${auth} route=${route} postJson=${postJson} csrf=${getCsrfToken()} />`;
 
   return html`
-    <div className="lc-app-shell">
+    <div className="lc-app-shell" data-fundo=${LIGHT_PAGES.test(path) ? "claro" : "escuro"}>
       <${NavBar}
         totalItems=${cart.totalItems}
         onSearch=${searchAndNavigate}
         categories=${homeData?.categorias || []}
         route=${route}
-        dark=${dark}
-        toggleTheme=${toggleTheme}
         address=${auth.authenticated ? address : null}
         notificationProps=${{
-          box: notificationBox, refresh: refreshNotifications, openLink: navigate,
-          readAll: (id) => postJson(`/api/account/notifications/read/${id}`, {})
-            .then(refreshNotifications).catch(() => notify("Não foi possível marcar as notificações", "", true)),
+          box: notificationBox, refresh: refreshNotifications, readAll: readNotifications,
         }}
         auth=${auth}
       />
@@ -1059,21 +1040,7 @@ function App() {
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}
       </div>
       <div className="lc-toast-region" role="status">
-        ${notice ? html`<div className=${`lc-toast ${notice.error ? "error" : ""}`}>
-          ${notice.error ? null : html`<${Icon} name="check" />`}
-          <div><strong>${notice.title}</strong>${notice.text ? html`<span>${notice.text}</span>` : null}
-            ${notice.href ? html`<a href=${notice.href} className="lc-toast-link" onClick=${event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-              event.preventDefault();
-              setNotice(null);
-              navigate(notice.href);
-            }}>Ir para avaliação →</a>` : null}
-            ${notice.undo ? html`<button type="button" className="lc-toast-undo" onClick=${() => {
-              notice.undo();
-              setNotice(null);
-            }}>Desfazer</button>` : null}</div>
-          <button type="button" aria-label="Fechar aviso" onClick=${() => setNotice(null)}>×</button>
-        </div>` : null}
+        ${notice ? html`<${NoticeToast} key=${notice.key} notice=${notice} close=${() => setNotice(null)} />` : null}
       </div>
     </div>
   `;

@@ -71,7 +71,7 @@ export function CartPage({ items, saved, updateQuantity, removeItem, saveForLate
   const { quote, loading, error, stock } = useCheckoutQuote(items, coupon, address?.estado || place?.uf);
   const [adjusted, setAdjusted] = useState({});
   const soldOut = items.some(item => stock?.[item.id] === 0);
-  // O estoque pode ter baixado desde que o produto entrou na sacola.
+  // O estoque pode ter baixado desde que o produto entrou no carrinho.
   useEffect(() => {
     for (const item of items) {
       const limit = stock?.[item.id];
@@ -84,15 +84,15 @@ export function CartPage({ items, saved, updateQuantity, removeItem, saveForLate
 
   return html`<main className="lc-page lc-cart-page">
     <header className="lc-section-header"><div>
-      <h1>Minha sacola</h1>
+      <h1>Meu carrinho</h1>
       <p>Revise os itens, a entrega e o total antes de seguir para o pagamento.</p>
     </div></header>
     ${!items.length ? html`<div className="lc-empty-state">
-      <p>Sua sacola ainda está vazia.</p>
+      <p>Seu carrinho ainda está vazio.</p>
       <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver catálogo<//>
     </div><${SavedItems} items=${saved} onMove=${moveToCart} onRemove=${removeItem} />` : html`
       <div className="lc-cart-layout"><div className="lc-cart-main">
-      <section className="lc-cart-list" aria-label="Produtos da sacola">
+      <section className="lc-cart-list" aria-label="Produtos do carrinho">
         ${items.map(item => {
           const price = quote?.precos[item.id] ?? item.preco;
           const limit = stock?.[item.id] ?? 999;

@@ -50,14 +50,13 @@ export function Icon({ name }) {
   const paths = {
     pin: "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z",
     lock: "M6 10h12v11H6zm2 0V7a4 4 0 1 1 8 0v3",
-    moon: "M20.8 14.7A9 9 0 0 1 9.3 3.2 9 9 0 1 0 20.8 14.7Z",
-    sun: "M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
     search: "M21 21l-4.4-4.4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
     user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-    bag: "M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3",
+    cart: "M2 3h3l2.6 12.2h10.8L21 7H5.9M9.6 20a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0Zm9 0a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0Z",
     bell: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0",
     menu: "M4 6h16M4 12h16M4 18h16",
     check: "m5 12 4 4L19 6",
+    megaphone: "M3 10v4h4l10 5V5L7 10H3Zm4 4 1.5 6H11l-1.3-4.7M20 9.5a3.5 3.5 0 0 1 0 5",
     mail: "M2 5h20v14H2zM2 6l10 8 10-8",
     help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17.5v.1",
     truck: "M1 4h14v12H1zM15 9h4l4 4v3h-8M8 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
@@ -241,32 +240,6 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
       </section>
       <a href="/" className="lc-auth-return">Voltar para a loja</a>
     </main>`;
-}
-
-export function NotificationMenu({ box, readAll, refresh, openLink }) {
-  const last = box?.itens[0]?.id;
-  return html`<details className="lc-nav-popover lc-notification-menu"
-    onToggle=${(event) => { if (event.currentTarget.open) refresh(); }}>
-    <summary aria-label=${`Notificações${box?.naoLidas ? `, ${box.naoLidas} não lidas` : ""}`}>
-      <${Icon} name="bell" />${box?.naoLidas ? html`<span className="lc-count">${box.naoLidas > 99 ? "99+" : box.naoLidas}</span>` : null}
-    </summary>
-    <div className="lc-popover-panel">
-      <div className="lc-notification-heading"><strong>Notificações</strong>
-        ${box?.naoLidas && last ? html`<button type="button" onClick=${() => readAll(last)}>Marcar como lidas</button>` : null}
-      </div>
-      ${box ? box.itens.length ? html`<ul>
-        ${box.itens.map((item) => html`<li key=${item.id} className=${item.lida ? "" : "unread"}>
-          <a href=${item.destino} onClick=${(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            event.currentTarget.closest("details").open = false;
-            openLink(item.destino);
-          }}><strong>${item.titulo}</strong><span>${item.mensagem}</span>
-            <time dateTime=${item.criadoEm}>${dates.format(new Date(item.criadoEm))}</time></a>
-        </li>`)}
-      </ul>` : html`<p>Você ainda não tem notificações.</p>` : html`<p>Buscando notificações…</p>`}
-    </div>
-  </details>`;
 }
 
 export function PassEvents({ auth, getJson, postJson, notify }) {

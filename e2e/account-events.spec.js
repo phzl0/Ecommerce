@@ -85,8 +85,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await page.goto(productPath);
     await expect(deliveryLink).toBeVisible();
     expect(await (await page.request.get(reviewEndpoint)).json()).toEqual([]);
-    await page.locator(".lc-detail-actions").getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
-    await expect(page.getByText("Adicionado à sacola", { exact: true })).toBeVisible();
+    await page.locator(".lc-detail-actions").getByRole("button", { name: "Adicionar ao carrinho", exact: true }).click();
+    await expect(page.getByText("Adicionado ao carrinho", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Comprar agora", exact: true }).first().click();
     await expect(page.getByLabel("CEP", { exact: true })).toHaveValue("01001-000");
     for (const [label, value] of [
@@ -109,8 +109,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(orderCard.locator(".lc-order-product p")).toBeVisible();
     await expect(orderCard.getByRole("link", { name: "Ver produto" })).toHaveAttribute("href", productPath);
     await expect(orderCard.getByRole("link", { name: "Ver detalhes do pedido" })).toHaveAttribute("href", "/pedidos/" + orderId);
-    await page.getByRole("link", { name: /Sacola/ }).click();
-    const cartItems = page.getByRole("region", { name: "Produtos da sacola" });
+    await page.getByRole("link", { name: /Carrinho/ }).click();
+    const cartItems = page.getByRole("region", { name: "Produtos do carrinho" });
     await expect(cartItems.getByText(product.nome, { exact: true })).toBeVisible();
     await expect(cartItems).toHaveCSS("grid-template-columns", /^\d+px$/);
     await expect(page.getByRole("region", { name: "Endereço de entrega" })).toContainText("Rua Teste");

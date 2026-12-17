@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { StockAlert } from "./avisos.js";
+import { Icon } from "./experience.js";
 import { FavoriteButton } from "./favoritos.js";
 import { PhotoPicker } from "./fotos.js";
 import { ProductShelf } from "./home.js";
@@ -9,7 +10,7 @@ import {
 import { Opinions } from "./opinioes.js";
 import { RecentlyViewed, rememberViewed } from "./vistos.js";
 import {
-  AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, takeReviewReminder,
+  AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, starsOf, takeReviewReminder,
   trackPassAction, usePageTitle,
 } from "./common.js";
 
@@ -174,9 +175,9 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
             <h1>${product.nome}</h1>
             <a className="lc-pdp-rating" href="#avaliacoes-do-produto">${product.totalAvaliacoes
               ? html`${Number(product.mediaAvaliacoes || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
-                <span className="lc-pdp-stars" aria-hidden="true">${"★".repeat(Math.round(product.mediaAvaliacoes || 0))}${"☆".repeat(5 - Math.round(product.mediaAvaliacoes || 0))}</span>
+                <span className="lc-pdp-stars" aria-hidden="true">${starsOf(product.mediaAvaliacoes)}</span>
                 <span>(${product.totalAvaliacoes}<span className="lc-sr-only"> ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}</span>)</span>`
-              : "Ainda sem avaliações"}</a>
+              : html`<span className="lc-pdp-stars" aria-hidden="true">${starsOf(0)}</span><span>Ainda sem avaliações</span>`}</a>
           </header>
           <${Gallery} key=${product.id} product=${product} />
           <div className="lc-pdp-info">
@@ -200,7 +201,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
               <button className="lc-btn lc-btn-primary" disabled=${!available}
                 onClick=${buy}>Comprar agora</button>
               <button className="lc-btn lc-btn-soft" disabled=${!available}
-                onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}>Adicionar à sacola</button>
+                onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}><${Icon} name="cart" />Adicionar ao carrinho</button>
             </div>
             <p className="lc-pdp-seller">Vendido e entregue por <strong>${BRAND}</strong></p>
             ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${product.xpExtra} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}

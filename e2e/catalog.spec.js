@@ -11,7 +11,7 @@ test('catalog groups variants, selects SKU and previews extra XP before checkout
  const rootId=new URL(page.url()).pathname.split('/').pop();
  const variant=page.getByRole('list',{name:'Escolha uma opção'}).getByRole('button',{name:/^M · Verde/});
  await variant.click();await expect(page).not.toHaveURL(new RegExp('/produto/'+rootId+'$'));await expect(page.locator('.lc-detail-price')).toContainText('59,90');
- await page.getByRole('button',{name:'Adicionar à sacola',exact:true}).click();
+ await page.getByRole('button',{name:'Adicionar ao carrinho',exact:true}).click();
  await page.goto('/sacola');await expect(page.getByText('Camiseta LEVEL Essential · demo · M · Verde',{exact:true})).toBeVisible();
  await page.goto('/produto/'+rootId);await page.screenshot({path:'test-results/catalog-product-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);await page.screenshot({path:'test-results/catalog-product-mobile.png',fullPage:true});

@@ -24,11 +24,11 @@
                 </div>
                 <div>
                     <h2 th:text="${usuario.nome}">Nome</h2>
-                    <p th:text="${usuario.email}" style="color:#999;font-size:0.875rem;"></p>
+                    <p th:text="${usuario.email}" style="color:var(--lc-muted);font-size:0.875rem;"></p>
                 </div>
             </div>
 
-            <hr style="margin:1.25rem 0;border-color:#f0f0f0;">
+            <hr style="margin:1.25rem 0;border-color:var(--lc-line);">
 
             <h3 style="margin-bottom:1rem;font-size:1rem;">Editar dados</h3>
             <form th:action="@{/perfil/atualizar}" method="post">
@@ -38,7 +38,7 @@
                            th:value="${usuario.nome}" required>
                 </div>
                 <div class="form-group">
-                    <label>Nova senha <span style="color:#999;font-size:0.8rem;">(deixe em branco para manter)</span></label>
+                    <label>Nova senha <span style="color:var(--lc-muted);font-size:0.8rem;">(deixe em branco para manter)</span></label>
                     <input type="password" name="senha"
                            placeholder="Letras, números e um caractere especial" minlength="8" maxlength="72">
                 </div>
@@ -60,7 +60,7 @@
                     Últimos pedidos
                 </h3>
                 <p th:if="${pedidos.isEmpty()}"
-                   style="color:#999;font-size:0.875rem;">
+                   style="color:var(--lc-muted);font-size:0.875rem;">
                     Nenhum pedido ainda.
                 </p>
                 <div th:each="pedido : ${pedidos}"
@@ -78,7 +78,7 @@
                     </div>
                     <div class="pedido-body">
                         <span th:text="${#temporals.format(pedido.dataPedido,'dd/MM/yyyy')}"
-                              style="font-size:0.8rem;color:#aaa;"></span>
+                              style="font-size:0.8rem;color:var(--lc-muted);"></span>
                         <strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}"
                                 class="pedido-total"></strong>
                         <a th:href="@{/pedidos/{id}(id=${pedido.id})}"
@@ -86,7 +86,7 @@
                     </div>
                 </div>
                 <a th:href="@{/pedidos}"
-                   style="font-size:0.875rem;color:#6c63ff;display:block;margin-top:8px;">
+                   style="font-size:0.875rem;color:var(--lc-green);display:block;margin-top:8px;">
                     Ver todos os pedidos →
                 </a>
             </div>

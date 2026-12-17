@@ -35,7 +35,7 @@
 <section id="missoes" class="form-card"><h2>Missões da temporada</h2>
 <form method="post" th:action="@{/admin/fidelidade/missao}" class="lc-admin-event-form">
 <label>Título<input name="titulo" required maxlength="120"></label>
-<div class="form-group"><label for="fidelidade-select-4">Ação</label><select id="fidelidade-select-4" name="acao"><option value="CHECKIN">Check-in</option><option value="VIEW_PRODUCT">Ver produtos</option><option value="ADD_TO_CART">Adicionar à sacola</option></select></div>
+<div class="form-group"><label for="fidelidade-select-4">Ação</label><select id="fidelidade-select-4" name="acao"><option value="CHECKIN">Check-in</option><option value="VIEW_PRODUCT">Ver produtos</option><option value="ADD_TO_CART">Adicionar ao carrinho</option></select></div>
 <div class="form-group"><label for="fidelidade-select-5">Período</label><select id="fidelidade-select-5" name="periodicidade"><option value="DIARIA">Diária</option><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option></select></div>
 <label>Meta<input name="meta" type="number" min="1" max="100" required value="1"></label>
 <label>XP<input name="xp" type="number" min="1" max="3000" required value="100"></label>

@@ -12,13 +12,13 @@
 
     <!-- Sucesso -->
     <div th:if="${status == 'sucesso'}">
-        <div class="retorno-icon" style="color:#27ae60;">✓</div>
-        <h2 style="color:#27ae60;margin:1rem 0;">Pagamento aprovado!</h2>
-        <p style="color:#666;">
+        <div class="retorno-icon" style="color:var(--lc-green);">✓</div>
+        <h2 style="color:var(--lc-green);margin:1rem 0;">Pagamento aprovado!</h2>
+        <p style="color:var(--lc-muted);">
             Seu pedido foi confirmado e está sendo preparado.
         </p>
         <div th:if="${pedido != null}" style="margin:1.5rem 0;">
-            <p style="font-size:0.875rem;color:#999;">Pedido</p>
+            <p style="font-size:0.875rem;color:var(--lc-muted);">Pedido</p>
             <p style="font-size:1.5rem;font-weight:700;"
                th:text="'#' + ${pedido.id}"></p>
         </div>
@@ -32,9 +32,9 @@
 
     <!-- Falha -->
     <div th:if="${status == 'falha'}">
-        <div class="retorno-icon" style="color:#e74c3c;">✕</div>
-        <h2 style="color:#e74c3c;margin:1rem 0;">Pagamento recusado</h2>
-        <p style="color:#666;">
+        <div class="retorno-icon" style="color:var(--lc-error);">✕</div>
+        <h2 style="color:var(--lc-error);margin:1rem 0;">Pagamento recusado</h2>
+        <p style="color:var(--lc-muted);">
             Não foi possível processar o pagamento.
             Verifique os dados e tente novamente.
         </p>
@@ -46,8 +46,8 @@
             </a>
             <a th:href="@{/produtos}"
                class="btn"
-               style="width:auto;padding:12px 24px;background:#f5f5f5;
-                      color:#333;text-decoration:none;">
+               style="width:auto;padding:12px 24px;background:var(--lc-surface-alt);
+                      color:var(--lc-text);text-decoration:none;">
                 Continuar comprando
             </a>
         </div>
@@ -55,9 +55,9 @@
 
     <!-- Pendente -->
     <div th:if="${status == 'pendente'}">
-        <div class="retorno-icon" style="color:#f59f00;">⏳</div>
-        <h2 style="color:#f59f00;margin:1rem 0;">Pagamento pendente</h2>
-        <p style="color:#666;">
+        <div class="retorno-icon" style="color:var(--lc-warning);">⏳</div>
+        <h2 style="color:var(--lc-warning);margin:1rem 0;">Pagamento pendente</h2>
+        <p style="color:var(--lc-muted);">
             Seu pagamento está sendo processado.
             Você receberá uma confirmação por e-mail em breve.
         </p>

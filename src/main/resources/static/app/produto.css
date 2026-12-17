@@ -20,10 +20,10 @@
 .lc-pdp-top { grid-area: top; display: grid; grid-template: "gallery head" auto "gallery info" 1fr / minmax(0, 1fr) 340px; column-gap: 24px; min-width: 0; }
 .lc-pdp-gallery { grid-area: gallery; position: sticky; top: 24px; align-self: start; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 24px; }
 .lc-pdp-thumbs { display: grid; align-content: start; gap: 8px; }
-.lc-pdp-thumbs button { width: 56px; height: 56px; padding: 3px; border: 1px solid var(--lc-field-line); border-radius: 4px; background: #fff; cursor: pointer; }
+.lc-pdp-thumbs button { width: 56px; height: 56px; padding: 3px; border: 1px solid var(--lc-field-line); border-radius: 4px; background: var(--lc-frame); cursor: pointer; }
 .lc-pdp-thumbs button[aria-pressed="true"] { padding: 2px; border: 2px solid var(--lc-green); }
 .lc-pdp-thumbs img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.lc-pdp-photo { grid-column: 2; display: block; width: 100%; height: 504px; padding: 0; border: 0; border-radius: 4px; background: #fff; cursor: zoom-in; }
+.lc-pdp-photo { grid-column: 2; display: block; width: 100%; height: 504px; padding: 0; border: 0; border-radius: 4px; background: var(--lc-frame); cursor: zoom-in; }
 .lc-pdp-photo:first-child { grid-column: 1 / -1; }
 .lc-pdp-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lc-pdp-head { grid-area: head; position: relative; padding-top: 24px; }
@@ -31,8 +31,7 @@
 .lc-pdp-subtitle { padding-right: 48px; color: var(--lc-muted); font-size: 14px; line-height: 19px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lc-pdp-badge, .lc-pdp-last { width: fit-content; padding: 4px; border-radius: 2px; font-size: 12px; font-weight: 600; line-height: 12px; text-transform: uppercase; }
 .lc-pdp-badge { margin-top: 16px !important; background: var(--lc-green); color: var(--lc-primary-fg); }
-.lc-pdp-last { margin-bottom: 8px !important; padding: 0; color: #b3420a; }
-:root[data-color-mode="dark"] .lc-pdp-last { color: #ffb27d; }
+.lc-pdp-last { margin-bottom: 8px !important; padding: 0; color: var(--lc-warning); }
 .lc-pdp-head h1 { margin-top: 8px; color: var(--lc-text); font-size: 22px; font-weight: 600; line-height: 26px; letter-spacing: 0; overflow-wrap: anywhere; }
 .lc-pdp a.lc-pdp-rating { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--lc-muted); line-height: 19px; }
 .lc-pdp-info { grid-area: info; padding-top: 16px; }
@@ -46,7 +45,7 @@
 .lc-pdp-variants > p { font-size: 16px; line-height: 23px; }
 .lc-pdp-variants ul { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 11px; }
 .lc-pdp-variants button { min-width: 44px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--lc-field-line); border-radius: 4px; background: var(--lc-surface); color: var(--lc-text); font: inherit; cursor: pointer; }
-.lc-pdp-variants button.photo { width: 44px; height: 44px; padding: 2px; background: #fff; }
+.lc-pdp-variants button.photo { width: 44px; height: 44px; padding: 2px; background: var(--lc-frame); }
 .lc-pdp-variants button[aria-pressed="true"] { border-color: var(--lc-green); box-shadow: 0 0 0 1px var(--lc-green); }
 .lc-pdp-variants button[data-soldout="true"] { border-style: dashed; color: var(--lc-muted); }
 .lc-pdp-variants button[data-soldout="true"] img { opacity: .5; }
@@ -80,16 +79,16 @@
 .lc-pdp-guarantees li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; color: var(--lc-muted); line-height: 18px; }
 .lc-pdp-guarantees svg { width: 16px; height: 16px; margin-top: 1px; }
 .lc-pdp-card { display: grid; gap: 8px; padding: 24px 16px 16px; border: 1px solid var(--lc-line); border-radius: 8px; scroll-margin-top: 24px; }
-.lc-pdp-card h2 { font-size: 18px; font-weight: 600; line-height: 23px; }
+.lc-pdp-card h2 { font-size: 15px; font-weight: 600; line-height: 20px; }
 .lc-pdp-card h3 { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 18px; }
 .lc-pdp-card .lc-btn { width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; font-size: 14px; }
 .lc-pdp-store { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 18px; line-height: 23px; }
-.lc-pdp-store span { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 6px; background: var(--lc-accent); color: #0b6a3a; font-size: 24px; font-weight: 800; }
+.lc-pdp-store span { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 6px; background: var(--lc-brand); color: #0a0d0a; font-size: 24px; font-weight: 900; font-style: italic; }
 
 /* Blocos abaixo: 803 de largura, títulos 24/30 */
 .lc-pdp-sections { grid-area: sections; min-width: 0; padding-right: 16px; }
-.lc-pdp-sections > section { margin: 88px 0 0; padding: 0; border: 0; background: none; scroll-margin-top: 24px; }
-.lc-pdp-sections > section > h2 { margin: 0 0 24px; color: var(--lc-text); font-size: 24px; font-weight: 400; line-height: 30px; }
+.lc-pdp-sections > section { margin: 40px 0 0; padding: 24px 0 0; border: 0; border-top: 1px solid var(--lc-line); background: none; scroll-margin-top: 24px; }
+.lc-pdp-sections > section > h2 { margin: 0 0 24px; color: var(--lc-text); font-size: 16px; font-weight: 600; line-height: 22px; }
 .lc-pdp-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 16px 39px; }
 .lc-pdp-specs table { width: 100%; border: 1px solid var(--lc-surface-alt); border-radius: 5px; border-spacing: 0; overflow: hidden; table-layout: fixed; font-size: 12px; line-height: 18px; }
 .lc-pdp-specs :is(th, td) { padding: 15px 24px 15px 16px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -140,7 +139,7 @@
 
 /* Prateleiras depois do cartão */
 .lc-product-page .lc-home-shelf { margin-top: 48px; }
-.lc-product-page .lc-home-shelf h2 { font-size: 24px; font-weight: 400; line-height: 30px; }
+.lc-product-page .lc-home-shelf h2 { font-size: 15px; font-weight: 900; line-height: 22px; }
 
 @media (max-width: 1120px) {
   .lc-pdp-top { grid-template: "gallery" auto "head" auto "info" auto / minmax(0, 1fr); }
@@ -160,8 +159,8 @@
   .lc-pdp-thumbs { grid-auto-flow: column; justify-content: start; overflow-x: auto; }
   .lc-pdp-side { margin-top: 24px; }
   .lc-pdp-side > div { position: static; min-height: 0; gap: 16px; }
-  .lc-pdp-sections > section { margin-top: 48px; }
-  .lc-pdp-sections > section > h2 { margin-bottom: 16px; font-size: 20px; line-height: 25px; }
+  .lc-pdp-sections > section { margin-top: 24px; }
+  .lc-pdp-sections > section > h2 { margin-bottom: 12px; font-size: 15px; line-height: 20px; }
   .lc-pdp .lc-pdp-description { font-size: 16px; line-height: 22px; }
   .lc-pdp .lc-question-form { grid-template-columns: minmax(0, 1fr); }
   .lc-pdp .lc-question-form > button { grid-column: 1; grid-row: auto; }

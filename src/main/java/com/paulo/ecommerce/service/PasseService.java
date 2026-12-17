@@ -976,7 +976,7 @@ public class PasseService {
         PassePeriodicidade.DIARIA, PasseAcaoTipo.CHECKIN, 1, 250, 50);
     criarMissao(temporada, "premium-explorar", "Descobertas Premium", "Veja dois produtos diferentes.",
         PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 2, 350, 51);
-    criarMissao(temporada, "premium-planejar", "Sua seleção Premium", "Adicione um produto à sacola, sem obrigação de compra.",
+    criarMissao(temporada, "premium-planejar", "Sua seleção Premium", "Adicione um produto ao carrinho, sem obrigação de compra.",
         PassePeriodicidade.SEMANAL, PasseAcaoTipo.ADD_TO_CART, 1, 500, 52);
     criarMissao(temporada, "premium-vitrine", "Explore a vitrine", "Veja três produtos diferentes.",
         PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 3, 500, 53);
@@ -1010,8 +1010,8 @@ public class PasseService {
     criarMissao(
         temporada,
         "daily-add-cart",
-        "Adicionar item a sacola",
-        "Coloque 1 item na sacola para testar a jornada.",
+        "Adicionar item ao carrinho",
+        "Coloque 1 item no carrinho para testar a jornada.",
         PassePeriodicidade.DIARIA,
         PasseAcaoTipo.ADD_TO_CART,
         1,

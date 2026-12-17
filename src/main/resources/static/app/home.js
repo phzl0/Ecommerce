@@ -131,7 +131,7 @@ export function HomePage({ data, auth, address, trail }) {
         <${ProductShelf} title="Destaques da loja" products=${data.destaques} />
         <${RecentlyViewed} />
         <section className="lc-section lc-home-categories">
-          <${SectionHeader} title="Compre por categoria" actionLabel="Todas as categorias" />
+          <${SectionHeader} title="Compre por categoria" actionLabel="Ver todas" />
           <${CategoryStrip} categories=${data.categorias} />
         </section>
         <section className="lc-home-campaigns" aria-label="Campanhas da LEVEL">

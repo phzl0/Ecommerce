@@ -1,3 +1,4 @@
+import { confirmar } from "./confirmar.js";
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { AppLink, currency, dataBr, getJson, html, orderStatusLabel, postJson } from "./common.js";
 import { PhotoList, PhotoPicker } from "./fotos.js";
@@ -189,7 +190,7 @@ export function OrderOperation({ order, notify, onChanged, focusReview, children
   }
   async function confirmReceipt() {
     if (busy) return;
-    if (!window.confirm("Confirma que recebeu todos os itens deste pedido?")) return;
+    if (!await confirmar({ title: "Você recebeu o pedido?", text: "Confirme só se todos os itens chegaram. O pedido passa para Entregue, e os prazos de devolução e troca começam a contar.", confirm: "Sim, recebi", cancel: "Ainda não" })) return;
     setBusy(true); setError("");
     try { await postJson(`${url}/received`, {}); await refresh(); notify("Recebimento confirmado. Obrigado!"); onChanged?.(); }
     catch (e) { setError(e.message || "Não foi possível confirmar o recebimento."); }
