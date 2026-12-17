@@ -61,7 +61,7 @@ export function SearchBox({ onSearch, route }) {
     <ul id="search-options" className="lc-search-options" role="listbox" aria-label="Sugestões" hidden=${!visible}>
       ${options.map((option, index) => html`<li key=${option.key} id=${`search-option-${index}`} role="option" aria-selected=${index === active}
         onPointerDown=${event => event.preventDefault()} onClick=${() => choose(option)}>
-        ${option.image ? html`<img src=${option.image} alt="" />` : html`<${Icon} name="tag" />`}<span>${option.label}</span><small>${option.note}</small></li>`)}
+        ${option.image ? html`<img src=${option.image} alt="" loading="lazy" decoding="async" />` : html`<${Icon} name="tag" />`}<span>${option.label}</span><small>${option.note}</small></li>`)}
     </ul>
   </form>`;
 }

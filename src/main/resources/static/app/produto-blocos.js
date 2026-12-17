@@ -15,7 +15,7 @@ export function Gallery({ product }) {
   const photo = photos[index] || photos[0];
   return html`<div className="lc-pdp-gallery">
     ${photos.length > 1 ? html`<div className="lc-pdp-thumbs">${photos.map((item, i) => html`<button key=${item} type="button"
-      aria-label=${`Ver foto ${i + 1}`} aria-pressed=${index === i} onMouseEnter=${() => setIndex(i)} onClick=${() => setIndex(i)}><img src=${item} alt="" /></button>`)}</div>` : null}
+      aria-label=${`Ver foto ${i + 1}`} aria-pressed=${index === i} onMouseEnter=${() => setIndex(i)} onClick=${() => setIndex(i)}><img src=${item} alt="" loading="lazy" decoding="async" /></button>`)}</div>` : null}
     <button type="button" className="lc-pdp-photo" aria-label="Ampliar foto" onClick=${() => zoom.current.showModal()}>
       <img src=${photo} alt=${product.nome} onError=${fallback} />
     </button>
@@ -56,7 +56,7 @@ export function Variants({ product, onChoose }) {
       <button type="button" className=${visual ? "photo" : ""} aria-pressed=${item.id === product.id} data-soldout=${item.estoque <= 0}
         aria-label=${`${item.opcao}, ${currency(item.preco)}${item.estoque <= 0 ? ", sem estoque" : ""}`} title=${`${item.opcao} · ${currency(item.preco)}${item.estoque <= 0 ? " · Sem estoque" : ""}`}
         onClick=${() => { if (item.id !== product.id) { onChoose(); navigate(`/produto/${item.id}`); } }}>
-        ${visual ? html`<img src=${item.imagemUrl} alt="" />` : item.opcao}</button></li>`)}</ul>` : null}
+        ${visual ? html`<img src=${item.imagemUrl} alt="" loading="lazy" decoding="async" />` : item.opcao}</button></li>`)}</ul>` : null}
   </div>`;
 }
 

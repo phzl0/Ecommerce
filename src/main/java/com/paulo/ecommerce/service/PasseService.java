@@ -52,6 +52,7 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Autowired private FidelidadeService fidelidade;
   @org.springframework.beans.factory.annotation.Autowired private BauService bau;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.RecompensaOpcaoRepository opcoes;
+  @org.springframework.beans.factory.annotation.Autowired private TrilhaPasse trilha;
 
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
 
@@ -158,9 +159,7 @@ public class PasseService {
             .map(resgate -> resgate.getRecompensa().getId())
             .collect(Collectors.toSet());
 
-    List<PasseNivelResponse> niveis = recompensas.stream()
-        .map(recompensa -> toNivel(recompensa, xpPorNivel, progressoUsuario.getXpTotal(), premiumAtivoAgora, resgatadas))
-        .toList();
+    List<PasseNivelResponse> niveis = trilha.niveis(recompensas, xpPorNivel, progressoUsuario.getXpTotal(), premiumAtivoAgora, resgatadas);
 
     boolean avaliacaoPendente = templates.stream()
         .anyMatch(template -> template.getAcaoTipo() == PasseAcaoTipo.REVIEW_SUBMITTED
@@ -232,26 +231,7 @@ public class PasseService {
   @Transactional
   public List<PasseNivelResponse> visualizarTrilha() {
     PasseTemporada temporada = obterPasseAtual();
-    return recompensaRepository.findByTemporadaIdOrderByNivelAsc(temporada.getId()).stream()
-        .map(recompensa -> toNivel(recompensa, temporada.getXpPorNivel(), 0, false, java.util.Set.of()))
-        .toList();
-  }
-
-  private PasseNivelResponse toNivel(PasseRecompensaNivel recompensa, int xpPorNivel, int xpTotal,
-      boolean premiumAtivo, java.util.Set<Long> resgatadas) {
-    int xpNecessario = recompensa.getNivel() * xpPorNivel;
-    int xpBaseNivel = xpNecessario - xpPorNivel;
-    int percentual = Math.max(0, Math.min(100, (int) Math.round((xpTotal - xpBaseNivel) * 100.0 / xpPorNivel)));
-    boolean desbloqueado = xpTotal >= xpNecessario;
-    boolean resgatado = resgatadas.contains(recompensa.getId());
-    boolean premium = exigePremium(recompensa);
-    return new PasseNivelResponse(recompensa.getId(), premium, recompensa.getNivel(), xpNecessario,
-        recompensa.getTitulo(), recompensa.getDescricao(), recompensa.getTipoDigital(),
-        resgatado ? recompensa.getCodigo() : null, desbloqueado, resgatado,
-        desbloqueado && !resgatado && (!premium || premiumAtivo), percentual,
-        opcoes.findByRecompensaIdOrderByIdAsc(recompensa.getId()).stream()
-            .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
-            .toList());
+    return trilha.niveis(recompensaRepository.findByTemporadaIdOrderByNivelAsc(temporada.getId()), temporada.getXpPorNivel(), 0, false, java.util.Set.of());
   }
 
   @Transactional(readOnly = true)

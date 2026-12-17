@@ -85,7 +85,7 @@ export function AccountPage({ auth }) {
       <p>Complete seu cadastro para poder comprar</p><${AppLink} href="/perfil" className="lc-btn lc-btn-primary">Completar<//></section>` : null}
     ${order ? html`<section className="lc-account-order" aria-labelledby="ultimo-pedido">
       <header><h2 id="ultimo-pedido">Último pedido</h2><${AppLink} href="/pedidos">Ver todos<//></header>
-      <div><img src=${item?.imagemUrl || "/images/sem-foto.png"} alt="" />
+      <div><img src=${item?.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async" />
         <p><strong data-status=${order.status}>${order.situacao.titulo}</strong><span>${item?.nome || `Pedido ${order.numero}`}${order.itens?.length > 1 ? ` e mais ${order.itens.length - 1}` : ""}</span>
           <small>${order.dataPedido.slice(0, 10)} · ${paymentStatusLabel(order.pagamentoStatus)}</small></p>
         <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-soft">Acompanhar<//></div>

@@ -41,7 +41,7 @@ public class ProductImageStorage {
           throw new IllegalArgumentException("Use JPG ou PNG.");
         if ((long) reader.getWidth(0) * reader.getHeight(0) > 20000000)
           throw new IllegalArgumentException("A resolução da imagem é muito grande.");
-        var image = reader.read(0);
+        var image = reduzir(reader.read(0));
         String name = java.util.UUID.randomUUID() + "." + (format.equals("jpeg") ? "jpg" : "png");
         Path root = Paths.get(directory, pasta).toAbsolutePath().normalize();
         Files.createDirectories(root);
@@ -52,5 +52,27 @@ public class ProductImageStorage {
         reader.dispose();
       }
     }
+  }
+
+  /** Lado maior das fotos guardadas: suficiente para a página do produto em tela de alta densidade. */
+  static final int LADO_MAXIMO = 1600;
+
+  /** Foto maior que {@link #LADO_MAXIMO} é reduzida na proporção; menor fica como está. */
+  static java.awt.image.BufferedImage reduzir(java.awt.image.BufferedImage original) {
+    int largura = original.getWidth(), altura = original.getHeight(), maior = Math.max(largura, altura);
+    if (maior <= LADO_MAXIMO) return original;
+    double escala = (double) LADO_MAXIMO / maior;
+    int novaLargura = Math.max(1, (int) Math.round(largura * escala)), novaAltura = Math.max(1, (int) Math.round(altura * escala));
+    int tipo = original.getColorModel().hasAlpha() ? java.awt.image.BufferedImage.TYPE_INT_ARGB : java.awt.image.BufferedImage.TYPE_INT_RGB;
+    var reduzida = new java.awt.image.BufferedImage(novaLargura, novaAltura, tipo);
+    var g = reduzida.createGraphics();
+    try {
+      g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+      g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+      g.drawImage(original, 0, 0, novaLargura, novaAltura, null);
+    } finally {
+      g.dispose();
+    }
+    return reduzida;
   }
 }

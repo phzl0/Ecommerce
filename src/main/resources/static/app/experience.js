@@ -1,8 +1,10 @@
 import React, { useEffect, useState, htm } from "./vendor/react-bundle.js";
+import { formatador } from "./common.js";
 
 const html = htm.bind(React.createElement);
-const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
-const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+// Criados só quando um evento aparece na tela (ver formatador em common.js).
+const dates = { format: valor => formatador("data", { dateStyle: "short", timeStyle: "short" }).format(valor) };
+const reais = { format: valor => formatador("numero", { style: "currency", currency: "BRL" }).format(valor) };
 
 /** Máscara de CPF durante a digitação: 000.000.000-00 */
 /**

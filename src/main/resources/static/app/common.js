@@ -119,11 +119,20 @@ export function trackPassAction(acao, valor = 1, referencia = "") {
   }).then(() => window.dispatchEvent(new Event("level-pass-action"))).catch(() => null);
 }
 
+const formatadores = new Map();
+/**
+ * Formatador do Intl criado no primeiro uso e reaproveitado: criar um é caro (principalmente datas,
+ * que carregam fusos horários), e em celular fraco isso travava a abertura da loja.
+ */
+export function formatador(tipo, opcoes) {
+  const chave = tipo + JSON.stringify(opcoes);
+  if (!formatadores.has(chave))
+    formatadores.set(chave, tipo === "data" ? new Intl.DateTimeFormat("pt-BR", opcoes) : new Intl.NumberFormat("pt-BR", opcoes));
+  return formatadores.get(chave);
+}
+
 export function currency(value) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(Number(value || 0));
+  return formatador("numero", { style: "currency", currency: "BRL" }).format(Number(value || 0));
 }
 
 export const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");

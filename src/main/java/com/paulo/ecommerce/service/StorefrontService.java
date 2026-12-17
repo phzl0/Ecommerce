@@ -183,11 +183,15 @@ public class StorefrontService {
         if (lista.isEmpty()) return List.of();
         var notas = avaliacaoService.resumoPorFamilia(lista.stream().map(Produto::getId).toList());
         var gratisAcima = frete.config().gratisAcima;
-        return lista.stream().map(p -> toCard(p, notas.get(p.getId()), gratisAcima)).toList();
+        // Uma consulta para as variações de todos os cartões (antes eram duas por cartão).
+        var raizes = lista.stream().map(Produto::raizId).collect(java.util.stream.Collectors.toSet());
+        var porRaiz = produtos.familias(raizes).stream().filter(Produto::publicado)
+                .sorted(java.util.Comparator.comparing(Produto::getId))
+                .collect(java.util.stream.Collectors.groupingBy(Produto::raizId));
+        return lista.stream().map(p -> toCard(p, porRaiz.getOrDefault(p.raizId(), List.of()), notas.get(p.getId()), gratisAcima)).toList();
     }
 
-    private StoreProductCardResponse toCard(Produto produto, AvaliacaoService.Resumo notas, BigDecimal gratisAcima) {
-        var familia=produtoService.familia(produto).stream().filter(Produto::publicado).toList();
+    private StoreProductCardResponse toCard(Produto produto, List<Produto> familia, AvaliacaoService.Resumo notas, BigDecimal gratisAcima) {
         var oferta=familia.stream().min(java.util.Comparator.comparing(Produto::getPreco)).orElse(produto);
         int saldo=(int)Math.min(Integer.MAX_VALUE,familia.stream().mapToLong(Produto::getEstoque).sum());
         return new StoreProductCardResponse(
