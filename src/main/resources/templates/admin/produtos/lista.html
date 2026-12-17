@@ -15,9 +15,10 @@
         <div class="admin-header">
             <div><span class="admin-eyebrow">CATÁLOGO</span><h1>Produtos e estoque</h1>
                 <p class="admin-subtitle">Gerencie os produtos exibidos na loja e acompanhe o saldo.</p></div>
+            <div class="admin-actions"><a th:href="@{/admin/produtos/importar}" class="admin-button secondary">Importar planilha</a>
             <a th:href="@{/admin/produtos/novo}" class="admin-button">
                 + Novo produto
-            </a>
+            </a></div>
         </div>
 
         <div th:if="${msg}" class="alert alert-sucesso" th:text="${msg}"></div>

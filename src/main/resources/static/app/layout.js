@@ -28,7 +28,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
   const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
-  const adminLink = auth.role === "ADMIN" || (!auth.authenticated && auth.ambienteLocal)
+  const adminLink = ["ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"].includes(auth.role) || (!auth.authenticated && auth.ambienteLocal)
     ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
 
   return html`

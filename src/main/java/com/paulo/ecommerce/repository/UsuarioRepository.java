@@ -28,6 +28,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
   long countByRole(Usuario.Role role);
 
   java.util.List<Usuario> findByRole(Usuario.Role role);
+  java.util.List<Usuario> findByRoleInOrderByNomeAsc(java.util.Collection<Usuario.Role> roles);
 
   /** Busca de clientes no admin: nome ou e-mail (parcial) ou CPF (só dígitos, exato). */
   @org.springframework.data.jpa.repository.Query(

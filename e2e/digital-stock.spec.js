@@ -1,9 +1,11 @@
 import {test, expect} from '@playwright/test';
+import {verificarAdmin} from './admin.js';
 import {testCpf,completeRegistration} from './titular.js';
 async function login(page) {
  await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');
  await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();
  await expect(page).not.toHaveURL(/\/login/);
+ await verificarAdmin(page);
 }
 test('stock adjustments and paid file/code delivery operate through the administration',async({page})=>{
  await login(page);

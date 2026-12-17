@@ -57,6 +57,7 @@ public class MetaPaginaService {
       case "/catalogo" -> catalogo(categoriaId, imagem);
       case "/ofertas" -> new Meta("Ofertas | " + MARCA, "Descontos no Pix e cupons da LEVEL COMMERCE.", imagem, base + "/ofertas", "website", null, true, true);
       case "/ajuda" -> new Meta("Central de ajuda | " + MARCA, "Pedidos, entregas, trocas, devoluções e reembolsos na LEVEL COMMERCE.", imagem, base + "/ajuda", "website", null, true, true);
+      case "/comparar" -> new Meta("Comparar produtos | " + MARCA, DESCRICAO_LOJA, imagem, null, "website", null, false, true);
       case "/passe", "/passe/missoes" -> new Meta("Passe LEVEL | " + MARCA, "Compre, cumpra missões e ganhe recompensas no Passe LEVEL.", imagem, base + caminho, "website", null, true, true);
       default -> new Meta(MARCA, DESCRICAO_LOJA, imagem, null, "website", null, !privada, true);
     };

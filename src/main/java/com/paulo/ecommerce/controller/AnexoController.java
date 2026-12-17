@@ -28,7 +28,10 @@ public class AnexoController {
 
   @GetMapping("/{id}")
   public ResponseEntity<Resource> abrir(Authentication user, @PathVariable Long id) {
-    boolean admin = user.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    // Fotos de devolução e atendimento: o dono, a operação e o atendimento veem as de qualquer cliente.
+    var funcao = com.paulo.ecommerce.config.AcessoEquipe.funcao(user);
+    boolean admin = funcao == com.paulo.ecommerce.model.Usuario.Role.ADMIN || funcao == com.paulo.ecommerce.model.Usuario.Role.OPERACAO
+        || funcao == com.paulo.ecommerce.model.Usuario.Role.ATENDIMENTO;
     return imagem(anexos.abrir(id, user.getName(), admin), CacheControl.noStore());
   }
 

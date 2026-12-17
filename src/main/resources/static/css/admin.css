@@ -261,3 +261,15 @@
 /* Fotos enviadas pelo cliente */
 .admin-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .admin-photos img { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 6px; border: 1px solid var(--lc-line); }
+
+/* Verificação em duas etapas */
+.admin-verificacao{display:grid;place-items:center;min-height:100vh;padding:24px}
+.admin-verificacao .form-card{width:min(440px,100%);display:grid;gap:12px}
+.admin-verificacao h1{margin:8px 0 0;font-size:22px}
+.admin-verificacao .sidebar-brand{display:flex;align-items:center;gap:10px;margin:0}
+.admin-verificacao input[name=codigo]{font-size:24px;letter-spacing:6px;text-align:center}
+.admin-verificacao .admin-actions{justify-content:flex-start;gap:16px}
+.admin-definicoes{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+.admin-definicoes dt{font-weight:600}
+.admin-definicoes dd{margin:0;color:var(--lc-muted)}
+@media (max-width:640px){.admin-definicoes{grid-template-columns:1fr}.admin-definicoes dd{margin-bottom:8px}}

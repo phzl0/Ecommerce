@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {verificarAdmin} from './admin.js';
 test('catalog groups variants, selects SKU and previews extra XP before checkout',async({page})=>{
- await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);
+ await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);await verificarAdmin(page);
  await page.goto('/catalogo?busca=Camiseta%20LEVEL%20Essential');
  await expect(page.locator('.lc-product-card')).toHaveCount(1);
  await page.locator('.lc-product-card-link').click();

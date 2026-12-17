@@ -80,6 +80,14 @@ public class Produto extends BaseEntity{
     @Column(columnDefinition="TEXT") private String fichaTecnica;
     /** Garantia do fabricante em meses; vazio = só a garantia legal. Variação sem valor usa a do produto principal. */
     @Min(0) @Max(120) @Column(name="garantia_meses") private Integer garantiaMeses;
+    /** Compre junto: até dois produtos principais sugeridos e o desconto (%) sobre eles quando comprados com este. */
+    @Column(name="compre_junto_1_id") private Long compreJunto1Id;
+    @Column(name="compre_junto_2_id") private Long compreJunto2Id;
+    @Min(1) @Max(50) @Column(name="compre_junto_desconto") private Integer compreJuntoDesconto;
+    public Long getCompreJunto1Id(){return compreJunto1Id;} public void setCompreJunto1Id(Long v){compreJunto1Id=v;}
+    public Long getCompreJunto2Id(){return compreJunto2Id;} public void setCompreJunto2Id(Long v){compreJunto2Id=v;}
+    public Integer getCompreJuntoDesconto(){return compreJuntoDesconto;} public void setCompreJuntoDesconto(Integer v){compreJuntoDesconto=v;}
+    public Long raizId(){return produtoPrincipalId==null?id:produtoPrincipalId;}
     public Integer getGarantiaMeses(){return garantiaMeses;} public void setGarantiaMeses(Integer v){garantiaMeses=v;}
     public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
     /** Preço só para pagamento com Pix. */

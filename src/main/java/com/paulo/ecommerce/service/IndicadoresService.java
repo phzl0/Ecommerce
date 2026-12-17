@@ -85,7 +85,7 @@ public class IndicadoresService {
     LocalDateTime inicio = periodo.inicio().atStartOfDay();
     LocalDateTime fim = periodo.fim().plusDays(1).atStartOfDay();
     Set<Long> admins = new HashSet<>();
-    usuarios.findByRole(Usuario.Role.ADMIN).forEach(a -> admins.add(a.getId()));
+    usuarios.findByRoleInOrderByNomeAsc(Usuario.Role.EQUIPE).forEach(a -> admins.add(a.getId()));
 
     // Pedidos do período e dos 90 dias seguintes (janela da recompra).
     List<Pedido> compras = new ArrayList<>();

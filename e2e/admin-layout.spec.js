@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { verificarAdmin } from './admin.js';
 
 test('administrative screens keep controls usable on desktop and mobile', async ({ page }) => {
   await page.goto('/login');
@@ -6,6 +7,7 @@ test('administrative screens keep controls usable on desktop and mobile', async 
   await page.getByLabel('Senha', { exact: true }).fill('AdminLocal123!');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
+  await verificarAdmin(page);
   for (const route of ['/admin', '/admin/produtos', '/admin/categorias', '/admin/pedidos', '/admin/fidelidade', '/admin/eventos', '/admin/integracoes', '/admin/estoque', '/admin/digitais', '/admin/expedicao', '/admin/atendimento', '/admin/reembolsos']) {
     await page.goto(route);
     await expect(page.locator('main h1')).toBeVisible();

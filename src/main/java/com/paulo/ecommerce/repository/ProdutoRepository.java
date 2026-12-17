@@ -68,6 +68,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
   List<Produto> findByTipoOrderByNomeAsc(Produto.Tipo tipo);
   Optional<Produto> findBySku(String sku);
+  Optional<Produto> findBySkuIgnoreCase(String sku);
 
   boolean existsByNomeIgnoreCase(String nome);
 

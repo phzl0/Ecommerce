@@ -24,6 +24,7 @@ public class StorefrontService {
     private final AvaliacaoService avaliacaoService;
     @org.springframework.beans.factory.annotation.Autowired private FreteService frete;
     @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
+    @org.springframework.beans.factory.annotation.Autowired private CompreJuntoService combos;
 
     public StorefrontService(ProdutoService produtoService,
                              CategoriaService categoriaService,
@@ -162,8 +163,19 @@ public class StorefrontService {
                 ficha==null?List.of():ficha.lines().map(l->l.split(": ",2)).filter(l->l.length==2)
                         .map(l->new StoreProductDetailResponse.Caracteristica(l[0],l[1])).toList(),
                 java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList(),
-                produto.getGarantiaMeses()!=null?produto.getGarantiaMeses():raiz.getGarantiaMeses()
+                produto.getGarantiaMeses()!=null?produto.getGarantiaMeses():raiz.getGarantiaMeses(),
+                compreJunto(produto, raiz)
         );
+    }
+
+    private StoreProductDetailResponse.CompreJunto compreJunto(Produto produto, Produto raiz) {
+        var itens = combos.sugestoes(produto, produtoService::disponivelNaLoja).stream()
+                .map(s -> new StoreProductDetailResponse.ItemCombo(s.produto().getId(), s.produto().getNome(),
+                        s.produto().opcao().isBlank() ? null : s.produto().opcao(),
+                        s.produto().getImagemUrl() != null ? s.produto().getImagemUrl() : s.produto().imagens().stream().findFirst().orElse(null),
+                        s.produto().getPreco(), s.precoCombo(), s.produto().getEstoque(), s.produto().getTipo().name()))
+                .toList();
+        return itens.isEmpty() ? null : new StoreProductDetailResponse.CompreJunto(raiz.getCompreJuntoDesconto(), itens);
     }
 
     /** Monta os cards buscando notas e regra de frete grátis uma única vez para a lista. */

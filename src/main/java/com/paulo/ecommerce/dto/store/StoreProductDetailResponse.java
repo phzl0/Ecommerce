@@ -23,8 +23,13 @@ public record StoreProductDetailResponse(
         BigDecimal pesoKg, BigDecimal comprimentoCm, BigDecimal larguraCm, BigDecimal alturaCm,
         int xpExtra, java.time.LocalDateTime xpExtraFim,
         BigDecimal precoPix, java.time.LocalDateTime promocaoFim,
-        List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela, Integer garantiaMeses
+        List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela, Integer garantiaMeses,
+        CompreJunto compreJunto
 ) {
+ /** Sugestões do compre junto com o preço que valem quando levadas com este produto; null se não houver. */
+ public record CompreJunto(int desconto, List<ItemCombo> itens) {}
+ public record ItemCombo(Long id, String nome, String opcao, String imagemUrl, BigDecimal preco, BigDecimal precoCombo,
+         int estoque, String tipo) {}
  public record Caracteristica(String nome, String valor) {}
  public record Variacao(Long id,String sku,String opcao,BigDecimal preco,int estoque,String imagemUrl) {}
 }

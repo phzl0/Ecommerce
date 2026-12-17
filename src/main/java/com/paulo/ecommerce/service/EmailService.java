@@ -393,7 +393,7 @@ public class EmailService {
     return m;
   }
 
-  private Map<String, Object> base(String para, String nome, String titulo, String preheader, String corpo) {
+  Map<String, Object> base(String para, String nome, String titulo, String preheader, String corpo) {
     var m = new java.util.HashMap<String, Object>();
     m.put("para", para);
     m.put("paraMascarado", mascarar(para));
@@ -409,7 +409,7 @@ public class EmailService {
   }
 
   /** Aplica o que o admin configurou (desligado → null; assunto e texto principal trocados). */
-  private EmailMensagem render(Map<String, Object> modelo, String assunto, String resumo) {
+  EmailMensagem render(Map<String, Object> modelo, String assunto, String resumo) {
     var tipo = EmailTipo.daChave((String) modelo.get("corpo"));
     if (tipo != null && configuracoes != null) {
       var cfg = configuracoes.email(tipo);
@@ -435,7 +435,7 @@ public class EmailService {
   }
 
   /** Entrega depois do commit (se houver transação); antes disso o pedido pode ainda ser desfeito. */
-  private void despachar(EmailMensagem mensagem) {
+  void despachar(EmailMensagem mensagem) {
     if (mensagem == null) return; // e-mail desligado no admin
     if (mensagem.para().endsWith(PrivacidadeService.DOMINIO_EXCLUIDO)) return; // conta excluída pelo titular
     if (TransactionSynchronizationManager.isSynchronizationActive()) {

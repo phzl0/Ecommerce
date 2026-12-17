@@ -15,7 +15,7 @@ public record ComprovantePedido(
     String cliente, String cpf, String email,
     boolean entrega, String destinatario, String endereco, String cidade, String cep,
     List<Linha> itens, BigDecimal subtotal, BigDecimal frete, BigDecimal desconto, BigDecimal economiaPix,
-    BigDecimal reembolsado, BigDecimal total, LocalDateTime emitidoEm) {
+    BigDecimal reembolsado, BigDecimal total, LocalDateTime emitidoEm, BigDecimal descontoCombo) {
 
   public record Linha(String nome, String sku, int quantidade, BigDecimal unitario, BigDecimal valor, String garantia, boolean digital) {}
 
@@ -41,7 +41,7 @@ public record ComprovantePedido(
         usuario.getNome(), Cpf.mascarar(usuario.getCpf()), usuario.getEmail(),
         fisico, p.getNomeDestinatario() == null ? usuario.getNome() : p.getNomeDestinatario(), endereco, cidade, cidade == null ? null : p.getCepEntrega(),
         itens.stream().map(ComprovantePedido::linha).toList(),
-        p.getSubtotal(), p.getFrete(), p.getDesconto(), p.getDescontoPix(), p.getValorReembolsado(), p.getTotal(), agora);
+        p.getSubtotal(), p.getFrete(), p.getDesconto(), p.getDescontoPix(), p.getValorReembolsado(), p.getTotal(), agora, p.getDescontoCombo());
   }
 
   private static Linha linha(ItemPedido i) {

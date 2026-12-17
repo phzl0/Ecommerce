@@ -41,7 +41,7 @@ export function FreeShippingGoal({ quote }) {
   if (quote?.faltaFreteGratis == null) return null;
   const missing = Number(quote.faltaFreteGratis);
   if (!missing) return html`<p className="lc-free-shipping done" role="status"><strong>Você ganhou frete grátis</strong></p>`;
-  const products = Number(quote.subtotal) + Number(quote.descontoPix);
+  const products = Number(quote.subtotal) + Number(quote.descontoPix) + Number(quote.descontoCombo || 0);
   return html`<div className="lc-free-shipping"><p role="status">Faltam <strong>${currency(missing)}</strong> em produtos para o <strong>frete grátis</strong>.</p>
     <span className="lc-free-shipping-bar" aria-hidden="true"><i style=${{ width: `${Math.round(products / (products + missing) * 100)}%` }}></i></span>
     <${AppLink} href="/catalogo">Ver mais produtos<//></div>`;

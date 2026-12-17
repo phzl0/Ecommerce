@@ -53,7 +53,8 @@ export function PurchaseTotals({ quote, loading, error }) {
     ${error || (loading ? "Calculando os valores da compra…" : "Nenhum produto nesta compra.")}
   </p>`;
   return html`
-    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix))}</strong></div>
+    <div className="lc-summary-line"><span>Subtotal</span><strong>${currency(Number(quote.subtotal) + Number(quote.descontoPix) + Number(quote.descontoCombo || 0))}</strong></div>
+    ${Number(quote.descontoCombo) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto compre junto</span><strong>− ${currency(quote.descontoCombo)}</strong></div>` : null}
     ${Number(quote.descontoPix) > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(quote.descontoPix)}</strong></div>` : null}
     <div className="lc-summary-line"><span>Frete</span><strong>${quote.precisaUf ? "A calcular" : Number(quote.frete) === 0 ? "Grátis" : currency(quote.frete)}</strong></div>
     ${quote.entrega ? html`<p className="lc-checkout-note lc-delivery-estimate"><strong>${quote.entrega.chegada}</strong>. ${quote.entrega.condicao}</p>` : null}
