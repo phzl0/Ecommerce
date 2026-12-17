@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V43`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V44`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -240,6 +240,12 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - **Planilha:** `.xlsx` e CSV, até 1.000 linhas e 2 MB, sem biblioteca externa (`service/planilha/Planilha.java`). A prévia executa tudo e desfaz; a importação grava só as linhas sem erro. SKU novo entra como rascunho; o estoque muda por ajuste com motivo "Importação de planilha".
   - **Equipe:** 4 funções: Dono (`ADMIN`), Operação, Atendimento e Catálogo. O que cada uma abre fica em `AcessoEquipe` (a segurança e o menu usam a mesma lista). Só o dono abre `/admin/equipe`, configurações, relatórios, frete, passe e eventos. Atendimento não reembolsa.
   - **Duas etapas no admin:** código de 6 dígitos por e-mail a cada sessão (`VerificacaoAdminService` e `VerificacaoAdminFilter`). Vale 10 minutos, aceita 5 tentativas e pode ser reenviado depois de 1 minuto. Liga e desliga em `APP_ADMIN_VERIFICACAO`; os testes desligam, menos `VerificacaoAdminIntegrationTest`. Nos testes de tela, `e2e/admin.js` lê o código.
+- **Segurança e criptografia (17/12/2026):**
+  - CPF, códigos digitais e arquivos digitais ficam cifrados no banco (AES-256-GCM, `Cifra.java`, conversores em `model/Cifrados.java`). Para unicidade e busca usa-se um índice HMAC (`cpf_indice`, `digital_codigos.hash`). Dado sensível novo deve seguir o mesmo caminho. Nunca gravar o valor aberto, nem em log.
+  - A chave vem de `APP_CRIPTO_CHAVE` (32 bytes em Base64). Sem ela o perfil `prod` não sobe. No local, sem a variável, a chave é criada em `storage/chaves/cripto-local.key`. Para passar a usar a variável, copie o conteúdo desse arquivo para ela: uma chave diferente não abre os dados já cifrados.
+  - Dados gravados antes da V43 são cifrados na subida (`CriptografiaLegado`).
+  - Cabeçalhos: CSP sem scripts de fora, `object-src 'none'`, `frame-ancestors 'self'`, Permissions-Policy, COOP; cookies `SameSite=Lax`. Limites por IP: cadastro (30/h) e CEP (60/min), somados aos de login, recuperação de senha e código do admin.
+  - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -329,6 +335,9 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Link de pagamento anterior ao trocar Pix e cartão | Parte 2 da jornada | Conferir com credenciais de teste se o Mercado Pago encerra o link antigo; se falhar, o pagamento cai na conciliação por valor diferente |
 | Google e prévias de link | Bloco 1 (17/12/2026) | Definir `APP_URL` com o domínio final (endereços do `sitemap.xml`, canônicos e prévias saem dele); enviar o sitemap ao Google Search Console e cadastrar no Google Merchant |
 | Código de acesso ao painel (duas etapas) | Bloco 2 (17/12/2026) | Sem e-mail real configurado (SES), ninguém da equipe entra no admin em produção. Configurar o SES antes do deploy e testar o login do dono. Localmente o código vai para o Mailpit ou, sem e-mail, aparece na tela |
+| Chave de criptografia em produção | Segurança (17/12/2026) | Gerar `APP_CRIPTO_CHAVE` só para produção, guardar como segredo do servidor e com cópia fora dele (gerenciador de senhas ou AWS Secrets Manager), separada do backup do banco. Perdida a chave, CPF e códigos digitais não abrem. Testar a restauração do backup com a chave |
+| HSTS e TLS | Segurança (17/12/2026) | O Spring envia HSTS sozinho em HTTPS; conferir no domínio final com o Caddy e, estável, cadastrar o domínio no preload. TLS só 1.2+ |
+| Alertas de dependências | Segurança (17/12/2026) | Ligar o Dependabot (alertas e atualizações de segurança) nas configurações do GitHub |
 | Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
 
 ### Antes do deploy (não depende de servidor, mas precisa ser revisto)

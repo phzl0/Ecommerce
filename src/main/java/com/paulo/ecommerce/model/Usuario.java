@@ -7,6 +7,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
+@EntityListeners(Cifrados.IndiceCpf.class)
 public class Usuario extends BaseEntity {
   private Long avatarPasse;
   private Long badgePasse;
@@ -56,9 +57,16 @@ public class Usuario extends BaseEntity {
   @Column(nullable = false)
   private String senha;
 
-  /** Somente dígitos. Único por conta; não é exibido por inteiro fora do próprio cadastro. */
-  @Column(length = 11, unique = true)
+  /** Somente dígitos, cifrado no banco. Não é exibido por inteiro fora do próprio cadastro. */
+  @Convert(converter = Cifrados.Cpf.class)
+  @Column(length = 200)
   private String cpf;
+
+  /** Índice do CPF (HMAC): único por conta e usado na busca, sem guardar o CPF aberto. */
+  @Column(name = "cpf_indice", length = 64, unique = true)
+  private String cpfIndice;
+
+  void definirCpfIndice(String indice) { cpfIndice = indice; }
 
   /** Momento em que o titular declarou ter 18 anos ou mais. */
   @Column(name = "maioridade_declarada_em")

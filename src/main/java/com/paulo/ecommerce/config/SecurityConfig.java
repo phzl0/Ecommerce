@@ -17,6 +17,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationFa
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
@@ -25,6 +26,17 @@ public class SecurityConfig {
 
   @org.springframework.beans.factory.annotation.Autowired private RateLimitConfig rateLimit;
   private final UsuarioDetailsService usuarioDetailsService;
+
+  /**
+   * Política de conteúdo: scripts, conexões e fontes só da própria loja; nada de plugins, de trocar a
+   * base dos links nem de ser aberta dentro de outro site. Imagens externas continuam liberadas (fotos
+   * de exemplo); estilos inline também, porque as páginas do admin usam. Formulários só enviam para a
+   * loja ou para o Mercado Pago.
+   */
+  static final String CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+      + "img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; media-src 'self'; "
+      + "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; "
+      + "form-action 'self' https://*.mercadopago.com.br https://*.mercadopago.com";
 
   /** Todas as contas que compram na loja: clientes e equipe. */
   private static final String[] CONTAS = {"CLIENTE", "ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"};
@@ -66,7 +78,7 @@ public class SecurityConfig {
         .csrf(
             csrf ->
                 csrf.ignoringRequestMatchers("/pagamento/webhook")
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                    .csrfTokenRepository(csrfCookie())
                     .csrfTokenRequestHandler(requestHandler))
         // ── Headers de segurança ──────────────────────
         .headers(
@@ -79,15 +91,13 @@ public class SecurityConfig {
                             rp.policy(
                                 ReferrerPolicyHeaderWriter.ReferrerPolicy
                                     .STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                    .contentSecurityPolicy(
-                        csp ->
-                            csp.policyDirectives(
-                                "default-src 'self'; "
-                                    + "script-src 'self'; "
-                                    + "style-src 'self' 'unsafe-inline' https:; "
-                                    + "img-src 'self' data: https:; "
-                                    + "font-src 'self' data: https:; "
-                                    + "connect-src 'self' https:;")))
+                    .contentSecurityPolicy(csp -> csp.policyDirectives(CSP))
+                    // Recursos do navegador que a loja não usa ficam desligados para qualquer script.
+                    .addHeaderWriter(new StaticHeadersWriter("Permissions-Policy",
+                        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()"))
+                    // Outra aba aberta a partir da loja não ganha acesso a esta janela (e vice-versa).
+                    .addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Opener-Policy", "same-origin"))
+                    .addHeaderWriter(new StaticHeadersWriter("Cross-Origin-Resource-Policy", "same-site")))
         // ── Autorização de rotas ──────────────────────
         .authorizeHttpRequests(
             auth ->
@@ -220,6 +230,13 @@ public class SecurityConfig {
         .userDetailsService(usuarioDetailsService);
 
     return http.build();
+  }
+
+  /** Token CSRF em cookie legível pelo JavaScript da loja, mas só para o próprio site. */
+  private static CookieCsrfTokenRepository csrfCookie() {
+    var repositorio = CookieCsrfTokenRepository.withHttpOnlyFalse();
+    repositorio.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
+    return repositorio;
   }
 
   private static boolean safeReturn(String path) {

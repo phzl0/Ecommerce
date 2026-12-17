@@ -39,6 +39,7 @@ public class ClienteAdminService {
   private final PasseTemporadaRepository temporadas;
   private final PasseProgressoUsuarioRepository progressos;
   private final SessionRegistry sessoes;
+  @org.springframework.beans.factory.annotation.Autowired private Cifra cifra;
 
   public ClienteAdminService(
       UsuarioRepository usuarios,
@@ -58,7 +59,8 @@ public class ClienteAdminService {
     String termo = busca == null ? "" : busca.strip().toLowerCase(Locale.ROOT);
     if (termo.length() > 120) termo = termo.substring(0, 120);
     String digitos = termo.replaceAll("[.\\-\\s]", "");
-    String cpf = digitos.matches("[0-9]{11}") ? digitos : "-";
+    // O CPF está cifrado no banco: a busca compara o índice (HMAC) do número digitado.
+    String cpf = digitos.matches("[0-9]{11}") ? cifra.indice(com.paulo.ecommerce.model.Cifrados.CPF, digitos) : "-";
     var resultado =
         usuarios.buscarClientes(
             termo, cpf, somenteBloqueados,

@@ -4,8 +4,6 @@ import com.paulo.ecommerce.model.*;
 import com.paulo.ecommerce.repository.*;
 import java.util.*;
 import java.time.LocalDateTime;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,6 +13,7 @@ import org.springframework.security.access.AccessDeniedException;
 @Transactional
 public class DigitalService {
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
+  @org.springframework.beans.factory.annotation.Autowired private Cifra cifra;
   @org.springframework.beans.factory.annotation.Autowired @org.springframework.context.annotation.Lazy private CodigosAlertaService alertas;
   private final DigitalConfigRepository configs;
   private final DigitalArquivoRepository arquivos;
@@ -59,9 +58,7 @@ public class DigitalService {
       throw new IllegalArgumentException("Zere o saldo demonstrativo no estoque antes de iniciar o controle por códigos.");
     int total=0;
     for(var valor:linhas) {
-      String hash;
-      try { hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8))); }
-      catch(java.security.NoSuchAlgorithmException e) {throw new IllegalStateException(e);}
+      String hash=cifra.indice(com.paulo.ecommerce.model.Cifrados.CODIGO_DIGITAL,valor);
       if(codigos.existsByProdutoIdAndHash(id,hash)) continue;
       var c=new DigitalCodigo();c.produtoId=id;c.valor=valor;c.hash=hash;codigos.saveAndFlush(c);total++;
     }

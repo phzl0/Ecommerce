@@ -4,6 +4,7 @@ import argparse
 import getpass
 import os
 from pathlib import Path
+import base64
 import secrets
 
 path = Path(__file__).resolve().parent.parent / ".env"
@@ -51,6 +52,10 @@ with os.fdopen(fd, "w", encoding="utf-8") as out:
         "POSTGRES_PASSWORD="
         + secrets.token_urlsafe(32)
         + admin_env
+        # Chave de criptografia dos dados sensíveis (CPF, códigos digitais). Guardar cópia fora do servidor:
+        # sem ela os dados cifrados não abrem.
+        + "\nAPP_CRIPTO_CHAVE="
+        + base64.b64encode(secrets.token_bytes(32)).decode()
         + "\nDEMO_DATA_ENABLED=true\nAPP_PAYMENTS_ENABLED=false\nAPP_PAYMENTS_LIVE_MODE=false\n"
     )
 print(
