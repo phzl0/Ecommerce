@@ -167,9 +167,19 @@ public class Usuario extends BaseEntity {
   @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
   private List<Pedido> pedidos;
 
+  /** ADMIN é o dono (tudo). OPERACAO, ATENDIMENTO e CATALOGO são a equipe; o que cada um abre está em AcessoEquipe. */
   public enum Role {
-    ADMIN,
-    CLIENTE
+    ADMIN("Dono"),
+    CLIENTE("Cliente"),
+    OPERACAO("Operação"),
+    ATENDIMENTO("Atendimento"),
+    CATALOGO("Catálogo");
+
+    private final String rotulo;
+    Role(String rotulo) { this.rotulo = rotulo; }
+    public String rotulo() { return rotulo; }
+    public boolean equipe() { return this != CLIENTE; }
+    public static final java.util.List<Role> EQUIPE = java.util.List.of(ADMIN, OPERACAO, ATENDIMENTO, CATALOGO);
   }
 
   // Getters e Setters

@@ -1,3 +1,5 @@
+import { BuyTogether } from "./compre-junto.js";
+import { CompareButton } from "./comparar.js";
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { StockAlert } from "./avisos.js";
 import { Icon } from "./experience.js";
@@ -171,6 +173,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
             <p className="lc-pdp-subtitle">${[kind, product.marca || BRAND, product.sku && `SKU ${product.sku}`].filter(Boolean).join("  |  ")}</p>
             <${FavoriteButton} id=${product.familiaId || product.id} name=${product.nome} />
             <${ShareButton} product=${product} notify=${notify} />
+            <${CompareButton} productId=${product.id} notify=${notify} />
             ${product.destaque ? html`<p className="lc-pdp-badge">Destaque da loja</p>` : null}
             <h1>${product.nome}</h1>
             <a className="lc-pdp-rating" href="#avaliacoes-do-produto">${product.totalAvaliacoes
@@ -211,6 +214,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
           <${PaymentCard} />
         </div></aside>
         <div className="lc-pdp-sections">
+          <${BuyTogether} key=${product.id} product=${product} chosen=${chosen} onAdd=${onAddToCart} notify=${notify} />
           <${Specs} items=${product.fichaTecnica} />
           <${Description} text=${product.descricao} />
           <${ProductQuestions} productId=${productId} auth=${auth} />

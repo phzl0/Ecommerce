@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Importar produtos — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='produtos')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">CATÁLOGO</span><h1>Importar produtos por planilha</h1>
+            <p class="admin-subtitle">Crie produtos novos e atualize preço, custo, estoque e dados pelo SKU. Antes de gravar, a loja mostra o que vai mudar em cada linha.</p>
+        </div><a class="admin-button secondary" th:href="@{/admin/produtos}">Voltar aos produtos</a></header>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="enviar-planilha" th:if="${relatorio == null or relatorio.gravado}">
+            <h2 id="enviar-planilha">Enviar planilha</h2>
+            <form method="post" enctype="multipart/form-data" th:action="@{/admin/produtos/importar}" class="admin-form-grid">
+                <label>Planilha (.xlsx ou .csv, até 2 MB e 1.000 produtos)<input type="file" name="arquivo" required
+                    accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+                <div><button class="admin-button">Ver prévia</button></div>
+            </form>
+            <p class="table-subtext">Baixe o <a th:href="@{/admin/produtos/importar/modelo.xlsx}">modelo em Excel</a> ou <a th:href="@{/admin/produtos/importar/modelo.csv}">em CSV</a>.
+                Para atualizar em massa, baixe os <a th:href="@{/admin/produtos/exportar.xlsx}">produtos atuais em Excel</a> (ou <a th:href="@{/admin/produtos/exportar.csv}">CSV</a>), edite e envie de volta.</p>
+            <details><summary>Como preencher</summary>
+                <ul class="table-subtext">
+                    <li>Colunas aceitas: <span th:text="${#strings.listJoin(colunas, ', ')}"></span>. Só o SKU é obrigatório; a ordem não importa.</li>
+                    <li><strong>SKU que já existe:</strong> muda só as colunas preenchidas. Célula vazia mantém o valor atual.</li>
+                    <li><strong>SKU novo:</strong> precisa de nome e preço e entra como rascunho, a não ser que Publicar seja "Sim".</li>
+                    <li>Preço e custo com vírgula ou ponto nos centavos (199,90). Tipo: Físico ou Digital. Categoria: o nome de uma categoria já cadastrada.</li>
+                    <li>Mudança de estoque fica no histórico como "Importação de planilha". Produtos digitais com códigos mudam de saldo só pela importação de códigos.</li>
+                    <li>Fotos, variações, desconto no Pix e compre junto continuam na tela de cada produto.</li>
+                </ul>
+            </details>
+        </section>
+
+        <section class="form-card" th:if="${relatorio != null}" aria-labelledby="resultado-importacao">
+            <h2 id="resultado-importacao" th:text="${relatorio.gravado ? 'Importação concluída' : 'Prévia da importação'}"></h2>
+            <p th:text="${arquivo}" class="table-subtext"></p>
+            <p th:if="${ignoradas != null and !ignoradas.empty}" class="alert" role="status"
+               th:text="${'Colunas ignoradas: ' + #strings.listJoin(ignoradas, ', ') + '.'}"></p>
+            <p role="status">
+                <strong th:text="${relatorio.novos}"></strong> <span th:text="${relatorio.gravado ? 'criado(s)' : 'novo(s)'}"></span> ·
+                <strong th:text="${relatorio.atualizados}"></strong> <span th:text="${relatorio.gravado ? 'atualizado(s)' : 'a atualizar'}"></span> ·
+                <strong th:text="${relatorio.iguais}"></strong> sem mudança ·
+                <strong th:text="${relatorio.erros}"></strong> com erro<span th:if="${relatorio.gravado and relatorio.erros > 0}"> (não gravados)</span>
+            </p>
+            <form th:if="${!relatorio.gravado}" method="post" th:action="@{/admin/produtos/importar/confirmar}" class="admin-actions"
+                  th:attr="data-confirm=${'Gravar ' + (relatorio.novos + relatorio.atualizados) + ' produto(s)? As linhas com erro ficam de fora.'}">
+                <input type="hidden" name="token" th:value="${token}">
+                <button class="admin-button" th:disabled="${relatorio.novos + relatorio.atualizados == 0}"
+                        th:text="${relatorio.erros > 0 ? 'Importar as linhas sem erro' : 'Importar'}"></button>
+                <a class="admin-button secondary" th:href="@{/admin/produtos/importar}">Enviar outra planilha</a>
+            </form>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Linha</th><th>SKU</th><th>Resultado</th><th>Detalhe</th></tr></thead>
+                <tbody><tr th:each="r : ${relatorio.linhas}">
+                    <td th:text="${r.linha}"></td><td th:text="${r.sku}"></td>
+                    <td><span th:if="${r.erro != null}" class="status-badge status-cancelado">Erro</span><span th:unless="${r.erro != null}" th:text="${r.acao}"></span></td>
+                    <td th:text="${r.erro != null ? r.erro : r.detalhe}"></td>
+                </tr></tbody>
+            </table></div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

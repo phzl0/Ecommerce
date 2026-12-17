@@ -125,6 +125,10 @@ public class Pedido extends BaseEntity {
   public BigDecimal getDescontoPix() { return descontoPix; }
   public void setDescontoPix(BigDecimal valor) { descontoPix = valor; }
   public boolean somentePix() { return descontoPix.signum() > 0; }
+  @Column(name = "desconto_combo", nullable = false, precision = 10, scale = 2)
+  private BigDecimal descontoCombo = BigDecimal.ZERO;
+  public BigDecimal getDescontoCombo() { return descontoCombo; }
+  public void setDescontoCombo(BigDecimal valor) { descontoCombo = valor; }
 
   private String enderecoEntrega;
   private String nomeDestinatario;

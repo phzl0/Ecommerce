@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { verificarAdmin } from "./admin.js";
 import { testCpf } from "./titular.js";
 
 async function login(page, email, password) {
@@ -14,7 +15,7 @@ test("premium reward enters the chest and ships as a normal free order", async (
   const admin = await browser.newPage();
   try {
     await login(admin, "admin@level.local", "AdminLocal123!");
-    await admin.goto("/admin/fidelidade");
+    await verificarAdmin(admin, "/admin/fidelidade");
     await expect(admin.getByRole("heading", { name: "Passe, VIP e Baú", exact: true })).toBeVisible();
     const missionForm = admin.locator('form[action="/admin/fidelidade/missao"]');
     await missionForm.getByLabel("Título", { exact: true }).fill("Exploração de teste");

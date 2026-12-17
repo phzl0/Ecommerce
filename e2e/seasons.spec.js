@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import {verificarAdmin} from './admin.js';
 test('operator prepares a draft, reviews costs and publishes a future season',async({page})=>{
- await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);
+ await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);await verificarAdmin(page);
  await page.goto('/admin/temporadas');await page.getByLabel('Nome da temporada',{exact:true}).fill('Operação Neon e2e');await page.getByRole('button',{name:'Criar rascunho'}).click();await expect(page.getByRole('heading',{name:'Operação Neon e2e',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Publicar temporada'})).toBeDisabled();await page.getByRole('button',{name:'Preencher níveis vazios com exemplos'}).click();
  await page.getByLabel('Título da missão',{exact:true}).fill('Entre e ganhe XP');await page.getByRole('button',{name:'Criar missão',exact:true}).click();await expect(page.getByRole('status')).toContainText('Missão criada');

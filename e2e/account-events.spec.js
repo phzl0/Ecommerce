@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { verificarAdmin } from "./admin.js";
 import { testCpf } from "./titular.js";
 
 async function login(page, email, password, destination = "/conta") {
@@ -56,7 +57,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
 
   const admin = await browser.newPage();
   try {
-    await login(admin, "admin@level.local", "AdminLocal123!", "/admin");
+    await login(admin, "admin@level.local", "AdminLocal123!", "/");
+    await verificarAdmin(admin, "/admin");
     await expect(admin.getByRole("heading", { name: "Atenção agora" })).toBeVisible();
     await expect(admin.getByRole("link", { name: "Novo produto" })).toBeVisible();
     await admin.getByRole("link", { name: /Produtos sem estoque/ }).click();

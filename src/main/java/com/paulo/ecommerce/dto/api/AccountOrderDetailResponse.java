@@ -28,6 +28,7 @@ public record AccountOrderDetailResponse(
         com.paulo.ecommerce.service.EstimativaEntrega.Estimativa entrega,
         BigDecimal descontoPix,
         List<com.paulo.ecommerce.service.FormaPagamentoService.Opcao> formasPagamento,
-        Integer xpGanho
+        Integer xpGanho,
+        BigDecimal descontoCombo
 ) {
 }

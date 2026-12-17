@@ -1,8 +1,9 @@
 import {test,expect} from '@playwright/test';
+import {verificarAdmin} from './admin.js';
 import {testCpf,completeRegistration} from './titular.js';
 test('refund warnings and replacement orders complete the after-sales workflow',async({page})=>{
  test.setTimeout(150000);
- await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);
+ await page.goto('/login');await page.getByLabel('E-mail',{exact:true}).fill('admin@level.local');await page.getByLabel('Senha',{exact:true}).fill('AdminLocal123!');await page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(page).not.toHaveURL(/\/login/);await verificarAdmin(page);
  await page.goto('/admin/produtos/novo');await page.getByLabel('Publicação',{exact:true}).selectOption('PUBLICADO');await page.getByLabel('Nome *',{exact:true}).fill('Camisa pós-venda e2e');await page.getByLabel('SKU',{exact:true}).fill('POSVENDA-E2E');await page.getByLabel('Preço *',{exact:true}).fill('200');await page.getByLabel('Estoque *',{exact:true}).fill('10');await page.getByRole('button',{name:'Salvar produto'}).click();
  await expect(page).toHaveURL(/\/admin\/produtos$/);
  await page.goto('/admin/estoque');await page.getByLabel('Buscar produto').fill('Camisa pós-venda e2e');await page.getByRole('button',{name:'Buscar',exact:true}).click();const link=await page.getByRole('row').filter({hasText:'Camisa pós-venda e2e'}).getByRole('link',{name:'Gerenciar'}).getAttribute('href');const product=new URL(link,'http://localhost:8080').searchParams.get('produtoId');

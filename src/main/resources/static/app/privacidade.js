@@ -7,7 +7,7 @@ export function PrivacyPage({ auth }) {
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const admin = auth.role === "ADMIN";
+  const admin = Boolean(auth.role) && auth.role !== "CLIENTE";
   useEffect(() => {
     if (!auth.ready) return;
     if (!auth.authenticated) { requireLogin("/conta/privacidade"); return; }

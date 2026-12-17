@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { verificarAdmin } from "./admin.js";
 
 test("announcement reaches the mailbox, opens in full and is withdrawn after the site dialog", async ({ page }) => {
   await page.goto("/login?returnUrl=%2Fadmin%2Fanuncios");
   await page.getByLabel("E-mail", { exact: true }).fill("admin@level.local");
   await page.getByLabel("Senha", { exact: true }).fill("AdminLocal123!");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+  await verificarAdmin(page, "/admin/anuncios");
   await expect(page.getByRole("heading", { name: "Anúncios", exact: true })).toBeVisible();
 
   const title = `Novidade ${Date.now()}`;

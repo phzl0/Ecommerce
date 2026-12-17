@@ -56,7 +56,8 @@
             </tr></tbody>
         </table>
         <dl class="cp-totais">
-            <dt>Produtos</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(c.subtotal.add(c.economiaPix), 1, 'POINT', 2, 'COMMA')}"></dd>
+            <dt>Produtos</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(c.subtotal.add(c.economiaPix).add(c.descontoCombo), 1, 'POINT', 2, 'COMMA')}"></dd>
+            <th:block th:if="${c.descontoCombo.signum() > 0}"><dt>Desconto compre junto</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.descontoCombo, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
             <th:block th:if="${c.economiaPix.signum() > 0}"><dt>Desconto no Pix</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.economiaPix, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
             <th:block th:if="${c.entrega}"><dt>Frete</dt><dd th:text="${c.frete.signum() == 0 ? 'Grátis' : 'R$ ' + #numbers.formatDecimal(c.frete, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
             <th:block th:if="${c.desconto != null and c.desconto.signum() > 0}"><dt>Cupom</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.desconto, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>

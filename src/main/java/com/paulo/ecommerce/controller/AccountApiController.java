@@ -201,7 +201,7 @@ public class AccountApiController {
                 pedido.getHoraCorte(), java.time.LocalDateTime.now()),
         pedido.getDescontoPix(),
         pedido.getTemporadaPasseId() != null ? List.of() : formas.opcoes(pedido),
-        xpDaCompra(pedido));
+        xpDaCompra(pedido), pedido.getDescontoCombo());
   }
 
   /** XP que esta compra rendeu, já descontados os reembolsos; null enquanto não houver. */

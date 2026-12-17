@@ -25,11 +25,12 @@ import { OrderDetailPage, OrdersPage, PaymentResultPage } from "./pedidos.js";
 import { AccountLayout, AccountPage, AddressPage, ConfirmEmailPage } from "./conta.js";
 import { AuthPage, EventBadges, PassEvents, Icon, PasswordStrength } from "./experience.js";
 import { MailPage } from "./correio.js";
+import { CompareBar, ComparePage } from "./comparar.js";
 import { GainToast, NoticeToast } from "./pop-ups.js";
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PAGE_TITLES = {
-  "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio",
+  "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio", "/comparar": "Comparar produtos",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
   "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
@@ -774,7 +775,7 @@ function HomeTrail({ auth, notifyGain }) {
 }
 
 /** Páginas com produtos e a conta: fundo claro (claro.css). */
-const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil)/;
+const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil)/;
 
 function App() {
   const route = useRoute();
@@ -881,7 +882,8 @@ function App() {
     return () => window.removeEventListener("level-notice", onNotice);
   });
 
-  const addToCartWithTracking = (product, quantity = 1) => {
+  /** {@code quiet}: quem chama avisa uma vez só (compre junto). */
+  const addToCartWithTracking = (product, quantity = 1, quiet = false) => {
     const existing = cart.items.find(item => item.id === product.id)?.quantity || 0;
     if (quantity < 1 || existing + quantity > product.estoque) {
       notify("Limite de estoque atingido", product.nome, true);
@@ -889,7 +891,7 @@ function App() {
     }
     cart.addItem(product, quantity);
     trackPassAction("ADD_TO_CART", 1, `cart-${product.id}`);
-    notify("Adicionado ao carrinho", product.nome);
+    if (!quiet) notify("Adicionado ao carrinho", product.nome);
     return true;
   };
 
@@ -973,6 +975,7 @@ function App() {
       const orderId = path.split("/")[2];
       return html`<${OrderDetailPage} orderId=${orderId} route=${route} notify=${notify} addToCart=${addToCartWithTracking} />`;
     }
+    if (path === "/comparar") return html`<${ComparePage} onAddToCart=${addToCartWithTracking} />`;
     if (path === "/pagamento/retorno") {
       return html`<${PaymentResultPage} route=${route} />`;
     }
@@ -1036,6 +1039,7 @@ function App() {
       />
       ${auth.authenticated && /^\/(conta|perfil|pedidos)(\/|$)/.test(path) ? html`<${AccountLayout} route=${route}>${currentScreen}<//>` : currentScreen}
       <${Footer} auth=${auth} />
+      <${CompareBar} path=${path} />
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}
       </div>

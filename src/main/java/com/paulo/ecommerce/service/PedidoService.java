@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PedidoService {
+  @org.springframework.beans.factory.annotation.Autowired private CompreJuntoService compreJunto;
   @org.springframework.beans.factory.annotation.Autowired private CadastroTitular titular;
   @org.springframework.beans.factory.annotation.Autowired private CupomCampanhaService cuponsCampanha;
   @org.springframework.beans.factory.annotation.Autowired private ProdutoService catalogo;
@@ -111,7 +112,7 @@ public class PedidoService {
       Map<Long, BigDecimal> precos, String cupomErro, int xpExtra,
       Integer prazoMin, Integer prazoMax, boolean freteGratis, boolean precisaUf,
       BigDecimal descontoPix, BigDecimal economiaPix, Map<Long, Integer> estoques, boolean soDigital,
-      EstimativaEntrega.Estimativa entrega, BigDecimal faltaFreteGratis) {}
+      EstimativaEntrega.Estimativa entrega, BigDecimal faltaFreteGratis, BigDecimal descontoCombo) {}
 
   public Cotacao cotar(String email, String cupom, List<CheckoutItemRequest> itens) {
     return cotar(email, cupom, itens, null, false);
@@ -131,7 +132,6 @@ public class PedidoService {
     for (var item : itens) quantidades.merge(item.produtoId(), item.quantidade(), Integer::sum);
     Map<Long, BigDecimal> precos = new HashMap<>();
     BigDecimal cheio = BigDecimal.ZERO;
-    BigDecimal noPix = BigDecimal.ZERO;
     int xpExtra = 0;
     List<FreteService.Item> paraFrete = new ArrayList<>();
     Map<Long, Integer> estoques = new HashMap<>();
@@ -144,11 +144,12 @@ public class PedidoService {
       precos.put(produto.getId(), produto.getPreco());
       xpExtra = Math.addExact(xpExtra, Math.multiplyExact(produto.xpExtraAtual(), quantidade));
       cheio = cheio.add(produto.getPreco().multiply(BigDecimal.valueOf(quantidade)));
-      noPix = noPix.add(produto.precoPara(true).multiply(BigDecimal.valueOf(quantidade)));
     }
     validarSubtotal(cheio);
-    BigDecimal economiaPix = cheio.subtract(noPix);
-    BigDecimal subtotal = pix ? noPix : cheio;
+    var linhas = compreJunto.precificar(paraFrete.stream().map(i -> new CompreJuntoService.Item(i.produto(), i.quantidade())).toList());
+    BigDecimal normal = soma(linhas, false), noPix = soma(linhas, true);
+    BigDecimal economiaPix = normal.subtract(noPix);
+    BigDecimal subtotal = pix ? noPix : normal;
     var cotacaoFrete = freteService.cotar(uf, paraFrete, cheio);
     boolean precisaUf = cotacaoFrete.valor() == null;
     BigDecimal frete = precisaUf ? BigDecimal.ZERO : cotacaoFrete.valor();
@@ -174,7 +175,15 @@ public class PedidoService {
         !paraFrete.isEmpty() && paraFrete.stream().noneMatch(i -> i.produto().getTipo() == Produto.Tipo.FISICO),
         EstimativaEntrega.antesDoPagamento(cotacaoFrete.prazoMin(), cotacaoFrete.prazoMax(),
             freteService.config().getHoraCorte(), java.time.LocalDateTime.now()),
-        faltaFreteGratis(paraFrete, cheio));
+        faltaFreteGratis(paraFrete, cheio), cheio.subtract(normal));
+  }
+
+  private static BigDecimal somaItens(List<ItemPedido> itens, java.util.function.Function<ItemPedido, BigDecimal> preco) {
+    return itens.stream().map(i -> preco.apply(i).multiply(BigDecimal.valueOf(i.getQuantidade()))).reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  private static BigDecimal soma(List<CompreJuntoService.Linha> linhas, boolean pix) {
+    return linhas.stream().map(l -> l.total(pix)).reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
   private BigDecimal faltaFreteGratis(List<FreteService.Item> itens, BigDecimal produtos) {
@@ -210,7 +219,7 @@ public class PedidoService {
     pedido.setComplementoEntrega(checkoutForm.getComplemento());
     pedido.setObservacoes(checkoutForm.getObservacoes());
     pedido.setEnderecoEntrega(checkoutForm.getLogradouro() == null ? null : checkoutForm.getEnderecoCompleto());
-    List<ItemPedido> itens = new ArrayList<>();
+    List<CompreJuntoService.Item> pedidos = new ArrayList<>();
     for (CheckoutItemRequest ci :
         itensCarrinho.stream()
             .sorted(Comparator.comparing(CheckoutItemRequest::produtoId))
@@ -221,33 +230,30 @@ public class PedidoService {
               .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", ci.produtoId()));
 
       validarDisponibilidade(produto, ci.quantidade());
-
-
-
+      pedidos.add(new CompreJuntoService.Item(produto, ci.quantidade()));
+    }
+    List<ItemPedido> itens = new ArrayList<>();
+    for (var linha : compreJunto.precificar(pedidos)) {
+      Produto produto = linha.produto();
       ItemPedido item = new ItemPedido();
       item.setPedido(pedido);
       item.setProduto(produto);
       item.setTipo(produto.getTipo());
       item.setXpExtraSnapshot(produto.xpExtraAtual());
       item.setGarantiaMeses(catalogo.garantiaMeses(produto));
-      item.setQuantidade(ci.quantidade());
-      item.setPrecoUnitario(produto.precoPara(checkoutForm.isPix()));
-      item.setPrecosDaCompra(produto.getPreco(), produto.precoPara(true));
+      item.setQuantidade(linha.quantidade());
+      item.setPrecoUnitario(checkoutForm.isPix() ? linha.precoPix() : linha.precoNormal());
+      item.setPrecosDaCompra(linha.precoNormal(), linha.precoPix());
       itens.add(item);
     }
 
-    java.math.BigDecimal subtotal =
-        itens.stream()
-            .map(
-                i -> i.getPrecoUnitario().multiply(java.math.BigDecimal.valueOf(i.getQuantidade())))
-            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
-    // Frete grátis conta o preço normal: quem paga com Pix não perde o benefício por causa do desconto.
-    java.math.BigDecimal cheio = itens.stream()
-        .map(i -> i.getProduto().getPreco().multiply(java.math.BigDecimal.valueOf(i.getQuantidade())))
-        .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+    BigDecimal subtotal = somaItens(itens, ItemPedido::getPrecoUnitario), normal = somaItens(itens, ItemPedido::getPrecoNormal);
+    // Frete grátis conta o preço de catálogo: quem paga com Pix ou leva o conjunto não perde o benefício.
+    BigDecimal cheio = somaItens(itens, i -> i.getProduto().getPreco());
     validarSubtotal(cheio);
     pedido.setSubtotal(subtotal);
-    pedido.setDescontoPix(cheio.subtract(subtotal));
+    pedido.setDescontoPix(normal.subtract(subtotal));
+    pedido.setDescontoCombo(cheio.subtract(normal));
     var frete = freteService.cotar(pedido.getEstadoEntrega(),
         itens.stream().map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList(), cheio);
     if (frete.valor() == null) throw new IllegalArgumentException("Informe o endereço de entrega.");
@@ -277,10 +283,7 @@ public class PedidoService {
   }
 
   public List<Pedido> listarPorUsuario(String email) {
-    Usuario usuario =
-        usuarioRepository
-            .findByEmail(email)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario", 0L));
+    Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new RecursoNaoEncontradoException("Usuario", 0L));
     return pedidoRepository.findByUsuarioIdOrderByDataPedidoDesc(usuario.getId());
   }
 
@@ -290,26 +293,20 @@ public class PedidoService {
 
   @Transactional
   public Pedido bloquearPedido(Long id) {
-    return pedidoRepository
-        .findLockedById(id)
-        .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
+    return pedidoRepository.findLockedById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
   }
 
   @Transactional
   public Pedido bloquearPedidoParaConciliacao(Long id) {
     // Checkout and purchase XP lock the customer before any shared stock is changed.
-    String email =
-        pedidoRepository.findOwnerEmail(id)
-            .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
+    String email = pedidoRepository.findOwnerEmail(id).orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
     usuarioRepository.findLockedByEmail(email)
         .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario", 0L));
     return bloquearPedido(id);
   }
 
   public Pedido buscarPorId(Long id) {
-    return pedidoRepository
-        .findByIdComDetalhes(id)
-        .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
+    return pedidoRepository.findByIdComDetalhes(id).orElseThrow(() -> new RecursoNaoEncontradoException("Pedido", id));
   }
 
   public Pedido buscarPorIdDoUsuario(Long id, String emailUsuario) {
@@ -492,9 +489,7 @@ public class PedidoService {
   }
 
   private void validarSubtotal(BigDecimal subtotal) {
-    if (subtotal.compareTo(new BigDecimal("9999999.99")) > 0) {
+    if (subtotal.compareTo(new BigDecimal("9999999.99")) > 0)
       throw new IllegalArgumentException("O valor deste pedido excede o limite suportado.");
-    }
   }
-
 }

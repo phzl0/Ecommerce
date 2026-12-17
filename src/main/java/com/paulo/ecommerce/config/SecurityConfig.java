@@ -26,13 +26,16 @@ public class SecurityConfig {
   @org.springframework.beans.factory.annotation.Autowired private RateLimitConfig rateLimit;
   private final UsuarioDetailsService usuarioDetailsService;
 
+  /** Todas as contas que compram na loja: clientes e equipe. */
+  private static final String[] CONTAS = {"CLIENTE", "ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"};
+
   public SecurityConfig(UsuarioDetailsService usuarioDetailsService) {
     this.usuarioDetailsService = usuarioDetailsService;
   }
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http,
-      org.springframework.security.core.session.SessionRegistry sessions) throws Exception {
+      org.springframework.security.core.session.SessionRegistry sessions, AcessoEquipe acesso) throws Exception {
 
     CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
     requestHandler.setCsrfRequestAttributeName(null);
@@ -93,7 +96,7 @@ public class SecurityConfig {
                         "/produtos",
                         "/produtos/**",
                         "/categorias/**",
-                        "/catalogo", "/ofertas",
+                        "/catalogo", "/ofertas", "/comparar",
                         "/produto/**",
                         "/sacola",
                         "/conta",
@@ -123,31 +126,33 @@ public class SecurityConfig {
                         "/index.html")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews", "/api/store/products/*/questions")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
                         "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/events")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/checkout/quote").permitAll()
                     .requestMatchers("/api/checkout/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers("/api/account/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers(HttpMethod.GET, "/api/pass/preview", "/api/pass/missions/preview").permitAll()
                     .requestMatchers("/api/pass/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers("/pagamento/webhook")
                     .permitAll()
                     .requestMatchers(
                         "/pagamento/sucesso", "/pagamento/falha", "/pagamento/pendente")
                     .permitAll()
                     .requestMatchers("/pagamento/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers("/avaliacoes/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .requestMatchers("/admin/**")
-                    .hasRole("ADMIN")
+                    .access((quem, ctx) -> new org.springframework.security.authorization.AuthorizationDecision(
+                        acesso.pode(quem.get(), ctx.getRequest().getMethod(),
+                            ctx.getRequest().getRequestURI().substring(ctx.getRequest().getContextPath().length()))))
                     .requestMatchers("/carrinho/**", "/pedidos/**", "/perfil/**")
-                    .hasAnyRole("CLIENTE", "ADMIN")
+                    .hasAnyRole(CONTAS)
                     .anyRequest()
                     .authenticated())
         // ── Login ─────────────────────────────────────

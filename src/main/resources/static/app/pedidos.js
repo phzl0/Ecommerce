@@ -207,7 +207,8 @@ export function OrderDetailPage({ orderId, route, notify, addToCart }) {
           <p className="lc-order-payment"><strong>${paymentStatusLabel(order.pagamentoStatus)}</strong>
             ${order.metodoPagamento ? html`<span>${paymentMethodLabel(order.metodoPagamento)}${order.pagoEm ? ` · ${order.pagoEm}` : ""}</span>` : null}</p>`}
         ${message ? html`<p className="lc-checkout-note" role="status">${message}</p>` : null}
-        <div className="lc-summary-line"><span>Produtos</span><strong>${currency(Number(order.subtotal) + Number(order.descontoPix))}</strong></div>
+        <div className="lc-summary-line"><span>Produtos</span><strong>${currency(Number(order.subtotal) + Number(order.descontoPix) + Number(order.descontoCombo || 0))}</strong></div>
+        ${order.descontoCombo > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto compre junto</span><strong>− ${currency(order.descontoCombo)}</strong></div>` : null}
         ${order.descontoPix > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Desconto no Pix</span><strong>− ${currency(order.descontoPix)}</strong></div>` : null}
         ${physical ? html`<div className="lc-summary-line"><span>Frete</span><strong>${Number(order.frete) === 0 ? "Grátis" : currency(order.frete)}</strong></div>` : null}
         ${order.desconto > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Cupom</span><strong>− ${currency(order.desconto)}</strong></div>` : null}
