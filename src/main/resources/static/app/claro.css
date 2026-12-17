@@ -1,0 +1,45 @@
+/* Fundo branco onde há produtos: início, catálogo, ofertas, produto, sacola, pagamento, pedidos, favoritos
+   e as vitrines do passe. Carregado por último. Cabeçalho, banners, trilha, card da página de produto e
+   rodapé continuam escuros. Quais páginas são claras: LIGHT_PAGES em main.js. */
+.lc-app-shell[data-fundo="claro"] { background: #fff; }
+.lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-content, .lc-pass-products, .lc-mission-products {
+  color-scheme: light;
+  --lc-canvas: #fff;
+  --lc-surface: #fff;
+  --lc-surface-alt: #f2f6ef;
+  --lc-ink: var(--lc-surface-alt);
+  --lc-green: #2a7a0a; /* o neon não dá leitura como texto no branco */
+  --lc-green-dark: var(--lc-green);
+  --lc-green-soft: #eaf8e0;
+  --lc-primary-fg: #fff;
+  --lc-accent: var(--lc-green);
+  --lc-text: #0a0d0a;
+  --lc-muted: #50604d;
+  --lc-line: #dbe3d7;
+  --lc-border: var(--lc-line);
+  --lc-focus: var(--lc-green);
+  --lc-offer: var(--lc-green);
+  --lc-error: #c22727;
+  --lc-error-soft: #fdecec;
+  --lc-warning: #855700;
+  --lc-warning-soft: #fff4d9;
+  --lc-info: #1f68ad;
+  --lc-shadow: 0 0 0 1px var(--lc-line);
+  --lc-shadow-hover: 0 0 0 1px var(--lc-green), 0 8px 20px rgb(10 13 10 / 12%);
+  background: #fff;
+  color: var(--lc-text);
+}
+body[data-tema="azul"] :is(.lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-content, .lc-pass-products, .lc-mission-products) { --lc-green: #1f68ad; --lc-green-soft: #e6f1fc; }
+:is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-pdp) { color: var(--lc-text); }
+
+/* Botão principal: neon com texto escuro nos dois fundos */
+[data-fundo="claro"] .lc-btn-primary, .lc-home .lc-shortcut-action { background: #7cf03a; color: #0a0d0a; }
+[data-fundo="claro"] .lc-btn-primary:hover:not(:disabled) { background: #58f808; color: #0a0d0a; }
+[data-fundo="claro"] > main .lc-shelf-card .lc-favorite, :is(.lc-account-content, .lc-pass-products, .lc-mission-products) .lc-shelf-card .lc-favorite { background: rgb(255 255 255 / 92%); box-shadow: 0 0 0 1px var(--lc-line); }
+
+/* Vitrines no fim do passe e das missões: faixa branca de ponta a ponta */
+.lc-pass-products, .lc-mission-products { box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax); }
+.lc-pass-products { padding-block: 32px; }
+.lc-mission-products { margin-top: 32px; padding-block: 24px 32px; }
+.lc-level-pass:has(> .lc-pass-products:last-child) + .lc-footer, .lc-missions-page:has(.lc-mission-products) + .lc-footer { margin-top: 0; }
+.lc-missions-page .lc-rewards-content:has(> .lc-mission-products:last-child) { padding-bottom: 0; }

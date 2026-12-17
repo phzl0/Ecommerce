@@ -790,6 +790,9 @@ function HomeTrail({ auth, notifyGain }) {
   return html`<${RewardTrail} auth=${auth} overview=${usePassOverview(auth)} notifyGain=${notifyGain} />`;
 }
 
+/** Páginas com produtos: fundo branco (claro.css). */
+const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|sacola|checkout|pagamento|pedidos|conta\/(favoritos|digitais))/;
+
 function App() {
   const route = useRoute();
   const { path } = parseRoute(route);
@@ -1030,7 +1033,7 @@ function App() {
     auth=${auth} route=${route} postJson=${postJson} csrf=${getCsrfToken()} />`;
 
   return html`
-    <div className="lc-app-shell">
+    <div className="lc-app-shell" data-fundo=${LIGHT_PAGES.test(path) ? "claro" : "escuro"}>
       <${NavBar}
         totalItems=${cart.totalItems}
         onSearch=${searchAndNavigate}

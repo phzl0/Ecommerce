@@ -1,5 +1,5 @@
 /* Clima da LEVEL: fundo de hexágonos, luz diagonal, títulos pesados e etiquetas em paralelogramo.
-   Carregado por último. Efeito forte só no início, nos banners e na entrada; o resto fica quase liso. */
+   Só claro.css vem depois. Efeito forte só nos banners e na entrada. */
 :root {
   --lc-cut: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   --lc-beam: linear-gradient(118deg, transparent 18%, rgb(8 56 8 / 85%) 33%, rgb(124 240 58 / 20%) 37%, transparent 37.15%),
@@ -19,10 +19,14 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 :is(.lc-home, .lc-product-page) .lc-section-header h2 { display: flex; align-items: center; gap: 10px; }
 :is(.lc-home, .lc-product-page) .lc-section-header h2::before { flex: none; width: 10px; height: .9em; background: var(--lc-brand); content: ""; transform: skewX(-18deg); }
 
-/* Cabeçalho e marca */
+/* Cabeçalho e marca: hexágonos verdes que somem da esquerda para a direita */
 .lc-nav-shell { box-shadow: none; }
+.lc-nav-shell::before {
+  position: absolute; inset: 0; z-index: -1; background: url("/app/hex-neon.svg"), linear-gradient(90deg, var(--lc-glow), transparent); content: ""; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 75%); mask-image: linear-gradient(90deg, #000, transparent 75%);
+}
 .lc-nav-shell::after { position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(100deg, #58f808, #c8f51e 30%, var(--lc-line) 30.2%); content: ""; pointer-events: none; }
-.lc-brand-badge { border-radius: 0; background: var(--lc-brand); color: var(--lc-primary-fg); clip-path: var(--lc-cut); font-style: italic; font-weight: 900; }
+.lc-brand-badge { border-radius: 0; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut); font-style: italic; font-weight: 900; }
 .lc-brand-badge > span { color: inherit; }
 .lc-search, .lc-nav-top .lc-search { border: 1px solid var(--lc-field-line); background: var(--lc-surface); box-shadow: none; color-scheme: dark; }
 .lc-search input { color: var(--lc-text); }
@@ -39,7 +43,7 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 /* Etiquetas e selos */
 .lc-mission-product-tag, .lc-pdp-badge, .lc-pdp-off, .lc-event-state, .lc-home-campaign > div > span,
 :is(.lc-hero-full, .lc-rewards-banner, .lc-events-hero) .lc-eyebrow {
-  justify-self: start; width: fit-content; padding: 4px 14px; border-radius: 0; background: var(--lc-brand); color: var(--lc-primary-fg);
+  justify-self: start; width: fit-content; padding: 4px 14px; border-radius: 0; background: var(--lc-brand); color: #0a0d0a;
   clip-path: var(--lc-cut); font-style: italic; font-weight: 800; letter-spacing: .02em;
 }
 .lc-pdp-off { padding: 1px 12px; }
@@ -59,14 +63,7 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 .lc-shelf-card .lc-favorite { box-shadow: none; }
 
 /* Início */
-.lc-home { position: relative; isolation: isolate; overflow: clip; }
-.lc-home::before {
-  position: absolute; inset: 0; z-index: -1; content: ""; pointer-events: none;
-  background: url("/app/neon.svg") left -250px top 380px / 420px no-repeat,
-    repeating-linear-gradient(118deg, transparent 0 360px, rgb(8 56 8 / 85%) 640px, rgb(124 240 58 / 20%) 700px, transparent 701px 1080px);
-}
 .lc-home + .lc-footer { margin-top: 0; }
-.lc-home::after { position: absolute; right: 0; bottom: 0; z-index: -1; width: 420px; height: 582px; background: url("/app/neon.svg") center / contain no-repeat; content: ""; transform: rotate(180deg); pointer-events: none; }
 .lc-home-campaign { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 45%, var(--lc-glow) 78%, rgb(124 240 58 / 22%) 88%, transparent 88.3%), var(--lc-surface); }
 .lc-home-campaign:hover { border-color: var(--lc-green); }
 
@@ -105,14 +102,12 @@ body:has(> .legal) { margin: 0; color: var(--lc-text); font-family: "Segoe UI", 
 
 @media (max-width: 800px) {
   .lc-nav-top .lc-search { border-radius: 4px; }
-  .lc-mobile-address { background: linear-gradient(var(--lc-canvas), var(--lc-surface)); }
 }
 @media (max-width: 640px) {
-  .lc-hero { background: linear-gradient(var(--lc-glow), transparent); }
+  .lc-hero { background: linear-gradient(var(--lc-canvas) 55%, transparent 55%); }
   .lc-hero-full > img { clip-path: polygon(72% 0, 100% 0, 100% 100%, 54% 100%); }
   .lc-hero-full::before { clip-path: polygon(70.5% 0, 72% 0, 54% 100%, 52.5% 100%); }
   .lc-hero .lc-hero-title { max-width: 15ch; }
-  .lc-home::after { display: none; }
   .lc-netflix-banner { background: linear-gradient(118deg, transparent 45%, var(--lc-glow) 88%, rgb(124 240 58 / 22%) 97%, transparent 97.2%), var(--lc-surface); }
   :is(.lc-home-products, .lc-catalog-shell) .lc-product-card .lc-product-visual { margin: 0; }
   .lc-rewards-banner { background: linear-gradient(rgb(10 13 10 / 82%), rgb(10 13 10 / 82%)), var(--lc-rewards-banner-image) center / cover no-repeat, #083808; background-blend-mode: normal, luminosity, normal; }
