@@ -23,7 +23,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
   boolean existsByEmail(String email);
 
-  boolean existsByCpf(String cpf);
+  boolean existsByCpfIndice(String cpfIndice);
 
   long countByRole(Usuario.Role role);
 
@@ -34,7 +34,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
   @org.springframework.data.jpa.repository.Query(
       "select u from Usuario u where u.role = com.paulo.ecommerce.model.Usuario.Role.CLIENTE"
           + " and (:busca = '' or lower(u.nome) like concat('%', :busca, '%')"
-          + " or lower(u.email) like concat('%', :busca, '%') or u.cpf = :cpf)"
+          + " or lower(u.email) like concat('%', :busca, '%') or u.cpfIndice = :cpf)"
           + " and (:somenteBloqueados = false or u.bloqueado = true)")
   org.springframework.data.domain.Page<Usuario> buscarClientes(
       @org.springframework.data.repository.query.Param("busca") String busca,

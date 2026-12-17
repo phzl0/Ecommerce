@@ -22,6 +22,7 @@ public class UsuarioService {
   private final EmailService emailService;
   private final SessionRegistry sessoes;
   private final RateLimitConfig limiteTentativas;
+  @org.springframework.beans.factory.annotation.Autowired private Cifra cifra;
 
   public UsuarioService(
       UsuarioRepository usuarioRepository,
@@ -138,7 +139,7 @@ public class UsuarioService {
     if (!declaraMaioridade)
       throw new IllegalArgumentException("A conta precisa ser de um adulto responsável (18 anos ou mais).");
     String cpf = Cpf.normalizar(cpfInformado);
-    if (usuarioRepository.existsByCpf(cpf)) throw new IllegalArgumentException(CPF_EM_USO);
+    if (usuarioRepository.existsByCpfIndice(cifra.indice(com.paulo.ecommerce.model.Cifrados.CPF, cpf))) throw new IllegalArgumentException(CPF_EM_USO);
     return cpf;
   }
 

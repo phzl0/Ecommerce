@@ -26,6 +26,11 @@ public class AuthApiController {
   private final Cache<String, Integer> tentativas = CacheBuilder.newBuilder()
       .maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(15)).build();
 
+  /** Contas novas por IP em 1 hora: barra criação em massa e a consulta de CPFs cadastrados. */
+  static final int CADASTROS_POR_HORA = 30;
+  private final Cache<String, Integer> cadastros = CacheBuilder.newBuilder()
+      .maximumSize(10_000).expireAfterWrite(Duration.ofHours(1)).build();
+
   public AuthApiController(UsuarioService usuarios, RecuperacaoSenhaService recuperacao) {
     this.usuarios = usuarios;
     this.recuperacao = recuperacao;
@@ -62,7 +67,9 @@ public class AuthApiController {
 
   @PostMapping("/register")
   @ResponseStatus(HttpStatus.CREATED)
-  public void cadastrar(@Valid @RequestBody Cadastro request) {
+  public void cadastrar(@Valid @RequestBody Cadastro request, HttpServletRequest http) {
+    if (cadastros.asMap().merge(http.getRemoteAddr(), 1, Integer::sum) > CADASTROS_POR_HORA)
+      throw new IllegalArgumentException("Muitos cadastros feitos desta conexão. Tente de novo mais tarde.");
     var usuario = new Usuario();
     usuario.setNome(request.nome());
     usuario.setEmail(request.email());

@@ -38,6 +38,7 @@ class ConfiancaIntegrationTest {
   @DynamicPropertySource static void armazenamento(DynamicPropertyRegistry r) { r.add("app.storage-dir", pasta::toString); }
   @Autowired ProdutoRepository produtos;
   @Autowired UsuarioRepository usuarios;
+  @Autowired com.paulo.ecommerce.service.Cifra cifra;
   @Autowired PedidoService pedidos;
   @Autowired AnexoClienteRepository anexos;
   @Autowired PedidoAtendimentoRepository mensagens;
@@ -120,7 +121,7 @@ class ConfiancaIntegrationTest {
     banco.flush(); banco.clear();
     var u = usuarios.findById(ana.getId()).orElseThrow();
     assertEquals("Cliente", u.getNome()); assertNull(u.getCpf()); assertTrue(u.isBloqueado()); assertNotNull(u.getExcluidaEm());
-    assertTrue(usuarios.findByEmail(email).isEmpty()); assertFalse(usuarios.existsByCpf(cpf));
+    assertTrue(usuarios.findByEmail(email).isEmpty()); assertFalse(usuarios.existsByCpfIndice(cifra.indice(com.paulo.ecommerce.model.Cifrados.CPF, cpf)));
     assertTrue(anexos.findByUsuarioId(u.getId()).isEmpty());
     assertTrue(mensagens.findAll().stream().noneMatch(m -> email.equals(m.autor)));
     assertTrue(pedidos.buscarPorIdDoUsuario(p.getId(), u.getEmail()).getEnderecoEntrega().contains("Rua Teste"));
