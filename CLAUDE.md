@@ -246,6 +246,13 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Dados gravados antes da V43 são cifrados na subida (`CriptografiaLegado`).
   - Cabeçalhos: CSP sem scripts de fora, `object-src 'none'`, `frame-ancestors 'self'`, Permissions-Policy, COOP; cookies `SameSite=Lax`. Limites por IP: cadastro (30/h) e CEP (60/min), somados aos de login, recuperação de senha e código do admin.
   - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
+- **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
+  - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
+  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo.
+  - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
+  - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
+  - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
+  - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; segunda visita com primeiro conteúdo em cerca de 1,4 s.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).

@@ -12,21 +12,43 @@ import {
 } from "./common.js";
 import { Footer, NavBar } from "./layout.js";
 import { HomePage, ProductShelf } from "./home.js";
-import { CatalogPage } from "./catalog.js";
-import { ProductDetailPage } from "./product.js";
-import { OffersPage } from "./ofertas.js";
-import { HelpPage } from "./ajuda.js";
-import { PrivacyPage } from "./privacidade.js";
 import { FavoritesPage, loadFavorites } from "./favoritos.js";
 import { cartItem, useCart } from "./sacola.js";
-import { CartPage, CompleteRegistration } from "./compra.js";
-import { CheckoutPage } from "./checkout.js";
-import { OrderDetailPage, OrdersPage, PaymentResultPage } from "./pedidos.js";
-import { AccountLayout, AccountPage, AddressPage, ConfirmEmailPage } from "./conta.js";
 import { AuthPage, EventBadges, PassEvents, Icon, PasswordStrength } from "./experience.js";
 import { MailPage } from "./correio.js";
 import { CompareBar, ComparePage } from "./comparar.js";
 import { GainToast, NoticeToast } from "./pop-ups.js";
+
+/**
+ * Páginas carregadas só quando abertas: a primeira tela baixa e executa menos JavaScript, o que pesa
+ * muito em celular fraco. O servidor pré-carrega só os módulos importados acima (LojaAssets).
+ */
+const sobDemanda = (carregar, nome) => React.lazy(() => carregar().then(modulo => ({ default: modulo[nome] }), erro => {
+  // A loja foi atualizada com a página aberta: a versão antiga dos arquivos saiu do ar. Recarrega uma vez.
+  if (!sessionStorage.getItem("level-recarregou")) {
+    sessionStorage.setItem("level-recarregou", "1");
+    window.location.reload();
+    return new Promise(() => {});
+  }
+  throw erro;
+}));
+sessionStorage.removeItem("level-recarregou");
+const CatalogPage = sobDemanda(() => import("./catalog.js"), "CatalogPage");
+const ProductDetailPage = sobDemanda(() => import("./product.js"), "ProductDetailPage");
+const OffersPage = sobDemanda(() => import("./ofertas.js"), "OffersPage");
+const HelpPage = sobDemanda(() => import("./ajuda.js"), "HelpPage");
+const PrivacyPage = sobDemanda(() => import("./privacidade.js"), "PrivacyPage");
+const CartPage = sobDemanda(() => import("./compra.js"), "CartPage");
+const CompleteRegistration = sobDemanda(() => import("./compra.js"), "CompleteRegistration");
+const CheckoutPage = sobDemanda(() => import("./checkout.js"), "CheckoutPage");
+const OrdersPage = sobDemanda(() => import("./pedidos.js"), "OrdersPage");
+const OrderDetailPage = sobDemanda(() => import("./pedidos.js"), "OrderDetailPage");
+const PaymentResultPage = sobDemanda(() => import("./pedidos.js"), "PaymentResultPage");
+const AccountLayout = sobDemanda(() => import("./conta.js"), "AccountLayout");
+const AccountPage = sobDemanda(() => import("./conta.js"), "AccountPage");
+const AddressPage = sobDemanda(() => import("./conta.js"), "AddressPage");
+const ConfirmEmailPage = sobDemanda(() => import("./conta.js"), "ConfirmEmailPage");
+const CarregandoPagina = html`<main className="lc-page lc-page-loading" aria-busy="true"></main>`;
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
 const PAGE_TITLES = {
@@ -1037,7 +1059,9 @@ function App() {
         }}
         auth=${auth}
       />
-      ${auth.authenticated && /^\/(conta|perfil|pedidos)(\/|$)/.test(path) ? html`<${AccountLayout} route=${route}>${currentScreen}<//>` : currentScreen}
+      <${React.Suspense} fallback=${CarregandoPagina}>
+        ${auth.authenticated && /^\/(conta|perfil|pedidos)(\/|$)/.test(path) ? html`<${AccountLayout} route=${route}>${currentScreen}<//>` : currentScreen}
+      <//>
       <${Footer} auth=${auth} />
       <${CompareBar} path=${path} />
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">

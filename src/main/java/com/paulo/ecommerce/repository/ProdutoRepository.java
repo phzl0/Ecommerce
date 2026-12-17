@@ -16,6 +16,9 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
   List<Produto> findByProdutoPrincipalIdOrderByIdAsc(Long principal);
   @Query("select p from Produto p where p.id=:principal or p.produtoPrincipalId=:principal order by p.id")
   List<Produto> familia(Long principal);
+  /** Famílias inteiras (principal e variações) de vários produtos numa consulta só, com a categoria. */
+  @Query("select p from Produto p left join fetch p.categoria where p.id in :principais or p.produtoPrincipalId in :principais")
+  List<Produto> familias(java.util.Collection<Long> principais);
   /** Uma linha por SKU publicado: produto principal, nome, marca, código, modelo, cor e categoria. */
   @Query("""
     select p.id, p.nome, coalesce(s.marca, p.marca), s.sku, s.modelo, s.cor, c.nome

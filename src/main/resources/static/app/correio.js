@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { AppLink, buildLoginUrl, currency, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson } from "./common.js";
+import { AppLink, buildLoginUrl, currency, formatador, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson } from "./common.js";
 
 const TYPES = { PEDIDO: ["Pedidos", "box"], PASSE: ["XP e prêmios", "star"], ANUNCIO: ["Anúncios", "megaphone"], CONTA: ["Avisos", "bell"] };
-const full = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
-const day = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" });
-const hour = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short" });
+const full = { format: valor => formatador("data", { dateStyle: "long", timeStyle: "short" }).format(valor) };
+const day = { format: valor => formatador("data", { day: "2-digit", month: "short" }).format(valor) };
+const hour = { format: valor => formatador("data", { timeStyle: "short" }).format(valor) };
 const mailUrl = id => `/conta/correio${id ? `?mensagem=${id}` : ""}`;
 
 /** "agora", "há 5 min", a hora de hoje ou a data. */
@@ -71,7 +71,7 @@ function OrderDetails({ id }) {
   if (!order) return null;
   return html`<section className="lc-mail-box" aria-label="Pedido desta mensagem">
     <h3>Pedido ${order.numero}</h3>
-    <ul className="lc-mail-items">${order.itens.map((item, i) => html`<li key=${i}><img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" />
+    <ul className="lc-mail-items">${order.itens.map((item, i) => html`<li key=${i}><img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async" />
       <span>${item.nome}<small>${item.quantidade} ${item.quantidade === 1 ? "unidade" : "unidades"}</small></span><strong>${currency(item.subtotal)}</strong></li>`)}</ul>
     <dl><div><dt>Situação agora</dt><dd>${order.situacao.titulo}</dd></div>
       <div><dt>Pagamento</dt><dd>${paymentStatusLabel(order.pagamentoStatus)}</dd></div>

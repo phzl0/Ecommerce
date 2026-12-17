@@ -32,6 +32,7 @@ class VitrineConfiancaIntegrationTest {
   @Autowired PedidoService compras;
   @Autowired PagamentoService pagamentos;
   @Autowired MockMvc mvc;
+  @Autowired com.paulo.ecommerce.config.LojaAssets assets;
   Usuario ana;
   Produto mouse;
 
@@ -60,7 +61,7 @@ class VitrineConfiancaIntegrationTest {
         .andExpect(content().string(containsString("\"price\":\"199.90\"")))
         .andExpect(content().string(containsString("Mouse \\u003cPro\\u003e")))
         .andExpect(content().string(not(containsString("<Pro>"))))
-        .andExpect(content().string(containsString("<script type=\"module\" src=\"/app/main.js\"></script>")))
+        .andExpect(content().string(containsString("<script type=\"module\" src=\"" + assets.prefixo() + "/main.js\"></script>")))
         .andExpect(content().string(not(containsString("name=\"robots\""))));
     mvc.perform(get("/produto/99999999")).andExpect(status().isNotFound())
         .andExpect(content().string(containsString("noindex")));

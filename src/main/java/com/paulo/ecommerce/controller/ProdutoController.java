@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,9 +20,18 @@ public class ProdutoController {
     private static final java.util.regex.Pattern TITULO = java.util.regex.Pattern.compile("<title>.*?</title>\\s*<");
     private static final java.util.regex.Pattern DESCRICAO = java.util.regex.Pattern.compile("\\s*<meta name=\"description\"[^>]*>");
     private final MetaPaginaService metas;
+    private final com.paulo.ecommerce.config.LojaAssets assets;
 
-    public ProdutoController(MetaPaginaService metas) {
+    public ProdutoController(MetaPaginaService metas, com.paulo.ecommerce.config.LojaAssets assets) {
         this.metas = metas;
+        this.assets = assets;
+    }
+
+    /** Folhas de estilo da vitrine num arquivo só; o endereço muda junto com o conteúdo. */
+    @GetMapping(value = "/app/v-{versao}/loja.pacote.css", produces = "text/css")
+    public ResponseEntity<String> estilos() {
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(365)).cachePublic().immutable())
+            .contentType(new MediaType("text", "css", StandardCharsets.UTF_8)).body(assets.estilos());
     }
 
     @GetMapping({"/", "/produtos", "/produtos/{id}", "/catalogo", "/ofertas", "/comparar", "/produto/{id}", "/sacola", "/conta", "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega", "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/ajuda", "/confirmar-email", "/checkout", "/login", "/cadastro", "/recuperar-senha", "/redefinir-senha", "/pagamento/retorno", "/passe", "/passe/missoes"})
@@ -31,7 +39,7 @@ public class ProdutoController {
         Long categoria = null;
         try { if (categoriaId != null) categoria = Long.valueOf(categoriaId); } catch (NumberFormatException ignorado) { /* sem categoria */ }
         var meta = metas.para(request.getRequestURI(), categoria);
-        String pagina = new String(new ClassPathResource("static/index.html").getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        String pagina = assets.pagina(request.getRequestURI());
         pagina = DESCRICAO.matcher(pagina).replaceFirst("");
         pagina = TITULO.matcher(pagina).replaceFirst(java.util.regex.Matcher.quoteReplacement(metas.cabecalho(meta) + "    <"));
         return ResponseEntity.status(meta.existe() ? HttpStatus.OK : HttpStatus.NOT_FOUND)

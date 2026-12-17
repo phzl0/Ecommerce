@@ -189,7 +189,7 @@ export function OrderDetailPage({ orderId, route, notify, addToCart }) {
             ${order.itens.some(item => item.tipo === "DIGITAL") ? html`<p><${AppLink} href="/conta/digitais">Acessar meus produtos digitais →<//></p>` : null}
             <div className="lc-order-items">
               ${order.itens.map((item, index) => html`<div key=${index} className="lc-order-item-row">
-                <img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" />
+                <img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async" />
                 <div><strong>${item.nome}</strong><span>${item.quantidade} ${item.quantidade === 1 ? "unidade" : "unidades"}</span></div>
                 <strong>${currency(item.subtotal)}</strong>
               </div>`)}

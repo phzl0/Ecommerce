@@ -33,7 +33,7 @@ function BannerCarousel({ banners }) {
         setActiveIndex(Math.min(children.length - 1, Math.round(scrollLeft / step)));
       }}>
         ${banners.map((banner, index) => html`<div key=${banner.titulo} className="lc-hero-full">
-          <img src=${banner.imagemUrl} alt="" fetchPriority=${index ? "low" : "high"}
+          <img src=${banner.imagemUrl} alt="" fetchPriority=${index ? "low" : "high"} loading=${index ? "lazy" : "eager"} decoding="async"
             onError=${event => { event.currentTarget.hidden = true; }} />
           <div className="lc-hero-inner">
             <span className="lc-eyebrow">${banner.destaque}</span>

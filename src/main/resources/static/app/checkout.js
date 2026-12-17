@@ -163,7 +163,7 @@ export function CheckoutPage({ items, auth, clearCart, address, addresses, initi
       <aside className="lc-cart-summary" aria-label="Resumo da compra">
         <h2>Resumo da compra</h2>
         ${items.map(item => html`<div key=${item.id} className="lc-checkout-item">
-          <img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" onError=${event => {
+          <img src=${item.imagemUrl || "/images/sem-foto.png"} alt="" loading="lazy" decoding="async" onError=${event => {
             if (!event.currentTarget.src.endsWith("/images/sem-foto.png")) event.currentTarget.src = "/images/sem-foto.png";
           }} />
           <div><span>${item.nome}</span><small>Quantidade ${item.quantity}</small></div>

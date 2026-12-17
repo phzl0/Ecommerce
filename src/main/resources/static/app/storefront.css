@@ -20,6 +20,9 @@ body a {
 .lc-app-shell {
   min-height: 100vh;
 }
+/* A página ocupa ao menos a tela inteira enquanto carrega: o rodapé não aparece no alto e depois
+   pula para baixo (era quase todo o deslocamento de layout medido em celular). */
+.lc-app-shell > :is(main, .lc-account-layout) { min-height: 100vh; }
 
 .lc-nav-shell {
   position: sticky;
