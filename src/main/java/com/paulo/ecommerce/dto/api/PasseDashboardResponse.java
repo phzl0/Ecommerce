@@ -19,7 +19,9 @@ public record PasseDashboardResponse(
     List<PasseMissaoResponse> missoesSemanais,
     List<PasseMissaoResponse> missoesMensais,
     List<PasseHistoricoXpResponse> historico,
-    List<ProdutoAvaliavel> produtosParaAvaliar) {
+    List<ProdutoAvaliavel> produtosParaAvaliar,
+    /** Último dia da temporada (contagem regressiva no passe). */
+    java.time.LocalDate temporadaFim) {
 
   public record ProdutoAvaliavel(Long id, String nome, String imagemUrl, java.math.BigDecimal preco, int estoque, String descricaoCurta) {}
 }

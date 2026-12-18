@@ -5,7 +5,7 @@ import {
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { PassEvents, Icon } from "./experience.js";
-import { RewardCard, RewardCardVazio, XpBar } from "./jogo.js";
+import { RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -63,6 +63,29 @@ const rewardExamples = [
   "Notebook", "Monitor", "Fone sem fio", "Caixa de som", "Tênis", "Relógio",
   "Garrafa térmica", "Kit para setup", "Mochila", "Acessório para jogos",
 ];
+
+/** "13 dias e 4 h" até o fim do último dia da temporada; null se já acabou. Sem relógio correndo (leveza). */
+function tempoRestante(fim) {
+  if (!fim) return null;
+  const ms = new Date(`${fim}T23:59:59`) - Date.now();
+  if (ms <= 0) return null;
+  const dias = Math.floor(ms / 864e5);
+  const horas = Math.floor((ms % 864e5) / 36e5);
+  return { texto: dias ? `${dias} ${dias === 1 ? "dia" : "dias"} e ${horas} h` : `${horas} h`, urgente: dias < 3 };
+}
+
+/** Próxima recompensa que a pessoa pode liberar, com o XP que falta. */
+function NextReward({ pass }) {
+  const proximo = pass.niveis.filter(r => !r.desbloqueado && (!r.premium || pass.premiumAtivo))
+    .sort((a, b) => a.nivel - b.nivel)[0];
+  if (!proximo) return null;
+  const falta = Math.max(0, proximo.xpNecessario - pass.xpTotal);
+  return html`<a href="#trilha-do-passe" className="lc-pass-next" data-destaque=${proximo.destaque || "comum"}>
+    <img src=${proximo.imagemUrl || "/app/level-free.webp"} alt="" decoding="async" />
+    <span><small>Próximo prêmio · nível ${proximo.nivel}</small><strong>${proximo.titulo}</strong>
+      <em>Faltam ${falta} XP</em></span>
+  </a>`;
+}
 
 const ORDEM_DESTAQUE = { lendario: 0, epico: 1, raro: 2, comum: 3 };
 
@@ -158,6 +181,11 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
               <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
             </div>
             <${AppLink} href="/passe/missoes" className="lc-btn lc-btn-primary">Ver missões<//>
+          </div>
+          <div className="lc-pass-extras">
+            ${tempoRestante(pass.temporadaFim) ? html`<p className=${`lc-pass-countdown${tempoRestante(pass.temporadaFim).urgente ? " urgente" : ""}`}>
+              <${Icon} name="clock" /> A temporada termina em <strong>${tempoRestante(pass.temporadaFim).texto}</strong></p>` : null}
+            <${NextReward} pass=${pass} />
           </div>` : auth.ready && !auth.authenticated
             ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-btn-primary">Entrar para ver meu passe<//>`
             // Ainda carregando: guarda o lugar da barra (ou do botão), para a página não pular.
@@ -185,13 +213,27 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   </main>`;
 }
 
+const DESTAQUE_NOME = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
+
 function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
   const [choices, setChoices] = useState({});
   const [claimedItem, setClaimedItem] = useState(null);
   const { pass, levels } = overview;
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
+  const [justClaimed, setJustClaimed] = useState(null);
   const track = useRef(null);
+  const centered = useRef(false);
+  // A trilha abre já no nível em que a pessoa está (sem animar a rolagem).
+  useEffect(() => {
+    if (!levels || centered.current || !track.current) return;
+    centered.current = true;
+    const atual = track.current.querySelector('[aria-current="step"]')?.closest(".lc-rail-level");
+    if (!atual) return;
+    const caixa = track.current.getBoundingClientRect();
+    const alvo = atual.getBoundingClientRect();
+    track.current.scrollLeft += alvo.left - caixa.left - (caixa.width - alvo.width) / 2;
+  }, [levels]);
   async function claim(reward) {
     if (busy !== null || !reward.disponivelParaResgate) return;
     setBusy(reward.recompensaId);
@@ -200,6 +242,8 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       const result = await claimPassReward(reward.recompensaId, choices[reward.recompensaId]
         || (reward.opcoes?.length === 1 ? reward.opcoes[0].produtoId : null));
       setClaimedItem(result.itemBauId);
+      setJustClaimed(reward.recompensaId);
+      window.setTimeout(() => setJustClaimed(null), 1600);
       notifyGain("Recompensa recebida", result.titulo, "prize");
       overview.updatePass(current => ({ ...current, niveis: current.niveis.map(item =>
         item.recompensaId === reward.recompensaId
@@ -228,11 +272,17 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
   }
 
   const rewardCell = (reward, premium) => {
-    if (!reward || reward.premium !== premium) return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} empty`} aria-hidden="true">—</div>`;
+    if (!reward || reward.premium !== premium) return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} empty`} aria-hidden="true"></div>`;
     const available = reward.disponivelParaResgate && !reward.resgatado;
     const blockedReason = premium && !pass?.premiumAtivo ? "Requer Premium" : `Requer ${reward.xpNecessario} XP`;
-    return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} ${available ? "available" : ""}`}>
-      <span>${reward.tipoDigital}</span>
+    const estado = reward.resgatado ? "resgatado" : available ? "disponivel" : "bloqueado";
+    return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} ${available ? "available" : ""}`}
+      data-destaque=${reward.destaque || "comum"} data-estado=${estado}>
+      ${justClaimed === reward.recompensaId && !calmo() ? html`<span className="lc-explosao" aria-hidden="true">
+        ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => html`<i key=${i} style=${{ "--r": `${i * 36}deg` }}></i>`)}</span>` : null}
+      <span className="lc-rail-arte"><img src=${reward.imagemUrl || (reward.categoria === "fisico" ? "/app/level-premium.webp" : "/app/level-free.webp")}
+        alt="" loading="lazy" decoding="async" /></span>
+      <span className="lc-rail-tipo">${DESTAQUE_NOME[reward.destaque] || ""}${reward.tipoDigital ? ` · ${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital}` : ""}</span>
       <strong title=${reward.descricao}>${reward.titulo}</strong>
       ${reward.opcoes?.length && !reward.resgatado ? html`<select aria-label=${`Escolher prêmio do nível ${reward.nivel}`}
         value=${choices[reward.recompensaId] || (reward.opcoes.length === 1 ? reward.opcoes[0].produtoId : "")}
@@ -271,16 +321,18 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       ${claimedItem ? html`<div className="lc-form-notice" role="status">Prêmio guardado no Baú.
         <${AppLink} href=${`/conta/bau/${claimedItem}/entrega`}>Receber agora →<//>
         <${AppLink} href="/conta/beneficios">Ver Baú<//></div>` : null}
-      ${standalone && pass ? html`<p>Compra única válida na temporada ${pass.temporadaPeriodo}. O progresso encerra com a temporada.</p>` : null}
       ${error || overview.error ? html`<p className="lc-form-notice error" role="alert">${error || overview.error}</p>` : null}
       ${!levels ? !overview.error ? html`<p role="status">Carregando temporada…</p>` : null : html`
       ${standalone && pass?.premiumAtivo ? premiumAccess : null}
-      ${pass && !pass.premiumAtivo && auth.ambienteLocal ? html`<div className="lc-pass-terms">
-        <p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>
-        <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
-      </div>` : null}
       <div className="lc-rail-toolbar">
         ${standalone ? html`<span>Deslize a trilha para explorar os níveis.</span>` : null}
+        ${levels.some(r => r.disponivelParaResgate && !r.resgatado) ? html`<button type="button" className="lc-btn lc-btn-primary lc-rail-pegar"
+          onClick=${() => {
+            const primeiro = track.current?.querySelector(".lc-rail-reward.available");
+            primeiro?.scrollIntoView({ block: "nearest", inline: "center", behavior: calmo() ? "instant" : "smooth" });
+            primeiro?.querySelector("button")?.focus({ preventScroll: true });
+          }}>Pegar ${levels.filter(r => r.disponivelParaResgate && !r.resgatado).length === 1 ? "prêmio liberado"
+            : `${levels.filter(r => r.disponivelParaResgate && !r.resgatado).length} prêmios liberados`}</button>` : null}
         <div>
           <button type="button" className="lc-btn lc-btn-ghost" aria-label="Níveis anteriores" onClick=${() => moveCarousel(track.current, -1)}>←</button>
           <button type="button" className="lc-btn lc-btn-ghost" aria-label="Próximos níveis" onClick=${() => moveCarousel(track.current, 1)}>→</button>
@@ -291,14 +343,22 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
         <div className="lc-rail-labels" aria-hidden="true"><strong className="premium">Premium</strong><span>Nível</span><strong className="free">Gratuito</strong></div>
         <div className="lc-rail-track" ref=${track} tabIndex="0" role="region" aria-label="Níveis e recompensas do passe">
           ${[...new Set(levels.map(r => r.nivel))].map(nivel => html`
-            <div className=${`lc-rail-level ${levels.some(r => r.nivel === nivel && r.desbloqueado) ? "unlocked" : ""}`} key=${nivel} aria-label=${`Nível ${nivel}`}>
+            <div className=${`lc-rail-level ${levels.some(r => r.nivel === nivel && r.desbloqueado) ? "unlocked" : ""}${nivel === pass?.nivelAtual ? " atual" : ""}`} key=${nivel} aria-label=${`Nível ${nivel}`}
+              style=${{ "--fill": `${levels.find(r => r.nivel === nivel)?.progressoPercentual ?? 0}%` }}>
               ${rewardCell(levels.find(r => r.nivel === nivel && r.premium), true)}
               <span className="lc-rail-node" aria-current=${nivel === pass?.nivelAtual ? "step" : undefined}>${nivel}</span>
               ${rewardCell(levels.find(r => r.nivel === nivel && !r.premium), false)}
+              ${nivel === pass?.nivelAtual ? html`<small className="lc-rail-voce" aria-hidden="true">Você está aqui</small>` : null}
             </div>`)}
         </div>
       </div>
       `}
+      ${standalone && pass ? html`<details className="lc-pass-regras">
+        <summary>Regras do passe</summary>
+        <p>Compra única válida na temporada ${pass.temporadaPeriodo}. O progresso encerra com a temporada.</p>
+        ${!pass.premiumAtivo && auth.ambienteLocal ? html`<p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>` : null}
+        <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
+      </details>` : null}
       ${standalone && pass?.historico.length ? html`<details className="lc-pass-xp-history">
         <summary>Últimos ganhos de XP</summary>
         ${pass.historico.map((item, index) => html`<div className="lc-summary-line" key=${index}>

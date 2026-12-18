@@ -214,7 +214,8 @@ public class PasseService {
         missoesSemanais,
         missoesMensais,
         historico,
-        produtosParaAvaliar);
+        produtosParaAvaliar,
+        temporada.getFimEm());
   }
 
   @Transactional
