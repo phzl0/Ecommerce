@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EventoSemanalService {
   @org.springframework.beans.factory.annotation.Autowired private FidelidadeService fidelidade;
+  @org.springframework.beans.factory.annotation.Autowired private EventoFaixaService faixa;
   private final EventoSemanalRepository eventos;
   private final EventoResgateRepository resgates;
   private final PedidoRepository pedidos;
@@ -29,18 +30,26 @@ public class EventoSemanalService {
 
   public record Visao(Long id, String titulo, String descricao, LocalDateTime inicio,
       LocalDateTime fim, int multiplicador, int limiteXp, int metaXp, BigDecimal minimoCompra,
-      String selo, String estado, int xp, boolean resgatado, boolean podeResgatar) {}
+      String selo, String estado, int xp, boolean resgatado, boolean podeResgatar,
+      LocalDateTime resgatadoEm) {}
 
   public List<Visao> listar(Long usuarioId) {
     LocalDateTime agora = LocalDateTime.now();
+    // Compras e resgates lidos uma vez só, e não uma vez por evento.
+    var compras = usuarioId == null ? List.<com.paulo.ecommerce.model.Pedido>of() : compras(usuarioId);
+    var resgatadosEm = new java.util.HashMap<Long, LocalDateTime>();
+    if (usuarioId != null)
+      for (var r : resgates.findByUsuarioIdOrderByResgatadoEmDesc(usuarioId)) resgatadosEm.put(r.eventoId, r.resgatadoEm);
     return eventos.findTop30ByOrderByInicioDesc().stream().map(evento -> {
-      int xp = usuarioId == null ? 0 : xp(evento, usuarioId);
-      boolean resgatado = usuarioId != null && resgates.existsByEventoIdAndUsuarioId(evento.id, usuarioId);
+      int xp = (int) Math.min(evento.limiteXp, xpBruto(evento, compras));
+      LocalDateTime resgatadoEm = resgatadosEm.get(evento.id);
+      boolean resgatado = resgatadoEm != null;
       String estado = agora.isBefore(evento.inicio) ? "Agendado"
           : agora.isBefore(evento.fim) ? "Em andamento" : "Encerrado";
       return new Visao(evento.id, evento.titulo, evento.descricao, evento.inicio, evento.fim,
           evento.multiplicador, evento.limiteXp, evento.metaXp, evento.minimoCompra, evento.selo,
-          estado, xp, resgatado, !resgatado && xp >= evento.metaXp && agora.isBefore(evento.fim.plusDays(7)));
+          estado, xp, resgatado, !resgatado && xp >= evento.metaXp && agora.isBefore(evento.fim.plusDays(7)),
+          resgatadoEm);
     }).toList();
   }
 
@@ -48,6 +57,7 @@ public class EventoSemanalService {
   public void publicar(String titulo, String descricao, LocalDateTime inicio, LocalDateTime fim,
       int multiplicador, int limite, int meta, BigDecimal minimo, String selo) {
     eventos.save(preparar(titulo, descricao, inicio, fim, multiplicador, limite, meta, minimo, selo));
+    faixa.limpar();
   }
 
   public EventoSemanal preparar(String titulo, String descricao, LocalDateTime inicio, LocalDateTime fim,
@@ -123,7 +133,11 @@ public class EventoSemanalService {
   }
 
   private long xpBruto(EventoSemanal evento, Long usuarioId) {
-    return compras(usuarioId).stream().filter(p->p.getPagamento().getPagoEm()!=null
+    return xpBruto(evento, compras(usuarioId));
+  }
+
+  private long xpBruto(EventoSemanal evento, List<com.paulo.ecommerce.model.Pedido> compras) {
+    return compras.stream().filter(p->p.getPagamento().getPagoEm()!=null
         &&!p.getPagamento().getPagoEm().isBefore(evento.inicio)&&p.getPagamento().getPagoEm().isBefore(evento.fim))
         .map(p->p.valorElegivel()).filter(v->v.compareTo(evento.minimoCompra)>=0).mapToLong(v->pontos(evento,v)).sum();
   }

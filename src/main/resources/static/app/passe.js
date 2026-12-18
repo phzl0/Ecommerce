@@ -1,10 +1,10 @@
 /** Passe e trilha de recompensas. Carregado só quando aberto (e na página inicial, pela trilha). As missões ficam em missoes.js. */
-import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
+import React, { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import {
   AppLink, buildLoginUrl, currency, getJson, html, moveCarousel, postJson, requireLogin, trackPassAction,
 } from "./common.js";
 import { ProductShelf } from "./home.js";
-import { PassEvents, Icon } from "./experience.js";
+import { Icon } from "./experience.js";
 import { RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
@@ -52,6 +52,9 @@ function usePassOverview(auth) {
     updatePass: update => setState(current => ({ ...current, data: update(current.data) })),
   };
 }
+
+// Eventos só quando a página do passe abre (a trilha da página inicial não precisa deles).
+const PassEvents = React.lazy(() => import("./eventos.js").then(modulo => ({ default: modulo.PassEvents })));
 
 const rewardExamples = [
   "Notebook", "Monitor", "Fone sem fio", "Caixa de som", "Tênis", "Relógio",
@@ -199,8 +202,9 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
     </aside>` : null}
     </div>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} standalone />
-    <${PassEvents} auth=${auth} getJson=${getJson} postJson=${postJson}
-      notify=${(title, text) => notifyGain(title, text, "prize")} />
+    <${React.Suspense} fallback=${null}>
+      <${PassEvents} auth=${auth} notify=${(title, text) => notifyGain(title, text, "prize")} />
+    <//>
     ${products.length ? html`<div className="lc-page lc-pass-products">
       <${ProductShelf} title="Produtos da loja" products=${products} />
     </div>` : null}

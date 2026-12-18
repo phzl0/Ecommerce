@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { AppLink, getJson, html, navigate } from "./common.js";
+import { Icon } from "./experience.js";
 
 export const calmo = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -43,6 +44,63 @@ export function XpBar({ atual, total, rotulo = "Progresso para o próximo nível
     aria-valuemin="0" aria-valuemax=${total} aria-valuenow=${Math.min(atual, total)}>
     <span className="lc-xpbar-fill" style=${{ transform: `scaleX(${mostrada})` }}></span>
   </div>`;
+}
+
+/** Tempo até uma data ("2 dias e 4 h", "3 h e 12 min", "8 min"); null se já passou. */
+export function tempoAte(data, agora = Date.now()) {
+  const ms = new Date(data) - agora;
+  if (!(ms > 0)) return null;
+  const dias = Math.floor(ms / 864e5);
+  const horas = Math.floor((ms % 864e5) / 36e5);
+  const minutos = Math.max(1, Math.floor((ms % 36e5) / 6e4));
+  const texto = dias ? `${dias} ${dias === 1 ? "dia" : "dias"} e ${horas} h`
+    : horas ? `${horas} h e ${minutos} min` : `${minutos} min`;
+  return { texto, urgente: ms < 864e5 };
+}
+
+/** Evento que o servidor pôs na página (meta lc-evento), lido uma vez: a faixa sai junto com o cabeçalho. */
+function eventoDaPagina() {
+  try {
+    const meta = document.querySelector('meta[name="lc-evento"]');
+    return meta ? JSON.parse(meta.content) : null;
+  } catch {
+    return null;
+  }
+}
+
+const ROTAS_DA_FAIXA = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|passe(\/|$))/;
+const FECHADA = "lc-faixa-evento-fechada";
+
+/** Faixa do evento da semana nas páginas de compra e do passe, com contagem regressiva (atualiza a cada 30 s). */
+export function FaixaEvento({ path }) {
+  const [evento] = useState(eventoDaPagina);
+  const [fechada, setFechada] = useState(() => {
+    try { return evento != null && sessionStorage.getItem(FECHADA) === String(evento.id); } catch { return false; }
+  });
+  const [agora, setAgora] = useState(Date.now);
+  const visivel = evento != null && !fechada && ROTAS_DA_FAIXA.test(path) && new Date(evento.fim) > agora;
+  useEffect(() => {
+    if (!visivel) return undefined;
+    const relogio = window.setInterval(() => setAgora(Date.now()), 30_000);
+    return () => window.clearInterval(relogio);
+  }, [visivel]);
+  if (!visivel) return null;
+  const aoVivo = new Date(evento.inicio) <= agora;
+  const tempo = tempoAte(aoVivo ? evento.fim : evento.inicio, agora);
+  const fechar = () => {
+    try { sessionStorage.setItem(FECHADA, String(evento.id)); } catch { /* sem armazenamento: fecha só agora */ }
+    setFechada(true);
+  };
+  return html`<aside className="lc-faixa-evento" data-urgente=${aoVivo && tempo?.urgente ? "sim" : null} aria-label="Evento da loja">
+    <div className="lc-faixa-conteudo">
+      <span className="lc-faixa-mult" aria-hidden="true">${evento.multiplicador}×<small>XP</small></span>
+      <span className="lc-faixa-texto"><small>${aoVivo ? "Evento ao vivo" : "Evento em breve"}</small>
+        <strong>${evento.titulo}</strong></span>
+      ${tempo ? html`<span className="lc-faixa-tempo"><${Icon} name="clock" />${aoVivo ? "Termina em " : "Começa em "}<strong>${tempo.texto}</strong></span>` : null}
+      <${AppLink} href="/passe#eventos" className="lc-faixa-cta">${aoVivo ? "Participar" : "Ver evento"}<//>
+      <button type="button" className="lc-faixa-fechar" aria-label="Fechar aviso do evento" onClick=${fechar}>×</button>
+    </div>
+  </aside>`;
 }
 
 /** Hexágono com o número do nível. */

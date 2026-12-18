@@ -537,7 +537,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-profile-history li > strong { color: var(--lc-green-dark); }
 .lc-profile-xp-track { border-radius: 8px; background: var(--lc-surface-alt); height: 6px; }
 .lc-profile-xp-track span { display: block; height: 100%; border-radius: inherit; background: var(--lc-green); }
-.lc-profile-progress .lc-event-badges { background: transparent; box-shadow: none; border: 0; padding: 0; }
 
 @media (max-width: 640px) {
   .lc-profile-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
