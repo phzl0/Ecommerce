@@ -53,10 +53,17 @@ public class LojaAssets {
     ROTAS.put("/checkout", "checkout.js");
     ROTAS.put("/pedidos", "pedidos.js");
     ROTAS.put("/pagamento/retorno", "pedidos.js");
+    ROTAS.put("/passe", "passe.js");
+    // Páginas da conta abrem dentro do menu lateral (conta.js): pré-carrega os dois.
+    ROTAS.put("/conta/vip", "colecao.js,conta.js");
+    ROTAS.put("/conta/beneficios", "colecao.js,conta.js");
+    ROTAS.put("/conta/bau/", "colecao.js,conta.js");
+    ROTAS.put("/conta/digitais", "colecao.js,conta.js");
     ROTAS.put("/conta", "conta.js");
-    ROTAS.put("/perfil", "conta.js");
+    ROTAS.put("/perfil", "perfil.js,conta.js");
     ROTAS.put("/confirmar-email", "conta.js");
   }
+  private static final String INICIO = "passe.js";
   private final java.util.Map<String, String> paginas = new java.util.HashMap<>();
 
   public LojaAssets() throws IOException {
@@ -71,7 +78,7 @@ public class LojaAssets {
     modulosIniciais = List.copyOf(modulos("main.js", new LinkedHashSet<>()));
     for (String entrada : new LinkedHashSet<>(ROTAS.values())) {
       var extras = new LinkedHashSet<String>();
-      if (!entrada.isEmpty()) modulos(entrada, extras);
+      for (String modulo : entrada.split(",")) if (!modulo.isEmpty()) modulos(modulo, extras);
       extras.removeAll(modulosIniciais);
       paginas.put(entrada, montarPagina(index, extras));
     }
@@ -85,6 +92,8 @@ public class LojaAssets {
 
   /** index.html com endereços versionados, CSS único e pré-carregamento dos módulos da rota pedida. */
   public String pagina(String caminho) {
+    // A página inicial mostra a trilha do passe (passe.js, carregado sob demanda).
+    if ("/".equals(caminho)) return paginas.get(INICIO);
     for (var rota : ROTAS.entrySet())
       if (caminho != null && caminho.startsWith(rota.getKey())) return paginas.get(rota.getValue());
     return paginas.get("");

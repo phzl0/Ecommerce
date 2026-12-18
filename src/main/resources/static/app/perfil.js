@@ -1,0 +1,136 @@
+/** Meus dados, segurança e progresso do perfil. Carregado só quando aberto. */
+import { useEffect, useState } from "./vendor/react-bundle.js";
+import {
+  AppLink, getJson, html, parseRoute, putJson, requireLogin,
+} from "./common.js";
+import { EventBadges, PasswordStrength } from "./experience.js";
+import { CompleteRegistration } from "./compra.js";
+
+function ProfileProgress() {
+  const [dashboard, setDashboard] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getJson("/api/pass/current")
+      .then(data => { if (active) setDashboard(data); })
+      .catch(() => { if (active) setError("Não foi possível carregar seu progresso."); });
+    return () => { active = false; };
+  }, []);
+
+  if (error) return html`<p role="alert" className="lc-form-notice error">${error}</p>`;
+  if (!dashboard) return html`<p role="status">Carregando progresso…</p>`;
+
+  const completed = [
+    ...dashboard.missoesDiarias, ...dashboard.missoesSemanais, ...dashboard.missoesMensais,
+  ].filter(mission => mission.concluida).length;
+  const rewards = dashboard.niveis.filter(reward => reward.disponivelParaResgate && !reward.resgatado).length;
+  const history = dashboard.historico.slice(0, 6);
+  const maxXp = Math.max(1, ...history.map(entry => entry.xpGanho));
+
+  return html`<div className="lc-profile-progress">
+    <div className="lc-profile-progress-heading">
+      <div><h2>Seu progresso</h2><p>${dashboard.temporadaNome} · ${dashboard.temporadaPeriodo}</p></div>
+      <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Abrir passe<//>
+    </div>
+    <dl className="lc-profile-metrics">
+      <div><dt>XP na temporada</dt><dd>${dashboard.xpTotal}</dd></div>
+      <div><dt>Nível atual</dt><dd>${dashboard.nivelAtual}<small> / ${dashboard.totalNiveis}</small></dd></div>
+      <div><dt>Missões concluídas</dt><dd>${completed}</dd></div>
+      <div><dt>Prêmios disponíveis</dt><dd>${rewards}</dd></div>
+    </dl>
+    <div className="lc-profile-level-progress">
+      <strong>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`}</strong>
+      <progress aria-label="Progresso para o próximo nível" max=${dashboard.xpPorNivel}
+        value=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)}></progress>
+      <${AppLink} href="/passe/missoes">Ver missões →<//>
+    </div>
+    <section className="lc-profile-history" aria-labelledby="profile-xp-title">
+      <h2 id="profile-xp-title">Últimos ganhos de XP</h2>
+      ${history.length === 0 ? html`<p>Seu histórico aparece quando você ganha XP.</p>`
+        : html`<ul>${history.map((entry, index) => html`<li key=${index}>
+            <div><strong>${entry.descricao}</strong><small>${entry.criadoEm}</small></div>
+            <div className="lc-profile-xp-track" aria-hidden="true"><span style=${{width: `${entry.xpGanho / maxXp * 100}%`}}></span></div>
+            <strong>${entry.xpGanho > 0 ? "+" : ""}${entry.xpGanho} XP</strong>
+          </li>`)}</ul>`}
+    </section>
+    <${EventBadges} getJson=${getJson} />
+  </div>`;
+}
+
+export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
+  const [profile, setProfile] = useState(null);
+  const [form, setForm] = useState({ nome: "", senha: "" });
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const tab = parseRoute(route).params.get("aba");
+  const active = ["progresso", "seguranca"].includes(tab) ? tab : "conta";
+
+  useEffect(() => {
+    setMessage("");
+    setForm(current => ({ ...current, senha: "", senhaAtual: "" }));
+  }, [active]);
+
+  useEffect(() => {
+    let active = true;
+    getJson("/api/account/profile")
+      .then(response => {
+        if (!active) return;
+        setProfile(response);
+        setForm({ nome: response.nome || "", senha: "", senhaAtual: "" });
+      })
+      .catch(error => {
+        if (!active) return;
+        if (error.code === "AUTH_REQUIRED") requireLogin();
+        else setMessage("Não foi possível carregar o perfil.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  async function submitProfile(event) {
+    event.preventDefault();
+    setSaving(true);
+    setMessage("");
+    try {
+      const response = await putJson("/api/account/profile", form);
+      setProfile(response);
+      setForm({ nome: response.nome, senha: "", senhaAtual: "" });
+      notify(form.senha ? "Senha alterada. Outras sessões foram encerradas." : "Perfil atualizado");
+      onAuthRefresh();
+    } catch (error) {
+      if (error.code === "AUTH_REQUIRED") requireLogin();
+      else setMessage(error.message || "Não foi possível atualizar o perfil.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return html`<main className="lc-page lc-profile-page">
+    <header className="lc-account-head"><h1>${active === "progresso" ? "Progresso e XP" : active === "seguranca" ? "Segurança" : "Meu perfil"}</h1>
+      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Trocar a senha encerra a conta nos outros aparelhos.</p>` : null}</header>
+    ${message && (!profile || active !== "progresso") ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
+    ${!profile ? !message ? html`<p role="status">Carregando perfil…</p>` : null
+      : active === "progresso" ? html`<${ProfileProgress} />`
+      : html`
+        <form key=${active} className="lc-profile-form lc-account-panel" onSubmit=${submitProfile}>
+          ${active === "conta" ? html`
+            <label>Nome completo<input required minLength="2" maxLength="100" autoComplete="name"
+              value=${form.nome} onChange=${event => setForm({...form, nome: event.target.value})} /></label>
+            <label>E-mail<input type="email" value=${profile.email} readOnly /></label>
+            ${profile.cpfMascarado ? html`<label>CPF<input value=${profile.cpfMascarado} readOnly /></label>` : null}`
+          : html`
+            <label>Nova senha<input type="password" autoComplete="new-password" required minLength="8" maxLength="72"
+              aria-describedby="profile-password-strength"
+              value=${form.senha} onChange=${event => setForm({...form, senha: event.target.value})} /></label>
+            ${form.senha ? html`<${PasswordStrength} password=${form.senha} id="profile-password-strength" />
+              <label>Senha atual<input type="password" autoComplete="current-password" required
+                value=${form.senhaAtual || ""} onChange=${event => setForm({...form, senhaAtual: event.target.value})} /></label>` : null}`}
+          <button type="submit" className="lc-btn lc-btn-primary" disabled=${saving}>
+            ${saving ? "Salvando…" : "Salvar alterações"}
+          </button>
+        </form>
+        ${active === "conta" && !profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
+          intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}
+          onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}`}
+  </main>`;
+}
