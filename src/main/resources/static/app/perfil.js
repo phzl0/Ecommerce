@@ -3,7 +3,8 @@ import { useEffect, useState } from "./vendor/react-bundle.js";
 import {
   AppLink, getJson, html, parseRoute, putJson, requireLogin,
 } from "./common.js";
-import { EventBadges, PasswordStrength } from "./experience.js";
+import { PasswordStrength } from "./experience.js";
+import { ColecaoSelos } from "./eventos.js";
 import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
 
@@ -58,7 +59,7 @@ function ProfileProgress() {
             <strong>${entry.xpGanho > 0 ? "+" : ""}${entry.xpGanho} XP</strong>
           </li>`)}</ul>`}
     </section>
-    <${EventBadges} getJson=${getJson} />
+    <${ColecaoSelos} />
   </div>`;
 }
 

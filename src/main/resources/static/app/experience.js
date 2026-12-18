@@ -1,10 +1,6 @@
 import React, { useEffect, useState, htm } from "./vendor/react-bundle.js";
-import { formatador } from "./common.js";
 
 const html = htm.bind(React.createElement);
-// Criados só quando um evento aparece na tela (ver formatador em common.js).
-const dates = { format: valor => formatador("data", { dateStyle: "short", timeStyle: "short" }).format(valor) };
-const reais = { format: valor => formatador("numero", { style: "currency", currency: "BRL" }).format(valor) };
 
 /** Máscara de CPF durante a digitação: 000.000.000-00 */
 /**
@@ -244,67 +240,4 @@ export function AuthPage({ type, auth, route, postJson, csrf }) {
       </section>
       <a href="/" className="lc-auth-return">Voltar para a loja</a>
     </main>`;
-}
-
-export function PassEvents({ auth, getJson, postJson, notify }) {
-  const [events, setEvents] = useState(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(null);
-  const load = () => getJson("/api/events").then(setEvents).catch(() => setError("Não foi possível carregar os eventos."));
-  useEffect(() => { load(); }, [auth.authenticated]);
-  async function claim(event) {
-    setBusy(event.id);
-    setError("");
-    try {
-      await postJson(`/api/account/events/${event.id}/claim`, {});
-      await load();
-      notify("Selo resgatado", event.selo);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setBusy(null);
-    }
-  }
-  return html`<section id="eventos" className="lc-page lc-events-page" aria-labelledby="pass-events-title">
-    <section className="lc-events-hero">
-      <span className="lc-eyebrow">LEVEL REWARDS</span>
-      <h2 id="pass-events-title">Eventos da loja</h2>
-      <p>Veja as campanhas da semana, acompanhe seu progresso e desbloqueie selos para a sua coleção.</p>
-    </section>
-    ${error ? html`<p className="lc-form-notice error" role="alert">${error}</p>` : null}
-    ${events === null ? html`<p role="status">Carregando eventos…</p>`
-      : events.length === 0 ? html`<div className="lc-event-card"><h3>Nenhum evento publicado</h3>
-        <p>As próximas campanhas da loja aparecem aqui.</p><a href="#trilha-do-passe">Explorar a trilha →</a></div>`
-      : html`<div className="lc-events-grid">${events.map((event) => html`
-        <article className="lc-event-card" key=${event.id}>
-          <div className="lc-event-top"><span className="lc-event-state">${event.estado}</span>
-            <strong>${event.multiplicador}× XP</strong></div>
-          <h3>${event.titulo}</h3><p>${event.descricao}</p>
-          <dl><div><dt>Período</dt><dd>${dates.format(new Date(event.inicio))} – ${dates.format(new Date(event.fim))}</dd></div>
-            <div><dt>Compra mínima</dt><dd>${reais.format(event.minimoCompra)} em produtos</dd></div>
-            <div><dt>Limite por cliente</dt><dd>${event.limiteXp} XP</dd></div></dl>
-          <div className="lc-event-reward"><span>Selo digital</span><strong>${event.selo}</strong></div>
-          ${auth.authenticated ? html`
-            <label className="lc-event-progress">${event.xp} de ${event.metaXp} XP para o selo
-              <progress value=${Math.min(event.xp, event.metaXp)} max=${event.metaXp}></progress>
-            </label>
-            ${event.resgatado
-              ? html`<strong>${event.xp >= event.metaXp ? "Selo na sua coleção" : "Selo indisponível após ajuste de XP"}</strong>`
-              : html`<button className="lc-btn lc-btn-primary" type="button"
-                  disabled=${!event.podeResgatar || busy !== null} onClick=${() => claim(event)}>
-                ${busy === event.id ? "Resgatando…" : "Resgatar selo"}
-              </button>`}`
-            : html`<a href="/login?returnUrl=%2Fpasse%23eventos">Entre para acompanhar seu XP →</a>`}
-          <small>XP da campanha separado do passe. Resgates até sete dias após o fim.</small>
-        </article>`)}</div>`}
-  </section>`;
-}
-
-export function EventBadges({ getJson }) {
-  const [badges, setBadges] = useState([]);
-  useEffect(() => { getJson("/api/account/events/badges").then(setBadges).catch(() => {}); }, []);
-  if (!badges.length) return null;
-  return html`<section className="lc-checkout-card lc-event-badges"><h3>Selos de eventos</h3>
-    <ul>${badges.map((badge, index) => html`<li key=${index}><${Icon} name="shield" />${badge}</li>`)}</ul>
-  </section>`;
 }

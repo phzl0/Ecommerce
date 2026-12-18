@@ -21,10 +21,15 @@ public class ProdutoController {
     private static final java.util.regex.Pattern DESCRICAO = java.util.regex.Pattern.compile("\\s*<meta name=\"description\"[^>]*>");
     private final MetaPaginaService metas;
     private final com.paulo.ecommerce.config.LojaAssets assets;
+    private final com.paulo.ecommerce.service.EventoFaixaService faixa;
+    private final com.fasterxml.jackson.databind.ObjectMapper json;
 
-    public ProdutoController(MetaPaginaService metas, com.paulo.ecommerce.config.LojaAssets assets) {
+    public ProdutoController(MetaPaginaService metas, com.paulo.ecommerce.config.LojaAssets assets,
+            com.paulo.ecommerce.service.EventoFaixaService faixa, com.fasterxml.jackson.databind.ObjectMapper json) {
         this.metas = metas;
         this.assets = assets;
+        this.faixa = faixa;
+        this.json = json;
     }
 
     /** Folhas de estilo da vitrine num arquivo só; o endereço muda junto com o conteúdo. */
@@ -34,7 +39,7 @@ public class ProdutoController {
             .contentType(new MediaType("text", "css", StandardCharsets.UTF_8)).body(assets.estilos());
     }
 
-    @GetMapping({"/", "/produtos", "/produtos/{id}", "/catalogo", "/ofertas", "/comparar", "/produto/{id}", "/sacola", "/conta", "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega", "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/ajuda", "/confirmar-email", "/checkout", "/login", "/cadastro", "/recuperar-senha", "/redefinir-senha", "/pagamento/retorno", "/passe", "/passe/missoes"})
+    @GetMapping({"/", "/produtos", "/produtos/{id}", "/catalogo", "/ofertas", "/comparar", "/produto/{id}", "/sacola", "/conta", "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega", "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/ajuda", "/confirmar-email", "/checkout", "/login", "/cadastro", "/recuperar-senha", "/redefinir-senha", "/pagamento/retorno", "/passe", "/passe/missoes", "/perfil", "/pedidos", "/pedidos/{id}"})
     public ResponseEntity<String> storefront(HttpServletRequest request, @RequestParam(required = false) String categoriaId) throws IOException {
         Long categoria = null;
         try { if (categoriaId != null) categoria = Long.valueOf(categoriaId); } catch (NumberFormatException ignorado) { /* sem categoria */ }
@@ -42,10 +47,22 @@ public class ProdutoController {
         String pagina = assets.pagina(request.getRequestURI());
         pagina = DESCRICAO.matcher(pagina).replaceFirst("");
         pagina = TITULO.matcher(pagina).replaceFirst(java.util.regex.Matcher.quoteReplacement(metas.cabecalho(meta) + "    <"));
+        pagina = pagina.replace("</head>", metaEvento() + "</head>");
         return ResponseEntity.status(meta.existe() ? HttpStatus.OK : HttpStatus.NOT_FOUND)
             .cacheControl(CacheControl.noCache())
             .contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))
             .body(pagina);
+    }
+
+    /** Evento da faixa do topo já na página, para a faixa aparecer junto com o cabeçalho (sem a tela pular). */
+    private String metaEvento() {
+        var atual = faixa.atual();
+        if (atual == null) return "";
+        try {
+            return "    <meta name=\"lc-evento\" content=\"" + HtmlUtils.htmlEscape(json.writeValueAsString(atual), "UTF-8") + "\">\n";
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            return "";
+        }
     }
 
     @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)

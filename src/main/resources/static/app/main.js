@@ -17,6 +17,7 @@ import { AuthPage } from "./experience.js";
 import { MailPage } from "./correio.js";
 import { CompareBar, ComparePage } from "./comparar.js";
 import { GainToast, NoticeToast } from "./pop-ups.js";
+import { FaixaEvento } from "./jogo.js";
 
 /**
  * Páginas carregadas só quando abertas: a primeira tela baixa e executa menos JavaScript, o que pesa
@@ -345,6 +346,7 @@ function App() {
         }}
         auth=${auth}
       />
+      <${FaixaEvento} path=${path} />
       <${React.Suspense} fallback=${CarregandoPagina}>
         ${auth.authenticated && /^\/(conta|perfil|pedidos)(\/|$)/.test(path) ? html`<${AccountLayout} route=${route}>${currentScreen}<//>` : currentScreen}
       <//>

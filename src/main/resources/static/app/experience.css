@@ -137,27 +137,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .lc-toast span { font-size: .875rem; color: var(--lc-text); overflow-wrap: anywhere; }
 .lc-toast button { background: transparent; border: 0; color: var(--lc-text); font-size: 1.25rem; cursor: pointer; }
 
-.lc-events-page { display: grid; gap: 24px; }
-.lc-events-hero { padding: 40px; border-radius: 16px; color: var(--lc-text); background: var(--lc-ink); }
-.lc-events-hero p { max-width: 54ch; color: var(--lc-text); }
 .lc-eyebrow { color: var(--lc-accent); letter-spacing: .12em; font-weight: 750; font-size: .8rem; }
-.lc-events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
-.lc-event-card {
-  background: var(--lc-surface); border: 1px solid var(--lc-line); border-radius: 12px;
-  padding: 24px; display: grid; gap: 12px; align-content: start;
-}
-.lc-event-card h3, .lc-event-card p, .lc-event-card dl, .lc-event-card dd { margin: 0; }
-.lc-event-top, .lc-event-card dl > div { display: flex; justify-content: space-between; gap: 8px; }
-.lc-event-state { background: var(--lc-green-soft); color: var(--lc-green-dark); border-radius: 16px; padding: 4px 8px; font-weight: 700; font-size: .8rem; }
-.lc-event-card dl { display: grid; gap: 8px; font-size: .9rem; }
-.lc-event-card dt, .lc-event-card small { color: var(--lc-muted); }
-.lc-event-card dd { text-align: right; }
-.lc-event-reward { padding: 12px; border-radius: 8px; background: var(--lc-green-soft); display: grid; gap: 4px; }
-.lc-event-progress { display: grid; gap: 8px; font-weight: 650; }
-.lc-event-progress progress { width: 100%; accent-color: var(--lc-green); }
-.lc-event-card a { color: var(--lc-green); text-decoration: underline; }
-.lc-event-badges ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 8px; }
-.lc-event-badges li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--lc-green-soft); }
 
 @media (max-width: 1024px) {
   .lc-product-grid, .lc-product-grid.compact, .lc-catalog-shell .lc-product-grid {
@@ -183,7 +163,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   .lc-nav-bottom > a { padding-block: 8px; }
   .lc-notification-menu .lc-popover-panel { inset-inline-end: -40px; }
   .lc-auth-page { padding-block: 24px; }
-  .lc-auth-card, .lc-event-card, .lc-events-hero { padding: 24px; }
+  .lc-auth-card { padding: 24px; }
   .lc-product-grid, .lc-product-grid.compact, .lc-catalog-shell .lc-product-grid { gap: 8px; }
   .lc-product-copy, .lc-card-actions { padding-inline: 8px; }
   .lc-card-actions { display: grid; grid-template-columns: 1fr; }

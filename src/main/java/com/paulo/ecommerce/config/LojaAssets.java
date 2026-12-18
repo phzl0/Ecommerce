@@ -54,7 +54,7 @@ public class LojaAssets {
     ROTAS.put("/pedidos", "pedidos.js");
     ROTAS.put("/pagamento/retorno", "pedidos.js");
     ROTAS.put("/passe/missoes", "missoes.js");
-    ROTAS.put("/passe", "passe.js");
+    ROTAS.put("/passe", "passe.js,eventos.js");
     // Páginas da conta abrem dentro do menu lateral (conta.js): pré-carrega os dois.
     ROTAS.put("/conta/vip", "vip.js,conta.js");
     ROTAS.put("/conta/beneficios", "bau.js,conta.js");
@@ -77,7 +77,9 @@ public class LojaAssets {
     for (String folha : folhas) css.append("/* ").append(folha).append(" */\n").append(ler("static/app/" + folha)).append('\n');
     estilos = css.toString();
     modulosIniciais = List.copyOf(modulos("main.js", new LinkedHashSet<>()));
-    for (String entrada : new LinkedHashSet<>(ROTAS.values())) {
+    var entradas = new LinkedHashSet<>(ROTAS.values());
+    entradas.add(INICIO);
+    for (String entrada : entradas) {
       var extras = new LinkedHashSet<String>();
       for (String modulo : entrada.split(",")) if (!modulo.isEmpty()) modulos(modulo, extras);
       extras.removeAll(modulosIniciais);

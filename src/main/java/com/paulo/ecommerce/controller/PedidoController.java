@@ -31,16 +31,6 @@ public class PedidoController {
         this.email = email;
     }
 
-    @GetMapping
-    public String meusPedidos() {
-        return "forward:/index.html";
-    }
-
-    @GetMapping("/{id}")
-    public String detalhe() {
-        return "forward:/index.html";
-    }
-
     /** Comprovante para imprimir ou salvar em PDF; só o dono do pedido vê, e só depois da compra aprovada. */
     @GetMapping("/{id}/comprovante")
     public String comprovante(@PathVariable Long id, Principal principal, Model model) {

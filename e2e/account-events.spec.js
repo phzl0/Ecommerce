@@ -78,6 +78,16 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
     const event = page.getByRole("article").filter({ hasText: "Semana XP em Dobro" });
     await expect(event.getByRole("button", { name: "Resgatar selo" })).toBeDisabled();
+    await expect(event).toContainText(/Termina em/);
+    // Faixa do topo com a contagem regressiva; fechada, fica fechada nesta sessão.
+    const faixa = page.getByRole("complementary", { name: "Evento da loja" });
+    await expect(faixa).toContainText("Semana XP em Dobro");
+    await expect(faixa).toContainText(/Termina em \d/);
+    await faixa.getByRole("button", { name: "Fechar aviso do evento" }).click();
+    await expect(faixa).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
+    await expect(faixa).toHaveCount(0);
 
     const catalog = await (await page.request.get("/api/store/catalog")).json();
     const product = catalog.produtos.find((item) => item.sku === "THERMAL-ELITE");
@@ -234,7 +244,9 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(page.getByRole("heading", { name: "Últimos ganhos de XP" })).toBeVisible();
     await expect(page.getByText("XP na temporada")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Selos de eventos" })).toBeVisible();
-    await expect(page.locator(".lc-event-badges").getByText("Veterano da Semana LEVEL")).toBeVisible();
+    const selos = page.getByRole("region", { name: "Selos de eventos" });
+    await expect(selos.getByText("Veterano da Semana LEVEL")).toBeVisible();
+    await expect(selos.getByText(/^Conquistado em/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 
     await page.goto("/passe/missoes");
