@@ -43,6 +43,8 @@ class VerificacaoAdminIntegrationTest {
 
   private String ultimoCodigo() {
     var enviado = ArgumentCaptor.forClass(EmailMensagem.class);
+    // O envio é assíncrono (@Async): espera o e-mail desta pessoa chegar em vez de conferir na hora.
+    Mockito.verify(envio, Mockito.timeout(5000).atLeastOnce()).enviar(Mockito.argThat(m -> m.para().equals(pessoa.getEmail())));
     Mockito.verify(envio, Mockito.atLeastOnce()).enviar(enviado.capture());
     var ultimo = enviado.getAllValues().stream().filter(m -> m.para().equals(pessoa.getEmail())).reduce((a, b) -> b).orElseThrow();
     var m = Pattern.compile("código (\\d{6})").matcher(ultimo.texto());

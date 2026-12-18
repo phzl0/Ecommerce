@@ -1,7 +1,7 @@
 # CLAUDE.md — LEVEL COMMERCE
 
 Contexto permanente para o Claude Code neste repositório. Leia este arquivo inteiro antes de qualquer tarefa.
-Última revisão: 14/12/2026, feita sobre a branch `develop` (commit `9931a68`).
+Última revisão: 17/12/2026, feita sobre a branch `develop` (commit `ea88fed`). E-commerce da Fase A concluído; próxima etapa: gamificação (Fase B).
 
 ---
 
@@ -100,7 +100,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Pagamento real (PIX/cartão via Mercado Pago) | ⚠️ ⏳ | Integrado, mas desativado; validar com credenciais de teste exige webhook público |
 | Frete | ⚠️ | Faixas fixas, não é cotação real |
 | Cadastro, login, recuperação de senha | ✅ | |
-| Cadastro de adulto responsável (CPF + 18 anos) | ❌ | Decidido na Fase 0: titular da conta deve ser maior de idade |
+| Cadastro de adulto responsável (CPF + 18 anos) | ✅ | Titular maior de idade, CPF único (cifrado) |
 | Perfil, histórico e detalhe de pedidos | ✅ | |
 | Cancelar pedido, pedir troca/devolução, falar com atendimento | ✅ | |
 | Produtos digitais (arquivo/código) após pagamento | ✅ | |
@@ -108,7 +108,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Favoritos, sacola salva na conta, vários endereços, confirmação de e-mail | ✅ | PR #43; confirmar e-mail não bloqueia a compra |
 | Fotos em devolução/atendimento, central de ajuda, baixar dados e excluir conta, feriados no prazo | ✅ | PR #44 |
 | Avise-me, aviso de favorito com desconto (opt-in), vistos recentemente, busca com sugestões, filtros, fotos em avaliações | ✅ | |
-| Termos de uso e política de privacidade | ❌ | Obrigatório antes de qualquer cliente real |
+| Termos de uso e política de privacidade | ✅ | Rascunho com aceite versionado; revisar o texto final antes do deploy |
 
 ### Gamificação (cliente)
 | Item | Status | Observação |
@@ -124,7 +124,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 ### Administração
 | Item | Status | Observação |
 |---|---|---|
-| Dashboard | ⚠️ | Existe; faltam os indicadores do teste (seção 7) |
+| Dashboard e indicadores do teste (seção 7) | ✅ | `/admin/relatorios/indicadores` |
 | Produtos, categorias, imagens, variações | ✅ | |
 | Estoque com reservas e histórico auditado | ✅ | |
 | Pedidos: status, separação, envio, rastreio, entrega | ✅ | Rastreio manual |
@@ -133,9 +133,9 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Temporadas: editor, prêmios, missões, prévia, publicação | ✅ | |
 | Eventos | ✅ | |
 | VIP / Baú | ✅ | |
-| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ❌ | |
-| Cupons/promoções de campanha (fora do passe) | ❌ | |
-| Relatórios e exportação (vendas, clientes, CSV) | ❌ | |
+| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ✅ | |
+| Cupons/promoções de campanha (fora do passe) | ✅ | |
+| Relatórios e exportação (vendas, clientes, CSV) | ✅ | Também importação de produtos por planilha |
 
 ---
 
@@ -144,6 +144,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 Levantados por leitura do código em 14/12/2026. O build não foi executado nessa revisão; o CI do último commit da `develop` passou (jobs `test` e `postgres`). **Confirme cada item no código antes de corrigir** e escreva um teste que reproduza o problema.
 
 ### P0 — corrigir antes de qualquer outra feature
+Itens 1 a 3 ✅ (senha atual exigida, webhook fora do fluxo vai para conciliação, perfil explícito obrigatório).
 1. **Troca de senha sem pedir a senha atual.** (confirmado no código em 14/12/2026)
    `PUT /api/account/profile` (`AccountApiController.updateProfile`) chama `UsuarioService.atualizarPerfil`, que troca a senha sem verificar a atual. Quem tiver a sessão aberta toma a conta.
    Corrigir: exigir `senhaAtual` no `UpdateProfileRequest`, validar com o `PasswordEncoder`, e encerrar as outras sessões do usuário (`SessionRegistry`) após a troca.
@@ -166,7 +167,7 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 7. ✅ (PR #20) **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
 ### P2 — limpeza
-Itens 8 a 15 ✅ (PR #35). Falta o 16 (higiene do repositório).
+Itens 8 a 16 ✅ (PR #35; higiene em 17/12/2026: PRs #4, #9–#40 e issue #3 fechados, conteúdo já na `develop`). O PR #2 (`develop` → `main`) fica aberto até o deploy.
 8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
 9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
 10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
@@ -254,6 +255,15 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
   - A vitrine roda em Preact (25 KB em vez dos 143 KB do React). O código continua escrito como React (`React.lazy`, hooks, `createRoot`); recurso do React que não exista no `preact/compat` não entra.
   - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; primeiro conteúdo em cerca de 2,9 s na primeira visita e 1 s na segunda.
+- **Gamificação (17/12/2026):**
+  - XP de missão entra sozinho (sem botão "coletar"); a tela mostra o ganho com animação.
+  - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
+  - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
+  - Sequência de dias seguidos entra; os valores ainda serão decididos.
+  - Benefícios de cada nível VIP: decididos no final. Até lá, recompensas, benefícios e valores são **exemplos de demonstração**, marcados como tal, e os oficiais são escolhidos depois.
+  - Design é prioridade: chamativo, como um jogo, fácil de achar, com as melhores recompensas (físicas e digitais) em destaque. As páginas da conta ligadas à gamificação (Baú, VIP, benefícios, progresso) também são refeitas.
+  - Itens visuais avançados (molduras profissionais, pets e afins) ficam para o fim da fase.
+  - Efeitos de jogo sem sorte (regra 7) e dentro das regras de "Loja leve": só CSS de transform/opacity, `prefers-reduced-motion` respeitado, módulos da gamificação carregados sob demanda.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -299,18 +309,26 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 ## 11. Ordem de trabalho sugerida
 
 ### Fase A — e-commerce completo (local)
-1. P0 da seção 6 (senha, webhook, perfil padrão).
-2. Cadastro com CPF e confirmação de maioridade.
-3. Termos de uso, política de privacidade e consentimento no cadastro.
-4. Gestão de clientes no admin.
-5. Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
+1. ✅ P0 da seção 6 (senha, webhook, perfil padrão).
+2. ✅ Cadastro com CPF e confirmação de maioridade.
+3. ✅ Termos de uso, política de privacidade e consentimento no cadastro.
+4. ✅ Gestão de clientes no admin.
+5. ✅ Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
 6. ✅ Indicadores da seção 7 (/admin/relatorios/indicadores, PR #17).
 7. ✅ P1 da seção 6 (PRs #18–#21). Senha com letras, números e especial + indicador de força (PR #16).
-8. Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
+8. ✅ Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
 
 ### Fase B — gamificação
-9. Riscos 17–19 da seção 6.
-10. Novas mecânicas de gamificação, conforme forem decididas (respeitando regra 7 e seção 9).
+Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
+0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
+1. Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
+2. Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada).
+3. Missões redesenhadas e novas (avaliar, favoritar, completar perfil, confirmar e-mail, sequência de dias).
+4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
+5. Eventos: faixa com contagem regressiva e coleção de selos no perfil.
+6. Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), depois das telas prontas.
+7. Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos do tutorial e painel do tutorial.
+8. Regulamento do programa, itens visuais avançados (molduras, pets) e teste final em celular fraco.
 
 ### Fase C — servidor (por último)
 11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).
