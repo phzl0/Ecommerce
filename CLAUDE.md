@@ -324,7 +324,7 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
 1. ✅ Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
-2. Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada).
+2. ✅ Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada). Estilos em `passe.css`; a trilha usa `content-visibility` (30 níveis, só os visíveis são desenhados). Pendente para a etapa 4: recompensas liberadas e não resgatadas irem para o Baú no fim da temporada (decidido, ainda não implementado).
 3. Missões redesenhadas e novas (avaliar, favoritar, completar perfil, confirmar e-mail, sequência de dias).
 4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
 5. Eventos: faixa com contagem regressiva e coleção de selos no perfil.

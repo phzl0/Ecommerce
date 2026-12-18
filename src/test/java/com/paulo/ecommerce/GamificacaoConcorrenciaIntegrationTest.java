@@ -97,5 +97,7 @@ class GamificacaoConcorrenciaIntegrationTest {
     assertEquals(progresso.getXpTotal(), resumo.xpTotal());
     assertEquals(Math.max(1, Math.min(temporada.getTotalNiveis(), progresso.getXpTotal() / temporada.getXpPorNivel())), resumo.nivel());
     assertEquals(resumo, resumos.resumo(u.getEmail()));
+    // O passe informa o último dia da temporada (contagem regressiva).
+    assertEquals(temporada.getFimEm(), passe.carregarDashboard(u.getEmail()).temporadaFim());
   }
 }
