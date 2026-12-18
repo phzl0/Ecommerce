@@ -25,6 +25,8 @@ public class PasseApiController {
   private com.paulo.ecommerce.service.PagamentoService pagamentos;
 
   private final PasseService passeService;
+  @org.springframework.beans.factory.annotation.Autowired
+  private com.paulo.ecommerce.service.MissoesContaService missoesConta;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PasseResumoService resumo;
 
   public PasseApiController(PasseService passeService) {
@@ -50,6 +52,12 @@ public class PasseApiController {
 
   @GetMapping("/current")
   public PasseDashboardResponse current(@AuthenticationPrincipal UserDetails userDetails) {
+    // Quem já tinha confirmado o e-mail ou completado o perfil ganha a missão ao abrir o passe.
+    try {
+      missoesConta.verificarConta(userDetails.getUsername());
+    } catch (RuntimeException falha) {
+      // O passe abre mesmo se a conferência falhar; ela é repetida na próxima abertura.
+    }
     return passeService.carregarDashboard(userDetails.getUsername());
   }
 

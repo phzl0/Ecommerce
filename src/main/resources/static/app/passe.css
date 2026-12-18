@@ -79,3 +79,46 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-rail-reward.available .lc-reward-state, .lc-rail-pegar, .lc-explosao i { animation: none; }
 }
+
+/* ---------- Missões (etapa 3): cartões de jogo ---------- */
+.lc-missions-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.lc-mission-card { --acento: var(--lc-green); display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--lc-line); border-left: 4px solid var(--acento); border-radius: 12px; background: var(--lc-surface); }
+.lc-mission-card.compra { --acento: var(--lc-tier-lendario); background: linear-gradient(110deg, color-mix(in srgb, var(--lc-tier-lendario) 12%, var(--lc-surface)), var(--lc-surface) 60%); }
+.lc-mission-card.evento { --acento: var(--lc-tier-epico); }
+.lc-mission-card.feita { --acento: var(--lc-line); opacity: .62; }
+.lc-mission-icone { display: grid; width: 48px; height: 54px; place-items: center; background: color-mix(in srgb, var(--acento) 22%, var(--lc-surface-alt)); color: var(--acento); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.lc-mission-icone svg { width: 24px; height: 24px; }
+.lc-mission-corpo { min-width: 0; overflow-wrap: anywhere; }
+.lc-mission-corpo h2 { margin: 0; font-size: 1rem; }
+.lc-mission-corpo p { margin: 4px 0 8px; color: var(--lc-muted); font-size: .84rem; }
+.lc-mission-corpo small { color: var(--lc-muted); font-size: .75rem; }
+.lc-mission-progresso { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 4px; }
+.lc-mission-progresso > span { color: var(--lc-text); font-size: .8rem; font-weight: 800; }
+.lc-mission-premio { display: grid; justify-items: end; gap: 8px; text-align: right; font-size: .82rem; }
+.lc-mission-xp { padding: 4px 12px; background: var(--acento); color: var(--lc-tier-fg); font-style: italic; font-weight: 900; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.lc-mission-card.feita .lc-mission-xp { background: var(--lc-surface-alt); color: var(--lc-muted); }
+.lc-mission-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--lc-green); font-weight: 800; }
+.lc-mission-ok svg { width: 16px; height: 16px; }
+.lc-mission-cta { min-height: 34px; padding: 6px 12px; font-size: .8rem; white-space: nowrap; }
+/* Abas numa linha só (rolam de lado no celular) e com altura fixa: a contagem que chega depois não empurra nada. */
+.lc-mission-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.lc-mission-tabs button { display: inline-flex; flex: none; align-items: center; height: 40px; white-space: nowrap; }
+.lc-mission-conta { display: inline-grid; min-width: 18px; height: 18px; margin-left: 6px; place-items: center; padding: 0 5px; border-radius: 999px; background: var(--lc-accent); color: var(--lc-primary-fg); font-size: 11px; font-weight: 900; }
+
+/* Uma linha de altura fixa (reservada enquanto carrega, para a página não pular); no celular rola de lado. */
+.lc-mission-resumo { display: flex; gap: 10px; min-height: 40px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.lc-mission-chip { flex: none; }
+.lc-mission-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: .88rem; text-decoration: none; }
+.lc-mission-chip svg { width: 20px; height: 20px; color: var(--lc-green); }
+.lc-mission-sequencia svg { color: var(--lc-muted); }
+.lc-mission-sequencia.acesa { border-color: var(--lc-warning); }
+.lc-mission-sequencia.acesa svg, .lc-mission-sequencia.acesa strong { color: var(--lc-warning); }
+.lc-mission-dica { border-color: var(--lc-tier-lendario); }
+.lc-mission-dica svg, .lc-mission-dica strong { color: var(--lc-tier-lendario); }
+
+@media (max-width: 600px) {
+  .lc-missions-grid { grid-template-columns: minmax(0, 1fr); }
+  .lc-mission-card { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; }
+  .lc-mission-icone { width: 40px; height: 46px; }
+  .lc-mission-premio { grid-column: 2; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+}

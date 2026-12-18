@@ -24,6 +24,9 @@ public class EnderecoEntregaController {
   static final int LIMITE = com.paulo.ecommerce.service.EnderecoCompraService.LIMITE;
   private final EnderecoEntregaRepository enderecos;
   private final UsuarioRepository usuarios;
+  /** Conta a ação nas missões do passe depois de gravada (MissoesContaService): endereço salvo pode completar o perfil. */
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private org.springframework.context.ApplicationEventPublisher eventosPasse;
 
   public EnderecoEntregaController(EnderecoEntregaRepository enderecos, UsuarioRepository usuarios) {
     this.enderecos = enderecos;
@@ -56,7 +59,9 @@ public class EnderecoEntregaController {
     var endereco = enderecos.findByUsuarioIdAndPrincipalTrue(usuario).orElseGet(EnderecoEntrega::new);
     endereco.usuarioId = usuario;
     endereco.principal = true;
-    return dados(enderecos.save(preencher(endereco, entrada)));
+    var salvo = dados(enderecos.save(preencher(endereco, entrada)));
+    if (eventosPasse != null) eventosPasse.publishEvent(com.paulo.ecommerce.service.AcaoPasseEvento.conta(user.getUsername()));
+    return salvo;
   }
 
   @GetMapping("/addresses")
@@ -77,6 +82,8 @@ public class EnderecoEntregaController {
     endereco.principal = total == 0 || entrada.principal();
     if (endereco.principal) enderecos.desmarcarPrincipal(usuario);
     enderecos.saveAndFlush(preencher(endereco, entrada));
+    if (total == 0 && eventosPasse != null)
+      eventosPasse.publishEvent(com.paulo.ecommerce.service.AcaoPasseEvento.conta(user.getUsername()));
     return lista(usuario);
   }
 

@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V44`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V45`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -257,6 +257,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; primeiro conteúdo em cerca de 2,9 s na primeira visita e 1 s na segunda.
 - **Gamificação (17/12/2026):**
   - XP de missão entra sozinho (sem botão "coletar"); a tela mostra o ganho com animação.
+  - Missões ligadas à conta (etapa 3): o serviço de origem publica `AcaoPasseEvento` e `MissoesContaService` conta depois do commit, numa transação própria (falha no passe nunca desfaz favorito, cadastro ou confirmação). "Completar perfil" = titular completo + um endereço salvo; ele e "confirmar e-mail" valem uma vez por conta (somem nas temporadas seguintes) e também são conferidos ao abrir o passe. Sequência de dias (`SequenciaDias`) conta check-ins seguidos; o progresso é a sequência atual, não uma soma. Valores de XP das missões novas são exemplos.
   - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
@@ -325,7 +326,7 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
 1. ✅ Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
 2. ✅ Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada). Estilos em `passe.css`; a trilha usa `content-visibility` (30 níveis, só os visíveis são desenhados). Pendente para a etapa 4: recompensas liberadas e não resgatadas irem para o Baú no fim da temporada (decidido, ainda não implementado).
-3. Missões redesenhadas e novas (avaliar, favoritar, completar perfil, confirmar e-mail, sequência de dias).
+3. ✅ Missões redesenhadas e novas (favoritar, completar perfil, confirmar e-mail, sequência de dias; avaliar já existia). Página em `missoes.js` (sob demanda), estilos em `passe.css`.
 4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
 5. Eventos: faixa com contagem regressiva e coleção de selos no perfil.
 6. Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), depois das telas prontas.

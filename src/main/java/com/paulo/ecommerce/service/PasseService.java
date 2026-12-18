@@ -53,6 +53,7 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Autowired private BauService bau;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.RecompensaOpcaoRepository opcoes;
   @org.springframework.beans.factory.annotation.Autowired private TrilhaPasse trilha;
+  @org.springframework.beans.factory.annotation.Autowired private SequenciaDias sequencia;
 
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
 
@@ -136,7 +137,10 @@ public class PasseService {
         missaoTemplateRepository
             .findByTemporadaIdAndAtivaTrueOrderByPeriodicidadeAscOrdemExibicaoAsc(
                 temporada.getId());
-    templates = templates.stream().filter(gestaoMissoes::ativaHoje).toList();
+    templates = templates.stream().filter(gestaoMissoes::ativaHoje)
+        .filter(template -> !UNICAS_POR_CONTA.contains(template.getAcaoTipo())
+            || !eventoRepository.existsByUsuarioIdAndAcaoAndDiaBefore(usuario.getId(), template.getAcaoTipo(), temporada.getInicioEm()))
+        .toList();
     Map<Long, PasseMissaoProgresso> progressoMap =
         carregarProgressoMissao(usuario, temporada, templates);
 
@@ -215,7 +219,8 @@ public class PasseService {
         missoesMensais,
         historico,
         produtosParaAvaliar,
-        temporada.getFimEm());
+        temporada.getFimEm(),
+        sequencia.dias(usuario.getId()));
   }
 
   @Transactional
@@ -302,11 +307,31 @@ public class PasseService {
     event.referencia = ref;
     eventoRepository.save(event);
     registrarAcao(email, acao, 1, ref);
+    if (acao == PasseAcaoTipo.CHECKIN) {
+      eventoRepository.flush();
+      registrarAcao(email, PasseAcaoTipo.STREAK_DAYS, sequencia.dias(usuario.getId()), "sequencia");
+    }
   }
 
+  /** Há missão ativa hoje com esta ação na temporada atual (consulta sem travar a conta). */
+  @Transactional(readOnly = true)
+  public boolean temMissaoAtiva(PasseAcaoTipo acao) {
+    YearMonth mes = YearMonth.now();
+    var atual = temporadaRepository.findByAnoAndMes(mes.getYear(), mes.getMonthValue());
+    if (atual.isEmpty() || !atual.get().disponivel()) return false;
+    return missaoTemplateRepository
+        .findByTemporadaIdAndAtivaTrueOrderByPeriodicidadeAscOrdemExibicaoAsc(atual.get().getId()).stream()
+        .anyMatch(template -> template.getAcaoTipo() == acao && gestaoMissoes.ativaHoje(template));
+  }
+
+  /**
+   * Conta a ação nas missões ativas e devolve em quantas ela avançou. Na sequência de dias, {@code valor} é a
+   * sequência atual (o progresso vira esse número), não um acréscimo.
+   */
   @Transactional
-  public void registrarAcao(
+  public int registrarAcao(
       String emailUsuario, PasseAcaoTipo acaoTipo, int valor, String referencia) {
+    int avancou = 0;
     PasseTemporada temporada = obterPasseAtual();
     Usuario usuario = buscarUsuario(emailUsuario);
     List<PasseMissaoTemplate> templates =
@@ -332,14 +357,15 @@ public class PasseService {
 
       if(valor<=0) continue;
       if(referencia==null||referencia.isBlank()||referencia.length()>120)throw new IllegalArgumentException("Referência de ação inválida.");
-      String refUnica=referencia+(acaoTipo==PasseAcaoTipo.CHECKIN||acaoTipo==PasseAcaoTipo.VIEW_PRODUCT||acaoTipo==PasseAcaoTipo.ADD_TO_CART?":"+LocalDate.now():"");
+      String refUnica=referencia+(POR_DIA.contains(acaoTipo)?":"+LocalDate.now():"");
       if(acoesMissoes.existsByUsuarioIdAndTemplateIdAndPeriodoInicioAndReferencia(usuario.getId(),template.getId(),periodo.inicio(),refUnica))continue;
       var recibo=new com.paulo.ecommerce.model.PasseMissaoAcao();recibo.usuarioId=usuario.getId();recibo.templateId=template.getId();recibo.periodoInicio=periodo.inicio();recibo.referencia=refUnica;acoesMissoes.save(recibo);
       int incremento = Math.max(valor, 0);
-      int novoProgresso =
-          (int)
-              Math.min(template.getMetaValor(), (long) progresso.getProgressoAtual() + incremento);
+      int novoProgresso = acaoTipo == PasseAcaoTipo.STREAK_DAYS
+          ? Math.max(progresso.getProgressoAtual(), Math.min(template.getMetaValor(), incremento))
+          : (int) Math.min(template.getMetaValor(), (long) progresso.getProgressoAtual() + incremento);
       progresso.setProgressoAtual(novoProgresso);
+      avancou++;
 
       if (novoProgresso >= template.getMetaValor()) {
         progresso.setConcluida(Boolean.TRUE);
@@ -353,7 +379,15 @@ public class PasseService {
 
       missaoProgressoRepository.save(progresso);
     }
+    return avancou;
   }
+
+  /** Ações que contam no máximo uma vez por dia em cada missão (com a mesma referência). */
+  private static final java.util.Set<PasseAcaoTipo> POR_DIA = java.util.EnumSet.of(PasseAcaoTipo.CHECKIN,
+      PasseAcaoTipo.VIEW_PRODUCT, PasseAcaoTipo.ADD_TO_CART, PasseAcaoTipo.FAVORITE_ADDED, PasseAcaoTipo.STREAK_DAYS);
+  /** Missões que cada conta faz uma única vez, mesmo que voltem em outras temporadas. */
+  static final java.util.Set<PasseAcaoTipo> UNICAS_POR_CONTA =
+      java.util.EnumSet.of(PasseAcaoTipo.PROFILE_COMPLETED, PasseAcaoTipo.EMAIL_CONFIRMED);
 
   @Transactional
   public void registrarXpCompraAprovada(
@@ -1055,7 +1089,26 @@ public class PasseService {
     criarMissao(temporada, "monthly-reviews-two", "Publicar 2 avaliações",
         "Avalie dois produtos comprados durante a temporada.",
         PassePeriodicidade.MENSAL, PasseAcaoTipo.REVIEW_SUBMITTED, 2, 160, 10);
+
+    // Missões da etapa 3. Valores de XP são exemplos de demonstração (os oficiais serão decididos).
+    criarMissao(temporada, "daily-favorite", "Favoritar um produto",
+        "Guarde nos favoritos um produto que você quer acompanhar.",
+        PassePeriodicidade.DIARIA, PasseAcaoTipo.FAVORITE_ADDED, 1, 15, 5);
+    criarMissao(temporada, "weekly-streak-three", "Sequência de 3 dias",
+        "Faça check-in três dias seguidos.",
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.STREAK_DAYS, 3, 60, 10);
+    criarMissao(temporada, "monthly-streak-seven", "Sequência de 7 dias",
+        "Faça check-in sete dias seguidos.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.STREAK_DAYS, 7, 150, 11);
+    criarMissao(temporada, "special-profile", "Complete seu perfil",
+        "Confirme seus dados de titular e salve um endereço de entrega. Vale uma vez por conta.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.PROFILE_COMPLETED, 1, 100, 12, true);
+    criarMissao(temporada, "special-email", "Confirme seu e-mail",
+        "Clique no link que enviamos para o seu e-mail. Vale uma vez por conta.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.EMAIL_CONFIRMED, 1, 50, 13, true);
   }
+
+
 
   private void criarMissao(
       PasseTemporada temporada,
@@ -1067,6 +1120,12 @@ public class PasseService {
       int metaValor,
       int xpRecompensa,
       int ordem) {
+    criarMissao(temporada, codigo, titulo, descricao, periodicidade, acaoTipo, metaValor, xpRecompensa, ordem, false);
+  }
+
+  private void criarMissao(PasseTemporada temporada, String codigo, String titulo, String descricao,
+      PassePeriodicidade periodicidade, PasseAcaoTipo acaoTipo, int metaValor, int xpRecompensa, int ordem,
+      boolean especial) {
     if (missaoTemplateRepository.existsByTemporadaIdAndCodigo(temporada.getId(), codigo)) return;
     PasseMissaoTemplate missao = new PasseMissaoTemplate();
     missao.setTemporada(temporada);
@@ -1078,6 +1137,7 @@ public class PasseService {
     missao.setMetaValor(metaValor);
     missao.setXpRecompensa(xpRecompensa);
     missao.setOrdemExibicao(ordem);
+    missao.setEspecial(especial);
     missaoTemplateRepository.save(missao);
   }
 
@@ -1127,7 +1187,10 @@ public class PasseService {
       case VIEW_PRODUCT -> new CtaMissao("Ver produtos", "/catalogo");
       case ADD_TO_CART -> new CtaMissao("Ver catálogo", "/catalogo");
       case PURCHASE_APPROVED, SPEND_APPROVED_CENTS -> new CtaMissao("Comprar", "/catalogo");
-      case CHECKIN -> new CtaMissao("Voltar amanhã", null);
+      case CHECKIN, STREAK_DAYS -> new CtaMissao("Voltar amanhã", null);
+      case FAVORITE_ADDED -> new CtaMissao("Ver produtos", "/catalogo");
+      case PROFILE_COMPLETED -> new CtaMissao("Completar perfil", "/perfil");
+      case EMAIL_CONFIRMED -> new CtaMissao("Confirmar e-mail", "/perfil");
     };
   }
 

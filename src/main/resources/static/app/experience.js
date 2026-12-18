@@ -80,6 +80,7 @@ export function Icon({ name }) {
     right: "m9 5 7 7-7 7",
     shield: "M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z",
     clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2",
+    flame: "M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-4-3-6 0 4-4 7-4 12 0 4 3 7 7 7Zm0 0c-2 0-3-1.5-3-3.5S11 15 11 13c1 1.5 4 2.5 4 5.5 0 2-1 3.5-3 3.5Z",
   };
   return html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"

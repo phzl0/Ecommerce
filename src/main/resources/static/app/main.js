@@ -49,7 +49,7 @@ const AddressPage = sobDemanda(() => import("./conta.js"), "AddressPage");
 const ConfirmEmailPage = sobDemanda(() => import("./conta.js"), "ConfirmEmailPage");
 const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
-const PassMissionsPage = sobDemanda(() => import("./passe.js"), "PassMissionsPage");
+const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
 const HomeTrail = sobDemanda(() => import("./passe.js"), "HomeTrail");
 const RewardDeliveryPage = sobDemanda(() => import("./colecao.js"), "RewardDeliveryPage");
 const VipPage = sobDemanda(() => import("./colecao.js"), "VipPage");

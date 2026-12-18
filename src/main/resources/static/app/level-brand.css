@@ -487,13 +487,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   box-shadow: inset 0 -2px var(--lc-green);
 }
 .lc-missions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-.lc-mission-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--lc-line); padding: 12px 0; }
-.lc-mission-row h2 { margin: 0; font-size: .95rem; }
-.lc-mission-row p { margin: 4px 0; color: var(--lc-muted); font-size: .84rem; }
-.lc-mission-row a { color: var(--lc-green-dark); font-size: .8rem; font-weight: 650; }
-.lc-mission-meta { display: grid; justify-items: end; gap: 4px; white-space: nowrap; font-size: .82rem; }
-.lc-mission-meta strong { color: var(--lc-green-dark); }
-.lc-mission-meta span { color: var(--lc-muted); }
 
 @media (max-width: 800px) {
   .lc-catalog-shell { grid-template-columns: minmax(0, 1fr); }
@@ -693,11 +686,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 }
 .lc-mission-panel > p { margin: 4px 0; }
 .lc-missions-grid { column-gap: 20px; }
-.lc-mission-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
-.lc-mission-row progress { display: block; margin: 8px 0 4px; width: min(100%, 180px); accent-color: var(--lc-green); }
-.lc-mission-row small { color: var(--lc-muted); font-size: .75rem; }
-.lc-mission-row .lc-mission-cta { min-height: 30px; padding: 4px 8px; font-size: .75rem; }
-.lc-missions-grid > :nth-last-child(-n+2) { border-bottom: 0; }
 .lc-mission-products { margin-top: 24px; }
 .lc-mission-product-grid {
   display: grid;
@@ -717,7 +705,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-review-form { scroll-margin-top: 170px; }
 @media (max-width: 600px) {
   .lc-level-pass { --lc-reward-width: 128px; }
-  .lc-missions-grid > :nth-last-child(2) { border-bottom: 1px solid var(--lc-line); }
   .lc-review-form { scroll-margin-top: 225px; }
 }
 

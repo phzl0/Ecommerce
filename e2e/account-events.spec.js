@@ -140,7 +140,10 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(purchaseGains.getByRole("link", { name: "Ver passe" })).toBeVisible();
     await expect(purchaseGains.locator(".lc-gain-toast")).toHaveCSS("animation-name", "lc-gain-enter");
     await purchaseGains.getByRole("button", { name: "Fechar aviso" }).click();
-    await expect(purchaseGains.getByText(/Recompensa disponível/)).toBeVisible();
+    // A compra sobe o cliente de nível. O prêmio liberado pode ter vindo antes, pela missão "Complete seu perfil"
+    // (titular + endereço salvo no checkout), então ele é conferido no cabeçalho e não num aviso específico.
+    await expect(purchaseGains.getByRole("dialog", { name: /^Nível \d+/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /prêmios? para pegar/ })).toBeVisible();
     const history = admin.getByRole("region", { name: "Histórico do pedido" });
     await expect(history.getByText("Pagamento confirmado", { exact: true })).toBeVisible();
     await admin.getByRole("button", { name: "Iniciar separação" }).click();
@@ -238,7 +241,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(page.getByRole("heading", { name: "Missões do passe" })).toBeVisible();
     for (const tab of ["Diárias", "Semanais", "Mensais"]) {
       await page.getByRole("tab", { name: tab }).click();
-      await expect(page.getByRole("tabpanel").getByRole("article")).toHaveCount(4);
+      // 5 por aba: as da etapa 3 (favoritar e sequências de dias) entraram nas diárias, semanais e mensais.
+      await expect(page.getByRole("tabpanel").getByRole("article")).toHaveCount(5);
     }
     await page.getByRole("tab", { name: "Especiais" }).click();
     await expect(page.getByRole("tabpanel").getByText("Semana XP em Dobro")).toBeVisible();

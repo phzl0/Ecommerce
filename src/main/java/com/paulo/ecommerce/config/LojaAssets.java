@@ -53,6 +53,7 @@ public class LojaAssets {
     ROTAS.put("/checkout", "checkout.js");
     ROTAS.put("/pedidos", "pedidos.js");
     ROTAS.put("/pagamento/retorno", "pedidos.js");
+    ROTAS.put("/passe/missoes", "missoes.js");
     ROTAS.put("/passe", "passe.js");
     // Páginas da conta abrem dentro do menu lateral (conta.js): pré-carrega os dois.
     ROTAS.put("/conta/vip", "colecao.js,conta.js");
