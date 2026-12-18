@@ -42,7 +42,7 @@ Ordem de foco:
 |---|---|
 | Backend | Java 17, Spring Boot 3.5, Spring Security (login por sessão + CSRF), JPA/Hibernate |
 | Banco | PostgreSQL 17, migrações Flyway (`ddl-auto=validate`) |
-| Vitrine | React 18 + `htm` em `src/main/resources/static/app/` (hoje carregado do CDN esm.sh) |
+| Vitrine | Preact 11 pela camada compatível com React (`preact/compat`) + `htm`, em `src/main/resources/static/app/`, servido pela própria loja (`vendor/react-bundle.js`, gerado em `scripts/vendor`) |
 | Admin | Thymeleaf em `src/main/resources/templates/admin/` |
 | Pagamento | Mercado Pago Checkout Pro + webhook assinado (desativado por padrão) |
 | E-mail local | Mailpit (http://localhost:8025) |
@@ -252,7 +252,8 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
   - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
-  - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; segunda visita com primeiro conteúdo em cerca de 1,4 s.
+  - A vitrine roda em Preact (25 KB em vez dos 143 KB do React). O código continua escrito como React (`React.lazy`, hooks, `createRoot`); recurso do React que não exista no `preact/compat` não entra.
+  - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; primeiro conteúdo em cerca de 2,9 s na primeira visita e 1 s na segunda.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).

@@ -237,7 +237,7 @@ As regras de níveis, assinatura, XP, cupons e fuso estão descritas no [guia de
 - Reembolso integral/contestação recalcula XP e missões de compra. Estorno financeiro não é disparado automaticamente pela loja.
 - Reembolso parcial, cobrança duplicada, mercadoria já enviada e benefício já consumido precisam de tratamento operacional.
 - Imagens precisam de armazenamento persistente no servidor; disco efêmero de hospedagem não substitui o volume local.
-- React, ReactDOM e HTM são servidos pela própria loja (`/app/vendor/react-bundle.js`, gerado em `scripts/vendor`); a CSP só aceita scripts do próprio domínio.
+- Preact (pela camada compatível com React) e HTM são servidos pela própria loja (`/app/vendor/react-bundle.js`, gerado em `scripts/vendor`); a CSP só aceita scripts do próprio domínio.
 - E-mails exigem SMTP próprio. O fluxo não promete entrega de mensagem sem configuração.
 - Recuperação de senha por e-mail, integração logística e editor administrativo completo das regras do passe ficam para evolução posterior.
 
