@@ -41,7 +41,7 @@ class DesempenhoIntegrationTest {
     assertTrue(inicio.contains(prefixo + "/passe.js"), "A trilha do passe aparece na página inicial");
     assertFalse(inicio.contains(prefixo + "/colecao.js"));
     String vip = mvc.perform(get("/conta/vip")).andReturn().getResponse().getContentAsString();
-    assertTrue(vip.contains(prefixo + "/colecao.js") && vip.contains(prefixo + "/conta.js"), "Página da conta leva o módulo e o menu");
+    assertTrue(vip.contains(prefixo + "/vip.js") && vip.contains(prefixo + "/conta.js"), "Página da conta leva o módulo e o menu");
 
     var versionado = mvc.perform(get(prefixo + "/main.js")).andReturn().getResponse();
     assertEquals(200, versionado.getStatus());

@@ -97,9 +97,9 @@ export function voarXp(origem, texto) {
   };
 }
 
-const CATEGORIAS = { fisico: "Físico", digital: "Digital", cupom: "Cupom", visual: "Visual" };
-const DESTAQUES = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
-const ARTE = { fisico: "/app/level-premium.webp", digital: "/app/level-free.webp", cupom: "/app/level-free.webp", visual: "/app/level-free.webp" };
+export const CATEGORIAS = { fisico: "Físico", digital: "Digital", cupom: "Cupom", visual: "Visual" };
+export const DESTAQUES = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
+export const ARTE = { fisico: "/app/level-premium.webp", digital: "/app/level-free.webp", cupom: "/app/level-free.webp", visual: "/app/level-free.webp" };
 
 /**
  * Cartão de recompensa. O destaque (lendário, épico, raro, comum) é fixo pelo tipo da recompensa:

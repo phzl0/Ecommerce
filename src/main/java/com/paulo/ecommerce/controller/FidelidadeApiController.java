@@ -24,6 +24,13 @@ public class FidelidadeApiController {
   }
   @GetMapping("/bau")
   public Object bau(@AuthenticationPrincipal UserDetails user) { return bau.listar(user.getUsername()); }
+  @PostMapping("/bau/{id}/escolha")
+  public void escolha(@AuthenticationPrincipal UserDetails user, @PathVariable Long id,
+      @RequestBody java.util.Map<String, Long> corpo) {
+    Long produtoId = corpo == null ? null : corpo.get("produtoId");
+    if (produtoId == null) throw new IllegalArgumentException("Escolha uma das opções do prêmio.");
+    bau.escolher(user.getUsername(), id, produtoId);
+  }
   @PostMapping("/bau/{id}/entrega")
   public Object entrega(@AuthenticationPrincipal UserDetails user, @PathVariable Long id,
       @Valid @RequestBody CheckoutForm form) {

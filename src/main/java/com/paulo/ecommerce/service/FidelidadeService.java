@@ -109,10 +109,23 @@ public class FidelidadeService {
     resposta.put("validade", conta.ultimaAtividade == null ? null
         : conta.ultimaAtividade.plusDays(config().diasInatividade));
     resposta.put("diasInatividade", config().diasInatividade);
-    resposta.put("niveis", ativos.stream().map(n -> Map.of(
-        "id", n.id, "nome", n.nome, "pontos", n.pontos, "premio", n.premio,
-        "fisico", n.produto != null, "disponivel", pontos >= n.pontos && !bau.existe(usuario.getId(), "VIP-" + n.id),
-        "resgatado", bau.existe(usuario.getId(), "VIP-" + n.id))).toList());
+    resposta.put("niveis", ativos.stream().map(n -> {
+      boolean resgatado = bau.existe(usuario.getId(), "VIP-" + n.id);
+      var dados = new LinkedHashMap<String, Object>();
+      dados.put("id", n.id);
+      dados.put("nome", n.nome);
+      dados.put("pontos", n.pontos);
+      dados.put("premio", n.premio);
+      dados.put("fisico", n.produto != null);
+      dados.put("imagem", n.produto == null ? null : n.produto.getImagemUrl());
+      dados.put("disponivel", pontos >= n.pontos && !resgatado);
+      dados.put("resgatado", resgatado);
+      return dados;
+    }).toList());
+    // Quanto rende cada fonte, para a tela mostrar a compra como a maior.
+    var cfg = config();
+    resposta.put("ganhos", Map.of("porReal", cfg.pontosPorReal, "missao", cfg.pontosMissao,
+        "evento", cfg.pontosEvento, "primeiroPasse", cfg.bonusPrimeiroPasse));
     resposta.put("historico", movimentos.findByUsuarioIdAndEstornadoFalseOrderByCriadoEmDesc(usuario.getId())
         .stream().limit(20).map(m -> Map.of("origem", m.referencia, "pontos", m.liquido(), "data", m.criadoEm)).toList());
     return resposta;

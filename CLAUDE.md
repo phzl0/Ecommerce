@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V45`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V46`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -249,7 +249,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
 - **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
   - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
-  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe, trilha, missões e a trilha da página inicial), `colecao.js` (Baú, VIP, digitais, benefícios) e `perfil.js`.
+  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe e a trilha da página inicial), `missoes.js`, `bau.js` (Baú e entrega de prêmio), `vip.js`, `colecao.js` (produtos digitais) e `perfil.js`.
   - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
   - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
@@ -258,6 +258,8 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Gamificação (17/12/2026):**
   - XP de missão entra sozinho (sem botão "coletar"); a tela mostra o ganho com animação.
   - Missões ligadas à conta (etapa 3): o serviço de origem publica `AcaoPasseEvento` e `MissoesContaService` conta depois do commit, numa transação própria (falha no passe nunca desfaz favorito, cadastro ou confirmação). "Completar perfil" = titular completo + um endereço salvo; ele e "confirmar e-mail" valem uma vez por conta (somem nas temporadas seguintes) e também são conferidos ao abrir o passe. Sequência de dias (`SequenciaDias`) conta check-ins seguidos; o progresso é a sequência atual, não uma soma. Valores de XP das missões novas são exemplos.
+  - Fim da temporada (etapa 4): `FimTemporadaService` roda de hora em hora e, para cada temporada acabada e ainda não fechada (`passe_temporadas.bau_fechado_em`), guarda no Baú as recompensas liberadas e não resgatadas (resgate com `automatico = true`, que vale como resgatado no último dia; Premium só para quem o tinha até o fim). Cada cliente numa transação própria com a conta travada; a temporada só é marcada fechada quando todos deram certo. Prêmio físico com opções fica no Baú como "escolher" e o estoque só é reservado na escolha (`BauService.escolher`). Temporadas acabadas antes da V45 não são processadas.
+  - Baú e VIP (etapa 4): o Baú é um inventário (itens do Baú + benefícios do passe numa grade, com filtros e "pedem ação"); o VIP é uma escada (topo = degrau mais alto) e mostra quanto rende cada fonte, com a compra em destaque (`ganhos` em `/api/account/vip`). Painéis de jogo escuros dentro da conta clara usam `.lc-jogo-painel` (cores escuras em `level-brand.css`, estilos em `bau.css`).
   - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
@@ -325,9 +327,9 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
 1. ✅ Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
-2. ✅ Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada). Estilos em `passe.css`; a trilha usa `content-visibility` (30 níveis, só os visíveis são desenhados). Pendente para a etapa 4: recompensas liberadas e não resgatadas irem para o Baú no fim da temporada (decidido, ainda não implementado).
+2. ✅ Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada). Estilos em `passe.css`; a trilha usa `content-visibility` (30 níveis, só os visíveis são desenhados). Recompensas não resgatadas vão para o Baú no fim da temporada (feito na etapa 4).
 3. ✅ Missões redesenhadas e novas (favoritar, completar perfil, confirmar e-mail, sequência de dias; avaliar já existia). Página em `missoes.js` (sob demanda), estilos em `passe.css`.
-4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
+4. ✅ Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas (início da conta, Baú, VIP, aba de progresso). Compra sempre destacada como a forma que mais rende XP e pontos VIP. Fim da temporada leva ao Baú o que não foi pego.
 5. Eventos: faixa com contagem regressiva e coleção de selos no perfil.
 6. Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), depois das telas prontas.
 7. Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos do tutorial e painel do tutorial.

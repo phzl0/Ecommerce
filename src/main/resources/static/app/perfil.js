@@ -5,6 +5,7 @@ import {
 } from "./common.js";
 import { EventBadges, PasswordStrength } from "./experience.js";
 import { CompleteRegistration } from "./compra.js";
+import { SeloNivel, XpBar } from "./jogo.js";
 
 function ProfileProgress() {
   const [dashboard, setDashboard] = useState(null);
@@ -29,22 +30,25 @@ function ProfileProgress() {
   const maxXp = Math.max(1, ...history.map(entry => entry.xpGanho));
 
   return html`<div className="lc-profile-progress">
-    <div className="lc-profile-progress-heading">
-      <div><h2>Seu progresso</h2><p>${dashboard.temporadaNome} · ${dashboard.temporadaPeriodo}</p></div>
+    <section className="lc-jogo-painel lc-profile-hud" aria-labelledby="profile-hud-title">
+      <${SeloNivel} nivel=${dashboard.nivelAtual} />
+      <div>
+        <small className="lc-bau-rotulo">${dashboard.temporadaNome}</small>
+        <h2 id="profile-hud-title">Seu progresso</h2>
+        <${XpBar} atual=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)} total=${dashboard.xpPorNivel} />
+        <p>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`} · ${dashboard.temporadaPeriodo}</p>
+      </div>
       <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Abrir passe<//>
-    </div>
+    </section>
     <dl className="lc-profile-metrics">
       <div><dt>XP na temporada</dt><dd>${dashboard.xpTotal}</dd></div>
       <div><dt>Nível atual</dt><dd>${dashboard.nivelAtual}<small> / ${dashboard.totalNiveis}</small></dd></div>
       <div><dt>Missões concluídas</dt><dd>${completed}</dd></div>
       <div><dt>Prêmios disponíveis</dt><dd>${rewards}</dd></div>
     </dl>
-    <div className="lc-profile-level-progress">
-      <strong>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`}</strong>
-      <progress aria-label="Progresso para o próximo nível" max=${dashboard.xpPorNivel}
-        value=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)}></progress>
-      <${AppLink} href="/passe/missoes">Ver missões →<//>
-    </div>
+    <nav className="lc-profile-atalhos" aria-label="Gamificação">
+      <${AppLink} href="/passe/missoes">Missões →<//><${AppLink} href="/conta/beneficios">Meu Baú →<//><${AppLink} href="/conta/vip">Meu VIP →<//>
+    </nav>
     <section className="lc-profile-history" aria-labelledby="profile-xp-title">
       <h2 id="profile-xp-title">Últimos ganhos de XP</h2>
       ${history.length === 0 ? html`<p>Seu histórico aparece quando você ganha XP.</p>`

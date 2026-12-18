@@ -20,6 +20,18 @@ public class PasseRecompensaResgate extends BaseEntity {
 
   private Boolean premiumNecessario;
 
+  /** Guardado no Baú pelo fechamento da temporada, sem o cliente ter clicado em "pegar". */
+  @jakarta.persistence.Column(nullable = false)
+  private boolean automatico;
+
+  public boolean isAutomatico() {
+    return automatico;
+  }
+
+  public void setAutomatico(boolean value) {
+    automatico = value;
+  }
+
   public Boolean getPremiumNecessario() {
     return premiumNecessario;
   }
