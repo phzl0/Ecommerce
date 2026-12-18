@@ -12,10 +12,8 @@ import com.paulo.ecommerce.model.Usuario.Role;
 import com.paulo.ecommerce.repository.UsuarioRepository;
 import com.paulo.ecommerce.service.EquipeService;
 import com.paulo.ecommerce.service.email.EmailEnvio;
-import com.paulo.ecommerce.service.email.EmailMensagem;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -78,9 +76,9 @@ class EquipeIntegrationTest {
         .andExpect(status().is3xxRedirection()).andExpect(flash().attribute("msg", containsString("criar a senha")));
     var bia = usuarios.findByEmail(nova).orElseThrow();
     assertEquals(Role.ATENDIMENTO, bia.getRole());
-    var enviado = ArgumentCaptor.forClass(EmailMensagem.class);
-    Mockito.verify(envio, Mockito.atLeastOnce()).enviar(enviado.capture());
-    assertTrue(enviado.getAllValues().stream().anyMatch(m -> m.para().equals(nova) && m.texto().contains("Atendimento")));
+    // O envio é assíncrono (@Async): espera o convite chegar em vez de conferir na hora.
+    Mockito.verify(envio, Mockito.timeout(5000).atLeastOnce())
+        .enviar(Mockito.argThat(m -> m.para().equals(nova) && m.texto().contains("Atendimento")));
 
     var cliente = conta("cliente-" + UUID.randomUUID() + "@example.test", Role.CLIENTE);
     equipe.adicionar(null, cliente.getEmail(), "CATALOGO", dono);
