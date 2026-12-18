@@ -540,9 +540,34 @@ public class PasseService {
       throw new IllegalStateException("Recompensa bloqueada.");
     }
 
+    boolean primeiroResgate = recompensaResgateRepository
+        .findByUsuarioIdAndRecompensaId(usuario.getId(), recompensaId)
+        .map(r -> r.getCodigoEntrega() == null).orElse(true);
+    PasseRecompensaResgate resgate = montarResgate(usuario, temporada, recompensa);
+    var escolhas = opcoes.findByRecompensaIdOrderByIdAsc(recompensaId);
+    Long itemBauId = null;
+    if (!escolhas.isEmpty()) {
+      var escolha = escolhas.stream().filter(o -> o.produto.getId().equals(produtoId))
+          .findFirst().orElseThrow(() -> new IllegalArgumentException("Escolha o produto da recompensa."));
+      itemBauId = bau.conceder(usuario.getId(), "PASSE-" + recompensaId,
+          escolha.produto.nomeCompra(), escolha.produto).id;
+    }
+    recompensaResgateRepository.save(resgate);
+    if (primeiroResgate)
+      notificacoes.registrar(usuario.getId(), "Recompensa do passe resgatada", recompensa.getTitulo(), "/passe");
+    return new PasseClaimResponse(
+        resgate.getCodigoEntrega(), recompensa.getTitulo(), recompensa.getDescricao(), itemBauId);
+  }
+
+  /**
+   * Resgate de uma recompensa (novo ou o já existente), com código de entrega e as condições do cupom
+   * no momento. Usado pelo botão "pegar" e pelo fechamento da temporada (FimTemporadaService).
+   */
+  PasseRecompensaResgate montarResgate(
+      Usuario usuario, PasseTemporada temporada, PasseRecompensaNivel recompensa) {
     PasseRecompensaResgate resgate =
         recompensaResgateRepository
-            .findByUsuarioIdAndRecompensaId(usuario.getId(), recompensaId)
+            .findByUsuarioIdAndRecompensaId(usuario.getId(), recompensa.getId())
             .orElseGet(
                 () -> {
                   var novo = new PasseRecompensaResgate();
@@ -552,8 +577,7 @@ public class PasseService {
                   novo.setPremiumNecessario(exigePremium(recompensa));
                   return novo;
                 });
-    boolean primeiroResgate = resgate.getCodigoEntrega() == null;
-    if (primeiroResgate)
+    if (resgate.getCodigoEntrega() == null)
       resgate.setCodigoEntrega(
           "LC-"
               + java.util
@@ -571,19 +595,12 @@ public class PasseService {
       resgate.setValorCupom(valorCupom);
       resgate.setMinimoCupom(minimoCupom);
     }
-    var escolhas = opcoes.findByRecompensaIdOrderByIdAsc(recompensaId);
-    Long itemBauId = null;
-    if (!escolhas.isEmpty()) {
-      var escolha = escolhas.stream().filter(o -> o.produto.getId().equals(produtoId))
-          .findFirst().orElseThrow(() -> new IllegalArgumentException("Escolha o produto da recompensa."));
-      itemBauId = bau.conceder(usuario.getId(), "PASSE-" + recompensaId,
-          escolha.produto.nomeCompra(), escolha.produto).id;
-    }
-    recompensaResgateRepository.save(resgate);
-    if (primeiroResgate)
-      notificacoes.registrar(usuario.getId(), "Recompensa do passe resgatada", recompensa.getTitulo(), "/passe");
-    return new PasseClaimResponse(
-        resgate.getCodigoEntrega(), recompensa.getTitulo(), recompensa.getDescricao(), itemBauId);
+    return resgate;
+  }
+
+  /** Se o cliente tinha o Premium desta temporada até o último dia dela. */
+  boolean premiumAteOFim(Usuario usuario, PasseTemporada temporada) {
+    return validadePremium(usuario, temporada, temporada.getFimEm().atTime(23, 59, 59)) != null;
   }
 
   @Transactional
@@ -609,6 +626,11 @@ public class PasseService {
                       && r.getPedidoUtilizado().getStatus()
                           != com.paulo.ecommerce.model.Pedido.Status.CANCELADO);
               item.put("ativo", beneficioAtivo(usuario, r));
+              item.put("categoria", TrilhaPasse.categoria(r.getRecompensa().getTipoDigital()));
+              item.put("destaque", TrilhaPasse.destaque(r.getRecompensa().getTipoDigital()));
+              item.put("nivel", r.getRecompensa().getNivel());
+              item.put("temporada", r.getTemporada().getNome());
+              item.put("automatico", r.isAutomatico());
               return item;
             })
         .toList();
@@ -620,7 +642,8 @@ public class PasseService {
     boolean premium = resgate.getPremiumNecessario() == null
         ? !gratuita(resgate.getRecompensa().getNivel())
         : resgate.getPremiumNecessario();
-    LocalDateTime resgatadoEm = resgate.getCriadoEm() == null
+    // Guardado pelo fim da temporada: vale como resgatado no último dia dela.
+    LocalDateTime resgatadoEm = resgate.getCriadoEm() == null || resgate.isAutomatico()
         ? resgate.getTemporada().getFimEm().atTime(23, 59)
         : resgate.getCriadoEm();
     return (!"Cupom".equals(resgate.getRecompensa().getTipoDigital())

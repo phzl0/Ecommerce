@@ -151,9 +151,10 @@ class CommerceIntegrationTest {
     var u = account();
     var season = passes.carregarDashboard(u.getEmail());
     var state =
-        progress
-            .findByUsuarioIdAndTemporadaId(
-                u.getId(), progress.findAll().get(0).getTemporada().getId())
+        // O progresso deste cliente na temporada atual (outros testes criam temporadas antigas).
+        progress.findAll().stream()
+            .filter(p -> p.getUsuario().getId().equals(u.getId()))
+            .findFirst()
             .orElseThrow();
     state.setXpTotal(100);
     progress.saveAndFlush(state);

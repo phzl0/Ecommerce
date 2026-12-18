@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BauService {
   @org.springframework.beans.factory.annotation.Autowired private EstoqueService estoque;
+  @org.springframework.beans.factory.annotation.Autowired private RecompensaOpcaoRepository opcoes;
   private final BauItemRepository itens;
   private final ProdutoRepository produtos;
   private final UsuarioRepository usuarios;
@@ -54,20 +55,71 @@ public class BauService {
     return item;
   }
 
+  /** Prêmio físico com opções guardado sem escolha (fim da temporada): o estoque fica para a escolha. */
+  @Transactional
+  public BauItem guardarParaEscolher(Long usuario, String origem, String titulo) {
+    return conceder(usuario, origem, titulo, null);
+  }
+
+  /** Recompensa do passe a que o item se refere ("PASSE-<id>"), ou null. */
+  private static Long recompensaDoItem(BauItem item) {
+    if (!item.origem.startsWith("PASSE-")) return null;
+    try {
+      return Long.valueOf(item.origem.substring(6));
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  @Transactional
+  @org.springframework.cache.annotation.CacheEvict(value={"produto", "produtos", "metricas"}, allEntries=true)
+  public void escolher(String email, Long id, Long produtoId) {
+    var usuario = usuarios.findLockedByEmail(email).orElseThrow();
+    var item = itens.findLockedById(id).orElseThrow();
+    if (!usuario.getId().equals(item.usuarioId))
+      throw new org.springframework.security.access.AccessDeniedException("Recompensa pertence a outra conta.");
+    Long recompensa = recompensaDoItem(item);
+    if (item.produto != null || recompensa == null)
+      throw new IllegalStateException("Este prêmio já foi escolhido.");
+    var opcao = opcoes.findByRecompensaIdOrderByIdAsc(recompensa).stream()
+        .filter(o -> o.produto.getId().equals(produtoId)).findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("Escolha uma das opções do prêmio."));
+    var produto = produtos.findLockedById(opcao.produto.getId()).orElseThrow();
+    if (produto.getTipo() != Produto.Tipo.FISICO || produto.getEstoque() < 1)
+      throw new IllegalStateException("Esta opção acabou. Escolha outra.");
+    item.produto = produto;
+    item.titulo = produto.nomeCompra();
+    estoque.reservar(produto, 1, "BAU:" + item.id);
+  }
+
   @Transactional(readOnly = true)
   public List<Map<String, Object>> listar(String email) {
     var usuario = usuarios.findByEmail(email).orElseThrow();
-    return itens.findByUsuarioIdOrderByIdDesc(usuario.getId()).stream().map(item -> {
+    var lista = itens.findByUsuarioIdOrderByIdDesc(usuario.getId());
+    var aEscolher = lista.stream().filter(i -> i.produto == null).map(BauService::recompensaDoItem)
+        .filter(Objects::nonNull).toList();
+    Map<Long, List<RecompensaOpcao>> opcoesPorRecompensa = aEscolher.isEmpty() ? Map.of()
+        : opcoes.findByRecompensaIdInOrderByIdAsc(aEscolher).stream()
+            .collect(java.util.stream.Collectors.groupingBy(o -> o.recompensa.getId()));
+    return lista.stream().map(item -> {
+      Long recompensa = recompensaDoItem(item); // null em selos VIP e outros itens fora do passe
+      var escolhas = item.produto != null || recompensa == null ? List.<RecompensaOpcao>of()
+          : opcoesPorRecompensa.getOrDefault(recompensa, List.of());
       var dados = new LinkedHashMap<String, Object>();
       dados.put("id", item.id);
       dados.put("titulo", item.titulo);
       dados.put("origem", item.origem);
-      dados.put("fisico", item.produto != null);
-      dados.put("imagem", item.produto == null ? null : item.produto.getImagemUrl());
+      dados.put("fisico", item.produto != null || !escolhas.isEmpty());
+      dados.put("imagem", item.produto != null ? item.produto.getImagemUrl()
+          : escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(Objects::nonNull).findFirst().orElse(null));
       dados.put("pedidoId", item.pedido == null ? null : item.pedido.getId());
-      dados.put("estado", item.pedido == null ? "NO_BAU" : item.pedido.getStatus().name());
+      dados.put("estado", item.pedido == null ? (escolhas.isEmpty() ? "NO_BAU" : "ESCOLHER")
+          : item.pedido.getStatus().name());
       dados.put("podeSolicitar", item.produto != null
           && (item.pedido == null || item.pedido.getStatus() == Pedido.Status.CANCELADO));
+      dados.put("escolhas", escolhas.stream().map(o -> Map.of("produtoId", o.produto.getId(),
+          "nome", o.produto.nomeCompra(), "disponivel", o.produto.getEstoque() > 0)).toList());
+      dados.put("criadoEm", item.criadoEm);
       return (Map<String, Object>) dados;
     }).toList();
   }

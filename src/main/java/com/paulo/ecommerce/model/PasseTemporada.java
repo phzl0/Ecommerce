@@ -51,6 +51,9 @@ public class PasseTemporada extends BaseEntity {
     @Column(nullable=false) private int previsaoPremium = 0;
     @Column(length=120) private String publicadoPor;
     private java.time.LocalDateTime publicadoEm;
+    /** Quando os prêmios liberados e não resgatados foram guardados no Baú (fim da temporada). */
+    private java.time.LocalDateTime bauFechadoEm;
+    public java.time.LocalDateTime getBauFechadoEm(){return bauFechadoEm;} public void setBauFechadoEm(java.time.LocalDateTime v){bauFechadoEm=v;}
     public String getEstado(){return estado;} public void setEstado(String v){estado=v;}
     public boolean isGerenciada(){return gerenciada;} public void setGerenciada(boolean v){gerenciada=v;}
     public java.math.BigDecimal getPreco(){return preco;} public void setPreco(java.math.BigDecimal v){preco=v;}

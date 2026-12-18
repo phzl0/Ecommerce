@@ -53,13 +53,16 @@ export function AccountPage({ auth }) {
   const [order, setOrder] = useState(null);
   const [pass, setPass] = useState(null);
   const [vip, setVip] = useState(null);
+  const [progressoPronto, setProgressoPronto] = useState(false);
   useEffect(() => {
     if (!auth.authenticated) return;
     let active = true;
     // Cada bloco é independente: se um falhar, a página continua útil.
     getJson("/api/account/orders").then(data => { if (active) setOrder(data.find(item => item.status !== "CANCELADO") || null); }).catch(() => {});
-    getJson("/api/pass/current").then(data => { if (active) setPass(data); }).catch(() => {});
-    getJson("/api/account/vip").then(data => { if (active) setVip(data); }).catch(() => {});
+    Promise.allSettled([
+      getJson("/api/pass/current").then(data => { if (active) setPass(data); }),
+      getJson("/api/account/vip").then(data => { if (active) setVip(data); }),
+    ]).then(() => { if (active) setProgressoPronto(true); });
     return () => { active = false; };
   }, [auth.authenticated, auth.id]);
 
@@ -90,12 +93,7 @@ export function AccountPage({ auth }) {
           <small>${order.dataPedido.slice(0, 10)} · ${paymentStatusLabel(order.pagamentoStatus)}</small></p>
         <${AppLink} href=${`/pedidos/${order.id}`} className="lc-btn lc-btn-soft">Acompanhar<//></div>
     </section>` : null}
-    ${pass || vip ? html`<section className="lc-account-level" aria-label="Seu progresso">
-      ${pass ? html`<${AppLink} href="/passe"><span>Passe LEVEL<strong>Nível ${pass.nivelAtual}<small> de ${pass.totalNiveis}</small></strong></span>
-        <progress aria-label="Progresso para o próximo nível" max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
-        <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pass.xpParaProximoNivel} XP para o próximo nível`}</small><//>` : null}
-      ${vip ? html`<${AppLink} href="/conta/vip"><span>VIP<strong>${vip.nivel}</strong></span><small>${vip.pontos} pontos</small><//>` : null}
-    </section>` : null}
+    ${pass || vip || !progressoPronto ? html`<${ProgressoJogo} pass=${pass} vip=${vip} />` : null}
     <${AccountCards} label="Opções da conta" items=${[
       ["/conta/correio", "Correio", "Pedidos, XP e novidades da loja.", "mail"],
       ["/perfil", "Informações do seu perfil", "Nome, e-mail e CPF do cadastro.", "user"],
@@ -103,7 +101,7 @@ export function AccountPage({ auth }) {
       ["/conta/endereco", "Endereços", "Endereços salvos na sua conta.", "pin"],
       ["/conta/favoritos", "Favoritos", "Produtos guardados e avisos de desconto.", "heart"],
       ["/conta/digitais", "Produtos digitais", "Códigos e arquivos que você comprou.", "key"],
-      ["/conta/beneficios", "Cupons e recompensas", "Benefícios que você resgatou.", "gift"],
+      ["/conta/beneficios", "Meu Baú", "Cupons, prêmios e itens que você ganhou.", "gift"],
       ["/passe/missoes", "Missões", "Ganhe XP comprando e participando.", "star"],
       ["/conta/privacidade", "Privacidade", "Baixe seus dados e veja como são usados.", "shield"],
       ["/ajuda", "Central de ajuda", "Entrega, trocas, Pix, passe e conta.", "help"],
@@ -112,6 +110,27 @@ export function AccountPage({ auth }) {
     <form action="/auth/logout" method="post" className="lc-account-leave"><input type="hidden" name="_csrf" value=${getCsrfToken()} />
       <button type="submit" className="lc-btn lc-btn-ghost">Sair da conta</button></form>
   </main>`;
+}
+
+/** Painel de jogo da conta: nível do passe, degrau VIP e o Baú, cada um levando à sua página. */
+function ProgressoJogo({ pass, vip }) {
+  const premios = pass ? pass.niveis.filter(n => n.disponivelParaResgate).length : 0;
+  const proximoVip = vip ? vip.niveis.find(n => vip.pontos < n.pontos) : null;
+  // Chave fixa por cartão: sem ela o Preact reaproveita o link do Baú para o VIP e o cartão "anda" na tela.
+  const vazio = (chave, classe = "") => html`<span key=${chave} className=${`lc-account-jogo-vazio ${classe}`} aria-hidden="true">
+    <small>${"\u00a0"}</small><strong>${"\u00a0"}</strong><em>${"\u00a0"}</em></span>`;
+  return html`<section className="lc-jogo-painel lc-account-jogo" aria-label="Seu progresso" aria-busy=${!pass && !vip}>
+    ${pass ? html`<${AppLink} key="passe" href="/passe" className="lc-account-jogo-passe">
+      <span className="lc-selo-nivel" aria-hidden="true">${pass.nivelAtual}</span>
+      <span><small>Passe LEVEL</small><strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis}</strong>
+        <progress aria-label="Progresso para o próximo nível" max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
+        <em>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pass.xpParaProximoNivel} XP para o próximo nível`}</em></span><//>` : vazio("passe", "lc-account-jogo-passe")}
+    ${vip ? html`<${AppLink} key="vip" href="/conta/vip"><small>VIP</small><strong>${vip.nivel}</strong>
+      <em>${proximoVip ? `Faltam ${proximoVip.pontos - vip.pontos} pontos para ${proximoVip.nome}` : `${vip.pontos} pontos`}</em><//>` : vazio("vip")}
+    <${AppLink} key="bau" href="/conta/beneficios" data-alerta=${premios > 0}><small>Meu Baú</small>
+      <strong>${premios ? `${premios} ${premios === 1 ? "prêmio" : "prêmios"} para pegar` : "Abrir o Baú"}</strong>
+      <em>Cupons, prêmios e itens</em><//>
+  </section>`;
 }
 
 /** Aviso enquanto o e-mail do cadastro não foi confirmado. Não bloqueia a compra. */

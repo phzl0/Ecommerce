@@ -110,7 +110,7 @@ test("premium reward enters the chest and ships as a normal free order", async (
     await page.screenshot({ path: "test-results/shipping-return-customer.png", fullPage: true });
     await admin.screenshot({ path: "test-results/shipping-return-admin.png", fullPage: true });
     await page.goto("/conta/beneficios");
-    await expect(page.getByRole("region", { name: "Itens guardados no Baú" })).toContainText("ENVIADO");
+    await expect(page.getByRole("region", { name: "Itens guardados no Baú" })).toContainText("Entrega: Enviado");
     await page.goto("/conta/vip");
     await expect(page.getByRole("heading", { name: "Meu VIP", exact: true })).toBeVisible();
     await page.screenshot({ path: "test-results/vip-desktop.png", fullPage: true });

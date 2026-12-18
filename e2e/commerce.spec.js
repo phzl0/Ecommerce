@@ -130,9 +130,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await page.screenshot({ path: "test-results/home-desktop.png" });
 
   await page.goto("/conta");
-  await page.getByRole("link", { name: /Cupons e recompensas/ }).click();
+  await page.getByRole("link", { name: /Cupons, prêmios e itens que você ganhou/ }).click();
   await expect(page.getByRole("heading", { name: "Meu Baú" })).toBeVisible();
-  await expect(page.getByText("Você ainda não tem benefícios resgatados.")).toBeVisible();
+  await expect(page.getByText(/Seu Baú ainda está vazio/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Meu Baú" })).toBeVisible();
 

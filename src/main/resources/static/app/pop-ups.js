@@ -61,7 +61,7 @@ export function NoticeToast({ notice, close }) {
         event.preventDefault();
         close();
         navigate(notice.href);
-      }}>Ir para avaliação →</a>` : null}
+      }}>${/[?&]avaliar=1/.test(notice.href) ? "Ir para avaliação →" : notice.kind === "mission" ? "Ver missão →" : "Abrir →"}</a>` : null}
       ${notice.undo ? html`<button type="button" className="lc-toast-undo" onClick=${() => { notice.undo(); close(); }}>Desfazer</button>` : null}</div>
     <button type="button" aria-label="Fechar aviso" onClick=${close}>×</button>
     <i className="lc-notice-time" style=${{ animationDuration: `${notice.time}ms` }} aria-hidden="true"></i>

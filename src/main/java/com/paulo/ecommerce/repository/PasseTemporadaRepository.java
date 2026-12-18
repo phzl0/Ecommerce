@@ -12,4 +12,6 @@ public interface PasseTemporadaRepository extends JpaRepository<PasseTemporada, 
     java.util.List<PasseTemporada> findAllByOrderByInicioEmDesc();
     Optional<PasseTemporada> findBySlug(String slug);
     Optional<PasseTemporada> findByAnoAndMes(Integer ano, Integer mes);
+    /** Temporadas que acabaram e ainda não tiveram os prêmios guardados no Baú. */
+    java.util.List<PasseTemporada> findByFimEmBeforeAndBauFechadoEmIsNull(java.time.LocalDate hoje);
 }

@@ -1,7 +1,7 @@
 /* Cores da LEVEL: verde neon sobre escuro. Onde há produtos, o fundo é branco (claro.css).
    Paleta definida em 16/12/2026. As áreas listadas com :root seguem escuras dentro de uma página branca.
    Os outros estilos só usam estas variáveis; fundo, títulos e etiquetas ficam em gamer.css. */
-:root, :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail) {
+:root, :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-jogo-painel) {
   color-scheme: dark;
   --lc-canvas: #0a0d0a;
   --lc-surface: #141a14;
@@ -255,8 +255,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-pass-xp-history { border-top: 1px solid var(--lc-line); padding-top: 16px; }
 .lc-pass-xp-history summary { cursor: pointer; font-weight: 700; }
 .lc-pass-xp-history .lc-summary-line { padding-top: 8px; }
-.lc-benefit-list .lc-summary-line { align-items: center; flex-wrap: wrap; padding-block: 8px; }
-.lc-benefit-list a { color: var(--lc-green-dark); text-decoration: underline; }
 
 @media (max-width: 1000px) {
   .lc-home-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -507,7 +505,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   .lc-missions-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-.lc-profile-level-progress a { color: var(--lc-green-dark); font-weight: 650; }
 .lc-profile-form fieldset { border: 0; border-bottom: 1px solid var(--lc-line); margin: 0 0 16px; padding: 0 0 16px; min-width: 0; }
 .lc-profile-form legend { font-weight: 750; font-size: 1rem; margin: 0 0 12px; padding: 0; }
 .lc-profile-form label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; }
@@ -517,16 +514,19 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   color: var(--lc-text); background: var(--lc-surface); font: inherit;
 }
 .lc-profile-form input[readonly] { color: var(--lc-muted); background: var(--lc-surface-alt); }
-.lc-profile-progress-heading { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-.lc-profile-progress-heading h2, .lc-profile-history h2 { margin: 0; font-size: .9rem; }
-.lc-profile-progress-heading p { color: var(--lc-muted); margin: 4px 0 0; }
 .lc-profile-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 16px 0; border-block: 1px solid var(--lc-line); }
 .lc-profile-metrics > div { padding: 12px 8px; min-width: 0; }
 .lc-profile-metrics dt { color: var(--lc-muted); font-size: .8rem; }
 .lc-profile-metrics dd { margin: 4px 0 0; font-size: 1.4rem; color: var(--lc-green-dark); font-weight: 750; }
 .lc-profile-metrics dd small { color: var(--lc-muted); font-size: .85rem; }
-.lc-profile-level-progress { display: grid; gap: 8px; margin-bottom: 24px; }
-.lc-profile-level-progress progress { width: 100%; max-width: 440px; accent-color: var(--lc-green); }
+.lc-profile-history h2 { margin: 0; font-size: .9rem; }
+.lc-profile-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.lc-profile-hud > div { display: grid; flex: 1; gap: 6px; min-width: 200px; }
+.lc-profile-hud h2 { margin: 0; font-size: 1.2rem; }
+.lc-profile-hud p { margin: 0; color: var(--lc-muted); font-size: 14px; }
+.lc-profile-hud .lc-selo-nivel { width: 64px; height: 72px; font-size: 28px; }
+.lc-profile-atalhos { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.lc-profile-atalhos a { color: var(--lc-green-dark); font-weight: 800; }
 .lc-profile-history ul { padding: 0; margin: 8px 0 20px; list-style: none; }
 .lc-profile-history li {
   display: grid; grid-template-columns: minmax(0,1fr) minmax(40px,1fr) auto; align-items: center;
@@ -821,13 +821,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   .lc-order-product .lc-btn { grid-column: 2; justify-self: start; }
 }
 
-.lc-bau-list, .lc-vip-levels { display: grid; gap: 16px; margin-block: 24px; }
-.lc-bau-item, .lc-vip-levels article { display: flex; align-items: center; gap: 16px; padding: 16px; border-bottom: 1px solid var(--lc-border); }
-.lc-bau-item img { width: 80px; height: 80px; object-fit: contain; }
-.lc-bau-item h2, .lc-vip-levels h2 { margin: 0; font-size: 1.125rem; }
-.lc-vip-levels article { justify-content: space-between; }
-.lc-vip-overview { padding: 24px; border: 1px solid var(--lc-line); border-radius: 8px; background: linear-gradient(118deg, transparent 50%, var(--lc-glow) 76%, rgb(124 240 58 / 24%) 86%, transparent 86.2%), var(--lc-surface); }
-.lc-vip-overview strong { font-size: 2rem; color: var(--lc-green); }
 .lc-reward-address { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
 .lc-reward-address label { display: grid; gap: 8px; }
 .lc-reward-address input { width: 100%; padding: 12px; border: 1px solid var(--lc-border); border-radius: 4px; }

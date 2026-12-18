@@ -51,10 +51,10 @@ const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
 const HomeTrail = sobDemanda(() => import("./passe.js"), "HomeTrail");
-const RewardDeliveryPage = sobDemanda(() => import("./colecao.js"), "RewardDeliveryPage");
-const VipPage = sobDemanda(() => import("./colecao.js"), "VipPage");
+const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryPage");
+const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
-const BenefitsPage = sobDemanda(() => import("./colecao.js"), "BenefitsPage");
+const BenefitsPage = sobDemanda(() => import("./bau.js"), "BenefitsPage");
 const CarregandoPagina = html`<main className="lc-page lc-page-loading" aria-busy="true"></main>`;
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
@@ -230,7 +230,7 @@ function App() {
         backHref=${parseRoute(route).params.get("voltar") === "sacola" ? "/sacola" : "/conta"} />`;
     }
     if (path === "/conta/digitais") return html`<${DigitalProductsPage} auth=${auth} />`;
-    if (path === "/conta/vip") return html`<${VipPage} auth=${auth} />`;
+    if (path === "/conta/vip") return html`<${VipPage} auth=${auth} notify=${notify} />`;
     const rewardDelivery = path.match(/^\/conta\/bau\/(\d+)\/entrega$/);
     if (rewardDelivery) return html`<${RewardDeliveryPage} id=${rewardDelivery[1]} auth=${auth} />`;
     if (path === "/conta/beneficios")
