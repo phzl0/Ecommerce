@@ -255,6 +255,15 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
   - A vitrine roda em Preact (25 KB em vez dos 143 KB do React). O código continua escrito como React (`React.lazy`, hooks, `createRoot`); recurso do React que não exista no `preact/compat` não entra.
   - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; primeiro conteúdo em cerca de 2,9 s na primeira visita e 1 s na segunda.
+- **Gamificação (17/12/2026):**
+  - XP de missão entra sozinho (sem botão "coletar"); a tela mostra o ganho com animação.
+  - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
+  - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
+  - Sequência de dias seguidos entra; os valores ainda serão decididos.
+  - Benefícios de cada nível VIP: decididos no final. Até lá, recompensas, benefícios e valores são **exemplos de demonstração**, marcados como tal, e os oficiais são escolhidos depois.
+  - Design é prioridade: chamativo, como um jogo, fácil de achar, com as melhores recompensas (físicas e digitais) em destaque. As páginas da conta ligadas à gamificação (Baú, VIP, benefícios, progresso) também são refeitas.
+  - Itens visuais avançados (molduras profissionais, pets e afins) ficam para o fim da fase.
+  - Efeitos de jogo sem sorte (regra 7) e dentro das regras de "Loja leve": só CSS de transform/opacity, `prefers-reduced-motion` respeitado, módulos da gamificação carregados sob demanda.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -310,8 +319,16 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 8. ✅ Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
 
 ### Fase B — gamificação
-9. Riscos 17–19 da seção 6.
-10. Novas mecânicas de gamificação, conforme forem decididas (respeitando regra 7 e seção 9).
+Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
+0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
+1. Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
+2. Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada).
+3. Missões redesenhadas e novas (avaliar, favoritar, completar perfil, confirmar e-mail, sequência de dias).
+4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
+5. Eventos: faixa com contagem regressiva e coleção de selos no perfil.
+6. Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), depois das telas prontas.
+7. Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos do tutorial e painel do tutorial.
+8. Regulamento do programa, itens visuais avançados (molduras, pets) e teste final em celular fraco.
 
 ### Fase C — servidor (por último)
 11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).
