@@ -28,6 +28,12 @@
   --lc-warning: #ffc857;
   --lc-warning-soft: #302b1a;
   --lc-info: #6fb7ff;
+  /* Destaque das recompensas da gamificação (fixo pelo tipo, nunca sorteado). */
+  --lc-tier-lendario: #ffc83d;
+  --lc-tier-epico: #c77dff;
+  --lc-tier-raro: #4cc9f0;
+  --lc-tier-comum: #9aa79a;
+  --lc-tier-fg: #0a0d0a;
   --lc-frame: #fff; /* quadro claro das fotos de produto */
   --lc-header: var(--lc-canvas);
   --lc-header-text: var(--lc-text);

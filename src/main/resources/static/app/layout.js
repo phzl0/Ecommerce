@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
+import { HudNivel } from "./jogo.js";
 import { SearchBox } from "./busca.js";
 import { Brand, Icon } from "./experience.js";
 import { NotificationMenu } from "./correio.js";
@@ -39,6 +40,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         </div>
         <${SearchBox} onSearch=${onSearch} route=${route} />
         <nav className="lc-nav-tools" aria-label="Sua conta e compras">
+          ${auth.authenticated ? html`<${HudNivel} auth=${auth} />` : null}
           <details className="lc-nav-popover lc-account-popover" ref=${account} onKeyDown=${event => {
             if (event.key !== "Escape" || !account.current.open) return;
             closeAccount();

@@ -13,6 +13,12 @@ public record PasseNivelResponse(
     boolean resgatado,
     boolean disponivelParaResgate,
     int progressoPercentual,
-    java.util.List<Opcao> opcoes) {
+    java.util.List<Opcao> opcoes,
+    /** fisico, digital, cupom ou visual (tema, avatar, emblema). */
+    String categoria,
+    /** Destaque visual: lendario, epico, raro ou comum. Fixo por tipo, nunca sorteado (regra 7). */
+    String destaque,
+    /** Foto da primeira opção de produto, quando houver. */
+    String imagemUrl) {
   public record Opcao(Long produtoId, String nome, boolean disponivel) {}
 }

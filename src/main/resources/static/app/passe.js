@@ -5,6 +5,7 @@ import {
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { PassEvents, Icon } from "./experience.js";
+import { RewardCard, RewardCardVazio, XpBar } from "./jogo.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -63,7 +64,28 @@ const rewardExamples = [
   "Garrafa térmica", "Kit para setup", "Mochila", "Acessório para jogos",
 ];
 
-function RewardHighlights({ products, target }) {
+const ORDEM_DESTAQUE = { lendario: 0, epico: 1, raro: 2, comum: 3 };
+
+/** As melhores recompensas da temporada primeiro: prêmios físicos, depois digitais e cupons. */
+function BestRewards({ levels, target }) {
+  // Sem dados ainda: cartões vazios do mesmo tamanho, para a página não pular quando chegarem.
+  if (!levels) return html`<section className="lc-best-rewards" aria-label="Melhores recompensas da temporada" aria-busy="true">
+    <h2>Melhores recompensas da temporada</h2>
+    <div className="lc-best-rewards-grid">${[0, 1, 2, 3, 4, 5].map(i => html`<${RewardCardVazio} key=${i} />`)}</div>
+  </section>`;
+  const melhores = [...levels]
+    .sort((a, b) => (ORDEM_DESTAQUE[a.destaque] ?? 9) - (ORDEM_DESTAQUE[b.destaque] ?? 9) || b.nivel - a.nivel)
+    .slice(0, 6);
+  return html`<section className="lc-best-rewards" aria-labelledby="melhores-recompensas">
+    <h2 id="melhores-recompensas">Melhores recompensas da temporada</h2>
+    <div className="lc-best-rewards-grid">
+      ${melhores.map(recompensa => html`<${RewardCard} key=${recompensa.recompensaId} recompensa=${recompensa} href=${target} />`)}
+    </div>
+  </section>`;
+}
+
+function RewardHighlights({ products, target, levels }) {
+  if (!levels || levels.some(level => level.destaque)) return html`<${BestRewards} levels=${levels} target=${target} />`;
   const highlights = rewardExamples.map((label, index) => ({
     label: products[index]?.nome || label,
     image: products[index]?.imagemUrl || (index % 2 ? "/app/level-free.webp" : "/app/level-premium.webp"),
@@ -123,7 +145,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   }, [pass, notify, auth.id]);
   return html`<main className="lc-level-pass">
     <header className="lc-rewards-banner lc-level-pass-header">
-      <div className="lc-page lc-rewards-banner-content">
+      <div className=${`lc-page lc-rewards-banner-content${!levels || levels.some(level => level.destaque) ? " lc-com-recompensas" : ""}`}>
         <div className="lc-pass-banner-copy">
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1>Passe LEVEL</h1>
@@ -132,16 +154,19 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
           ${pass ? html`<div className="lc-level-pass-progress">
             <div>
               <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pass.xpTotal} XP</span></strong>
-              <progress aria-label="Progresso para o próximo nível" value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}
-                max=${pass.xpPorNivel}></progress>
+              <${XpBar} atual=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)} total=${pass.xpPorNivel} grande />
               <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
             </div>
             <${AppLink} href="/passe/missoes" className="lc-btn lc-btn-primary">Ver missões<//>
           </div>` : auth.ready && !auth.authenticated
             ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-btn-primary">Entrar para ver meu passe<//>`
-            : null}
+            // Ainda carregando: guarda o lugar da barra (ou do botão), para a página não pular.
+            : html`<div className=${`lc-pass-banner-reserva${auth.authenticated ? " lc-level-pass-progress" : ""}`} aria-hidden="true">
+              ${auth.authenticated ? html`<div><strong>${"\u00a0"}</strong><${XpBar} atual=${0} total=${1} grande /><small>${"\u00a0"}</small></div>` : null}
+              <span className="lc-btn">${"\u00a0"}</span>
+            </div>`}
         </div>
-        <${RewardHighlights} products=${products} target="#trilha-do-passe" />
+        <${RewardHighlights} products=${products} target="#trilha-do-passe" levels=${levels} />
       </div>
     </header>
     ${showIntro ? html`<div className="lc-page lc-rewards-content">

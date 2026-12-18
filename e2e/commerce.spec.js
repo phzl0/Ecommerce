@@ -49,16 +49,13 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
   const intro = page.getByRole("complementary", { name: "Como subir de nível" });
   await expect(intro).toContainText("Suba de nível com compras, missões e eventos");
-  const showcase = page.getByRole("region", { name: "Vitrine ilustrativa de prêmios" });
-  await expect(showcase.getByRole("link")).toHaveCount(10);
+  // As melhores recompensas da temporada abrem o passe, prêmio físico (lendário) primeiro.
+  const showcase = page.getByRole("region", { name: "Melhores recompensas da temporada" });
+  const cards = showcase.locator(".lc-reward-card");
+  await expect(cards).toHaveCount(6);
+  await expect(cards.first()).toHaveAttribute("data-destaque", "lendario");
+  await expect(cards.first()).toHaveAttribute("href", "#trilha-do-passe");
   await expect(showcase.getByRole("button")).toHaveCount(0);
-  await expect(showcase.locator("img").first()).toHaveCSS("height", "40px");
-  const tracks = showcase.locator(".lc-reward-highlights-track");
-  await expect(tracks).toHaveCount(3);
-  for (const [index, direction] of ["reverse", "normal", "reverse"].entries()) {
-    await expect(tracks.nth(index)).toHaveCSS("animation-name", "lc-reward-loop");
-    await expect(tracks.nth(index)).toHaveCSS("animation-direction", direction);
-  }
   expect(await showcase.evaluate(element => {
     const banner = element.closest("header");
     const frame = element.getBoundingClientRect();
@@ -74,8 +71,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
     return layer.top === premium.top && layer.bottom === premium.bottom && layer.bottom < free.top;
   })).toBeTruthy();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(tracks.first()).toHaveCSS("animation-name", "none");
-  await showcase.getByRole("link").first().click();
+  // Com "reduzir movimento", os cartões ficam parados.
+  await expect(cards.first()).toHaveCSS("transition-duration", "0s");
+  await cards.first().click();
   await expect(page).toHaveURL(/#trilha-do-passe$/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("navigation", { name: "Navegação da loja" })

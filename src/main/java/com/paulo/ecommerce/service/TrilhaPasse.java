@@ -47,6 +47,30 @@ class TrilhaPasse {
         desbloqueado && !resgatado && (!premium || premiumAtivo), percentual,
         escolhas.stream()
             .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
-            .toList());
+            .toList(),
+        categoria(recompensa.getTipoDigital()), destaque(recompensa.getTipoDigital()),
+        escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(u -> u != null && !u.isBlank()).findFirst().orElse(null));
+  }
+
+  static String categoria(String tipo) {
+    if (tipo == null) return "digital";
+    return switch (tipo) {
+      case "Fisico" -> "fisico";
+      case "Cupom" -> "cupom";
+      case "Tema", "Avatar", "Badge" -> "visual";
+      default -> "digital";
+    };
+  }
+
+  /**
+   * Destaque na vitrine do passe. Por enquanto vem do tipo (exemplo de demonstração): prêmio físico é o
+   * maior, depois cupom e conteúdo digital, depois itens visuais. O admin passa a escolher na etapa 7.
+   */
+  static String destaque(String tipo) {
+    return switch (categoria(tipo)) {
+      case "fisico" -> "lendario";
+      case "cupom", "digital" -> "epico";
+      default -> "Badge".equals(tipo) ? "comum" : "raro";
+    };
   }
 }

@@ -25,6 +25,7 @@ public class PasseApiController {
   private com.paulo.ecommerce.service.PagamentoService pagamentos;
 
   private final PasseService passeService;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PasseResumoService resumo;
 
   public PasseApiController(PasseService passeService) {
     this.passeService = passeService;
@@ -40,6 +41,12 @@ public class PasseApiController {
 
   @GetMapping("/missions/preview")
   public Object missionsPreview() { return passeService.visualizarMissoes(); }
+
+  /** Barra de nível do cabeçalho: leve, sem check-in. */
+  @GetMapping("/resumo")
+  public com.paulo.ecommerce.service.PasseResumoService.Resumo resumo(@AuthenticationPrincipal UserDetails userDetails) {
+    return resumo.resumo(userDetails.getUsername());
+  }
 
   @GetMapping("/current")
   public PasseDashboardResponse current(@AuthenticationPrincipal UserDetails userDetails) {

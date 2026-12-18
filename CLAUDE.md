@@ -264,6 +264,8 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Design é prioridade: chamativo, como um jogo, fácil de achar, com as melhores recompensas (físicas e digitais) em destaque. As páginas da conta ligadas à gamificação (Baú, VIP, benefícios, progresso) também são refeitas.
   - Itens visuais avançados (molduras profissionais, pets e afins) ficam para o fim da fase.
   - Efeitos de jogo sem sorte (regra 7) e dentro das regras de "Loja leve": só CSS de transform/opacity, `prefers-reduced-motion` respeitado, módulos da gamificação carregados sob demanda.
+  - Motor visual (etapa 1): peças em `jogo.js` e `jogo.css` (`XpBar`, `SeloNivel`, `HudNivel`, `RewardCard`, `RewardCardVazio`, `LevelUp`, `voarXp`); telas novas usam essas peças em vez de criar outras. Cores de destaque em `level-brand.css` (`--lc-tier-*`). Sem `box-shadow` com desfoque nem `:has()` nos cartões (pesaram ~0,3 s no celular simulado).
+  - Destaque da recompensa (`lendario`, `epico`, `raro`, `comum`) vem do tipo em `TrilhaPasse.destaque` (físico > cupom/digital > tema/avatar > emblema), como exemplo até o admin escolher (etapa 7). A barra do cabeçalho lê `GET /api/pass/resumo` (`PasseResumoService`, só leitura, sem check-in).
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -321,7 +323,7 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 ### Fase B — gamificação
 Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
-1. Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
+1. ✅ Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
 2. Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada).
 3. Missões redesenhadas e novas (avaliar, favoritar, completar perfil, confirmar e-mail, sequência de dias).
 4. Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas. Compra sempre destacada como a forma que mais rende XP e pontos VIP.
