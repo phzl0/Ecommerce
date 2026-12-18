@@ -1,4 +1,5 @@
-import { useEffect, useState } from "./vendor/react-bundle.js";
+import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
+import { LevelUp, voarXp } from "./jogo.js";
 import { Icon } from "./experience.js";
 import { AppLink, html, navigate } from "./common.js";
 
@@ -26,13 +27,20 @@ function CountUp({ text }) {
 export function GainToast({ item, dismiss }) {
   const [value, ...details] = item.kind === "xp" ? item.text.split(" · ") : ["", item.text];
   const level = details.find(part => /^Nível \d+ alcançado$/.test(part));
+  const mark = useRef(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => dismiss(item.id), level ? 7000 : 5000);
-    return () => window.clearTimeout(timer);
+    if (level) return;
+    const timer = window.setTimeout(() => dismiss(item.id), 5000);
+    // O XP sai do aviso e voa até a barra de nível do cabeçalho.
+    const flight = value ? window.setTimeout(() => voarXp(mark.current, value), 700) : null;
+    return () => { window.clearTimeout(timer); window.clearTimeout(flight); };
   }, [item.id, dismiss]);
-  return html`<div className=${`lc-toast lc-gain-toast ${level ? "level-up" : ""}`}>
+  // Subir de nível merece a tela inteira.
+  if (level) return html`<${LevelUp} nivel=${Number(level.match(/\d+/)[0])}
+    premio=${details.includes("Recompensa disponível")} ganho=${value} fechar=${() => dismiss(item.id)} />`;
+  return html`<div className="lc-toast lc-gain-toast">
     <span className="lc-gain-sparks" aria-hidden="true">${SPARKS.map(i => html`<i key=${i}></i>`)}</span>
-    <span className="lc-gain-mark" aria-hidden="true">${level ? level.match(/\d+/)[0] : item.kind === "xp" ? "XP" : html`<${Icon} name="gift" />`}</span>
+    <span className="lc-gain-mark" aria-hidden="true" ref=${mark}>${level ? level.match(/\d+/)[0] : item.kind === "xp" ? "XP" : html`<${Icon} name="gift" />`}</span>
     <div><strong>${level ? "Você subiu de nível!" : item.title}</strong>
       ${value ? html`<${CountUp} text=${value} />` : null}
       <span>${details.join(" · ")}</span>

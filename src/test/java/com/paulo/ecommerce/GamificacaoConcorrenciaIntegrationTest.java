@@ -42,6 +42,7 @@ class GamificacaoConcorrenciaIntegrationTest {
   @Autowired PasseProgressoUsuarioRepository progressos;
   @Autowired PasseXpHistoricoRepository historico;
   @Autowired PasseEventoRepository eventos;
+  @Autowired com.paulo.ecommerce.service.PasseResumoService resumos;
 
   @Test
   void simultaneousGainsAreAllCountedAndRepeatedActionsCountOnce() throws Exception {
@@ -89,5 +90,12 @@ class GamificacaoConcorrenciaIntegrationTest {
         .filter(e -> e.usuarioId.equals(u.getId()) && e.acao == PasseAcaoTipo.VIEW_PRODUCT).count(), "Ver o mesmo produto conta uma vez");
     assertEquals(1, eventos.findAll().stream()
         .filter(e -> e.usuarioId.equals(u.getId()) && e.acao == PasseAcaoTipo.CHECKIN).count(), "Check-in conta uma vez por dia");
+
+    // A barra de nível do cabeçalho mostra o mesmo progresso, sem registrar nada.
+    var resumo = resumos.resumo(u.getEmail());
+    assertTrue(resumo.ativo());
+    assertEquals(progresso.getXpTotal(), resumo.xpTotal());
+    assertEquals(Math.max(1, Math.min(temporada.getTotalNiveis(), progresso.getXpTotal() / temporada.getXpPorNivel())), resumo.nivel());
+    assertEquals(resumo, resumos.resumo(u.getEmail()));
   }
 }

@@ -188,9 +188,10 @@ export function reviewMissionLabel(missions) {
   return xp ? `Avalie e ganhe ${xp} XP` : "Avalie e avance na missão";
 }
 
-export function AppLink({ href, className = "", current, children }) {
+export function AppLink({ href, className = "", current, children, ...rest }) {
   return html`
     <a
+      ...${rest}
       href=${href}
       className=${className}
       aria-current=${current ? "page" : undefined}

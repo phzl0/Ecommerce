@@ -687,6 +687,11 @@ public class PasseService {
             && p.getPagamento().getPagoEm().isBefore(fim)) ? fim : null;
   }
 
+  /** O Premium desta temporada vale agora para esta pessoa. */
+  public boolean premiumAtivo(Usuario usuario, PasseTemporada temporada) {
+    return validadePremium(usuario, temporada, LocalDateTime.now()) != null;
+  }
+
   public void validarTemporadaCompra(Long id) {
     var temporada = temporadaRepository.findById(id).orElseThrow();
     if (!temporada.disponivel())
