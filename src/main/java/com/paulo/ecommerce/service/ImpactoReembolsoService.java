@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ImpactoReembolsoService {
  @org.springframework.beans.factory.annotation.Autowired private FidelidadeConfigRepository config;
+ @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.UsuarioRepository usuarios;
  private final PedidoRepository pedidos;
  private final PasseXpHistoricoRepository xp;
  private final PasseMissaoProgressoRepository missoes;
@@ -39,6 +40,8 @@ public class ImpactoReembolsoService {
  public Aviso prever(Pedido p,BigDecimal valor) {return plano(p,valor).aviso;}
  @Transactional
  public Aviso aplicar(Pedido p,BigDecimal valor,String token) {
+  // Trava a conta como todo crédito de XP e VIP: um ganho ao mesmo tempo não desfaz o estorno.
+  usuarios.findLockedById(p.getUsuario().getId()).orElseThrow();
   var plano=plano(p,valor);
   if(!plano.aviso.token.equals(token))throw new IllegalStateException("O progresso mudou. Revise o novo impacto e confirme novamente.");
   for(var a:plano.xp){a.registro.setXpEstornado(a.estorno);a.registro.setEstornado(a.cancelado);}

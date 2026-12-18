@@ -178,8 +178,8 @@ Itens 8 a 15 ✅ (PR #35). Falta o 16 (higiene do repositório).
 16. Higiene do repositório: `main` parada desde 29/10; PR #2 (`develop` → `main`) aberto; PR #4 duplicado; issue #3 sem descrição. Resolver depois dos P0.
 
 ### Gamificação — riscos a corrigir quando a fase de gamificação começar
-17. `PasseService.adicionarXp` lê `xpTotal`, soma e grava sem lock nem `@Version`: duas concessões simultâneas podem perder XP.
-18. "Verificar se existe e depois inserir" nos recibos de missão depende do `UNIQUE`; em corrida, a violação vira erro 500 em vez de ser ignorada.
+17. ✅ (17/12/2026) Todo crédito e estorno de XP e VIP trava a conta do cliente antes (`findLockedByEmail`/`findLockedById`), inclusive o impacto do reembolso. Crédito novo de XP ou VIP precisa travar a conta do mesmo jeito; `GamificacaoConcorrenciaIntegrationTest` garante.
+18. ✅ (17/12/2026) Com a conta travada, a mesma ação repetida ao mesmo tempo conta uma vez, sem erro 500 (mesmo teste).
 19. ✅ Decidido (14/12/2026): XP de compra entra na temporada do mês da **aprovação do pagamento** — é o comportamento atual (`YearMonth.now()` no momento da aprovação). Não trocar por `pedido.temporada_passe_id`. O cliente é avisado na compra do Premium, numa nota discreta na página do passe e nos termos.
 
 ---
@@ -248,7 +248,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
 - **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
   - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
-  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo.
+  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe, trilha, missões e a trilha da página inicial), `colecao.js` (Baú, VIP, digitais, benefícios) e `perfil.js`.
   - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
   - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
