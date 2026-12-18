@@ -12,6 +12,8 @@ public class MissaoGestaoService {
  private final PasseMissaoTemplateRepository missoes;private final TemporadaEditorService editor;
  private final ProdutoRepository produtos;private final ProdutoService catalogo;private final CategoriaRepository categorias;private final EventoSemanalRepository eventos;private final PasseTemporadaRepository temporadas;
  public MissaoGestaoService(PasseMissaoTemplateRepository m,TemporadaEditorService e,ProdutoRepository p,ProdutoService c,CategoriaRepository cat,EventoSemanalRepository ev,PasseTemporadaRepository t){missoes=m;editor=e;produtos=p;catalogo=c;categorias=cat;eventos=ev;temporadas=t;}
+ /** Ações que não dependem de um produto. */
+ private static final Set<PasseAcaoTipo> SEM_FILTRO=Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.STREAK_DAYS,PasseAcaoTipo.PROFILE_COMPLETED,PasseAcaoTipo.EMAIL_CONFIRMED);
  public boolean ativaHoje(PasseMissaoTemplate m){
   if(!disponivelEm(m,LocalDate.now()))return false;
   if(m.getEventoId()==null)return true;
@@ -35,8 +37,9 @@ public class MissaoGestaoService {
  public PasseMissaoTemplate buscar(Long temporada,Long id){var m=missoes.findById(id).orElseThrow();if(!m.getTemporada().getId().equals(temporada))throw new IllegalArgumentException("Missão de outra temporada.");return m;}
  public void salvar(Long temporada,Long id,String titulo,String descricao,PasseAcaoTipo acao,PassePeriodicidade periodo,int meta,int xp,boolean premium,boolean especial,int ordem,Long produto,Long categoria,Long evento,LocalDate inicio,LocalDate fim){
   var t=editor.rascunho(temporada);
-  if(titulo==null||titulo.isBlank()||titulo.length()>120||descricao==null||descricao.isBlank()||descricao.length()>255||meta<1||meta>100||xp<1||xp>3000||ordem<0||ordem>100000||acao==null||periodo==null||!Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.VIEW_PRODUCT,PasseAcaoTipo.ADD_TO_CART,PasseAcaoTipo.REVIEW_SUBMITTED).contains(acao)||premium&&acao==PasseAcaoTipo.REVIEW_SUBMITTED)throw new IllegalArgumentException("Confira a missão. Premium exige ações simples sem compra ou avaliação obrigatória.");
-  if(produto!=null&&categoria!=null||acao==PasseAcaoTipo.CHECKIN&&(produto!=null||categoria!=null))throw new IllegalArgumentException("Escolha produto ou categoria; check-in não aceita esses filtros.");
+  if(titulo==null||titulo.isBlank()||titulo.length()>120||descricao==null||descricao.isBlank()||descricao.length()>255||meta<1||meta>100||xp<1||xp>3000||ordem<0||ordem>100000||acao==null||periodo==null||!Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.VIEW_PRODUCT,PasseAcaoTipo.ADD_TO_CART,PasseAcaoTipo.REVIEW_SUBMITTED,PasseAcaoTipo.FAVORITE_ADDED,PasseAcaoTipo.PROFILE_COMPLETED,PasseAcaoTipo.EMAIL_CONFIRMED,PasseAcaoTipo.STREAK_DAYS).contains(acao)||premium&&acao==PasseAcaoTipo.REVIEW_SUBMITTED)throw new IllegalArgumentException("Confira a missão. Premium exige ações simples sem compra ou avaliação obrigatória.");
+  if(produto!=null&&categoria!=null||SEM_FILTRO.contains(acao)&&(produto!=null||categoria!=null))throw new IllegalArgumentException("Escolha produto ou categoria; check-in, sequência, perfil e e-mail não aceitam esses filtros.");
+  if((acao==PasseAcaoTipo.PROFILE_COMPLETED||acao==PasseAcaoTipo.EMAIL_CONFIRMED)&&(meta!=1||periodo!=PassePeriodicidade.MENSAL))throw new IllegalArgumentException("Perfil e e-mail contam uma vez por conta: use meta 1 e período mensal.");
   if(produto!=null&&!produtos.existsById(produto)||categoria!=null&&!categorias.existsById(categoria)||evento!=null&&!eventos.existsById(evento))throw new IllegalArgumentException("Confira o produto, categoria ou evento.");
   if(inicio==null)inicio=t.getInicioEm();if(fim==null)fim=t.getFimEm();
   if(inicio.isBefore(t.getInicioEm())||fim.isAfter(t.getFimEm())||fim.isBefore(inicio)||especial&&periodo!=PassePeriodicidade.MENSAL)throw new IllegalArgumentException("Use datas dentro da temporada. Missões especiais são únicas e usam o período mensal.");

@@ -1,7 +1,7 @@
-/** Passe, trilha de recompensas e missões. Carregado só quando aberto (e na página inicial, pela trilha). */
+/** Passe e trilha de recompensas. Carregado só quando aberto (e na página inicial, pela trilha). As missões ficam em missoes.js. */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import {
-  AppLink, ProductCard, buildLoginUrl, currency, getJson, html, moveCarousel, postJson, requireLogin, reviewMissionLabel, trackPassAction,
+  AppLink, buildLoginUrl, currency, getJson, html, moveCarousel, postJson, requireLogin, trackPassAction,
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { PassEvents, Icon } from "./experience.js";
@@ -20,12 +20,6 @@ function shouldShowPassGuide(accountId) {
   passGuideSeenAt.set(accountId, now);
   try { localStorage.setItem(key, String(now)); } catch {}
   return true;
-}
-
-function pendingReviewMissions(dashboard) {
-  if (!dashboard) return [];
-  return [...dashboard.missoesDiarias, ...dashboard.missoesSemanais, ...dashboard.missoesMensais]
-    .filter(mission => mission.acao === "REVIEW_SUBMITTED" && !mission.concluida);
 }
 
 function claimPassReward(rewardId, produtoId) {
@@ -367,122 +361,6 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       </details>` : null}
       ${standalone && pass && !pass.premiumAtivo ? html`<p className="lc-pass-footnote"><small>XP de compras conta na temporada do mês em que o pagamento é aprovado.</small></p>` : null}
   </section>`;
-}
-
-function MissionProductShelf({ dashboard, demoProducts }) {
-  const reviewMissions = pendingReviewMissions(dashboard);
-  const reviews = dashboard?.produtosParaAvaliar || [];
-  const demos = demoProducts.filter(product => !reviews.some(review => review.id === product.id))
-    .slice(0, 2);
-  if (!reviews.length && !demos.length) return null;
-
-  const items = [
-    ...reviews.map(product => ({ product, label: reviewMissionLabel(reviewMissions), review: true })),
-    ...demos.map(product => ({ product, label: "XP extra · exemplo", review: false })),
-  ];
-  return html`<section className="lc-mission-products" aria-labelledby="mission-products">
-    <h2 id="mission-products">Produtos e missões</h2>
-    <div className="lc-mission-product-grid">
-      ${items.map(({ product, label, review }) => html`<${ProductCard} key=${product.id}
-        product=${product} badge=${label} href=${`/produto/${product.id}${review ? "?avaliar=1" : ""}`} />`)}
-    </div>
-  </section>`;
-}
-
-export function PassMissionsPage({ auth, demoProducts }) {
-  const [dashboard, setDashboard] = useState(null);
-  const [events, setEvents] = useState([]);
-  const [selected, setSelected] = useState(0);
-  const [error, setError] = useState("");
-  const tabs = ["Diárias", "Semanais", "Mensais", "Especiais", "Premium"];
-
-  useEffect(() => {
-    if (!auth.ready) return;
-    let active = true;
-    const request = auth.authenticated
-      ? trackPassAction("CHECKIN").then(() => getJson("/api/pass/current"))
-      : getJson("/api/pass/missions/preview");
-    request
-      .then(data => { if (active) setDashboard(data); })
-      .catch(failure => {
-        if (!active) return;
-        if (failure.code === "AUTH_REQUIRED") requireLogin("/passe/missoes");
-        else setError("Não foi possível carregar as missões.");
-      });
-    return () => { active = false; };
-  }, [auth.authenticated, auth.ready]);
-
-  useEffect(() => {
-    getJson("/api/events")
-      .then(data => setEvents(data.filter(event => event.estado !== "Encerrado").slice(0, 4)))
-      .catch(() => {});
-  }, []);
-
-  const missionGroups = dashboard ? [dashboard.missoesDiarias, dashboard.missoesSemanais, dashboard.missoesMensais] : [];
-  const allMissions = missionGroups.flat();
-  const missions = selected === 4 ? allMissions.filter(m => m.premium)
-    : selected === 3 ? allMissions.filter(m => m.especial && !m.premium)
-    : (missionGroups[selected] || []).filter(m => !m.premium && !m.especial);
-  return html`<main className="lc-missions-page">
-    <header className="lc-rewards-banner lc-missions-banner">
-      <div className="lc-page lc-rewards-banner-content">
-        <span className="lc-eyebrow">LEVEL REWARDS</span>
-        <h1>Missões do passe</h1>
-        <p>Escolha uma missão, acompanhe o progresso e ganhe XP.</p>
-        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Ver passe mensal<//>
-      </div>
-    </header>
-    <div className="lc-page lc-rewards-content">
-    ${auth.ready && !auth.authenticated ? html`<p><${AppLink} href=${buildLoginUrl("/passe/missoes")}
-      className="lc-btn lc-btn-primary">Entrar para ver minhas missões<//></p>` : null}
-    ${error ? html`<p className="lc-form-notice error" role="alert">${error}</p>` : null}
-    <div className="lc-mission-tabs" role="tablist" aria-label="Tipos de missão">
-      ${tabs.map((label, index) => html`<button key=${label} type="button" role="tab"
-        id=${`mission-tab-${index}`} aria-controls="mission-panel" aria-selected=${selected === index}
-        tabIndex=${selected === index ? 0 : -1}
-        onClick=${() => setSelected(index)}
-        onKeyDown=${event => {
-          const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-          if (!delta) return;
-          event.preventDefault();
-          const next = (index + delta + tabs.length) % tabs.length;
-          setSelected(next);
-          event.currentTarget.parentElement.querySelectorAll("button")[next].focus();
-        }}>${label}</button>`)}
-    </div>
-    <section id="mission-panel" className="lc-mission-panel" role="tabpanel" aria-labelledby=${`mission-tab-${selected}`}>
-      ${selected === 3 && missions.length === 0 ? html`
-        <div className="lc-missions-grid">
-          ${events.map(event => html`<article key=${event.id} className="lc-mission-row">
-            <div><h2>${event.titulo}</h2><p>${event.descricao}</p></div>
-            <div className="lc-mission-meta"><strong>${event.estado}</strong>
-              <${AppLink} href="/passe#eventos" className="lc-btn lc-btn-ghost lc-mission-cta">Ver evento<//></div>
-          </article>`)}
-        </div>
-        ${events.length === 0 ? html`<p className="lc-muted">Nenhuma missão especial disponível no momento.</p>` : null}`
-
-        : !dashboard ? !error ? html`<p role="status">Carregando missões…</p>` : null
-        : html`<div className="lc-missions-grid">
-          ${(missions || []).map(mission => html`<article key=${mission.id} className="lc-mission-row">
-            <div><h2>${mission.titulo}${mission.premium ? " · Premium" : ""}</h2><p>${mission.descricao}</p>
-              <progress aria-label=${`Progresso de ${mission.titulo}`} value=${mission.progressoAtual}
-                max=${mission.metaValor}></progress>
-              <small>${mission.especial ? "Termina" : "Renova"} em ${mission.resetaEm}</small>
-            </div>
-            <div className="lc-mission-meta">
-              <strong>+${mission.xpRecompensa} XP</strong>
-              <span>${mission.concluida ? "Concluída" : `${mission.progressoAtual}/${mission.metaValor}`}</span>
-              ${mission.premium && !dashboard.premiumAtivo ? html`<span>🔒 Requer Premium</span>`
-                : !mission.concluida && mission.ctaHref ? html`<${AppLink} href=${mission.ctaHref}
-                className="lc-btn lc-btn-ghost lc-mission-cta">${mission.ctaLabel}<//>`
-                : !mission.concluida && mission.ctaLabel ? html`<small>${mission.ctaLabel}</small>` : null}
-            </div>
-          </article>`)}
-        </div>`}
-    </section>
-    <${MissionProductShelf} dashboard=${dashboard} demoProducts=${demoProducts} />
-    </div>
-  </main>`;
 }
 
 export function HomeTrail({ auth, notifyGain }) {

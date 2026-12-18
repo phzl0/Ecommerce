@@ -22,6 +22,9 @@ public class UsuarioService {
   private final EmailService emailService;
   private final SessionRegistry sessoes;
   private final RateLimitConfig limiteTentativas;
+  /** Conta a ação nas missões do passe depois de gravada (MissoesContaService). */
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private org.springframework.context.ApplicationEventPublisher eventosPasse;
   @org.springframework.beans.factory.annotation.Autowired private Cifra cifra;
 
   public UsuarioService(
@@ -118,6 +121,7 @@ public class UsuarioService {
     if (usuario.getMaioridadeDeclaradaEm() == null)
       usuario.setMaioridadeDeclaradaEm(java.time.LocalDateTime.now());
     usuario.aceitarTermos(titular.versaoTermos());
+    if (eventosPasse != null) eventosPasse.publishEvent(AcaoPasseEvento.conta(email));
     try {
       return usuarioRepository.saveAndFlush(usuario);
     } catch (org.springframework.dao.DataIntegrityViolationException corrida) {

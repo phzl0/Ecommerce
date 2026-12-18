@@ -41,6 +41,8 @@ export function FavoriteButton({ id, name, text }) {
     mark(!active);
     try {
       await (active ? deleteJson : putJson)(`/api/account/favorites/${id}`, {});
+      // Favoritar pode cumprir uma missão: atualiza a barra de XP e os avisos.
+      if (!active) window.dispatchEvent(new Event("level-pass-action"));
     } catch (error) {
       mark(active);
       if (error.code === "AUTH_REQUIRED") requireLogin();

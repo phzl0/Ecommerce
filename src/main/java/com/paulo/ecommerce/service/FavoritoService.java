@@ -25,6 +25,9 @@ public class FavoritoService {
   private final UsuarioRepository usuarios;
   private final ProdutoService catalogo;
   private final StorefrontService vitrine;
+  /** Conta a ação nas missões do passe depois de gravada (MissoesContaService). */
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private org.springframework.context.ApplicationEventPublisher eventosPasse;
 
   public FavoritoService(FavoritoRepository favoritos, ProdutoRepository produtos, UsuarioRepository usuarios,
       ProdutoService catalogo, StorefrontService vitrine) {
@@ -60,6 +63,8 @@ public class FavoritoService {
     favorito.produtoId = raiz;
     favorito.criadoEm = LocalDateTime.now();
     favoritos.save(favorito);
+    if (eventosPasse != null)
+      eventosPasse.publishEvent(new AcaoPasseEvento(email, com.paulo.ecommerce.model.PasseAcaoTipo.FAVORITE_ADDED, "produto-" + raiz));
   }
 
   @Transactional

@@ -18,6 +18,9 @@ public class ConfirmacaoEmailService {
   private final ConfirmacaoEmailRepository confirmacoes;
   private final UsuarioRepository usuarios;
   private final EmailService email;
+  /** Conta a ação nas missões do passe depois de gravada (MissoesContaService). */
+  @org.springframework.beans.factory.annotation.Autowired(required = false)
+  private org.springframework.context.ApplicationEventPublisher eventosPasse;
 
   public ConfirmacaoEmailService(ConfirmacaoEmailRepository confirmacoes, UsuarioRepository usuarios, EmailService email) {
     this.confirmacoes = confirmacoes;
@@ -58,6 +61,7 @@ public class ConfirmacaoEmailService {
     if (usuario.getEmailConfirmadoEm() != null) return;
     if (!registro.expiraEm.isAfter(LocalDateTime.now())) throw linkInvalido();
     usuario.setEmailConfirmadoEm(LocalDateTime.now());
+    if (eventosPasse != null) eventosPasse.publishEvent(AcaoPasseEvento.conta(usuario.getEmail()));
   }
 
   private static IllegalArgumentException linkInvalido() {

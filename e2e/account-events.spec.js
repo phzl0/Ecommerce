@@ -238,7 +238,8 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(page.getByRole("heading", { name: "Missões do passe" })).toBeVisible();
     for (const tab of ["Diárias", "Semanais", "Mensais"]) {
       await page.getByRole("tab", { name: tab }).click();
-      await expect(page.getByRole("tabpanel").getByRole("article")).toHaveCount(4);
+      // 5 por aba: as da etapa 3 (favoritar e sequências de dias) entraram nas diárias, semanais e mensais.
+      await expect(page.getByRole("tabpanel").getByRole("article")).toHaveCount(5);
     }
     await page.getByRole("tab", { name: "Especiais" }).click();
     await expect(page.getByRole("tabpanel").getByText("Semana XP em Dobro")).toBeVisible();
