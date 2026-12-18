@@ -1,7 +1,7 @@
 # CLAUDE.md — LEVEL COMMERCE
 
 Contexto permanente para o Claude Code neste repositório. Leia este arquivo inteiro antes de qualquer tarefa.
-Última revisão: 14/12/2026, feita sobre a branch `develop` (commit `9931a68`).
+Última revisão: 17/12/2026, feita sobre a branch `develop` (commit `ea88fed`). E-commerce da Fase A concluído; próxima etapa: gamificação (Fase B).
 
 ---
 
@@ -100,7 +100,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Pagamento real (PIX/cartão via Mercado Pago) | ⚠️ ⏳ | Integrado, mas desativado; validar com credenciais de teste exige webhook público |
 | Frete | ⚠️ | Faixas fixas, não é cotação real |
 | Cadastro, login, recuperação de senha | ✅ | |
-| Cadastro de adulto responsável (CPF + 18 anos) | ❌ | Decidido na Fase 0: titular da conta deve ser maior de idade |
+| Cadastro de adulto responsável (CPF + 18 anos) | ✅ | Titular maior de idade, CPF único (cifrado) |
 | Perfil, histórico e detalhe de pedidos | ✅ | |
 | Cancelar pedido, pedir troca/devolução, falar com atendimento | ✅ | |
 | Produtos digitais (arquivo/código) após pagamento | ✅ | |
@@ -108,7 +108,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Favoritos, sacola salva na conta, vários endereços, confirmação de e-mail | ✅ | PR #43; confirmar e-mail não bloqueia a compra |
 | Fotos em devolução/atendimento, central de ajuda, baixar dados e excluir conta, feriados no prazo | ✅ | PR #44 |
 | Avise-me, aviso de favorito com desconto (opt-in), vistos recentemente, busca com sugestões, filtros, fotos em avaliações | ✅ | |
-| Termos de uso e política de privacidade | ❌ | Obrigatório antes de qualquer cliente real |
+| Termos de uso e política de privacidade | ✅ | Rascunho com aceite versionado; revisar o texto final antes do deploy |
 
 ### Gamificação (cliente)
 | Item | Status | Observação |
@@ -124,7 +124,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 ### Administração
 | Item | Status | Observação |
 |---|---|---|
-| Dashboard | ⚠️ | Existe; faltam os indicadores do teste (seção 7) |
+| Dashboard e indicadores do teste (seção 7) | ✅ | `/admin/relatorios/indicadores` |
 | Produtos, categorias, imagens, variações | ✅ | |
 | Estoque com reservas e histórico auditado | ✅ | |
 | Pedidos: status, separação, envio, rastreio, entrega | ✅ | Rastreio manual |
@@ -133,9 +133,9 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 | Temporadas: editor, prêmios, missões, prévia, publicação | ✅ | |
 | Eventos | ✅ | |
 | VIP / Baú | ✅ | |
-| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ❌ | |
-| Cupons/promoções de campanha (fora do passe) | ❌ | |
-| Relatórios e exportação (vendas, clientes, CSV) | ❌ | |
+| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ✅ | |
+| Cupons/promoções de campanha (fora do passe) | ✅ | |
+| Relatórios e exportação (vendas, clientes, CSV) | ✅ | Também importação de produtos por planilha |
 
 ---
 
@@ -144,6 +144,7 @@ Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não exist
 Levantados por leitura do código em 14/12/2026. O build não foi executado nessa revisão; o CI do último commit da `develop` passou (jobs `test` e `postgres`). **Confirme cada item no código antes de corrigir** e escreva um teste que reproduza o problema.
 
 ### P0 — corrigir antes de qualquer outra feature
+Itens 1 a 3 ✅ (senha atual exigida, webhook fora do fluxo vai para conciliação, perfil explícito obrigatório).
 1. **Troca de senha sem pedir a senha atual.** (confirmado no código em 14/12/2026)
    `PUT /api/account/profile` (`AccountApiController.updateProfile`) chama `UsuarioService.atualizarPerfil`, que troca a senha sem verificar a atual. Quem tiver a sessão aberta toma a conta.
    Corrigir: exigir `senhaAtual` no `UpdateProfileRequest`, validar com o `PasswordEncoder`, e encerrar as outras sessões do usuário (`SessionRegistry`) após a troca.
@@ -166,7 +167,7 @@ Levantados por leitura do código em 14/12/2026. O build não foi executado ness
 7. ✅ (PR #20) **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
 
 ### P2 — limpeza
-Itens 8 a 15 ✅ (PR #35). Falta o 16 (higiene do repositório).
+Itens 8 a 16 ✅ (PR #35; higiene em 17/12/2026: PRs #4, #9–#40 e issue #3 fechados, conteúdo já na `develop`). O PR #2 (`develop` → `main`) fica aberto até o deploy.
 8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
 9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
 10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
@@ -299,14 +300,14 @@ Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, 
 ## 11. Ordem de trabalho sugerida
 
 ### Fase A — e-commerce completo (local)
-1. P0 da seção 6 (senha, webhook, perfil padrão).
-2. Cadastro com CPF e confirmação de maioridade.
-3. Termos de uso, política de privacidade e consentimento no cadastro.
-4. Gestão de clientes no admin.
-5. Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
+1. ✅ P0 da seção 6 (senha, webhook, perfil padrão).
+2. ✅ Cadastro com CPF e confirmação de maioridade.
+3. ✅ Termos de uso, política de privacidade e consentimento no cadastro.
+4. ✅ Gestão de clientes no admin.
+5. ✅ Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
 6. ✅ Indicadores da seção 7 (/admin/relatorios/indicadores, PR #17).
 7. ✅ P1 da seção 6 (PRs #18–#21). Senha com letras, números e especial + indicador de força (PR #16).
-8. Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
+8. ✅ Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
 
 ### Fase B — gamificação
 9. Riscos 17–19 da seção 6.
