@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Confirme que este e-mail é seu para receber os avisos dos seus pedidos.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">O link vale por <strong>48 horas</strong>.
+    <strong>Não criou uma conta na LEVEL?</strong> Ignore este e-mail.</p>
+</div>
+</body></html>

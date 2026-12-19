@@ -1,9 +1,18 @@
 package com.paulo.ecommerce.dto.api;
 
 public record AuthStatusResponse(
-        boolean authenticated,
-        String nome,
-        String email,
-        String role
-) {
-}
+    boolean authenticated,
+    Long id,
+    String nome,
+    String email,
+    String tema,
+    Long avatarPasse,
+    Long badgePasse,
+    String role,
+    boolean ambienteLocal,
+    boolean cadastroCompleto,
+    boolean cpfPendente,
+    boolean termosPendentes,
+    String emailAtendimento,
+    boolean emailConfirmado,
+    boolean recuperacaoSenha) {}

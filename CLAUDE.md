@@ -1,0 +1,403 @@
+# CLAUDE.md — LEVEL COMMERCE
+
+Contexto permanente para o Claude Code neste repositório. Leia este arquivo inteiro antes de qualquer tarefa.
+Última revisão: 17/12/2026, feita sobre a branch `develop` (commit `ea88fed`). E-commerce da Fase A concluído; próxima etapa: gamificação (Fase B).
+
+---
+
+## 1. O projeto em uma frase
+
+E-commerce gamificado: o cliente compra produtos normais e, com compras e interações, ganha XP, sobe níveis num **passe por temporada**, cumpre **missões**, participa de **eventos**, acumula **VIP** e resgata **recompensas**. O objetivo do MVP é validar com clientes reais se isso aumenta retenção e recompra.
+
+Princípio: **primeiro um e-commerce correto e confiável; a gamificação vem por cima, nunca no lugar.** Uma loja que erra pedido, estoque ou pagamento não valida nada.
+
+Fase atual: **tudo roda localmente (Docker Compose) até o MVP ficar completo e estável.** Só depois migramos para um servidor (ver seção 10).
+
+Ordem de foco:
+1. **E-commerce completo para operar** (loja, pedidos, pagamento, atendimento, administração, aspectos legais).
+2. **Depois, as novas implementações de gamificação.** Até lá, a gamificação existente só recebe correções de bugs e de segurança.
+
+**Itens que só podem ser testados com servidor real** (domínio, HTTPS público, webhook externo, provedor de e-mail real, backup em nuvem) **não bloqueiam o trabalho local.** Implemente a parte que funciona localmente, deixe o restante registrado na seção 13 com o aviso `⏳ SERVIDOR` e resolva tudo no final, junto com a migração.
+
+---
+
+## 2. Regras de trabalho (obrigatórias)
+
+1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
+2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V49`.
+4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
+5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
+6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
+7. **Nenhuma mecânica de sorte.** Nada de sorteio, roleta, caixa surpresa, "chance de ganhar" ou prêmio aleatório. No Brasil isso exige autorização prévia da SPA/Ministério da Fazenda (Lei 5.768/1971). Toda recompensa precisa ser determinística: fez X, ganha Y.
+8. **Preço, desconto, XP e estoque são sempre calculados no servidor.** Nunca confie em valor vindo do navegador.
+9. Prefira mudanças pequenas e testadas a refatorações grandes. Ao mexer em `PasseService` (1.150 linhas), extraia a parte tocada para uma classe menor, sem mudar comportamento.
+10. Ao terminar, resuma: o que mudou, como testar, e o que ficou pendente (incluindo itens `⏳ SERVIDOR` novos).
+
+---
+
+## 3. Stack e estrutura
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5, Spring Security (login por sessão + CSRF), JPA/Hibernate |
+| Banco | PostgreSQL 17, migrações Flyway (`ddl-auto=validate`) |
+| Vitrine | Preact 11 pela camada compatível com React (`preact/compat`) + `htm`, em `src/main/resources/static/app/`, servido pela própria loja (`vendor/react-bundle.js`, gerado em `scripts/vendor`) |
+| Admin | Thymeleaf em `src/main/resources/templates/admin/` |
+| Pagamento | Mercado Pago Checkout Pro + webhook assinado (desativado por padrão) |
+| E-mail local | Mailpit (http://localhost:8025) |
+| Testes | JUnit (H2 por padrão; PostgreSQL via `TEST_DB_*`), Playwright em `e2e/` |
+| CI | `.github/workflows/ecommerce.yml` — job `test` e job `postgres` (inclui e2e) |
+
+Pacote raiz: `com.paulo.ecommerce`
+
+```
+config/       segurança, cache, inicialização de dados, handlers de erro
+controller/   rotas web (Thymeleaf) e APIs /api/**
+service/      regras de negócio (PasseService, PedidoService, PagamentoService são os centrais)
+model/        entidades JPA
+repository/   Spring Data
+dto/api, dto/store   contratos das APIs
+resources/db/migration/   migrações SQL V1–V7
+java/db/migration/        migrações Java V8–V14
+docs/PAGAMENTOS_E_PASSE.md   regras do passe e operação de pagamentos
+```
+
+---
+
+## 4. Como rodar e testar localmente
+
+```bash
+python3 scripts/init_env.py --demo     # só na primeira vez; cria o .env
+sudo docker compose up --build -d
+sudo docker compose logs -f app        # esperar "Started EcommerceApplication"
+```
+
+- Loja: http://localhost:8080
+- Admin: http://localhost:8080/admin — `admin@level.local` / `AdminLocal123!` (só no perfil local de demonstração)
+- E-mails de teste: http://localhost:8025
+- Aprovar pagamento sem cobrar: Admin → pedido → **Simular pagamento aprovado**
+
+Testes:
+
+```bash
+sh mvnw test                 # unitários e integração (H2)
+npm install && npm run test:e2e   # precisa da stack do Compose rodando
+```
+
+---
+
+## 5. Escopo do MVP
+
+Legenda: ✅ existe e funciona · ⚠️ existe mas incompleto · ❌ não existe · ⏳ depende de servidor real
+
+### Loja (cliente)
+| Item | Status | Observação |
+|---|---|---|
+| Catálogo, busca, filtros, variações (SKU), galeria | ✅ | |
+| Página de produto, avaliações (só com compra aprovada) | ✅ | |
+| Sacola e checkout com endereço | ✅ | |
+| Pagamento real (PIX/cartão via Mercado Pago) | ⚠️ ⏳ | Integrado, mas desativado; validar com credenciais de teste exige webhook público |
+| Frete | ⚠️ | Faixas fixas, não é cotação real |
+| Cadastro, login, recuperação de senha | ✅ | |
+| Cadastro de adulto responsável (CPF + 18 anos) | ✅ | Titular maior de idade, CPF único (cifrado) |
+| Perfil, histórico e detalhe de pedidos | ✅ | |
+| Cancelar pedido, pedir troca/devolução, falar com atendimento | ✅ | |
+| Produtos digitais (arquivo/código) após pagamento | ✅ | |
+| Notificações (sino) | ✅ | |
+| Favoritos, sacola salva na conta, vários endereços, confirmação de e-mail | ✅ | PR #43; confirmar e-mail não bloqueia a compra |
+| Fotos em devolução/atendimento, central de ajuda, baixar dados e excluir conta, feriados no prazo | ✅ | PR #44 |
+| Avise-me, aviso de favorito com desconto (opt-in), vistos recentemente, busca com sugestões, filtros, fotos em avaliações | ✅ | |
+| Termos de uso e política de privacidade | ✅ | Rascunho com aceite versionado; revisar o texto final antes do deploy |
+
+### Gamificação (cliente)
+| Item | Status | Observação |
+|---|---|---|
+| Passe por temporada (30 níveis, trilha gratuita + Premium) | ✅ | |
+| Missões (check-in, navegação, sacola, avaliação, compra) | ✅ | |
+| Eventos semanais (ex.: XP em dobro) e selos | ✅ | |
+| VIP e Baú de recompensas (digitais e físicas) | ✅ | |
+| Cupons pessoais de uso único | ✅ | |
+| XP só após pagamento confirmado; reembolso recalcula XP | ✅ | Regra crítica, ver seção 9 |
+| Ranking | ❌ | Se entrar, sem prêmio por posição (ver regra 7 e seção 8) |
+
+### Administração
+| Item | Status | Observação |
+|---|---|---|
+| Dashboard e indicadores do teste (seção 7) | ✅ | `/admin/relatorios/indicadores` |
+| Produtos, categorias, imagens, variações | ✅ | |
+| Estoque com reservas e histórico auditado | ✅ | |
+| Pedidos: status, separação, envio, rastreio, entrega | ✅ | Rastreio manual |
+| Atendimento, trocas, devoluções, reembolsos | ✅ | Reembolso financeiro ainda é simulado |
+| Conciliação de pagamentos | ✅ | |
+| Temporadas: editor, prêmios, missões, prévia, publicação | ✅ | |
+| Eventos | ✅ | |
+| VIP / Baú | ✅ | |
+| Gestão de clientes (listar, buscar, ver histórico, bloquear) | ✅ | |
+| Cupons/promoções de campanha (fora do passe) | ✅ | |
+| Relatórios e exportação (vendas, clientes, CSV) | ✅ | Também importação de produtos por planilha |
+
+---
+
+## 6. Erros e riscos encontrados (corrigir nesta ordem)
+
+Levantados por leitura do código em 14/12/2026. O build não foi executado nessa revisão; o CI do último commit da `develop` passou (jobs `test` e `postgres`). **Confirme cada item no código antes de corrigir** e escreva um teste que reproduza o problema.
+
+### P0 — corrigir antes de qualquer outra feature
+Itens 1 a 3 ✅ (senha atual exigida, webhook fora do fluxo vai para conciliação, perfil explícito obrigatório).
+1. **Troca de senha sem pedir a senha atual.** (confirmado no código em 14/12/2026)
+   `PUT /api/account/profile` (`AccountApiController.updateProfile`) chama `UsuarioService.atualizarPerfil`, que troca a senha sem verificar a atual. Quem tiver a sessão aberta toma a conta.
+   Corrigir: exigir `senhaAtual` no `UpdateProfileRequest`, validar com o `PasswordEncoder`, e encerrar as outras sessões do usuário (`SessionRegistry`) após a troca.
+   Obs.: a branch `fix/exigir-senha-atual-ao-trocar-senha` (PR #4) aponta para o mesmo commit da `develop`; a correção nunca foi feita. Fazer numa branch nova e fechar o PR #4.
+
+2. **Webhook com pagamento aprovado fora do fluxo vira loop de 503.**
+   Em `PagamentoService.processarWebhook`, se o pedido já foi cancelado/expirou ou o valor não confere, o método lança exceção, o controller responde 503 e o Mercado Pago reenvia a notificação repetidamente. O cliente pagou e nada registra isso.
+   Corrigir: gravar o pagamento num estado de conciliação pendente, notificar o admin, aparecer na tela de conciliação e responder 200. Reservar o 503 só para falha temporária ao consultar a API do provedor.
+   Local: testar com webhook simulado e assinado (segredo de teste). A validação com o Mercado Pago real é `⏳ SERVIDOR`.
+
+3. **Perfil padrão é `local`.**
+   `application.properties` usa `spring.profiles.active=${SPRING_PROFILES_ACTIVE:local}`. Um deploy que esqueça a variável sobe com perfil de desenvolvimento.
+   Corrigir: o padrão não pode ser `local`. Sem perfil definido, falhar na inicialização ou usar um perfil seguro. O Compose já define `local` explicitamente.
+
+### P1 — corrigir antes do teste com clientes reais
+4. ✅ (PR #18) **Nome na fatura do cartão:** `statementDescriptor("MinhaLoja")` em `PagamentoService.criarPreferencia`. Trocar para "LEVEL" (ou o nome comercial definido) e tornar configurável.
+5. ✅ parte local (PR #19) **Limite de tentativas de login burlável em produção.** O filtro em `SecurityConfig` usa `request.getRemoteAddr()`; com `server.forward-headers-strategy=framework` o IP vem do `X-Forwarded-For`, que o cliente pode forjar. Confiar só no proxy da hospedagem e somar um limite por conta (e-mail), não só por IP.
+   Local: o limite por conta. A configuração do proxy confiável é `⏳ SERVIDOR`.
+6. ✅ (PR #21) **React carregado do esm.sh em tempo de execução** e CSP com `'unsafe-inline'` em `script-src`. Empacotar as dependências no próprio app (servir de `/app/`), remover o esm.sh da CSP e eliminar scripts inline. Já listado como pendência no README.
+7. ✅ (PR #20) **Dockerfile não está pronto para servidor pequeno:** roda como root, recompila todas as dependências a cada build e não limita memória da JVM. Adicionar usuário sem privilégio, camada de cache das dependências e `-XX:MaxRAMPercentage=75`.
+
+### P2 — limpeza
+Itens 8 a 16 ✅ (PR #35; higiene em 17/12/2026: PRs #4, #9–#40 e issue #3 fechados, conteúdo já na `develop`). O PR #2 (`develop` → `main`) fica aberto até o deploy.
+8. `DatabaseIndexConfig` cria índices em tempo de execução, fora do Flyway. Mover para uma nova migração (`V20` ou seguinte) e remover a classe.
+9. `spring-boot-starter-data-redis` está no `pom.xml`, mas o cache padrão é em memória e não existe Redis no Compose. Remover a dependência (e os beans Redis do `CacheConfig`) até precisar.
+10. `server.tomcat.max-threads` e `min-spare-threads` estão com nomes antigos e são ignorados. Usar `server.tomcat.threads.max` / `threads.min-spare`.
+11. `System.out.println` em `DataInitializer`, `PerformanceInterceptor`, `MercadoPagoConfiguration`, `DatabaseIndexConfig`, `EmailService`. Trocar por logger (SLF4J).
+12. `PagamentoController.buildPaymentRedirect` concatena `preference_id` na URL sem codificar. Usar `UriComponentsBuilder`.
+13. `PagamentoService`: variável `PreferenceClient client` não usada; `iniciarFluxoPagamento` busca o mesmo pedido 3 vezes.
+14. `scripts/init_env.py`: `quote()` escapa com barra invertida dentro de aspas simples, mas o Compose não interpreta escapes em aspas simples. Senha com `'` ou `\` fica errada. Usar aspas duplas com o escape correto ou recusar esses caracteres.
+15. `application-prod.properties` tem comentário desatualizado ("para produção, utilizar Flyway"). Já usa.
+16. Higiene do repositório: `main` parada desde 29/10; PR #2 (`develop` → `main`) aberto; PR #4 duplicado; issue #3 sem descrição. Resolver depois dos P0.
+
+### Gamificação — riscos a corrigir quando a fase de gamificação começar
+17. ✅ (17/12/2026) Todo crédito e estorno de XP e VIP trava a conta do cliente antes (`findLockedByEmail`/`findLockedById`), inclusive o impacto do reembolso. Crédito novo de XP ou VIP precisa travar a conta do mesmo jeito; `GamificacaoConcorrenciaIntegrationTest` garante.
+18. ✅ (17/12/2026) Com a conta travada, a mesma ação repetida ao mesmo tempo conta uma vez, sem erro 500 (mesmo teste).
+19. ✅ Decidido (14/12/2026): XP de compra entra na temporada do mês da **aprovação do pagamento** — é o comportamento atual (`YearMonth.now()` no momento da aprovação). Não trocar por `pedido.temporada_passe_id`. O cliente é avisado na compra do Premium, numa nota discreta na página do passe e nos termos.
+
+---
+
+## 7. Métricas que o MVP precisa medir
+
+O teste existe para responder perguntas. O dashboard do admin precisa mostrar, por período:
+
+1. **Progressão sem compra:** % de clientes que sobem ao menos 3 níveis do passe só com ações gratuitas nos primeiros 30 dias.
+2. **Engajamento em eventos:** % de clientes ativos que interagem com algum evento.
+3. **Conversão de produto físico:** visualizou → iniciou checkout → pagamento aprovado, só para produtos físicos.
+4. **Recompra:** % de clientes com mais de 1 pedido aprovado em 60–90 dias.
+
+Separar sempre os números de produtos digitais e físicos. Calcular direto do banco (histórico de XP, pedidos, interações), sem ferramenta externa.
+
+---
+
+## 8. Decisões de negócio
+
+Decididas em 14/12/2026 (não mudar sem perguntar):
+
+- **Referência operacional:** o modelo do Mercado Livre (compra, envio, confirmação, devolução). Melhorias próprias vêm depois.
+- **Boleto:** fora por enquanto (só Pix e cartão). Volta só com reserva de pedido compatível com a compensação.
+- **Entrega:** o pedido vira Entregue quando o cliente confirma o recebimento; no futuro, também pela confirmação da transportadora (API). Prazos de devolução (7 dias) e troca por defeito (90 dias) contam da entrega.
+- **Frete:** tabela própria por região e peso agora; Melhor Envio (cotação, etiqueta e rastreio) na Fase C (`⏳ SERVIDOR`).
+- **Parcelamento no cartão:** juros por conta do cliente (a loja não assume "sem juros").
+- **Empresa:** MEI. Nota fiscal para pessoa física em geral dispensada; confirmar com contador e limite anual de faturamento.
+
+- **Nicho de lançamento:** começar com periféricos gamer e códigos digitais com estoque de chaves (já suportados). Recarga por ID do jogador fica para quando houver fornecedor com API fechado.
+- **Dropship:** manter estoque próprio até haver fornecedor definido.
+- **Passe Premium pago:** fora do primeiro teste com clientes (só o passe gratuito). Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
+- **Ranking:** fora do MVP. Se entrar, apenas reconhecimento, sem prêmio exclusivo para posições.
+- **E-mail transacional:** Amazon SES (AWS), configurado na Fase C (`⏳ SERVIDOR`: verificar domínio com SPF/DKIM/DMARC, sair do sandbox do SES, credenciais SMTP só em variável de ambiente). Login com Google depois do lançamento.
+- **Canal de atendimento:** um e-mail de atendimento agora (termos e rodapé, `app.empresa.email`). WhatsApp depois.
+- **Temporada do XP de compra:** mês da aprovação do pagamento (item 19), com aviso ao cliente.
+- **Divergência de pagamento:** o cliente é avisado (uma notificação por pagamento, sem o motivo interno).
+
+Pós-venda, decididas em 15/12/2026 (prazos ajustáveis em Admin → Configurações):
+
+- **"Não recebi meu pedido":** a loja responde em até 2 dias úteis. Sem resposta no prazo, o reembolso é aprovado automaticamente alguns dias depois (número de dias configurável).
+- **Cancelamento de pedido pago antes do envio:** se a separação ainda não começou, o reembolso é aprovado na hora. Se já começou, a loja tem 2 dias úteis para confirmar; depois disso, é aprovado automaticamente.
+- **Devolução por arrependimento (7 dias):** a loja paga o frete da volta.
+- **Avaliação:** um único lembrete por e-mail 7 dias após a entrega, se o cliente ainda não avaliou (liga/desliga no admin). Pedidos só digitais recebem o pedido de avaliação 3 dias após a liberação do código.
+- **Tabela de frete:** os valores atuais são exemplos; revisar com os custos reais antes do deploy (seção 13).
+- **Deploy:** nada de deploy antecipado. Tudo local; servidor só na Fase C, mesmo que o cronograma do Notion (página 25) diga outra coisa.
+
+Fechamento do e-commerce, decididas em 15/12/2026:
+
+- **Desconto só no Pix (16/12/2026):** por produto escolhido no admin (a ideia é nos mais caros), com ou sem período, sem derrubar a margem mínima (Admin → Configurações; padrão 20%). No cartão vale o preço normal. Pedido com preço de Pix abre o Mercado Pago sem cartão (PR #40).
+- **Parcelamento na vitrine:** texto "em até 12x no cartão, com juros"; o valor da parcela aparece só no Mercado Pago.
+- **Hora de corte:** 12h em dia útil, ajustável em Admin → Frete e prazos (PR #39).
+- **Visual gamer (16/12/2026, substitui as cores anteriores):** verde neon, escuro e luz diagonal, sem botão de modo claro/escuro. **Onde há produtos o fundo é um branco mais escuro (`#ebedea`) com cartões brancos** (`claro.css`, páginas em `LIGHT_PAGES` no `main.js`): início, catálogo, ofertas, produto, carrinho, pagamento e toda a conta (perfil, pedidos, Correio); as vitrines no fim do passe e das missões ficam em faixa branca. Seguem escuros: cabeçalho (hexágonos discretos só no começo, à esquerda), banners, passe, login e rodapé. O admin abre escuro e tem botão de modo claro (vale no navegador). Títulos de seção em etiqueta verde inclinada; na página do produto, título simples com uma linha acima. Favoritar só na página do produto. A loja diz "carrinho" (o endereço e o código ainda usam `sacola`). No branco, texto verde usa `#2a7a0a`; o neon fica nos botões. As cores são variáveis em `static/app/level-brand.css` (loja, admin, termos e erro usam as mesmas; nada de cor solta nos outros estilos). Hexágonos, feixes, títulos em itálico maiúsculo e etiquetas em paralelogramo ficam em `gamer.css`. Efeito forte só nos banners e na entrada. Nome de produto, preço e situação do pedido ficam em fonte normal. Foto de produto sempre em quadro claro (`--lc-frame`). A estrutura segue o padrão Mercado Livre (`loja.css`). Referências em `docs/referencias`: só inspiração, sem copiar logos, textos, fotos nem padrões.
+- **Correio e avisos (17/12/2026):** toda notificação fica no Correio (`/conta/correio`, `correio.js`), por tipo (`Notificacao.Tipo`, deduzido da página de destino); o sino mostra as últimas. Anúncios saem de Admin → Anúncios para todas as contas ativas, sem e-mail, e podem ser retirados. Confirmações usam `confirmar.js` (loja e admin), nunca o `confirm()` do navegador.
+- **Google, WhatsApp e confiança (17/12/2026):** cada página da loja sai do servidor com título, descrição, prévia de compartilhamento e dados do Google (`MetaPaginaService`, entregue por `ProdutoController`); páginas da conta e da compra levam `noindex`. `robots.txt` e `sitemap.xml` usam `app.url`. Comprovante do pedido em `/pedidos/{id}/comprovante` (só o dono, depois do pagamento; não é documento fiscal). Garantia de fábrica por produto (`garantia_meses`, guardada no item do pedido). Catálogo ordena também por mais vendidos e mais bem avaliados. Os e-mails usam as cores da marca escritas no próprio HTML (programas de e-mail não leem as variáveis de `level-brand.css`).
+- **Bloco 2 da loja (17/12/2026):**
+  - **Comparar:** até 4 produtos, guardados só no navegador (`comparar.js`, página `/comparar`, sem indexação).
+  - **Compre junto:** no produto principal, até 2 SKUs sugeridos e um desconto de 1% a 50% sobre eles (`CompreJuntoService`). Vale para as unidades sugeridas até a quantidade do principal e não se soma ao Pix (vale o menor preço). Sem custo, ou abaixo da margem mínima, não há desconto. O pedido guarda `desconto_combo` e o preço de cada item; a linha do item pode se dividir em duas.
+  - **Planilha:** `.xlsx` e CSV, até 1.000 linhas e 2 MB, sem biblioteca externa (`service/planilha/Planilha.java`). A prévia executa tudo e desfaz; a importação grava só as linhas sem erro. SKU novo entra como rascunho; o estoque muda por ajuste com motivo "Importação de planilha".
+  - **Equipe:** 4 funções: Dono (`ADMIN`), Operação, Atendimento e Catálogo. O que cada uma abre fica em `AcessoEquipe` (a segurança e o menu usam a mesma lista). Só o dono abre `/admin/equipe`, configurações, relatórios, frete, passe e eventos. Atendimento não reembolsa.
+  - **Duas etapas no admin:** código de 6 dígitos por e-mail a cada sessão (`VerificacaoAdminService` e `VerificacaoAdminFilter`). Vale 10 minutos, aceita 5 tentativas e pode ser reenviado depois de 1 minuto. Liga e desliga em `APP_ADMIN_VERIFICACAO`; os testes desligam, menos `VerificacaoAdminIntegrationTest`. Nos testes de tela, `e2e/admin.js` lê o código.
+- **Segurança e criptografia (17/12/2026):**
+  - CPF, códigos digitais e arquivos digitais ficam cifrados no banco (AES-256-GCM, `Cifra.java`, conversores em `model/Cifrados.java`). Para unicidade e busca usa-se um índice HMAC (`cpf_indice`, `digital_codigos.hash`). Dado sensível novo deve seguir o mesmo caminho. Nunca gravar o valor aberto, nem em log.
+  - A chave vem de `APP_CRIPTO_CHAVE` (32 bytes em Base64). Sem ela o perfil `prod` não sobe. No local, sem a variável, a chave é criada em `storage/chaves/cripto-local.key`. Para passar a usar a variável, copie o conteúdo desse arquivo para ela: uma chave diferente não abre os dados já cifrados.
+  - Dados gravados antes da V43 são cifrados na subida (`CriptografiaLegado`).
+  - Cabeçalhos: CSP sem scripts de fora, `object-src 'none'`, `frame-ancestors 'self'`, Permissions-Policy, COOP; cookies `SameSite=Lax`. Limites por IP: cadastro (30/h) e CEP (60/min), somados aos de login, recuperação de senha e código do admin.
+  - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
+- **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
+  - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
+  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe e a trilha da página inicial), `missoes.js`, `bau.js` (Baú e entrega de prêmio), `vip.js`, `colecao.js` (produtos digitais), `eventos.js` (eventos do passe e coleção de selos; o passe o carrega sob demanda), `tutorial.js` (só enquanto a conta não viu o tutorial) e `perfil.js`. `/perfil` e `/pedidos` também saem do `LojaAssets` (`ProdutoController`).
+  - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
+  - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
+  - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
+  - A vitrine roda em Preact (25 KB em vez dos 143 KB do React). O código continua escrito como React (`React.lazy`, hooks, `createRoot`); recurso do React que não exista no `preact/compat` não entra.
+  - Medição de referência (celular simulado: CPU 6x mais lenta, 4G ruim): primeira visita sem pular a tela (CLS 0) e metade das requisições; primeiro conteúdo em cerca de 2,9 s na primeira visita e 1 s na segunda.
+- **Gamificação (17/12/2026):**
+  - XP de missão entra sozinho (sem botão "coletar"); a tela mostra o ganho com animação.
+  - Missões ligadas à conta (etapa 3): o serviço de origem publica `AcaoPasseEvento` e `MissoesContaService` conta depois do commit, numa transação própria (falha no passe nunca desfaz favorito, cadastro ou confirmação). "Completar perfil" = titular completo + um endereço salvo; ele e "confirmar e-mail" valem uma vez por conta (somem nas temporadas seguintes) e também são conferidos ao abrir o passe. Sequência de dias (`SequenciaDias`) conta check-ins seguidos; o progresso é a sequência atual, não uma soma. Valores de XP das missões novas são exemplos.
+  - Fim da temporada (etapa 4): `FimTemporadaService` roda de hora em hora e, para cada temporada acabada e ainda não fechada (`passe_temporadas.bau_fechado_em`), guarda no Baú as recompensas liberadas e não resgatadas (resgate com `automatico = true`, que vale como resgatado no último dia; Premium só para quem o tinha até o fim). Cada cliente numa transação própria com a conta travada; a temporada só é marcada fechada quando todos deram certo. Prêmio físico com opções fica no Baú como "escolher" e o estoque só é reservado na escolha (`BauService.escolher`). Temporadas acabadas antes da V45 não são processadas.
+  - Baú e VIP (etapa 4): o Baú é um inventário (itens do Baú + benefícios do passe numa grade, com filtros e "pedem ação"); o VIP é uma escada (topo = degrau mais alto) e mostra quanto rende cada fonte, com a compra em destaque (`ganhos` em `/api/account/vip`). Painéis de jogo escuros dentro da conta clara usam `.lc-jogo-painel` (cores escuras em `level-brand.css`, estilos em `bau.css`).
+  - Eventos (etapa 5): faixa no topo das páginas de compra e do passe com o evento em andamento (ou o próximo que começa em até 48 h) e contagem regressiva (`FaixaEvento` em `jogo.js`). O evento vem na própria página (`<meta name="lc-evento">`, `EventoFaixaService`, guardado 1 minuto e limpo ao publicar), para a faixa sair junto com o cabeçalho, sem a tela pular; só dados públicos, escapados. Fechada, some até o fim da sessão do navegador. Coleção de selos na aba Progresso do perfil (conquistados, prontos para resgatar, em andamento, perdidos). Cor do selo pelo multiplicador do evento (fixa). Estilos em `eventos.css`.
+  - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
+  - Tutorial (etapa 6): convite e 6 passos (passe → missão fácil → XP → recompensa → Baú → VIP) num cartão no canto, com contorno pulsando na parte da página de cada passo, sem tela escura por cima (`tutorial.js`, sob demanda; `tutorial.css`). Vem em `tutorial` de `/api/pass/current` enquanto a conta não o encerrou; `POST /api/pass/tutorial` encerra (`TutorialPasseService`, conta travada) e credita o bônus uma única vez (`app.pass.tutorial-xp`, exemplo: 50 XP; referência `TUTORIAL-PASSE`). A conta guarda quando, se concluiu ou pulou e o passo alcançado (`usuarios.tutorial_passe_*`, V46), para o painel da etapa 7. Os textos ficam em `TutorialPasse` até o admin poder editá-los (etapa 7).
+  - Admin da gamificação (etapa 7, `AdminGamificacaoController`):
+    - **Ajuste manual** de XP ou pontos VIP na ficha do cliente → "Ver como cliente" (`AjusteGamificacaoService`). Só o dono ajusta; o atendimento pode ver como o cliente.
+    - O ajuste exige motivo e guarda o autor (`gamificacao_ajustes`, V47).
+    - XP vale na temporada do mês e entra na soma do `recalcularXp`. VIP vira um movimento `AJUSTE-<id>`.
+    - O ajuste é limitado ao que a conta permite: nada abaixo de zero nem acima do teto. Assim, um ajuste negativo não come ganhos futuros.
+    - O cliente vê "Ajuste da loja", sem o motivo.
+    - **Ver como cliente:** passe, missões, Baú, VIP e selos, só consulta (`VisaoClienteService`).
+    - **Tutorial:** `/admin/tutorial` edita título e texto de cada passo (`tutorial_passos`; os textos de fábrica ficam em `TutorialPasse.PADRAO` e são gravados na subida). O painel mostra concluídos, pulados e onde quem pulou parou; o passo 0 é o convite.
+    - **Calendário:** `/admin/calendario` mostra temporadas (começo e fim), eventos e missões especiais com data. Missões que valem a temporada toda ficam só na lista.
+    - **Destaque escolhido pelo admin:** coluna `destaque` da recompensa, no editor da temporada. Vazio = automático pelo tipo. É só visual: pode mudar mesmo com a temporada publicada.
+  - Molduras e perfil de jogador (etapa 8, parte 1; decidido em 19/12/2026):
+    - **Molduras** de avatar em SVG desenhado no código (`molduras.js`, `molduras.css`): Aro de Bronze (comum, nível 1), Guarda de Prata (rara, nível 10), Selo das Runas (épica, nível 20) e Coroa do Campeão (lendária, nível 30).
+    - Liberam pelo nível mais alto já alcançado no passe, em qualquer temporada (`PerfilPublicoService.MOLDURAS`). O cliente escolhe uma; vazio = a melhor que tiver.
+    - Grandes (perfil) são animadas. Abaixo de 72 px ficam paradas e sem enfeites externos (avaliações).
+    - Pets, personagens e roupas ou acessórios de avatar ficam para um sprint próprio. Molduras de VIP, evento e prêmio da trilha também ficam para depois.
+    - **Perfil de jogador** público em `/jogador/{código}`. O código é aleatório (`usuarios.perfil_codigo`, V48), nunca o id ou o e-mail. Abre pelo "Ver perfil" das avaliações e pelo link que o cliente compartilha.
+    - Mostra nome de exibição, moldura, nível mais alto e da temporada, VIP, selos, número de avaliações e mês de entrada. Nunca mostra e-mail, CPF, endereço ou compras.
+    - Fica público por padrão, com a chave "Mostrar meu perfil" em Meu perfil → Perfil de jogador. Escondido, da equipe, bloqueado ou excluído responde 404. Sem indexação.
+    - **Nome de exibição** (não confundir com "nome social" legal): de 3 a 24 caracteres, filtrado em `NomeExibicao` (palavrões, disfarces como "p0rr4" e nomes da loja). Aparece no perfil e nas avaliações.
+    - Se um nome impróprio passar pelo filtro, o admin o remove em "Ver como cliente". O cliente é avisado no Correio.
+    - **Ranking:** continua fora do MVP (sem decisão nova). Se entrar, o perfil já está pronto para ser aberto a partir dele.
+  - Páginas da loja levam `<meta name="lc-sessao">` quando há sessão aberta (só isso, nada da conta), para reservar o lugar certo antes de `/api/auth/me` responder.
+  - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
+  - Sequência de dias seguidos entra; os valores ainda serão decididos.
+  - Benefícios de cada nível VIP: decididos no final. Até lá, recompensas, benefícios e valores são **exemplos de demonstração**, marcados como tal, e os oficiais são escolhidos depois.
+  - Design é prioridade: chamativo, como um jogo, fácil de achar, com as melhores recompensas (físicas e digitais) em destaque. As páginas da conta ligadas à gamificação (Baú, VIP, benefícios, progresso) também são refeitas.
+  - Itens visuais avançados (molduras profissionais, pets e afins) ficam para o fim da fase.
+  - Efeitos de jogo sem sorte (regra 7) e dentro das regras de "Loja leve": só CSS de transform/opacity, `prefers-reduced-motion` respeitado, módulos da gamificação carregados sob demanda.
+  - Motor visual (etapa 1): peças em `jogo.js` e `jogo.css` (`XpBar`, `SeloNivel`, `HudNivel`, `RewardCard`, `RewardCardVazio`, `LevelUp`, `voarXp`); telas novas usam essas peças em vez de criar outras. Cores de destaque em `level-brand.css` (`--lc-tier-*`). Sem `box-shadow` com desfoque nem `:has()` nos cartões (pesaram ~0,3 s no celular simulado).
+  - Destaque da recompensa (`lendario`, `epico`, `raro`, `comum`): o escolhido no admin vale; sem escolha, vem do tipo em `TrilhaPasse.destaque` (físico > cupom/digital > tema/avatar > emblema). A barra do cabeçalho lê `GET /api/pass/resumo` (`PasseResumoService`, só leitura, sem check-in).
+- **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
+- **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
+- **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
+- **Compra sem atrito (16/12/2026):** o CEP preenche o endereço, que fica salvo na conta (o cliente pode desmarcar); pedido só digital não pede endereço; a conta nova já entra; a sacola se ajusta ao estoque. Sinônimos da busca ficam em `SinonimosBusca.java`.
+- **Depois da compra (16/12/2026):** checkout em etapas (`checkout.js`); a chegada aparece em datas (`EstimativaEntrega`) e a frase principal do pedido vem de `SituacaoPedido`; o número é curto (`LC-` + 8). Pix e cartão podem ser trocados até o pagamento, com os preços guardados na compra (`FormaPagamentoService`). Devolução guiada em `devolucao.js`: arrependimento e "não serviu" até 7 dias; os outros motivos aceitam troca até 90.
+- **Vitrine e sacola (16/12/2026):** filtros de um toque com contagem (`FacetasService`, mesmas condições de `ProdutoRepository.FILTRO`: mudou um, mude o outro); página `/ofertas`; cupom de campanha só aparece na loja com "Mostrar na loja" marcado no admin; "Salvar para depois" fica em `sacola_itens.salvo`; frete por CEP na sacola sem login; "Foi útil" com um voto por cliente (`OpiniaoService`). Estilos em `vitrine.css`.
+- **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
+
+---
+
+## 9. Regras de domínio que não podem quebrar
+
+- XP de compra só é creditado após confirmação financeira **no servidor**. Nunca pelo retorno do navegador.
+- Reembolso ou contestação recalcula XP, missões, VIP e eventos proporcionalmente.
+- Cupom é pessoal, de uso único, e guarda as condições do momento do resgate.
+- Temporada publicada não tem regras alteradas. Mudanças valem só para rascunhos e temporadas futuras.
+- Ação de missão conta uma vez por recibo (usuário + missão + período + referência).
+- Pedido guarda nome, SKU, imagem, preço e XP da compra (snapshot). Mudanças no catálogo não reescrevem pedidos antigos.
+- Código digital já liberado nunca volta à venda.
+- Nenhuma recompensa aleatória (regra 7).
+
+---
+
+## 10. Plano de migração para servidor (depois do MVP local completo)
+
+**Escolha: um servidor virtual único na AWS Lightsail rodando o mesmo Docker Compose.**
+
+Motivos: é o caminho mais barato e simples para este projeto. Preço mensal fixo, disco persistente para as imagens dos produtos e para o banco, e o mesmo `compose.yaml` que já funciona localmente. Serviços gerenciados separados (RDS, ECS, App Runner) custam mais e exigem mais configuração; só valem a pena com mais tráfego.
+
+Plano mínimo:
+1. Instância Lightsail com pelo menos **2 GB de RAM** (Java + PostgreSQL). Conferir o preço atual no site da AWS.
+2. IP estático, domínio próprio e HTTPS automático com um proxy reverso (ex.: Caddy) na frente do app.
+3. Firewall liberando só as portas 80 e 443 (e SSH restrito).
+4. Perfil `prod`, `COOKIE_SECURE=true`, sem `APP_LOCAL_DEMO_ENABLED`, sem `DEMO_DATA_ENABLED`, sem Mailpit.
+5. Backup diário do PostgreSQL (`pg_dump`) e do volume de imagens para um bucket S3, com teste de restauração.
+6. Snapshots automáticos da instância.
+7. Webhook do Mercado Pago apontando para o domínio HTTPS.
+
+Antes de migrar, todos os itens P0 e P1 da seção 6 precisam estar resolvidos, e a lista da seção 13 precisa estar fechada.
+
+---
+
+## 11. Ordem de trabalho sugerida
+
+### Fase A — e-commerce completo (local)
+1. ✅ P0 da seção 6 (senha, webhook, perfil padrão).
+2. ✅ Cadastro com CPF e confirmação de maioridade.
+3. ✅ Termos de uso, política de privacidade e consentimento no cadastro.
+4. ✅ Gestão de clientes no admin.
+5. ✅ Cupons/promoções de campanha e relatórios/exportação (seção 5, Administração).
+6. ✅ Indicadores da seção 7 (/admin/relatorios/indicadores, PR #17).
+7. ✅ P1 da seção 6 (PRs #18–#21). Senha com letras, números e especial + indicador de força (PR #16).
+8. ✅ Aplicar as decisões da seção 8: esconder a compra do Premium no primeiro teste (flag), e-mail de atendimento no rodapé.
+
+### Fase B — gamificação
+Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
+0. Base segura: riscos 17 e 18, limite contra acúmulo abusivo de XP e separar passe/missões/VIP/Baú do `main.js` em módulos sob demanda.
+1. ✅ Motor visual: barra de XP animada, ganho de XP animado, tela de subida de nível, cartões de recompensa com destaque e barra de progresso no cabeçalho.
+2. ✅ Passe redesenhado (trilha como mapa, destaques, contagem regressiva da temporada). Estilos em `passe.css`; a trilha usa `content-visibility` (30 níveis, só os visíveis são desenhados). Recompensas não resgatadas vão para o Baú no fim da temporada (feito na etapa 4).
+3. ✅ Missões redesenhadas e novas (favoritar, completar perfil, confirmar e-mail, sequência de dias; avaliar já existia). Página em `missoes.js` (sob demanda), estilos em `passe.css`.
+4. ✅ Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas (início da conta, Baú, VIP, aba de progresso). Compra sempre destacada como a forma que mais rende XP e pontos VIP. Fim da temporada leva ao Baú o que não foi pego.
+5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
+6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
+7. ✅ Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos e painel do tutorial e destaque das recompensas escolhido pelo admin.
+8. ⚠️ Molduras, perfil de jogador e nome de exibição ✅ (parte 1). Faltam o regulamento do programa e o teste final em celular fraco. Pets e itens de avatar ficam num sprint separado.
+
+### Fase C — servidor (por último)
+11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).
+12. Migração para o servidor (seção 10).
+
+---
+
+## 12. Onde está o resto da documentação
+
+- `README.md` — instalação, testes e operação da beta.
+- `docs/PAGAMENTOS_E_PASSE.md` — regras do passe, variáveis e operação de pagamentos.
+- Notion, página **"LEVEL — Fase 0 (Documentação Mestra)"** — visão, orçamento, nicho, riscos e decisões de negócio. Se o Notion estiver conectado, consulte antes de decidir algo da seção 8. **Em caso de conflito, o código atual descreve o que existe; o Notion descreve o que foi decidido. Aponte o conflito em vez de escolher sozinho.**
+
+---
+
+## 13. Pendências que dependem de servidor real (`⏳ SERVIDOR`)
+
+Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acrescente-a aqui e avise no resumo da tarefa.
+
+| Pendência | Origem | O que falta |
+|---|---|---|
+| Pagamento real Mercado Pago (PIX/cartão) | Seção 5, P0.2 | Credenciais de teste + webhook em URL HTTPS pública |
+| Proxy confiável para IP do cliente | P1.5 | Configurar o proxy da hospedagem e restringir `X-Forwarded-For` a ele |
+| Cookie seguro e HTTPS | Seção 10 | Domínio + certificado; `COOKIE_SECURE=true` |
+| E-mail transacional real | Seção 8 | Provedor definido + domínio com SPF/DKIM (localmente usa Mailpit). A recuperação de senha liga sozinha quando há servidor de e-mail (`SPRING_MAIL_HOST`); conferir `APP_URL` com o domínio final, porque o link sai dele |
+| Login com Google (se aprovado) | Seção 8 | URL de retorno no domínio final |
+| Backup externo e snapshots | Seção 10 | Bucket S3 e rotina com teste de restauração |
+| Estorno real pelo Mercado Pago | Seção 8 (pós-venda) | API de reembolsos do MP; hoje o reembolso aprovado (manual ou automático) só é confirmado por simulação local, e em produção fica pendente com alerta ao admin |
+| Tela do Mercado Pago no pedido com preço de Pix | PR #40 | Conferir com credenciais de teste: cartão oculto; o saldo em conta do comprador não pode ser excluído pela API |
+| Link de pagamento anterior ao trocar Pix e cartão | Parte 2 da jornada | Conferir com credenciais de teste se o Mercado Pago encerra o link antigo; se falhar, o pagamento cai na conciliação por valor diferente |
+| Google e prévias de link | Bloco 1 (17/12/2026) | Definir `APP_URL` com o domínio final (endereços do `sitemap.xml`, canônicos e prévias saem dele); enviar o sitemap ao Google Search Console e cadastrar no Google Merchant |
+| Código de acesso ao painel (duas etapas) | Bloco 2 (17/12/2026) | Sem e-mail real configurado (SES), ninguém da equipe entra no admin em produção. Configurar o SES antes do deploy e testar o login do dono. Localmente o código vai para o Mailpit ou, sem e-mail, aparece na tela |
+| Chave de criptografia em produção | Segurança (17/12/2026) | Gerar `APP_CRIPTO_CHAVE` só para produção, guardar como segredo do servidor e com cópia fora dele (gerenciador de senhas ou AWS Secrets Manager), separada do backup do banco. Perdida a chave, CPF e códigos digitais não abrem. Testar a restauração do backup com a chave |
+| HSTS e TLS | Segurança (17/12/2026) | O Spring envia HSTS sozinho em HTTPS; conferir no domínio final com o Caddy e, estável, cadastrar o domínio no preload. TLS só 1.2+ |
+| Alertas de dependências | Segurança (17/12/2026) | Ligar o Dependabot (alertas e atualizações de segurança) nas configurações do GitHub |
+| Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
+
+### Antes do deploy (não depende de servidor, mas precisa ser revisto)
+
+| Item | O que fazer |
+|---|---|
+| Dados falsos da vitrine | Trocar CNPJ, endereço, contatos, banners e promessas de exemplo pelos reais |
+| Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' · LEVEL'">LEVEL</title>
+    <link rel="stylesheet" href="/app/level-brand.css">
+    <link rel="stylesheet" href="/app/loja.css">
+    <link rel="stylesheet" href="/app/gamer.css">
+    <style>
+        .legal { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.65; }
+        .legal h1 { margin-bottom: .25rem; }
+        .legal h2 { margin-top: 2rem; font-size: 1.2rem; }
+        .legal .versao { opacity: .75; font-size: .9rem; }
+        .legal .aviso { border: 1px solid currentColor; border-radius: .5rem; padding: .75rem 1rem; margin: 1.25rem 0; }
+        .legal nav { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+<div th:fragment="topo(atual)">
+    <nav aria-label="Navegação">
+        <a href="/">‹ Voltar para a loja</a>
+        <a href="/termos" th:attr="aria-current=${atual == 'termos'} ? 'page' : null">Termos de uso</a>
+        <a href="/privacidade" th:attr="aria-current=${atual == 'privacidade'} ? 'page' : null">Política de privacidade</a>
+    </nav>
+    <p th:if="${rascunho}" class="aviso" role="note"><strong>Rascunho em revisão jurídica.</strong>
+        Este texto ainda será revisado por advogado antes do lançamento e pode mudar. Quando mudar,
+        você será avisado e precisará aceitar a nova versão antes da próxima compra.</p>
+</div>
+<div th:fragment="empresa">
+    <p><span th:text="${razaoSocial}"></span> · CNPJ <span th:text="${cnpj}"></span><br>
+        <span th:text="${endereco}"></span><br>
+        Atendimento: <span th:text="${email}"></span></p>
+</div>
+</body>
+</html>

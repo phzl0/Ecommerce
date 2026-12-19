@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title th:text="${'Comprovante ' + c.numero + ' | LEVEL COMMERCE'}">Comprovante | LEVEL COMMERCE</title>
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <link rel="stylesheet" th:href="@{/css/comprovante.css}">
+    <script th:src="@{/js/imprimir.js}" defer></script>
+</head>
+<body class="lc-claro">
+<nav class="cp-acoes" aria-label="Ações">
+    <a th:href="@{/pedidos/{id}(id=${c.id})}">‹ Voltar ao pedido</a>
+    <button type="button" data-print>Imprimir ou salvar em PDF</button>
+</nav>
+<main class="cp-folha">
+    <header class="cp-topo">
+        <div class="cp-marca"><span aria-hidden="true">L</span><div><strong>LEVEL COMMERCE</strong>
+            <small th:text="${razaoSocial + ' · CNPJ ' + cnpj}"></small>
+            <small th:text="${endereco}"></small>
+            <small th:text="${email}"></small></div></div>
+        <div class="cp-titulo"><h1>Comprovante de compra</h1>
+            <p>Pedido <strong th:text="${c.numero}"></strong></p>
+            <p th:text="${'Feito em ' + #temporals.format(c.data, 'dd/MM/yyyy') + ' às ' + #temporals.format(c.data, 'HH:mm')}"></p></div>
+    </header>
+
+    <section class="cp-grade" aria-label="Resumo">
+        <div><h2>Pagamento</h2>
+            <p th:text="${c.formaPagamento}"></p>
+            <p th:if="${c.pagoEm}" th:text="${'Aprovado em ' + #temporals.format(c.pagoEm, 'dd/MM/yyyy') + ' às ' + #temporals.format(c.pagoEm, 'HH:mm')}"></p>
+            <p class="cp-valor" th:text="${'R$ ' + #numbers.formatDecimal(c.total, 1, 'POINT', 2, 'COMMA')}"></p></div>
+        <div><h2>Cliente</h2>
+            <p th:text="${c.cliente}"></p>
+            <p th:if="${c.cpf}" th:text="${'CPF ' + c.cpf}"></p>
+            <p th:text="${c.email}"></p></div>
+        <div><h2>Situação</h2><p th:text="${c.situacao}"></p></div>
+        <div th:if="${c.entrega}"><h2>Entrega</h2>
+            <p th:text="${c.destinatario}"></p>
+            <p th:if="${c.endereco}" th:text="${c.endereco}"></p>
+            <p th:if="${c.cidade}" th:text="${c.cidade + (c.cep != null ? ' · CEP ' + c.cep : '')}"></p></div>
+    </section>
+
+    <section aria-labelledby="cp-itens">
+        <h2 id="cp-itens">Produtos</h2>
+        <table class="cp-tabela">
+            <thead><tr><th scope="col">Produto</th><th scope="col">Qtd.</th><th scope="col">Preço</th><th scope="col">Total</th></tr></thead>
+            <tbody><tr th:each="i : ${c.itens}">
+                <td><strong th:text="${i.nome}"></strong>
+                    <small th:if="${i.sku}" th:text="${'SKU ' + i.sku}"></small>
+                    <small th:if="${i.garantia}" th:text="${'Garantia: ' + i.garantia}"></small>
+                    <small th:if="${i.digital}">Produto digital</small></td>
+                <td th:text="${i.quantidade}"></td>
+                <td th:text="${'R$ ' + #numbers.formatDecimal(i.unitario, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td th:text="${'R$ ' + #numbers.formatDecimal(i.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr></tbody>
+        </table>
+        <dl class="cp-totais">
+            <dt>Produtos</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(c.subtotal.add(c.economiaPix).add(c.descontoCombo), 1, 'POINT', 2, 'COMMA')}"></dd>
+            <th:block th:if="${c.descontoCombo.signum() > 0}"><dt>Desconto compre junto</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.descontoCombo, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
+            <th:block th:if="${c.economiaPix.signum() > 0}"><dt>Desconto no Pix</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.economiaPix, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
+            <th:block th:if="${c.entrega}"><dt>Frete</dt><dd th:text="${c.frete.signum() == 0 ? 'Grátis' : 'R$ ' + #numbers.formatDecimal(c.frete, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
+            <th:block th:if="${c.desconto != null and c.desconto.signum() > 0}"><dt>Cupom</dt><dd th:text="${'− R$ ' + #numbers.formatDecimal(c.desconto, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
+            <dt class="cp-total">Total pago</dt><dd class="cp-total" th:text="${'R$ ' + #numbers.formatDecimal(c.total, 1, 'POINT', 2, 'COMMA')}"></dd>
+            <th:block th:if="${c.reembolsado != null and c.reembolsado.signum() > 0}"><dt>Reembolsado</dt><dd th:text="${'R$ ' + #numbers.formatDecimal(c.reembolsado, 1, 'POINT', 2, 'COMMA')}"></dd></th:block>
+        </dl>
+    </section>
+
+    <footer class="cp-rodape">
+        <p><strong>Este comprovante não é documento fiscal.</strong> Ele confirma a compra e os valores pagos na LEVEL COMMERCE.</p>
+        <p>Devolução por arrependimento em até 7 dias após o recebimento e garantia legal de 90 dias para produtos duráveis (Código de Defesa do Consumidor). Solicite pelo pedido, em Minha conta.</p>
+        <p th:text="${'Emitido em ' + #temporals.format(c.emitidoEm, 'dd/MM/yyyy') + ' às ' + #temporals.format(c.emitidoEm, 'HH:mm')}"></p>
+    </footer>
+</main>
+</body>
+</html>

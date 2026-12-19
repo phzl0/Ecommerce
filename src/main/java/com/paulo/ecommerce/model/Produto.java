@@ -40,6 +40,9 @@ public class Produto extends BaseEntity{
     @Column(nullable = false)
     private Integer estoque = 0;
 
+    @Min(0) @Column(nullable=false) private Integer estoqueMinimo = 5;
+    public Integer getEstoqueMinimo() { return estoqueMinimo; }
+    public void setEstoqueMinimo(Integer valor) { estoqueMinimo = valor; }
     private String imagemUrl;
 
     private boolean ativo = true;
@@ -49,6 +52,78 @@ public class Produto extends BaseEntity{
     @ManyToOne
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
+
+    public enum Tipo { FISICO, DIGITAL }
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Tipo tipo = Tipo.FISICO;
+    public Tipo getTipo() { return tipo; }
+    public void setTipo(Tipo tipo) { this.tipo = tipo; }
+
+    public enum Publicacao { RASCUNHO, PUBLICADO, DESATIVADO }
+    @Enumerated(EnumType.STRING) @Column(nullable=false,length=20)
+    private Publicacao publicacao = Publicacao.PUBLICADO;
+    private Long produtoPrincipalId;
+    @Size(max=40) @Column(length=40) private String tamanho;
+    @Size(max=40) @Column(length=40) private String cor;
+    @Size(max=80) @Column(length=80) private String modelo;
+    @Column(columnDefinition="TEXT") private String galeria;
+    @DecimalMin("0.001") @DecimalMax("1000") @Column(precision=10,scale=3) private BigDecimal pesoKg;
+    @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal comprimentoCm;
+    @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal larguraCm;
+    @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal alturaCm;
+    @Min(0) @Max(10000) @Column(nullable=false) private int xpExtra;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraInicio;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
+    /** Uma característica por linha, no formato "Nome: valor". */
+    @Column(columnDefinition="TEXT") private String fichaTecnica;
+    /** Garantia do fabricante em meses; vazio = só a garantia legal. Variação sem valor usa a do produto principal. */
+    @Min(0) @Max(120) @Column(name="garantia_meses") private Integer garantiaMeses;
+    /** Compre junto: até dois produtos principais sugeridos e o desconto (%) sobre eles quando comprados com este. */
+    @Column(name="compre_junto_1_id") private Long compreJunto1Id;
+    @Column(name="compre_junto_2_id") private Long compreJunto2Id;
+    @Min(1) @Max(50) @Column(name="compre_junto_desconto") private Integer compreJuntoDesconto;
+    public Long getCompreJunto1Id(){return compreJunto1Id;} public void setCompreJunto1Id(Long v){compreJunto1Id=v;}
+    public Long getCompreJunto2Id(){return compreJunto2Id;} public void setCompreJunto2Id(Long v){compreJunto2Id=v;}
+    public Integer getCompreJuntoDesconto(){return compreJuntoDesconto;} public void setCompreJuntoDesconto(Integer v){compreJuntoDesconto=v;}
+    public Long raizId(){return produtoPrincipalId==null?id:produtoPrincipalId;}
+    public Integer getGarantiaMeses(){return garantiaMeses;} public void setGarantiaMeses(Integer v){garantiaMeses=v;}
+    public String getFichaTecnica(){return fichaTecnica;} public void setFichaTecnica(String v){fichaTecnica=v;}
+    /** Preço só para pagamento com Pix. */
+    @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal precoPromocional;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoInicio;
+    @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime promocaoFim;
+    /** Custo interno: usado só para proteger a margem; nunca sai nas APIs da loja. */
+    @DecimalMin("0.01") @Column(precision=10,scale=2) private BigDecimal custo;
+    public BigDecimal getPrecoPromocional(){return precoPromocional;} public void setPrecoPromocional(BigDecimal v){precoPromocional=v;}
+    public java.time.LocalDateTime getPromocaoInicio(){return promocaoInicio;} public void setPromocaoInicio(java.time.LocalDateTime v){promocaoInicio=v;}
+    public java.time.LocalDateTime getPromocaoFim(){return promocaoFim;} public void setPromocaoFim(java.time.LocalDateTime v){promocaoFim=v;}
+    public BigDecimal getCusto(){return custo;} public void setCusto(BigDecimal v){custo=v;}
+    /** Preço no Pix vigente agora, ou null. Sem início ou fim, vale sem limite daquele lado. */
+    public BigDecimal precoPix(){var agora=java.time.LocalDateTime.now();return precoPromocional!=null&&(promocaoInicio==null||!agora.isBefore(promocaoInicio))&&(promocaoFim==null||agora.isBefore(promocaoFim))?precoPromocional:null;}
+    /** Preço unitário cobrado nesta forma de pagamento. */
+    public BigDecimal precoPara(boolean pix){var especial=pix?precoPix():null;return especial==null?preco:especial;}
+    public Publicacao getPublicacao(){return publicacao;}
+    public void setPublicacao(Publicacao v){publicacao=v;}
+    public Long getProdutoPrincipalId(){return produtoPrincipalId;}
+    public void setProdutoPrincipalId(Long v){produtoPrincipalId=v;}
+    public String getTamanho(){return tamanho;} public void setTamanho(String v){tamanho=v;}
+    public String getCor(){return cor;} public void setCor(String v){cor=v;}
+    public String getModelo(){return modelo;} public void setModelo(String v){modelo=v;}
+    public String getGaleria(){return galeria;} public void setGaleria(String v){galeria=v;}
+    public BigDecimal getPesoKg(){return pesoKg;} public void setPesoKg(BigDecimal v){pesoKg=v;}
+    public BigDecimal getComprimentoCm(){return comprimentoCm;} public void setComprimentoCm(BigDecimal v){comprimentoCm=v;}
+    public BigDecimal getLarguraCm(){return larguraCm;} public void setLarguraCm(BigDecimal v){larguraCm=v;}
+    public BigDecimal getAlturaCm(){return alturaCm;} public void setAlturaCm(BigDecimal v){alturaCm=v;}
+    public int getXpExtra(){return xpExtra;} public void setXpExtra(int v){xpExtra=v;}
+    public java.time.LocalDateTime getXpExtraInicio(){return xpExtraInicio;} public void setXpExtraInicio(java.time.LocalDateTime v){xpExtraInicio=v;}
+    public java.time.LocalDateTime getXpExtraFim(){return xpExtraFim;} public void setXpExtraFim(java.time.LocalDateTime v){xpExtraFim=v;}
+    public int xpExtraAtual(){var agora=java.time.LocalDateTime.now();return xpExtra>0&&xpExtraInicio!=null&&xpExtraFim!=null&&!agora.isBefore(xpExtraInicio)&&agora.isBefore(xpExtraFim)?xpExtra:0;}
+    public boolean publicado(){return ativo&&publicacao==Publicacao.PUBLICADO;}
+    public String opcao(){return java.util.stream.Stream.of(tamanho,cor,modelo).filter(v->v!=null&&!v.isBlank()).collect(java.util.stream.Collectors.joining(" · "));}
+    public String nomeCompra(){return nome+(opcao().isBlank()?"":" · "+opcao());}
+    public java.util.List<String> imagens(){var imagens=new java.util.LinkedHashSet<String>();if(imagemUrl!=null&&!imagemUrl.isBlank())imagens.add(imagemUrl);if(galeria!=null)galeria.lines().filter(v->!v.isBlank()).forEach(imagens::add);return java.util.List.copyOf(imagens);}
 
     // Getters e Setters
     public Long getId() { return id; }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{legal/fragmentos :: head('Política de privacidade')}"></head>
+<body>
+<main class="legal">
+    <div th:replace="~{legal/fragmentos :: topo('privacidade')}"></div>
+    <h1>Política de privacidade</h1>
+    <p class="versao">Versão <span th:text="${versao}"></span></p>
+
+    <h2>1. Controlador e encarregado</h2>
+    <div th:replace="~{legal/fragmentos :: empresa}"></div>
+    <p>Encarregado pelo tratamento de dados (LGPD): <span th:text="${encarregado}"></span></p>
+
+    <h2>2. Dados que coletamos</h2>
+    <ul>
+        <li><strong>Cadastro:</strong> nome, e-mail, CPF, senha (guardada de forma irreversível) e a declaração de maioridade.</li>
+        <li><strong>Compras:</strong> endereço de entrega, telefone, itens, valores, cupons e situação do pagamento.
+            Dados de cartão ficam com o Mercado Pago, não conosco.</li>
+        <li><strong>Atividade na loja:</strong> check-ins, produtos vistos, favoritos, itens no carrinho, avaliações, XP, níveis,
+            missões, eventos e recompensas.</li>
+        <li><strong>Atendimento:</strong> mensagens e fotos sobre pedidos, trocas e reembolsos.</li>
+        <li><strong>Navegador:</strong> cookies de sessão e segurança e a preferência de tema. Sem entrar na conta, o carrinho fica só no seu navegador.</li>
+    </ul>
+
+    <h2>3. Para que usamos</h2>
+    <ul>
+        <li>Criar e proteger sua conta e confirmar que o titular é maior de idade (execução de contrato).</li>
+        <li>Processar pagamentos, entregar pedidos, emitir documentos fiscais e cumprir obrigações legais.</li>
+        <li>Calcular XP, missões e recompensas do passe e mostrar seu progresso (execução de contrato).</li>
+        <li>Prevenir fraude, contas duplicadas e abuso de recompensas (legítimo interesse).</li>
+        <li>Enviar e-mails sobre seus pedidos e sua conta. E-mails promocionais só com o seu consentimento.</li>
+        <li>Medir, de forma agregada, se as mecânicas da loja funcionam (legítimo interesse).</li>
+    </ul>
+
+    <h2>4. Com quem compartilhamos</h2>
+    <ul>
+        <li>Mercado Pago, para processar pagamentos e estornos.</li>
+        <li>Transportadoras e fornecedores, apenas os dados necessários para a entrega.</li>
+        <li>Provedores de hospedagem e de envio de e-mail, que tratam dados em nosso nome.</li>
+        <li>Autoridades, quando exigido por lei ou ordem judicial.</li>
+    </ul>
+    <p>Não vendemos seus dados.</p>
+    <p><strong>Perfil de jogador e avaliações.</strong> Outros visitantes veem, nas suas avaliações e no seu perfil de jogador,
+        o nome de exibição que você escolher (ou seu primeiro nome com a inicial do último), a moldura, os níveis do passe,
+        o nível VIP, os selos de eventos e quantas avaliações você publicou. Nunca mostramos e-mail, CPF, endereço, telefone
+        ou o que você comprou. O perfil fica visível por padrão e você pode escondê-lo a qualquer momento em
+        Meu perfil &gt; Perfil de jogador. Ele não é mostrado em buscadores.</p>
+
+    <h2>5. Por quanto tempo guardamos</h2>
+    <p>Enquanto a conta estiver ativa. Dados de pedidos e pagamentos são mantidos pelos prazos exigidos pelas leis
+        fiscais e de defesa do consumidor, mesmo após o encerramento da conta.</p>
+
+    <h2>6. Seus direitos</h2>
+    <p>Em <a href="/conta/privacidade">Minha conta › Privacidade</a> você baixa uma cópia dos seus dados e exclui a conta na hora.
+        Você também pode pedir confirmação do tratamento, acesso, correção, portabilidade, anonimização ou exclusão dos dados
+        e revogar consentimentos (LGPD, art. 18). Envie o pedido para <span th:text="${email}"></span>.
+        Respondemos em até 15 dias.</p>
+
+    <h2>7. Segurança</h2>
+    <p>Usamos conexão protegida, senhas com hash, controle de acesso ao painel administrativo e registro de operações
+        sensíveis. Em caso de incidente relevante, avisaremos você e a ANPD.</p>
+
+    <h2>8. Menores de idade</h2>
+    <p>A conta é sempre de um adulto responsável. Não coletamos intencionalmente dados de crianças ou adolescentes.</p>
+
+    <h2>9. Mudanças nesta política</h2>
+    <p>A versão vigente fica nesta página. Mudanças relevantes exigem novo aceite antes da próxima compra.</p>
+</main>
+</body>
+</html>

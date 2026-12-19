@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Equipe — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='equipe')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">CONFIGURAÇÃO</span><h1>Equipe</h1>
+            <p class="admin-subtitle">Quem acessa o painel e o que cada pessoa pode fazer. Toda entrada no painel pede um código enviado ao e-mail da pessoa.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="nova-pessoa">
+            <h2 id="nova-pessoa">Adicionar pessoa</h2>
+            <form method="post" th:action="@{/admin/equipe}" class="admin-form-grid">
+                <label>Nome (para conta nova)<input name="nome" maxlength="100" autocomplete="off"></label>
+                <label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+                <label>Função<select name="funcao" required>
+                    <option value="">Escolha</option>
+                    <option th:each="f : ${funcoes}" th:value="${f.name()}" th:text="${f.rotulo()}"></option>
+                </select></label>
+                <div><button class="admin-button">Adicionar</button></div>
+            </form>
+            <p class="table-subtext">Se o e-mail já tem conta de cliente, ela passa a ter acesso ao painel e continua podendo comprar. Se não tem, criamos a conta e enviamos um e-mail para a pessoa criar a senha.</p>
+        </section>
+
+        <section class="form-card" aria-labelledby="pessoas-equipe">
+            <h2 id="pessoas-equipe">Pessoas com acesso</h2>
+            <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>Pessoa</th><th>Função</th><th>Ações</th></tr></thead>
+                <tbody><tr th:each="p : ${pessoas}">
+                    <td><strong th:text="${p.nome}"></strong><div class="table-subtext" th:text="${p.email}"></div></td>
+                    <td th:if="${#strings.equalsIgnoreCase(p.email, eu)}" th:text="${p.role.rotulo() + ' (você)'}"></td>
+                    <td th:unless="${#strings.equalsIgnoreCase(p.email, eu)}">
+                        <form method="post" th:action="@{/admin/equipe/{id}/funcao(id=${p.id})}" class="admin-actions"
+                              th:attr="data-confirm=${'Mudar a função de ' + p.nome + '? A pessoa sai do painel e precisa entrar de novo.'}">
+                            <select name="funcao" th:attr="aria-label=${'Função de ' + p.nome}">
+                                <option th:each="f : ${funcoes}" th:value="${f.name()}" th:text="${f.rotulo()}" th:selected="${f == p.role}"></option>
+                            </select>
+                            <button class="admin-button secondary">Salvar</button>
+                        </form>
+                    </td>
+                    <td><form th:unless="${#strings.equalsIgnoreCase(p.email, eu)}" method="post" th:action="@{/admin/equipe/{id}/remover(id=${p.id})}"
+                              th:attr="data-confirm=${'Tirar ' + p.nome + ' da equipe? A conta continua existindo como cliente.'}">
+                        <button class="admin-button secondary">Tirar da equipe</button></form></td>
+                </tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="form-card" aria-labelledby="o-que-cada-uma-faz">
+            <h2 id="o-que-cada-uma-faz">O que cada função faz</h2>
+            <dl class="admin-definicoes"><th:block th:each="d : ${descricoes}"><dt th:text="${d[0]}"></dt><dd th:text="${d[1]}"></dd></th:block></dl>
+        </section>
+    </main>
+</div>
+</body>
+</html>

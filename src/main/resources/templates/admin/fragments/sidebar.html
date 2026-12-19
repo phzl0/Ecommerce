@@ -1,30 +1,63 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <body>
-<aside th:fragment="sidebar" class="admin-sidebar">
-  <div class="sidebar-brand">
-    <strong>LEVEL COMMERCE</strong>
-    <span>Painel administrativo</span>
-  </div>
-  <nav class="sidebar-nav">
-    <a th:href="@{/admin}" th:classappend="${activePage == 'dashboard'} ? 'ativo' : ''">
-      Dashboard
-    </a>
-    <a th:href="@{/admin/produtos}" th:classappend="${activePage == 'produtos'} ? 'ativo' : ''">
-      Produtos
-    </a>
-    <a th:href="@{/admin/categorias}" th:classappend="${activePage == 'categorias'} ? 'ativo' : ''">
-      Categorias
-    </a>
-    <a th:href="@{/admin/pedidos}" th:classappend="${activePage == 'pedidos'} ? 'ativo' : ''">
-      Pedidos
-    </a>
-    <hr class="sidebar-divider">
-    <a th:href="@{/}">Ver storefront</a>
-    <form th:action="@{/auth/logout}" method="post" class="sidebar-logout">
-      <button type="submit">Encerrar sessão</button>
-    </form>
-  </nav>
+<aside th:fragment="sidebar(activePage)" class="admin-sidebar">
+  <script th:src="@{/js/admin-tema.js(v=${@adminAssets.tema})}"></script>
+  <a class="sidebar-brand" th:href="@{/admin}">
+    <span class="sidebar-logo" aria-hidden="true">L.</span>
+    <span><strong>LEVEL COMMERCE</strong><small>Administração</small></span>
+  </a>
+  <details class="admin-navigation" open><summary>Menu da administração</summary>
+  <nav class="sidebar-nav" aria-label="Administração da loja">
+    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin') or @acessoEquipe.ve('/admin/relatorios') or @acessoEquipe.ve('/admin/relatorios/indicadores') or @acessoEquipe.ve('/admin/pedidos') or @acessoEquipe.ve('/admin/clientes') or @acessoEquipe.ve('/admin/expedicao') or @acessoEquipe.ve('/admin/saude') or @acessoEquipe.ve('/admin/atendimento') or @acessoEquipe.ve('/admin/reembolsos') or @acessoEquipe.ve('/admin/perguntas') or @acessoEquipe.ve('/admin/avaliacoes')}">
+      <span>Operação</span>
+      <a th:if="${@acessoEquipe.ve('/admin')}" th:href="@{/admin}" th:attr="aria-current=${activePage == 'dashboard' ? 'page' : null}">Visão geral</a>
+      <a th:if="${@acessoEquipe.ve('/admin/relatorios')}" th:href="@{/admin/relatorios}" th:attr="aria-current=${activePage == 'relatorios' ? 'page' : null}">Relatórios</a>
+      <a th:if="${@acessoEquipe.ve('/admin/relatorios/indicadores')}" th:href="@{/admin/relatorios/indicadores}" th:attr="aria-current=${activePage == 'indicadores' ? 'page' : null}">Indicadores do teste</a>
+      <a th:if="${@acessoEquipe.ve('/admin/pedidos')}" th:href="@{/admin/pedidos}" th:attr="aria-current=${activePage == 'pedidos' ? 'page' : null}">Pedidos</a>
+      <a th:if="${@acessoEquipe.ve('/admin/clientes')}" th:href="@{/admin/clientes}" th:attr="aria-current=${activePage == 'clientes' ? 'page' : null}">Clientes</a>
+      <a th:if="${@acessoEquipe.ve('/admin/expedicao')}" th:href="@{/admin/expedicao}" th:attr="aria-current=${activePage == 'expedicao' ? 'page' : null}">Separação e envios</a>
+      <a th:if="${@acessoEquipe.ve('/admin/saude')}" th:href="@{/admin/saude}" th:attr="aria-current=${activePage == 'saude' ? 'page' : null}">Saúde da loja</a>
+      <a th:if="${@acessoEquipe.ve('/admin/atendimento')}" th:href="@{/admin/atendimento}" th:attr="aria-current=${activePage == 'atendimento' ? 'page' : null}">Atendimento e devoluções</a>
+      <a th:if="${@acessoEquipe.ve('/admin/reembolsos')}" th:href="@{/admin/reembolsos}" th:attr="aria-current=${activePage == 'reembolsos' ? 'page' : null}">Reembolsos e benefícios</a>
+      <a th:if="${@acessoEquipe.ve('/admin/perguntas')}" th:href="@{/admin/perguntas}" th:attr="aria-current=${activePage == 'perguntas' ? 'page' : null}">Perguntas sobre produtos</a>
+      <a th:if="${@acessoEquipe.ve('/admin/avaliacoes')}" th:href="@{/admin/avaliacoes}" th:attr="aria-current=${activePage == 'avaliacoes' ? 'page' : null}">Fotos de avaliações</a>
+    </div>
+    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/produtos') or @acessoEquipe.ve('/admin/estoque') or @acessoEquipe.ve('/admin/digitais') or @acessoEquipe.ve('/admin/categorias')}">
+      <span>Catálogo</span>
+      <a th:if="${@acessoEquipe.ve('/admin/produtos')}" th:href="@{/admin/produtos}" th:attr="aria-current=${activePage == 'produtos' ? 'page' : null}">Produtos</a>
+      <a th:if="${@acessoEquipe.ve('/admin/estoque')}" th:href="@{/admin/estoque}" th:attr="aria-current=${activePage == 'estoque' ? 'page' : null}">Estoque e reservas</a>
+      <a th:if="${@acessoEquipe.ve('/admin/digitais')}" th:href="@{/admin/digitais}" th:attr="aria-current=${activePage == 'digitais' ? 'page' : null}">Produtos digitais</a>
+      <a th:if="${@acessoEquipe.ve('/admin/categorias')}" th:href="@{/admin/categorias}" th:attr="aria-current=${activePage == 'categorias' ? 'page' : null}">Categorias</a>
+    </div>
+    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/fidelidade') or @acessoEquipe.ve('/admin/eventos') or @acessoEquipe.ve('/admin/cupons') or @acessoEquipe.ve('/admin/anuncios') or @acessoEquipe.ve('/admin/frete')}">
+      <span>Engajamento</span>
+      <a th:if="${@acessoEquipe.ve('/admin/fidelidade')}" th:href="@{/admin/fidelidade}" th:attr="aria-current=${activePage == 'fidelidade' ? 'page' : null}">Passe, VIP e Baú</a>
+      <a th:if="${@acessoEquipe.ve('/admin/eventos')}" th:href="@{/admin/eventos}" th:attr="aria-current=${activePage == 'eventos' ? 'page' : null}">Eventos</a>
+      <a th:if="${@acessoEquipe.ve('/admin/calendario')}" th:href="@{/admin/calendario}" th:attr="aria-current=${activePage == 'calendario' ? 'page' : null}">Calendário</a>
+      <a th:if="${@acessoEquipe.ve('/admin/tutorial')}" th:href="@{/admin/tutorial}" th:attr="aria-current=${activePage == 'tutorial' ? 'page' : null}">Tutorial do passe</a>
+      <a th:if="${@acessoEquipe.ve('/admin/cupons')}" th:href="@{/admin/cupons}" th:attr="aria-current=${activePage == 'cupons' ? 'page' : null}">Cupons de campanha</a>
+      <a th:if="${@acessoEquipe.ve('/admin/anuncios')}" th:href="@{/admin/anuncios}" th:attr="aria-current=${activePage == 'anuncios' ? 'page' : null}">Anúncios</a>
+      <a th:if="${@acessoEquipe.ve('/admin/frete')}" th:href="@{/admin/frete}" th:attr="aria-current=${activePage == 'frete' ? 'page' : null}">Frete e prazos</a>
+    </div>
+    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/configuracoes') or @acessoEquipe.ve('/admin/equipe') or @acessoEquipe.ve('/admin/integracoes')}">
+      <span>Configuração</span>
+      <a th:if="${@acessoEquipe.ve('/admin/configuracoes')}" th:href="@{/admin/configuracoes}" th:attr="aria-current=${activePage == 'configuracoes' ? 'page' : null}">Configurações</a>
+      <a th:if="${@acessoEquipe.ve('/admin/equipe')}" th:href="@{/admin/equipe}" th:attr="aria-current=${activePage == 'equipe' ? 'page' : null}">Equipe</a>
+      <a th:if="${@acessoEquipe.ve('/admin/integracoes')}" th:href="@{/admin/integracoes}" th:attr="aria-current=${activePage == 'integracoes' ? 'page' : null}">Integrações</a>
+    </div>
+    <div class="sidebar-group sidebar-footer">
+      <a th:href="@{/}">Voltar à loja</a>
+      <form th:action="@{/auth/logout}" method="post" class="sidebar-logout">
+        <button type="submit">Encerrar sessão</button>
+      </form>
+    </div>
+
+</nav></details>
 </aside>
+<div th:fragment="topbar" class="admin-topbar">
+  <span>Painel da loja</span><div class="admin-topbar-actions"><button type="button" class="admin-button secondary" data-admin-tema>Modo claro</button><button type="button" class="admin-button secondary" data-admin-search>Buscar seção <kbd>Ctrl K</kbd></button><span class="admin-store-label">LEVEL Commerce</span></div>
+  <dialog class="admin-search-dialog" aria-labelledby="admin-search-title"><header><h2 id="admin-search-title">Ir para uma seção</h2><button type="button" class="btn-link" data-admin-search-close aria-label="Fechar busca">×</button></header><label for="admin-section-search">Qual seção você procura?</label><input id="admin-section-search" type="search" placeholder="Pedidos, produtos, estoque…" autocomplete="off"><nav class="admin-search-results" aria-label="Resultados da busca de seções"></nav><p class="admin-search-empty" hidden>Nenhuma seção encontrada.</p></dialog>
+</div>
 </body>
 </html>

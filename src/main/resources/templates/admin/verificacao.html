@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Código de acesso — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+    <script th:src="@{/js/admin-tema.js(v=${@adminAssets.tema})}"></script>
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<main class="admin-verificacao">
+    <section class="form-card" aria-labelledby="titulo-codigo">
+        <p class="sidebar-brand"><span class="sidebar-logo" aria-hidden="true">L.</span>
+            <span><strong>LEVEL COMMERCE</strong><small>Administração</small></span></p>
+        <h1 id="titulo-codigo">Confirme que é você</h1>
+        <p>Enviamos um código de 6 dígitos para <strong th:text="${email}"></strong>. Ele vale por 10 minutos.</p>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <p th:if="${codigoLocal}" class="alert" role="status">Ambiente local sem e-mail: o código é <strong th:text="${codigoLocal}"></strong>.</p>
+        <form method="post" th:action="@{/admin/verificacao}">
+            <div class="form-group"><label for="codigo">Código de acesso</label>
+                <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"
+                       maxlength="7" required autofocus placeholder="000000"></div>
+            <button class="admin-button">Entrar no painel</button>
+        </form>
+        <div class="admin-actions">
+            <form method="post" th:action="@{/admin/verificacao/reenviar}"><button class="btn-link">Enviar outro código</button></form>
+            <form method="post" th:action="@{/auth/logout}"><button class="btn-link">Sair da conta</button></form>
+            <a class="btn-link" th:href="@{/}">Voltar à loja</a>
+        </div>
+        <p class="table-subtext">Não chegou? Confira o spam e as promoções. Nunca passe este código para ninguém, nem para quem diz ser da loja.</p>
+    </section>
+</main>
+</body>
+</html>

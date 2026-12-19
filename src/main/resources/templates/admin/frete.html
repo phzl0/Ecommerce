@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frete e prazos — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='frete')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">OPERAÇÃO</span><h1>Frete e prazos</h1>
+            <p class="admin-subtitle">Tabela própria por região (pela UF do endereço) e peso, usada até a integração com o Melhor Envio.
+                Os valores iniciais são <strong>sugestões</strong>: confira com o custo real de envio (Correios ou transportadora) antes de vender.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <form th:action="@{/admin/frete}" method="post">
+        <section class="form-card" aria-labelledby="regras-gerais">
+            <h2 id="regras-gerais">Regras gerais</h2>
+            <div class="admin-form-grid">
+                <label>Frete grátis a partir de (R$, vazio = nunca)<input name="gratisAcima" type="number" step="0.01" min="0" th:value="${config.gratisAcima}"></label>
+                <label>Peso de produto sem peso cadastrado (kg)<input name="pesoPadraoKg" type="number" step="0.001" min="0.001" max="100" required th:value="${config.pesoPadraoKg}"></label>
+                <label>Dias úteis para postar após o pagamento<input name="diasPostagem" type="number" min="0" max="30" required th:value="${config.diasPostagem}"></label>
+                <label>Hora de corte (1 a 23h)<input name="horaCorte" type="number" min="1" max="23" required th:value="${config.horaCorte}"></label>
+            </div>
+            <p><small>O prazo mostrado ao cliente = dias para postar + prazo de transporte da região, em dias úteis após a aprovação do pagamento.
+                Pagamento aprovado antes da hora de corte, em dia útil, conta no mesmo dia; depois dela ou no fim de semana, conta no próximo dia útil. Mudar a hora só vale para pedidos novos.
+                O valor = preço até 1 kg + adicional por kg (ou fração) acima disso.</small></p>
+        </section>
+
+        <section class="form-card" aria-labelledby="tabela-regioes">
+            <h2 id="tabela-regioes">Por região</h2>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Tabela de frete por região">
+            <table class="admin-table">
+                <thead><tr><th>Região</th><th>Até 1 kg (R$)</th><th>Por kg adicional (R$)</th><th>Transporte mín. (dias úteis)</th><th>Transporte máx. (dias úteis)</th><th>Última alteração</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${regioes}">
+                    <td><strong th:text="${r.nome}"></strong><input type="hidden" name="regiao" th:value="${r.regiao}"></td>
+                    <td><input name="valorAte1kg" type="number" step="0.01" min="0" max="999" required th:value="${r.valorAte1kg}" th:aria-label="'Até 1 kg — ' + ${r.nome}"></td>
+                    <td><input name="valorKgAdicional" type="number" step="0.01" min="0" max="999" required th:value="${r.valorKgAdicional}" th:aria-label="'Por kg adicional — ' + ${r.nome}"></td>
+                    <td><input name="prazoMin" type="number" min="1" max="60" required th:value="${r.prazoMinDias}" th:aria-label="'Prazo mínimo — ' + ${r.nome}"></td>
+                    <td><input name="prazoMax" type="number" min="1" max="60" required th:value="${r.prazoMaxDias}" th:aria-label="'Prazo máximo — ' + ${r.nome}"></td>
+                    <td><small th:text="${r.atualizadoEm == null} ? 'Sugestão inicial' : ${#temporals.format(r.atualizadoEm, 'dd/MM/yyyy HH:mm')} + ' · ' + ${r.atualizadoPor}"></small></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+            <p><small>Sudeste: SP, RJ, MG, ES · Sul: PR, SC, RS · Centro-Oeste: DF, GO, MT, MS · Nordeste: BA, SE, AL, PE, PB, RN, CE, PI, MA · Norte: AM, PA, AC, RO, RR, AP, TO.
+                Produtos digitais não pagam frete.</small></p>
+            <button type="submit" class="admin-button">Salvar tabela</button>
+        </section>
+        </form>
+    </main>
+</div>
+</body>
+</html>

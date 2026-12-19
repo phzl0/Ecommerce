@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ver como cliente — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='clientes')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow"><a th:href="@{/admin/clientes/{id}(id=${v.cliente.id})}" th:text="'‹ ' + ${v.cliente.nome}"></a></span>
+            <h1>Ver como cliente</h1>
+            <p class="admin-subtitle">O que o cliente vê no passe, nas missões, no Baú, no VIP e nos eventos. Só consulta: nada aqui age em nome dele.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card admin-jogo" aria-labelledby="passe-titulo">
+            <h2 id="passe-titulo">Passe da temporada</h2>
+            <p th:if="${v.passe == null}" th:text="${v.semPasse ?: 'Sem temporada disponível neste mês.'}"></p>
+            <th:block th:if="${v.passe != null}" th:with="p=${v.passe}">
+                <dl class="admin-data-grid">
+                    <div><dt>Temporada</dt><dd th:text="${p.temporadaNome + ' · ' + p.temporadaPeriodo}"></dd></div>
+                    <div><dt>Nível</dt><dd th:text="${p.nivelAtual + ' de ' + p.totalNiveis}"></dd></div>
+                    <div><dt>XP</dt><dd th:text="${p.xpTotal + ' XP · faltam ' + p.xpParaProximoNivel}"></dd></div>
+                    <div><dt>Premium</dt><dd th:text="${p.premiumAtivo ? 'Ativo' : 'Não'}"></dd></div>
+                    <div><dt>Dias seguidos</dt><dd th:text="${p.sequenciaDias}"></dd></div>
+                    <div><dt>Tutorial</dt><dd th:text="${v.cliente.tutorialPasseEm == null ? 'Ainda não viu' : (v.cliente.tutorialPasseResultado == 'CONCLUIDO' ? 'Concluído' : 'Pulou no passo ' + v.cliente.tutorialPassePasso) + ' em ' + #temporals.format(v.cliente.tutorialPasseEm, 'dd/MM/yyyy')}"></dd></div>
+                </dl>
+                <div class="admin-xp" role="progressbar" aria-label="Progresso no nível" aria-valuemin="0" th:attr="aria-valuemax=${p.xpPorNivel},aria-valuenow=${p.xpNoNivelAtual}">
+                    <span th:style="'width:' + ${p.xpPorNivel > 0 ? p.xpNoNivelAtual * 100 / p.xpPorNivel : 0} + '%'"></span></div>
+                <h3>Recompensas liberadas</h3>
+                <ul class="admin-chips">
+                    <li th:each="r : ${p.niveis}" th:if="${r.desbloqueado}" th:attr="data-destaque=${r.destaque}"
+                        th:text="${'Nível ' + r.nivel + (r.premium ? ' Premium' : '') + ' · ' + r.titulo + (r.resgatado ? ' · recebida' : (r.disponivelParaResgate ? ' · para pegar' : ' · bloqueada (Premium)'))}"></li>
+                </ul>
+                <p th:if="${p.niveis.?[desbloqueado].isEmpty()}">Nenhuma recompensa liberada ainda.</p>
+                <h3>Missões de hoje, da semana e do mês</h3>
+                <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Missões do cliente"><table class="admin-table">
+                    <thead><tr><th>Missão</th><th>Progresso</th><th>XP</th><th>Situação</th></tr></thead>
+                    <tbody>
+                    <th:block th:each="lista : ${ {p.missoesDiarias, p.missoesSemanais, p.missoesMensais} }"><tr th:each="m : ${lista}">
+                        <td th:text="${m.titulo}"></td><td th:text="${m.progressoAtual + ' / ' + m.metaValor}"></td>
+                        <td th:text="${m.xpRecompensa}"></td><td th:text="${m.concluida ? 'Concluída' : 'Em andamento'}"></td></tr></th:block>
+                    </tbody></table></div>
+                <h3>Últimos ganhos de XP</h3>
+                <ul class="admin-record-list"><li th:each="h : ${p.historico}"><span th:text="${h.descricao}"></span> · <strong th:text="${(h.xpGanho > 0 ? '+' : '') + h.xpGanho + ' XP'}"></strong> · <small th:text="${h.criadoEm}"></small></li></ul>
+            </th:block>
+        </section>
+
+        <section class="form-card" aria-labelledby="vip-titulo">
+            <h2 id="vip-titulo">VIP</h2>
+            <dl class="admin-data-grid">
+                <div><dt>Nível VIP</dt><dd th:text="${v.vip.nivel}"></dd></div>
+                <div><dt>Pontos</dt><dd th:text="${v.vip.pontos}"></dd></div>
+                <div><dt>Situação</dt><dd th:text="${v.vip.expirado ? 'Expirado por inatividade' : 'Ativo'}"></dd></div>
+            </dl>
+        </section>
+
+        <section class="form-card" aria-labelledby="bau-titulo">
+            <h2 id="bau-titulo">Baú</h2>
+            <p th:if="${v.bau.isEmpty()}">Baú vazio.</p>
+            <ul class="admin-record-list" th:unless="${v.bau.isEmpty()}"><li th:each="i : ${v.bau}">
+                <strong th:text="${i.titulo}"></strong> · <span th:text="${i.estado == 'NO_BAU' ? 'No Baú' : (i.estado == 'ESCOLHER' ? 'Falta escolher' : 'Pedido ' + i.estado)}"></span></li></ul>
+        </section>
+
+        <section class="form-card" aria-labelledby="eventos-titulo">
+            <h2 id="eventos-titulo">Eventos e selos</h2>
+            <p th:if="${v.eventos.isEmpty()}">Nenhum evento publicado.</p>
+            <ul class="admin-record-list" th:unless="${v.eventos.isEmpty()}"><li th:each="e : ${v.eventos}">
+                <strong th:text="${e.titulo}"></strong> · <span th:text="${e.estado + ' · ' + e.xp + ' de ' + e.metaXp + ' XP · ' + (e.resgatado ? 'selo conquistado' : (e.podeResgatar ? 'selo pronto para resgatar' : 'selo ainda não'))}"></span></li></ul>
+        </section>
+
+        <section id="perfil-publico" class="form-card" aria-labelledby="perfil-publico-titulo">
+            <h2 id="perfil-publico-titulo">Perfil público</h2>
+            <dl class="admin-data-grid">
+                <div><dt>Nome de exibição</dt><dd th:text="${perfil.nomeExibicao != null ? perfil.nomeExibicao : 'Não escolheu (aparece ' + perfil.nomeSugerido + ')'}"></dd></div>
+                <div><dt>Perfil</dt><dd th:text="${perfil.publico ? 'Público' : 'Escondido pelo cliente'}"></dd></div>
+                <div><dt>Moldura</dt><dd th:text="${perfil.molduraNome + (perfil.moldura == null ? ' (automática)' : '')}"></dd></div>
+                <div><dt>Nível mais alto</dt><dd th:text="${perfil.nivelMaximo}"></dd></div>
+            </dl>
+            <p><a th:if="${perfil.publico and v.cliente.role.name() == 'CLIENTE'}" th:href="@{/jogador/{c}(c=${perfil.codigo})}" target="_blank" rel="noopener">Abrir o perfil público ›</a></p>
+            <form th:if="${perfil.nomeExibicao != null}" method="post" th:action="@{/admin/clientes/{id}/nome-exibicao/remover(id=${v.cliente.id})}"
+                  data-confirm="Remover o nome de exibição deste cliente? Ele será avisado no Correio e poderá escolher outro.">
+                <button type="submit" class="admin-button secondary">Remover nome de exibição</button>
+            </form>
+        </section>
+
+        <section id="ajuste" class="form-card" aria-labelledby="ajuste-titulo">
+            <h2 id="ajuste-titulo">Ajustes manuais</h2>
+            <form th:if="${@acessoEquipe.ve('/admin/clientes/' + v.cliente.id + '/ajuste')}" method="post"
+                  th:action="@{/admin/clientes/{id}/ajuste(id=${v.cliente.id})}" class="admin-filter">
+                <label>O que ajustar<select name="tipo" required><option value="XP">XP da temporada</option><option value="VIP">Pontos VIP</option></select></label>
+                <label>Quantidade<input name="quantidade" type="number" min="-100000" max="100000" step="1" required placeholder="Ex.: 50 ou -50"></label>
+                <label class="admin-filter-grow">Motivo<input name="motivo" minlength="5" maxlength="300" required placeholder="Ex.: missão não contou por falha no app"></label>
+                <button type="submit" class="admin-button">Registrar ajuste</button>
+            </form>
+            <p class="admin-subtitle">Use número negativo para retirar. O XP vale na temporada do mês; nada fica abaixo de zero nem acima do máximo. O cliente vê "Ajuste da loja", sem o motivo.</p>
+            <p th:if="${ajustes.isEmpty()}">Nenhum ajuste feito nesta conta.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Ajustes da conta" th:unless="${ajustes.isEmpty()}"><table class="admin-table">
+                <thead><tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Motivo</th><th>Por</th></tr></thead>
+                <tbody><tr th:each="a : ${ajustes}">
+                    <td th:text="${#temporals.format(a.criadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${a.tipo.name() == 'XP' ? 'XP' : 'Pontos VIP'}"></td>
+                    <td th:text="${(a.quantidade > 0 ? '+' : '') + a.quantidade}"></td>
+                    <td th:text="${a.motivo}"></td><td th:text="${a.adminEmail}"></td></tr></tbody></table></div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

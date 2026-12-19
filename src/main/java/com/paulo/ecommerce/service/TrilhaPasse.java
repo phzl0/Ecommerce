@@ -1,0 +1,94 @@
+package com.paulo.ecommerce.service;
+
+import com.paulo.ecommerce.dto.api.PasseNivelResponse;
+import com.paulo.ecommerce.model.PasseRecompensaNivel;
+import com.paulo.ecommerce.model.RecompensaOpcao;
+import com.paulo.ecommerce.repository.RecompensaOpcaoRepository;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
+
+/**
+ * Monta os níveis da trilha do passe (extraído do PasseService, sem mudar o resultado). As opções de
+ * produto de todos os níveis vêm numa consulta só, em vez de uma por nível.
+ */
+@Component
+class TrilhaPasse {
+  private final RecompensaOpcaoRepository opcoes;
+
+  TrilhaPasse(RecompensaOpcaoRepository opcoes) {
+    this.opcoes = opcoes;
+  }
+
+  List<PasseNivelResponse> niveis(List<PasseRecompensaNivel> recompensas, int xpPorNivel, int xpTotal,
+      boolean premiumAtivo, Set<Long> resgatadas) {
+    if (recompensas.isEmpty()) return List.of();
+    Map<Long, List<RecompensaOpcao>> porRecompensa = opcoes
+        .findByRecompensaIdInOrderByIdAsc(recompensas.stream().map(PasseRecompensaNivel::getId).toList()).stream()
+        .collect(Collectors.groupingBy(o -> o.recompensa.getId()));
+    return recompensas.stream()
+        .map(r -> nivel(r, xpPorNivel, xpTotal, premiumAtivo, resgatadas, porRecompensa.getOrDefault(r.getId(), List.of())))
+        .toList();
+  }
+
+  private static PasseNivelResponse nivel(PasseRecompensaNivel recompensa, int xpPorNivel, int xpTotal,
+      boolean premiumAtivo, Set<Long> resgatadas, List<RecompensaOpcao> escolhas) {
+    int xpNecessario = recompensa.getNivel() * xpPorNivel;
+    int xpBaseNivel = xpNecessario - xpPorNivel;
+    int percentual = Math.max(0, Math.min(100, (int) Math.round((xpTotal - xpBaseNivel) * 100.0 / xpPorNivel)));
+    boolean desbloqueado = xpTotal >= xpNecessario;
+    boolean resgatado = resgatadas.contains(recompensa.getId());
+    boolean premium = recompensa.isPremium();
+    return new PasseNivelResponse(recompensa.getId(), premium, recompensa.getNivel(), xpNecessario,
+        recompensa.getTitulo(), recompensa.getDescricao(), recompensa.getTipoDigital(),
+        resgatado ? recompensa.getCodigo() : null, desbloqueado, resgatado,
+        desbloqueado && !resgatado && (!premium || premiumAtivo), percentual,
+        escolhas.stream()
+            .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
+            .toList(),
+        categoria(recompensa.getTipoDigital()), destaque(recompensa),
+        escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(u -> u != null && !u.isBlank()).findFirst().orElse(null));
+  }
+
+  static String categoria(String tipo) {
+    if (tipo == null) return "digital";
+    return switch (tipo) {
+      case "Fisico" -> "fisico";
+      case "Cupom" -> "cupom";
+      case "Tema", "Avatar", "Badge" -> "visual";
+      default -> "digital";
+    };
+  }
+
+  /**
+   * Destaque na vitrine do passe. Por enquanto vem do tipo (exemplo de demonstração): prêmio físico é o
+   * maior, depois cupom e conteúdo digital, depois itens visuais. O admin passa a escolher na etapa 7.
+   */
+  static final java.util.List<String> DESTAQUES = java.util.List.of("lendario", "epico", "raro", "comum");
+
+  /** O destaque escolhido no admin vale; sem escolha, o automático pelo tipo do prêmio. */
+  public static String destaque(com.paulo.ecommerce.model.PasseRecompensaNivel recompensa) {
+    String escolhido = recompensa.getDestaque();
+    return escolhido != null && DESTAQUES.contains(escolhido) ? escolhido : destaque(recompensa.getTipoDigital());
+  }
+
+  /** Nome do destaque automático de um tipo, para o admin. */
+  public static String nomeDestaque(String tipo) {
+    return switch (destaque(tipo)) {
+      case "lendario" -> "Lendário";
+      case "epico" -> "Épico";
+      case "raro" -> "Raro";
+      default -> "Comum";
+    };
+  }
+
+  static String destaque(String tipo) {
+    return switch (categoria(tipo)) {
+      case "fisico" -> "lendario";
+      case "cupom", "digital" -> "epico";
+      default -> "Badge".equals(tipo) ? "comum" : "raro";
+    };
+  }
+}

@@ -1,0 +1,114 @@
+/* Clima da LEVEL: fundo de hexágonos, luz diagonal, títulos pesados e etiquetas em paralelogramo.
+   Só claro.css vem depois. Efeito forte só nos banners e na entrada. */
+:root {
+  --lc-cut: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  --lc-beam: linear-gradient(118deg, transparent 18%, rgb(8 56 8 / 85%) 33%, rgb(124 240 58 / 20%) 37%, transparent 37.15%),
+    linear-gradient(118deg, transparent 62%, rgb(8 56 8 / 75%) 76%, rgb(124 240 58 / 16%) 80%, transparent 80.15%);
+}
+body { background: url("/app/hex.svg") var(--lc-canvas); }
+
+/* Títulos */
+:is(.lc-page, .lc-home, .lc-auth-card, .lc-rewards-banner, .lc-footer, .lc-account-layout, .legal, .lc-mobile-drawer) :is(h1, h2),
+.lc-home-campaign strong, .lc-brand strong {
+  font-style: italic; font-weight: 900; letter-spacing: -.01em; text-transform: uppercase;
+}
+/* Nome de produto, de pessoa e situação do pedido são texto: fonte normal */
+.lc-page :is(.lc-pdp h2, .lc-pdp-head h1, .lc-order-headline h1, .lc-account-identity h1, .lc-order-card > header h2, .lc-slot h2, .lc-vip-premio strong, .lc-digital-list h2) {
+  font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+/* Título de seção: etiqueta verde inclinada */
+.lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2, .lc-mission-products h2 {
+  width: fit-content; padding: 4px 16px; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut);
+}
+
+/* Cabeçalho e marca: hexágonos discretos só no começo, à esquerda */
+.lc-nav-shell { box-shadow: none; }
+.lc-nav-shell::before {
+  position: absolute; inset: 0; z-index: -1; background: url("/app/hex-neon.svg"); content: ""; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 200px); mask-image: linear-gradient(90deg, #000, transparent 200px);
+}
+.lc-nav-shell::after { position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(100deg, #58f808, #c8f51e 30%, var(--lc-line) 30.2%); content: ""; pointer-events: none; }
+.lc-brand-badge { border-radius: 0; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut); font-style: italic; font-weight: 900; }
+.lc-brand-badge > span { color: inherit; }
+.lc-search, .lc-nav-top .lc-search { border: 1px solid var(--lc-field-line); background: var(--lc-surface); box-shadow: none; color-scheme: dark; }
+.lc-search input { color: var(--lc-text); }
+.lc-search input::placeholder { color: var(--lc-muted); opacity: 1; }
+.lc-search:focus-within { border-color: var(--lc-green); }
+.lc-mobile-drawer header { border-bottom: 2px solid var(--lc-green); }
+
+/* Botões */
+.lc-btn { font-family: inherit; }
+.lc-btn-primary:hover:not(:disabled), .lc-netflix-action:hover { background: var(--lc-primary-hover); color: var(--lc-primary-fg); }
+.lc-btn-ghost { border: 1px solid var(--lc-field-line); background: transparent; }
+.lc-btn-ghost:hover:not(:disabled) { border-color: var(--lc-green); }
+
+/* Etiquetas e selos */
+.lc-mission-product-tag, .lc-pdp-badge, .lc-pdp-off, .lc-event-state, .lc-home-campaign > div > span,
+:is(.lc-hero-full, .lc-rewards-banner, .lc-events-hero) .lc-eyebrow {
+  justify-self: start; width: fit-content; padding: 4px 14px; border-radius: 0; background: var(--lc-brand); color: #0a0d0a;
+  clip-path: var(--lc-cut); font-style: italic; font-weight: 800; letter-spacing: .02em;
+}
+.lc-pdp-off { padding: 1px 12px; }
+.lc-hero-full .lc-eyebrow { display: inline-block; }
+.lc-status-pill { border-radius: 0; clip-path: var(--lc-cut); }
+
+/* Cartões: borda fina que fica verde com o mouse */
+:is(.lc-shelf-card, .lc-shortcut, .lc-category-pill, .lc-account-cards a, .lc-account-level > a, .lc-home-campaign, .lc-coupon) { transition: box-shadow 140ms, border-color 140ms; }
+.lc-coupon:hover { box-shadow: var(--lc-shadow-hover); }
+
+/* Fotos de produto: quadro claro dentro do cartão escuro */
+.lc-shelf-card .lc-product-visual { margin: 8px 8px 0; border-radius: 4px; overflow: hidden; }
+:is(.lc-checkout-item, .lc-order-product, .lc-cart-item, .lc-order-review, .lc-search-options) img { padding: 2px; background: var(--lc-frame); border-radius: 4px; }
+.lc-home-campaign.product img { padding: 4px; background: var(--lc-frame); object-fit: contain; }
+
+/* Início */
+.lc-home + .lc-footer { margin-top: 0; }
+.lc-home-campaign { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 45%, var(--lc-glow) 78%, rgb(124 240 58 / 22%) 88%, transparent 88.3%), var(--lc-surface); }
+.lc-home-campaign:hover { border-color: var(--lc-green); }
+
+/* Banners: foto em preto e branco, cortada na diagonal */
+.lc-hero-full { background: url("/app/level-hero.svg") right / cover no-repeat, url("/app/hex.svg"), var(--lc-canvas); }
+.lc-hero-full > img { clip-path: polygon(62% 0, 100% 0, 100% 100%, 46% 100%); filter: grayscale(1) contrast(1.15) brightness(.5); }
+.lc-hero-full::before { position: absolute; inset: 0; z-index: -1; background: var(--lc-brand); clip-path: polygon(61% 0, 62% 0, 46% 100%, 45% 100%); content: ""; }
+.lc-hero-full::after { background: linear-gradient(118deg, transparent 55%, rgb(88 248 8 / 30%)), linear-gradient(transparent 60%, rgb(10 13 10 / 85%)); }
+.lc-hero-full .lc-hero-title { max-width: 18ch; }
+.lc-netflix-banner { border: 1px solid var(--lc-line); }
+.lc-netflix-banner::before { display: none; }
+.lc-netflix-art { border-radius: 0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); transform: none; }
+.lc-rewards-banner {
+  border-bottom: 2px solid var(--lc-green);
+  background: linear-gradient(90deg, var(--lc-canvas) 0, rgb(10 13 10 / 88%) 42%, rgb(10 13 10 / 45%)), linear-gradient(118deg, transparent 50%, rgb(88 248 8 / 45%) 80%, transparent 80.2%),
+    var(--lc-rewards-banner-image) center 45% / cover no-repeat, #083808;
+  background-blend-mode: normal, normal, luminosity, normal;
+}
+.lc-events-hero { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 50%, var(--lc-glow) 76%, rgb(124 240 58 / 24%) 86%, transparent 86.2%), var(--lc-surface); }
+.lc-rail-labels > strong { background-blend-mode: normal, luminosity; background-color: var(--lc-glow); }
+
+/* Entrar e criar conta */
+#root:has(> .lc-auth-page) { position: relative; isolation: isolate; overflow: clip; min-height: 100dvh; background: var(--lc-beam); }
+#root:has(> .lc-auth-page)::before, #root:has(> .lc-auth-page)::after { position: absolute; z-index: -1; width: min(420px, 60vw); aspect-ratio: 52 / 72; background: url("/app/neon.svg") center / contain no-repeat; content: ""; pointer-events: none; }
+#root:has(> .lc-auth-page)::before { top: 0; left: 0; }
+#root:has(> .lc-auth-page)::after { right: 0; bottom: 0; transform: rotate(180deg); }
+.lc-auth-card { position: relative; border-top: 2px solid var(--lc-green); box-shadow: 0 0 0 1px var(--lc-line), 0 24px 64px rgb(0 0 0 / 60%); }
+.lc-auth-card input { border-color: var(--lc-field-line); }
+
+/* Termos e privacidade (página sem os estilos da loja) */
+body:has(> .legal) { margin: 0; color: var(--lc-text); font-family: "Segoe UI", system-ui, sans-serif; }
+.legal a { color: var(--lc-green); }
+
+/* Rodapé */
+.lc-footer { border-top: 1px solid var(--lc-line); background: var(--lc-surface); }
+
+@media (max-width: 800px) {
+  .lc-nav-top .lc-search { border-radius: 4px; }
+}
+@media (max-width: 640px) {
+  .lc-hero { background: linear-gradient(var(--lc-canvas) 55%, transparent 55%); }
+  .lc-hero-full > img { clip-path: polygon(72% 0, 100% 0, 100% 100%, 54% 100%); }
+  .lc-hero-full::before { clip-path: polygon(70.5% 0, 72% 0, 54% 100%, 52.5% 100%); }
+  .lc-hero .lc-hero-title { max-width: 15ch; }
+  .lc-netflix-banner { background: linear-gradient(118deg, transparent 45%, var(--lc-glow) 88%, rgb(124 240 58 / 22%) 97%, transparent 97.2%), var(--lc-surface); }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-card .lc-product-visual { margin: 0; }
+  .lc-rewards-banner { background: linear-gradient(rgb(10 13 10 / 82%), rgb(10 13 10 / 82%)), var(--lc-rewards-banner-image) center / cover no-repeat, #083808; background-blend-mode: normal, luminosity, normal; }
+}
+@media (max-width: 360px) { .lc-shelf-card .lc-card-price { font-size: 1rem; white-space: nowrap; } }

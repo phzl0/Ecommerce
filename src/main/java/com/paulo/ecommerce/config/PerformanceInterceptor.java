@@ -1,11 +1,14 @@
 package com.paulo.ecommerce.config;
 
 import jakarta.servlet.http.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
 public class PerformanceInterceptor implements HandlerInterceptor {
 
+    private static final Logger log = LoggerFactory.getLogger(PerformanceInterceptor.class);
     private static final long LIMIAR_MS = 500;
     private static final String ATTR_INICIO = "reqInicio";
 
@@ -26,8 +29,8 @@ public class PerformanceInterceptor implements HandlerInterceptor {
         if (inicio != null) {
             long duracao = System.currentTimeMillis() - inicio;
             if (duracao > LIMIAR_MS) {
-                System.out.printf(
-                        "[LENTO] %s %s levou %dms%n",
+                log.warn(
+                        "[LENTO] {} {} levou {}ms",
                         request.getMethod(),
                         request.getRequestURI(),
                         duracao);

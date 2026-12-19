@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Use este código para entrar no painel da loja:</p>
+  <p style="margin:0 0 16px;padding:14px 0;border-radius:8px;background:#f2f6ef;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#0a0d0a;" th:text="${codigo}">000000</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Ele vale por <strong th:text="${minutos + ' minutos'}">10 minutos</strong> e só funciona na tela em que você entrou.
+    <strong>Não foi você?</strong> Troque sua senha agora e avise o dono da loja. Nunca passe este código para ninguém.</p>
+</div>
+</body></html>

@@ -1,0 +1,96 @@
+/* Motor visual da gamificação (jogo.js). Cores só por variáveis de level-brand.css.
+   Animações só com transform/opacity; com "reduzir movimento" tudo fica parado (fim do arquivo). */
+
+/* Barra de XP */
+.lc-xpbar { position: relative; overflow: hidden; height: 8px; border-radius: 999px; background: var(--lc-surface-alt); box-shadow: inset 0 0 0 1px var(--lc-line); }
+.lc-xpbar-grande { height: 14px; }
+.lc-xpbar-fill { position: absolute; inset: 0; transform-origin: left; background: var(--lc-brand); border-radius: inherit; transition: transform 900ms cubic-bezier(.2, .8, .2, 1); }
+.lc-xpbar-fill::after { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 55%) 50%, transparent 70%); content: ""; transform: translateX(-100%); animation: lc-xp-brilho 1.2s 900ms ease-out; }
+@keyframes lc-xp-brilho { to { transform: translateX(100%); } }
+
+/* Selo hexagonal do nível */
+.lc-selo-nivel { display: inline-grid; place-items: center; flex: none; width: 34px; height: 38px; background: var(--lc-brand); color: var(--lc-primary-fg); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: 15px; font-style: italic; font-weight: 900; font-variant-numeric: tabular-nums; }
+.lc-selo-nivel-grande { width: 112px; height: 126px; font-size: 52px; }
+
+/* Barra de nível do cabeçalho */
+.lc-hud { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 10px 2px 4px; border: 1px solid var(--lc-line); border-radius: 999px; color: var(--lc-header-text); text-decoration: none; }
+.lc-hud:hover { border-color: var(--lc-green); }
+.lc-hud-info { display: grid; gap: 3px; width: 88px; }
+.lc-hud-info small { color: var(--lc-header-muted); font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.lc-hud .lc-xpbar { height: 6px; }
+.lc-hud-premios { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); font-size: 11px; font-weight: 900; animation: lc-pulso 1.6s ease-in-out 3; }
+@keyframes lc-pulso { 50% { transform: scale(1.18); } }
+@media (max-width: 760px) {
+  .lc-hud { padding: 2px; border: 0; }
+  .lc-hud-info { display: none; }
+}
+
+/* "+N XP" voando até o cabeçalho */
+.lc-xp-voando { position: fixed; z-index: 60; padding: 4px 10px; border-radius: 999px; background: var(--lc-brand); color: var(--lc-primary-fg); font-style: italic; font-weight: 900; pointer-events: none; box-shadow: 0 0 24px var(--lc-green); will-change: transform, opacity; }
+
+/* Cartão de recompensa */
+.lc-reward-card { --tier: var(--lc-tier-comum); position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto auto; gap: 8px; overflow: hidden; min-height: 100%; padding: 10px; border: 2px solid var(--tier); border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 22%, var(--lc-surface)), var(--lc-surface) 60%); color: var(--lc-text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: transform 180ms ease; }
+.lc-reward-card:hover { transform: translateY(-3px); }
+/* Brilho sem desfoque (box-shadow com blur pesa para desenhar em celular fraco): borda dupla na cor do destaque. */
+.lc-reward-card[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); outline: 2px solid color-mix(in srgb, var(--lc-tier-lendario) 35%, transparent); outline-offset: 2px; }
+.lc-reward-card[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
+.lc-reward-card[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
+/* Brilho que atravessa os melhores (uma vez ao aparecer e ao passar o mouse). */
+.lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"])::after { position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 30%) 50%, transparent 65%); content: ""; transform: translateX(-110%); pointer-events: none; animation: lc-carta-brilho 1.4s 400ms ease-out; }
+.lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"]):hover::after { animation: lc-carta-brilho 900ms ease-out; }
+@keyframes lc-carta-brilho { to { transform: translateX(110%); } }
+.lc-reward-card-topo { display: flex; justify-content: space-between; gap: 4px; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.6; text-transform: uppercase; }
+/* Sempre numa linha: o cartão vazio (enquanto carrega) tem a mesma altura e a tela não pula. */
+.lc-reward-card-topo > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { .lc-reward-card-topo :is(.lc-reward-card-nivel, .lc-reward-card-premium) { padding-inline: 6px; } }
+.lc-reward-card-nivel { padding: 2px 8px; border: 1px solid var(--tier); border-radius: 999px; background: var(--tier); color: var(--lc-tier-fg); }
+.lc-reward-card-premium { padding: 2px 8px; border: 1px solid var(--tier); border-radius: 999px; }
+.lc-reward-card-arte { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: var(--lc-frame); }
+.lc-reward-card-arte img { width: 86%; height: 86%; object-fit: contain; }
+.lc-reward-card-texto { display: grid; gap: 2px; }
+.lc-reward-card-texto small { overflow: hidden; color: var(--tier); font-size: 11px; font-weight: 800; line-height: 1.4; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+/* Altura fixa de 2 linhas: todos os cartões (e os vazios) têm o mesmo tamanho. */
+.lc-reward-card-texto strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2.5em; font-size: 14px; line-height: 1.25; }
+.lc-reward-card-estado { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-reward-card-vazio { cursor: default; opacity: .45; }
+.lc-reward-card-vazio:hover { transform: none; }
+.lc-reward-card-estado { padding: 6px; border-radius: 8px; background: var(--lc-surface-alt); font-size: 12px; font-weight: 800; text-align: center; }
+.lc-reward-card[data-estado="disponivel"] .lc-reward-card-estado { background: var(--lc-brand); color: var(--lc-primary-fg); animation: lc-pulso 1.6s ease-in-out 3; }
+.lc-reward-card[data-estado="bloqueado"] .lc-reward-card-arte img { opacity: .55; filter: grayscale(.6); }
+.lc-reward-card[data-estado="resgatado"] { opacity: .75; }
+
+/* Melhores recompensas (topo do passe) */
+.lc-pass-banner-reserva { visibility: hidden; }
+.lc-best-rewards { display: grid; gap: 12px; align-content: start; }
+@media (min-width: 761px) {
+  .lc-level-pass-header .lc-rewards-banner-content.lc-com-recompensas { grid-template-columns: minmax(0, 1fr) minmax(0, 500px); }
+}
+.lc-best-rewards h2 { margin: 0; font-size: 1rem; font-style: italic; text-transform: uppercase; }
+.lc-best-rewards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) {
+  .lc-best-rewards-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .lc-best-rewards-grid > * { scroll-snap-align: start; }
+}
+
+/* Subiu de nível */
+.lc-levelup { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 16px; background: rgb(5 8 5 / 82%); animation: lc-levelup-fundo 300ms ease-out; }
+.lc-levelup-raios { position: absolute; width: 160vmax; height: 160vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--lc-green) 22%, transparent) 0 8deg, transparent 8deg 22deg); mask-image: radial-gradient(circle, #000 10%, transparent 55%); animation: lc-levelup-giro 8s linear; }
+.lc-levelup-caixa { position: relative; display: grid; justify-items: center; gap: 6px; width: min(420px, 100%); padding: 28px 22px; border: 2px solid var(--lc-green); border-radius: 16px; background: var(--lc-surface); color: var(--lc-text); text-align: center; box-shadow: 0 0 60px color-mix(in srgb, var(--lc-green) 45%, transparent); animation: lc-levelup-entrada 600ms cubic-bezier(.2, 1.5, .4, 1); }
+.lc-levelup-caixa .lc-selo-nivel { animation: lc-levelup-selo 800ms 150ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.lc-levelup-rotulo { margin: 8px 0 0; color: var(--lc-accent); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .06em; }
+.lc-levelup h2 { margin: 0; font-size: 2.2rem; font-style: italic; text-transform: uppercase; }
+.lc-levelup p { margin: 0; color: var(--lc-muted); }
+.lc-levelup-ganho { color: var(--lc-green); font-size: 1.4rem; font-style: italic; font-weight: 900; }
+.lc-levelup-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+@keyframes lc-levelup-fundo { from { opacity: 0; } }
+@keyframes lc-levelup-giro { to { transform: rotate(90deg); } }
+@keyframes lc-levelup-entrada { from { opacity: 0; transform: scale(.7); } }
+@keyframes lc-levelup-selo { from { opacity: 0; transform: scale(.2) rotate(-90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-xpbar-fill { transition: none; }
+  .lc-xpbar-fill::after, .lc-hud-premios, .lc-reward-card::after, .lc-reward-card-estado,
+  .lc-levelup, .lc-levelup-raios, .lc-levelup-caixa, .lc-levelup-caixa .lc-selo-nivel { animation: none !important; }
+  .lc-reward-card { transition: none; }
+  .lc-reward-card:hover { transform: none; }
+}

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Recebemos um pedido para redefinir a senha da sua conta. Use o botão abaixo para criar uma nova senha.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">O link vale por <strong>15 minutos</strong> e só funciona uma vez.
+    <strong>Não foi você?</strong> Ignore este e-mail: sua senha continua a mesma.</p>
+</div>
+</body></html>

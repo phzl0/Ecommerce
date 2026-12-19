@@ -35,7 +35,7 @@
             <div class="resumo-total">
                 <span>Total</span>
                 <strong th:text="'R$ ' + ${#numbers.formatDecimal(pedido.total,1,'POINT',2,'COMMA')}"
-                        style="color:#6c63ff;font-size:1.2rem;"></strong>
+                        style="color:var(--lc-green);font-size:1.2rem;"></strong>
             </div>
 
             <form th:action="@{/pagamento/iniciar/{id}(id=${pedido.id})}"
@@ -47,9 +47,8 @@
             </form>
 
             <div style="display:flex;justify-content:center;gap:16px;
-                        margin-top:12px;font-size:12px;color:#999;">
+                        margin-top:12px;font-size:12px;color:var(--lc-muted);">
                 <span>Cartao</span>
-                <span>Boleto</span>
                 <span>PIX</span>
             </div>
 
