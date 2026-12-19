@@ -124,6 +124,7 @@ public class SecurityConfig {
                         "/jogador/*",
                         "/termos",
                         "/privacidade",
+                        "/regulamento",
                         "/robots.txt",
                         "/sitemap.xml")
                     .permitAll()
