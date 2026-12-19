@@ -250,7 +250,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
   - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
   - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe e a trilha da página inicial), `missoes.js`, `bau.js` (Baú e entrega de prêmio), `vip.js`, `colecao.js` (produtos digitais), `eventos.js` (eventos do passe e coleção de selos; o passe o carrega sob demanda), `tutorial.js` (só enquanto a conta não viu o tutorial) e `perfil.js`. `/perfil` e `/pedidos` também saem do `LojaAssets` (`ProdutoController`).
-  - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
+  - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos. Preço usa `currency()`, que escreve o "R$ 1.234,56" à mão (mesma saída do Intl, inclusive o arredondamento): o formatador de moeda levava ~220 ms para nascer no celular simulado, em toda página com preço.
   - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
   - A vitrine roda em Preact (25 KB em vez dos 143 KB do React). O código continua escrito como React (`React.lazy`, hooks, `createRoot`); recurso do React que não exista no `preact/compat` não entra.
@@ -358,7 +358,8 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
 6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
 7. ✅ Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos e painel do tutorial e destaque das recompensas escolhido pelo admin.
-8. ⚠️ Molduras, perfil de jogador e nome de exibição ✅ (parte 1). Regulamento do programa ✅ (parte 2, rascunho). Falta o teste final em celular fraco. Pets e itens de avatar ficam num sprint separado.
+8. ✅ Molduras, perfil de jogador e nome de exibição (parte 1), regulamento do programa (parte 2, rascunho) e teste final em celular fraco (parte 3, 19/12/2026). Pets e itens de avatar ficam num sprint separado.
+   Teste final (CPU 6x mais lenta, 4G ruim, primeira visita, conta no nível 30 com a Coroa): CLS até 0,011 em todas as páginas da gamificação; molduras animadas a 56–60 quadros/s; tempo bloqueado de 0,5 a 0,9 s na conta, missões, Baú, VIP e perfil, e 1,2 s no passe (antes 0,6 a 1,7 s). Corrigidos: formatador de moeda caro (acima) e o passe pulando quando a trilha está completa (agora mostra "Todos os prêmios liberados" no lugar do próximo prêmio). Pets e itens de avatar ficam num sprint separado.
 
 ### Fase C — servidor (por último)
 11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).

@@ -79,7 +79,11 @@ function tempoRestante(fim) {
 function NextReward({ pass }) {
   const proximo = pass.niveis.filter(r => !r.desbloqueado && (!r.premium || pass.premiumAtivo))
     .sort((a, b) => a.nivel - b.nivel)[0];
-  if (!proximo) return null;
+  // Trilha completa: cartão do mesmo tamanho (o lugar já foi reservado; sem ele a página sobe).
+  if (!proximo) return html`<a href="#trilha-do-passe" className="lc-pass-next lc-pass-next-completo" data-destaque="lendario">
+    <img src="/app/level-premium.webp" alt="" decoding="async" />
+    <span><small>Trilha da temporada</small><strong>Todos os prêmios liberados</strong><em>Resgate o que faltar na trilha</em></span>
+  </a>`;
   const falta = Math.max(0, proximo.xpNecessario - pass.xpTotal);
   return html`<a href="#trilha-do-passe" className="lc-pass-next" data-destaque=${proximo.destaque || "comum"}>
     <img src=${proximo.imagemUrl || "/app/level-free.webp"} alt="" decoding="async" />

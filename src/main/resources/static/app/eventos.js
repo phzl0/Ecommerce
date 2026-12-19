@@ -4,7 +4,8 @@ import { currency, formatador, getJson, html, postJson } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar, tempoAte } from "./jogo.js";
 
-const dia = valor => formatador("data", { day: "2-digit", month: "2-digit" }).format(new Date(valor));
+// dd/mm à mão: o formatador de datas custava ~40 ms para nascer num celular fraco.
+const dia = valor => { const d = new Date(valor); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
 const diaHora = valor => formatador("data", { dateStyle: "short", timeStyle: "short" }).format(new Date(valor));
 
 /** Cor do selo pelo multiplicador do evento (fixa, nunca sorteada). */
