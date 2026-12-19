@@ -149,11 +149,47 @@ public class Usuario extends BaseEntity {
     cpf = null;
     avatarPasse = null;
     badgePasse = null;
+    nomeExibicao = null;
+    perfilPublico = false;
+    moldura = null;
     emailConfirmadoEm = null;
     avisoDescontoEm = null;
     excluidaEm = java.time.LocalDateTime.now();
     bloquear("Titular", "Conta excluída pelo titular");
   }
+
+  // Perfil público (V48): o endereço usa um código aleatório, nunca o id nem o e-mail.
+  private static final java.security.SecureRandom SORTEIO_CODIGO = new java.security.SecureRandom();
+  private static final String LETRAS_CODIGO = "abcdefghjkmnpqrstuvwxyz23456789";
+
+  @Column(name = "perfil_codigo", nullable = false, unique = true, length = 12)
+  private String perfilCodigo = novoCodigoPerfil();
+  @Column(name = "nome_exibicao", length = 24)
+  private String nomeExibicao;
+  @Column(name = "perfil_publico", nullable = false)
+  private boolean perfilPublico = true;
+  @Column(length = 20)
+  private String moldura;
+
+  private static String novoCodigoPerfil() {
+    var codigo = new StringBuilder(10);
+    for (int i = 0; i < 10; i++) codigo.append(LETRAS_CODIGO.charAt(SORTEIO_CODIGO.nextInt(LETRAS_CODIGO.length())));
+    return codigo.toString();
+  }
+
+  public String getPerfilCodigo() { return perfilCodigo; }
+  public String getNomeExibicao() { return nomeExibicao; }
+  public boolean isPerfilPublico() { return perfilPublico; }
+  public String getMoldura() { return moldura; }
+
+  /** Valores já validados por {@code PerfilPublicoService}. */
+  public void definirPerfilPublico(String nomeExibicao, boolean publico, String moldura) {
+    this.nomeExibicao = nomeExibicao;
+    this.perfilPublico = publico;
+    this.moldura = moldura;
+  }
+
+  public void removerNomeExibicao() { nomeExibicao = null; }
 
   public boolean isBloqueado() { return bloqueado; }
   public java.time.LocalDateTime getBloqueadoEm() { return bloqueadoEm; }

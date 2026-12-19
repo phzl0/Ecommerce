@@ -108,10 +108,14 @@ public class EventoSemanalService {
   }
 
   public List<String> selos(Long usuarioId) {
+    return selosConquistados(usuarioId).stream().map(evento -> evento.selo).toList();
+  }
+
+  /** Eventos cujo selo a conta resgatou e ainda vale (um reembolso pode tirar a meta). Mais novos primeiro. */
+  public List<EventoSemanal> selosConquistados(Long usuarioId) {
     return resgates.findByUsuarioIdOrderByResgatadoEmDesc(usuarioId).stream()
         .map(resgate -> eventos.findById(resgate.eventoId).orElseThrow())
-        .filter(evento -> xp(evento, usuarioId) >= evento.metaXp)
-        .map(evento -> evento.selo).toList();
+        .filter(evento -> xp(evento, usuarioId) >= evento.metaXp).toList();
   }
 
   public void notificarMeta(Long usuarioId, LocalDateTime aprovadoEm, BigDecimal valor) {

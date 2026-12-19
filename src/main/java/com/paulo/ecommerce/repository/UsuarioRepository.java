@@ -18,6 +18,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
   Optional<Usuario> findLockedById(Long id);
 
   Optional<Usuario> findByEmail(String email);
+  Optional<Usuario> findByPerfilCodigo(String perfilCodigo);
   java.util.List<Usuario> findByEmailIgnoreCase(String email);
   boolean existsByEmailIgnoreCase(String email);
 

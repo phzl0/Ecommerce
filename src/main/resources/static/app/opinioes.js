@@ -1,6 +1,7 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { PhotoList } from "./fotos.js";
-import { deleteJson, getJson, html, putJson, requireLogin, starsOf } from "./common.js";
+import { AppLink, deleteJson, getJson, html, putJson, requireLogin, starsOf } from "./common.js";
+import { Moldura } from "./molduras.js";
 
 const PAGE = 5;
 const stars = starsOf;
@@ -66,7 +67,11 @@ export function Opinions({ product, auth, children }) {
         <h3>Opiniões</h3>
         ${error ? html`<p role="alert" className="lc-pdp-muted">Não foi possível carregar as opiniões.</p>` : !page ? html`<p role="status" className="lc-pdp-muted">Carregando opiniões…</p>` : null}
         ${page?.itens.map(review => html`<article key=${review.id}>
-          <header><span className="lc-pdp-stars" role="img" aria-label=${`Nota ${review.nota} de 5`}>${stars(review.nota)}</span><small>${review.autor} · ${review.criadoEm}</small></header>
+          <header><span className="lc-pdp-stars" role="img" aria-label=${`Nota ${review.nota} de 5`}>${stars(review.nota)}</span>
+            ${review.perfil ? html`<div className="lc-review-autor"><${Moldura} chave=${review.moldura} letra=${review.autor} tamanho=${40} nivel=${review.nivel} />
+              <span><strong>${review.autor}</strong><br /><small>${review.criadoEm}</small></span>
+              <${AppLink} href=${`/jogador/${review.perfil}`} aria-label=${`Ver perfil de ${review.autor}`}>Ver perfil ›<//></div>`
+            : html`<small>${review.autor} · ${review.criadoEm}</small>`}</header>
           <${PhotoList} ids=${review.fotos} url=${reviewPhoto} label=${`Foto de ${review.autor}`} />
           <p>${review.comentario || "Avaliou sem comentário."}</p>
           <${Helpful} review=${review} auth=${auth} /></article>`)}

@@ -75,6 +75,21 @@
                 <strong th:text="${e.titulo}"></strong> · <span th:text="${e.estado + ' · ' + e.xp + ' de ' + e.metaXp + ' XP · ' + (e.resgatado ? 'selo conquistado' : (e.podeResgatar ? 'selo pronto para resgatar' : 'selo ainda não'))}"></span></li></ul>
         </section>
 
+        <section id="perfil-publico" class="form-card" aria-labelledby="perfil-publico-titulo">
+            <h2 id="perfil-publico-titulo">Perfil público</h2>
+            <dl class="admin-data-grid">
+                <div><dt>Nome de exibição</dt><dd th:text="${perfil.nomeExibicao != null ? perfil.nomeExibicao : 'Não escolheu (aparece ' + perfil.nomeSugerido + ')'}"></dd></div>
+                <div><dt>Perfil</dt><dd th:text="${perfil.publico ? 'Público' : 'Escondido pelo cliente'}"></dd></div>
+                <div><dt>Moldura</dt><dd th:text="${perfil.molduraNome + (perfil.moldura == null ? ' (automática)' : '')}"></dd></div>
+                <div><dt>Nível mais alto</dt><dd th:text="${perfil.nivelMaximo}"></dd></div>
+            </dl>
+            <p><a th:if="${perfil.publico and v.cliente.role.name() == 'CLIENTE'}" th:href="@{/jogador/{c}(c=${perfil.codigo})}" target="_blank" rel="noopener">Abrir o perfil público ›</a></p>
+            <form th:if="${perfil.nomeExibicao != null}" method="post" th:action="@{/admin/clientes/{id}/nome-exibicao/remover(id=${v.cliente.id})}"
+                  data-confirm="Remover o nome de exibição deste cliente? Ele será avisado no Correio e poderá escolher outro.">
+                <button type="submit" class="admin-button secondary">Remover nome de exibição</button>
+            </form>
+        </section>
+
         <section id="ajuste" class="form-card" aria-labelledby="ajuste-titulo">
             <h2 id="ajuste-titulo">Ajustes manuais</h2>
             <form th:if="${@acessoEquipe.ve('/admin/clientes/' + v.cliente.id + '/ajuste')}" method="post"

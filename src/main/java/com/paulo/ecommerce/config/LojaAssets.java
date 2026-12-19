@@ -53,6 +53,7 @@ public class LojaAssets {
     ROTAS.put("/checkout", "checkout.js");
     ROTAS.put("/pedidos", "pedidos.js");
     ROTAS.put("/pagamento/retorno", "pedidos.js");
+    ROTAS.put("/jogador/", "jogador.js,molduras.js");
     ROTAS.put("/passe/missoes", "missoes.js");
     ROTAS.put("/passe", "passe.js,eventos.js");
     // Páginas da conta abrem dentro do menu lateral (conta.js): pré-carrega os dois.
@@ -61,7 +62,7 @@ public class LojaAssets {
     ROTAS.put("/conta/bau/", "bau.js,conta.js");
     ROTAS.put("/conta/digitais", "colecao.js,conta.js");
     ROTAS.put("/conta", "conta.js");
-    ROTAS.put("/perfil", "perfil.js,conta.js");
+    ROTAS.put("/perfil", "perfil.js,conta.js,jogador.js,molduras.js");
     ROTAS.put("/confirmar-email", "conta.js");
   }
   private static final String INICIO = "passe.js";

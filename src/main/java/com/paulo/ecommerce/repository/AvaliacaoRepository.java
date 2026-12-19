@@ -26,6 +26,8 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 
     long countByProdutoId(Long produtoId);
 
+    long countByUsuarioId(Long usuarioId);
+
     /** [id do produto principal, média, total], somando as variações de cada família. */
     @Query("""
         select coalesce(p.produtoPrincipalId, p.id), avg(a.nota), count(a) from Avaliacao a join a.produto p

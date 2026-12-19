@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V48`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V49`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -273,6 +273,17 @@ Fechamento do e-commerce, decididas em 15/12/2026:
     - **Tutorial:** `/admin/tutorial` edita título e texto de cada passo (`tutorial_passos`; os textos de fábrica ficam em `TutorialPasse.PADRAO` e são gravados na subida). O painel mostra concluídos, pulados e onde quem pulou parou; o passo 0 é o convite.
     - **Calendário:** `/admin/calendario` mostra temporadas (começo e fim), eventos e missões especiais com data. Missões que valem a temporada toda ficam só na lista.
     - **Destaque escolhido pelo admin:** coluna `destaque` da recompensa, no editor da temporada. Vazio = automático pelo tipo. É só visual: pode mudar mesmo com a temporada publicada.
+  - Molduras e perfil de jogador (etapa 8, parte 1; decidido em 19/12/2026):
+    - **Molduras** de avatar em SVG desenhado no código (`molduras.js`, `molduras.css`): Aro de Bronze (comum, nível 1), Guarda de Prata (rara, nível 10), Selo das Runas (épica, nível 20) e Coroa do Campeão (lendária, nível 30).
+    - Liberam pelo nível mais alto já alcançado no passe, em qualquer temporada (`PerfilPublicoService.MOLDURAS`). O cliente escolhe uma; vazio = a melhor que tiver.
+    - Grandes (perfil) são animadas. Abaixo de 72 px ficam paradas e sem enfeites externos (avaliações).
+    - Pets, personagens e roupas ou acessórios de avatar ficam para um sprint próprio. Molduras de VIP, evento e prêmio da trilha também ficam para depois.
+    - **Perfil de jogador** público em `/jogador/{código}`. O código é aleatório (`usuarios.perfil_codigo`, V48), nunca o id ou o e-mail. Abre pelo "Ver perfil" das avaliações e pelo link que o cliente compartilha.
+    - Mostra nome de exibição, moldura, nível mais alto e da temporada, VIP, selos, número de avaliações e mês de entrada. Nunca mostra e-mail, CPF, endereço ou compras.
+    - Fica público por padrão, com a chave "Mostrar meu perfil" em Meu perfil → Perfil de jogador. Escondido, da equipe, bloqueado ou excluído responde 404. Sem indexação.
+    - **Nome de exibição** (não confundir com "nome social" legal): de 3 a 24 caracteres, filtrado em `NomeExibicao` (palavrões, disfarces como "p0rr4" e nomes da loja). Aparece no perfil e nas avaliações.
+    - Se um nome impróprio passar pelo filtro, o admin o remove em "Ver como cliente". O cliente é avisado no Correio.
+    - **Ranking:** continua fora do MVP (sem decisão nova). Se entrar, o perfil já está pronto para ser aberto a partir dele.
   - Páginas da loja levam `<meta name="lc-sessao">` quando há sessão aberta (só isso, nada da conta), para reservar o lugar certo antes de `/api/auth/me` responder.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
@@ -346,7 +357,7 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
 6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
 7. ✅ Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos e painel do tutorial e destaque das recompensas escolhido pelo admin.
-8. Regulamento do programa, itens visuais avançados (molduras, pets) e teste final em celular fraco.
+8. ⚠️ Molduras, perfil de jogador e nome de exibição ✅ (parte 1). Faltam o regulamento do programa e o teste final em celular fraco. Pets e itens de avatar ficam num sprint separado.
 
 ### Fase C — servidor (por último)
 11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).

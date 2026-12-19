@@ -13,6 +13,7 @@ const menu = [
   ["/conta/vip", "Meu VIP", "star"],
   ["/conta/beneficios", "Meu Baú", "gift"],
   ["/perfil", "Meu perfil", "user"],
+  ["/perfil?aba=jogador", "Perfil de jogador", "flame"],
   ["/perfil?aba=seguranca", "Segurança", "lock"],
   ["/conta/endereco", "Endereços", "pin"],
   ["/conta/privacidade", "Privacidade", "shield"],
@@ -23,7 +24,7 @@ export function AccountLayout({ route, children }) {
   const nav = useRef(null);
   const { pathname, searchParams } = new URL(route, location.origin);
   const tab = searchParams.get("aba");
-  const here = pathname === "/perfil" && ["progresso", "seguranca"].includes(tab) ? `/perfil?aba=${tab}`
+  const here = pathname === "/perfil" && ["progresso", "seguranca", "jogador"].includes(tab) ? `/perfil?aba=${tab}`
     : pathname.startsWith("/pedidos") ? "/pedidos" : pathname.startsWith("/conta/bau") ? "/conta/beneficios" : pathname;
   useEffect(() => {
     const current = nav.current.querySelector('[aria-current="page"]');
@@ -97,6 +98,7 @@ export function AccountPage({ auth }) {
     <${AccountCards} label="Opções da conta" items=${[
       ["/conta/correio", "Correio", "Pedidos, XP e novidades da loja.", "mail"],
       ["/perfil", "Informações do seu perfil", "Nome, e-mail e CPF do cadastro.", "user"],
+      ["/perfil?aba=jogador", "Perfil de jogador", "Nome de exibição, moldura e o link do seu perfil.", "flame"],
       ["/perfil?aba=seguranca", "Segurança", "Troque a senha da sua conta.", "lock"],
       ["/conta/endereco", "Endereços", "Endereços salvos na sua conta.", "pin"],
       ["/conta/favoritos", "Favoritos", "Produtos guardados e avisos de desconto.", "heart"],
