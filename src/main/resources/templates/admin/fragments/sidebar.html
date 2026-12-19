@@ -34,6 +34,8 @@
       <span>Engajamento</span>
       <a th:if="${@acessoEquipe.ve('/admin/fidelidade')}" th:href="@{/admin/fidelidade}" th:attr="aria-current=${activePage == 'fidelidade' ? 'page' : null}">Passe, VIP e Baú</a>
       <a th:if="${@acessoEquipe.ve('/admin/eventos')}" th:href="@{/admin/eventos}" th:attr="aria-current=${activePage == 'eventos' ? 'page' : null}">Eventos</a>
+      <a th:if="${@acessoEquipe.ve('/admin/calendario')}" th:href="@{/admin/calendario}" th:attr="aria-current=${activePage == 'calendario' ? 'page' : null}">Calendário</a>
+      <a th:if="${@acessoEquipe.ve('/admin/tutorial')}" th:href="@{/admin/tutorial}" th:attr="aria-current=${activePage == 'tutorial' ? 'page' : null}">Tutorial do passe</a>
       <a th:if="${@acessoEquipe.ve('/admin/cupons')}" th:href="@{/admin/cupons}" th:attr="aria-current=${activePage == 'cupons' ? 'page' : null}">Cupons de campanha</a>
       <a th:if="${@acessoEquipe.ve('/admin/anuncios')}" th:href="@{/admin/anuncios}" th:attr="aria-current=${activePage == 'anuncios' ? 'page' : null}">Anúncios</a>
       <a th:if="${@acessoEquipe.ve('/admin/frete')}" th:href="@{/admin/frete}" th:attr="aria-current=${activePage == 'frete' ? 'page' : null}">Frete e prazos</a>

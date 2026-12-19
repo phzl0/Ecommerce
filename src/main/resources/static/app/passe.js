@@ -368,7 +368,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       ${standalone && pass?.historico.length ? html`<details className="lc-pass-xp-history">
         <summary>Últimos ganhos de XP</summary>
         ${pass.historico.map((item, index) => html`<div className="lc-summary-line" key=${index}>
-          <span>${item.descricao}</span><strong>+${item.xpGanho} XP</strong>
+          <span>${item.descricao}</span><strong>${item.xpGanho > 0 ? "+" : ""}${item.xpGanho} XP</strong>
         </div>`)}
       </details>` : null}
       ${standalone && pass && !pass.premiumAtivo ? html`<p className="lc-pass-footnote"><small>XP de compras conta na temporada do mês em que o pagamento é aprovado.</small></p>` : null}

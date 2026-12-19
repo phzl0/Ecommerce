@@ -27,6 +27,12 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
   long countByRole(Usuario.Role role);
 
+  /** Tutorial do passe por resultado e passo alcançado (painel do admin, só clientes). */
+  @org.springframework.data.jpa.repository.Query("select u.tutorialPasseResultado, u.tutorialPassePasso, count(u) from Usuario u"
+      + " where u.tutorialPasseEm is not null and u.role = com.paulo.ecommerce.model.Usuario.Role.CLIENTE"
+      + " group by u.tutorialPasseResultado, u.tutorialPassePasso")
+  java.util.List<Object[]> resumoTutorialPasse();
+
   java.util.List<Usuario> findByRole(Usuario.Role role);
   java.util.List<Usuario> findByRoleInOrderByNomeAsc(java.util.Collection<Usuario.Role> roles);
 

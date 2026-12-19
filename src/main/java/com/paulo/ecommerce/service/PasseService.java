@@ -55,6 +55,8 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Autowired private TrilhaPasse trilha;
   @org.springframework.beans.factory.annotation.Autowired private SequenciaDias sequencia;
   @org.springframework.beans.factory.annotation.Autowired private TutorialPasse tutorialPasse;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.GamificacaoAjusteRepository ajustes;
+  @org.springframework.beans.factory.annotation.Autowired private HistoricoXpPasse historicoXp;
 
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
 
@@ -183,22 +185,7 @@ public class PasseService {
         buildMissaoResponses(templates, progressoMap, PassePeriodicidade.SEMANAL, produtoParaAvaliar);
     List<PasseMissaoResponse> missoesMensais =
         buildMissaoResponses(templates, progressoMap, PassePeriodicidade.MENSAL, produtoParaAvaliar);
-    List<PasseHistoricoXpResponse> historico =
-        xpHistoricoRepository
-            .findTop10ByUsuarioIdAndTemporadaIdOrderByCriadoEmDesc(
-                usuario.getId(), temporada.getId())
-            .stream()
-            .map(
-                item ->
-                    new PasseHistoricoXpResponse(
-                        item.isEstornado()
-                            ? "Estornado: " + item.getDescricao()
-                            : (item.getXpEstornado()>0 ? "Ajustado (-"+item.getXpEstornado()+" XP): " : "") + item.getDescricao(),
-                        item.xpLiquido(),
-                        item.getCriadoEm() == null
-                            ? ""
-                            : item.getCriadoEm().format(DATE_TIME_FORMATTER)))
-            .toList();
+    List<PasseHistoricoXpResponse> historico = historicoXp.ultimos(usuario.getId(), temporada.getId());
 
     return new PasseDashboardResponse(
         premiumAtivoAgora,
@@ -506,7 +493,9 @@ public class PasseService {
                     .stream()
                     .filter(h -> !h.isEstornado())
                     .mapToLong(PasseXpHistorico::xpLiquido)
-                    .sum());
+                    .sum()
+                    // Ajustes manuais da loja (etapa 7), que podem ser negativos.
+                    + ajustes.somaXp(usuario.getId(), temporada.getId()));
     PasseProgressoUsuario progresso = obterOuCriarProgresso(usuario, temporada);
     progresso.setXpTotal(
         Math.max(0, Math.min(total, temporada.getTotalNiveis() * temporada.getXpPorNivel())));
@@ -629,7 +618,7 @@ public class PasseService {
                           != com.paulo.ecommerce.model.Pedido.Status.CANCELADO);
               item.put("ativo", beneficioAtivo(usuario, r));
               item.put("categoria", TrilhaPasse.categoria(r.getRecompensa().getTipoDigital()));
-              item.put("destaque", TrilhaPasse.destaque(r.getRecompensa().getTipoDigital()));
+              item.put("destaque", TrilhaPasse.destaque(r.getRecompensa()));
               item.put("nivel", r.getRecompensa().getNivel());
               item.put("temporada", r.getTemporada().getNome());
               item.put("automatico", r.isAutomatico());
@@ -848,6 +837,18 @@ public class PasseService {
   }
 
   private BigDecimal precoTemporada(PasseTemporada t){return t.getPreco()==null?fidelidade.config().precoPasse:t.getPreco();}
+
+  /** XP atual da conta na temporada (para limitar ajustes manuais). */
+  public int xpAtual(Usuario usuario, PasseTemporada temporada) {
+    return obterOuCriarProgresso(usuario, temporada).getXpTotal();
+  }
+
+  /** Temporada do mês, se estiver disponível; null fora de temporada. */
+  public PasseTemporada temporadaDisponivel() {
+    var mes = YearMonth.now();
+    return temporadaRepository.findByAnoAndMes(mes.getYear(), mes.getMonthValue())
+        .filter(PasseTemporada::disponivel).orElse(null);
+  }
 
   private PasseTemporada obterPasseAtual() {
     garantirPasseAtual();

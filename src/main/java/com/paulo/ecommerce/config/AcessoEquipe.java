@@ -40,7 +40,8 @@ public class AcessoEquipe {
       new Regra("/admin/expedicao/**", null, EnumSet.of(Role.OPERACAO)),
       new Regra("/admin/saude/**", null, EnumSet.of(Role.OPERACAO)),
       new Regra("/admin/estoque/**", null, EnumSet.of(Role.OPERACAO, Role.CATALOGO)),
-      // Clientes, perguntas e avaliações.
+      // Clientes, perguntas e avaliações. Ajuste de XP/VIP é só do dono; ver como o cliente, o atendimento também.
+      new Regra("/admin/clientes/*/ajuste", null, SO_DONO),
       new Regra("/admin/clientes/**", null, EnumSet.of(Role.ATENDIMENTO)),
       new Regra("/admin/perguntas/**", null, EnumSet.of(Role.ATENDIMENTO, Role.CATALOGO)),
       new Regra("/admin/avaliacoes/**", null, EnumSet.of(Role.ATENDIMENTO)),

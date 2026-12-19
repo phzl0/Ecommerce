@@ -60,7 +60,8 @@ export function TutorialPasse({ tutorial, aoTerminar }) {
     setEnviando(true);
     setErro("");
     try {
-      const resultado = await postJson("/api/pass/tutorial", { concluido, passo: Math.max(0, passo) });
+      // Passo alcançado: 0 é o convite, 1 o primeiro passo (painel do admin).
+      const resultado = await postJson("/api/pass/tutorial", { concluido, passo: passo + 1 });
       aoTerminar(resultado);
     } catch {
       setErro("Não foi possível salvar agora. Tente de novo.");

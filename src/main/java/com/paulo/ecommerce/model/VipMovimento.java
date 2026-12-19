@@ -11,7 +11,8 @@ public class VipMovimento {
   public Long pedidoId;
   public long pontos;
   @Column(nullable=false) public long pontosEstornados;
-  public long liquido() { return estornado ? 0 : Math.max(0,pontos-pontosEstornados); }
+  /** Ajustes da loja (AJUSTE-…) podem ser negativos; os demais nunca ficam abaixo de zero. */
+  public long liquido() { return estornado ? 0 : pontos < 0 ? pontos : Math.max(0,pontos-pontosEstornados); }
   public boolean estornado;
   public java.time.LocalDateTime criadoEm = java.time.LocalDateTime.now();
 }

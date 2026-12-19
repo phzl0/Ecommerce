@@ -61,6 +61,31 @@ public class FidelidadeService {
     conta.expirado = false;
   }
 
+  /**
+   * Ajuste manual da loja (etapa 7), com a conta já travada por quem chama. Tirar pontos nunca deixa o
+   * saldo negativo. Devolve os pontos de fato aplicados.
+   */
+  @Transactional
+  public long ajustar(Long usuarioId, String referencia, long pontos) {
+    var conta = conta(usuarioId);
+    long aplicado = pontos < 0 ? Math.max(pontos, -saldo(conta)) : pontos;
+    if (aplicado == 0) return 0;
+    var movimento = new VipMovimento();
+    movimento.usuarioId = usuarioId;
+    movimento.referencia = referencia;
+    movimento.pontos = aplicado;
+    movimentos.save(movimento);
+    if (aplicado > 0) {
+      conta.ultimaAtividade = movimento.criadoEm;
+      conta.expirado = false;
+    }
+    return aplicado;
+  }
+
+  public long saldo(Long usuarioId) {
+    return saldo(conta(usuarioId));
+  }
+
   @Transactional
   public void compra(Pedido pedido) {
     if (pedido.isRecompensa()) return;

@@ -41,6 +41,13 @@ public class TemporadaEditorService {
   if(r.getId()!=null&&!tipo.equals("Fisico")&&!opcoes.findByRecompensaIdOrderByIdAsc(r.getId()).isEmpty())throw new IllegalStateException("Remova as opções físicas antes de mudar o tipo.");
   r.setTemporada(t);r.setNivel(nivel);r.setPremium(premium);r.setTitulo(titulo.strip());r.setDescricao(descricao.strip());r.setTipoDigital(tipo);r.setCodigo("LEVEL-"+id+"-"+nivel+"-"+premium);premios.save(r);
  }
+ /** Destaque escolhido para um prêmio (vazio volta ao automático). É só visual: vale também com a temporada publicada. */
+ public void destaque(Long id,Long premioId,String destaque){
+  var r=premios.findById(premioId).filter(x->x.getTemporada().getId().equals(id)).orElseThrow(()->new IllegalArgumentException("Recompensa não encontrada nesta temporada."));
+  String valor=destaque==null||destaque.isBlank()?null:destaque.strip();
+  if(valor!=null&&!TrilhaPasse.DESTAQUES.contains(valor))throw new IllegalArgumentException("Escolha lendário, épico, raro, comum ou automático.");
+  r.setDestaque(valor);premios.save(r);
+ }
  public void opcao(Long id,Long premioId,Long produtoId,BigDecimal custo,BigDecimal frete){
   rascunho(id);var r=premios.findById(premioId).orElseThrow();if(!r.getTemporada().getId().equals(id)||!"Fisico".equals(r.getTipoDigital()))throw new IllegalArgumentException("Escolha uma recompensa física desta temporada.");
   if(custo==null||frete==null||custo.signum()<0||frete.signum()<0||custo.scale()>2||frete.scale()>2||custo.compareTo(new BigDecimal("99999.99"))>0||frete.compareTo(new BigDecimal("99999.99"))>0)throw new IllegalArgumentException("Informe custos válidos.");

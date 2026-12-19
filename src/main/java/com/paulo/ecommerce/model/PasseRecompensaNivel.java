@@ -84,6 +84,13 @@ public class PasseRecompensaNivel extends BaseEntity {
         this.descricao = descricao;
     }
 
+    /** Destaque escolhido no admin (lendario, epico, raro, comum); null: automático pelo tipo. */
+    @Column(length = 10)
+    private String destaque;
+
+    public String getDestaque() { return destaque; }
+    public void setDestaque(String valor) { destaque = valor; }
+
     public String getTipoDigital() {
         return tipoDigital;
     }

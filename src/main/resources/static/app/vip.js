@@ -13,6 +13,7 @@ function origemDoPonto(origem) {
   if (origem.startsWith("COMPRA")) return ["Compra aprovada", "compra"];
   if (origem.startsWith("MISSAO")) return ["Missão concluída", "missao"];
   if (origem.startsWith("EVENTO")) return ["Evento", "evento"];
+  if (origem.startsWith("AJUSTE")) return ["Ajuste da loja", "ajuste"];
   return ["Bônus do passe", "passe"];
 }
 
@@ -121,7 +122,7 @@ export function VipPage({ auth, notify = () => {} }) {
         ${vip.historico.length ? html`<ul>${vip.historico.map((h, index) => {
           const [rotulo, tipo] = origemDoPonto(h.origem);
           return html`<li key=${index} data-tipo=${tipo}><span>${rotulo}</span>
-            <small>${dataBr(String(h.data).slice(0, 10))}</small><strong>+${h.pontos}</strong></li>`;
+            <small>${dataBr(String(h.data).slice(0, 10))}</small><strong>${h.pontos > 0 ? "+" : ""}${h.pontos}</strong></li>`;
         })}</ul>` : html`<p>Seus pontos aparecem aqui depois da primeira compra ou missão.</p>`}
       </section>
     ` : null}

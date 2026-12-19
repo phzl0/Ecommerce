@@ -48,7 +48,7 @@ class TrilhaPasse {
         escolhas.stream()
             .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
             .toList(),
-        categoria(recompensa.getTipoDigital()), destaque(recompensa.getTipoDigital()),
+        categoria(recompensa.getTipoDigital()), destaque(recompensa),
         escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(u -> u != null && !u.isBlank()).findFirst().orElse(null));
   }
 
@@ -66,6 +66,24 @@ class TrilhaPasse {
    * Destaque na vitrine do passe. Por enquanto vem do tipo (exemplo de demonstração): prêmio físico é o
    * maior, depois cupom e conteúdo digital, depois itens visuais. O admin passa a escolher na etapa 7.
    */
+  static final java.util.List<String> DESTAQUES = java.util.List.of("lendario", "epico", "raro", "comum");
+
+  /** O destaque escolhido no admin vale; sem escolha, o automático pelo tipo do prêmio. */
+  public static String destaque(com.paulo.ecommerce.model.PasseRecompensaNivel recompensa) {
+    String escolhido = recompensa.getDestaque();
+    return escolhido != null && DESTAQUES.contains(escolhido) ? escolhido : destaque(recompensa.getTipoDigital());
+  }
+
+  /** Nome do destaque automático de um tipo, para o admin. */
+  public static String nomeDestaque(String tipo) {
+    return switch (destaque(tipo)) {
+      case "lendario" -> "Lendário";
+      case "epico" -> "Épico";
+      case "raro" -> "Raro";
+      default -> "Comum";
+    };
+  }
+
   static String destaque(String tipo) {
     return switch (categoria(tipo)) {
       case "fisico" -> "lendario";
