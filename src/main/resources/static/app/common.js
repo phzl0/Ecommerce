@@ -131,8 +131,18 @@ export function formatador(tipo, opcoes) {
   return formatadores.get(chave);
 }
 
+/**
+ * Real em texto, igual ao Intl ("R$ 1.234,56", com espaço não separável), sem criar o formatador:
+ * o de moeda levava ~220 ms para nascer num celular fraco, em toda página com preço.
+ */
 export function currency(value) {
-  return formatador("numero", { style: "currency", currency: "BRL" }).format(Number(value || 0));
+  const numero = Number(value || 0);
+  const valor = Number.isFinite(numero) ? numero : 0;
+  const abs = Math.abs(valor);
+  // Arredonda pelo número escrito (1,005 → 1,01), como o Intl, e não pelo binário.
+  const centavosTotais = Math.round(String(abs).includes("e") ? abs * 100 : Number(`${abs}e2`));
+  const [inteiro, centavos] = (centavosTotais / 100).toFixed(2).split(".");
+  return `${valor < 0 ? "-" : ""}R$\u00a0${inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${centavos}`;
 }
 
 export const dataBr = value => new Date(value + (String(value).length === 10 ? "T12:00:00" : "")).toLocaleDateString("pt-BR");
