@@ -50,11 +50,15 @@ function usePassOverview(auth) {
     levels: auth.authenticated ? data?.niveis : data,
     error: state?.account === account ? state.error : "",
     updatePass: update => setState(current => ({ ...current, data: update(current.data) })),
+    // Depois de um ganho fora da trilha (bônus do tutorial): lê o passe de novo, sem check-in.
+    reload: () => getJson("/api/pass/current").then(fresh => setState(current => ({ ...current, data: fresh }))),
   };
 }
 
 // Eventos só quando a página do passe abre (a trilha da página inicial não precisa deles).
 const PassEvents = React.lazy(() => import("./eventos.js").then(modulo => ({ default: modulo.PassEvents })));
+// Tutorial só na primeira entrada (a conta guarda que já viu); quem já viu nunca baixa o módulo.
+const TutorialPasse = React.lazy(() => import("./tutorial.js").then(modulo => ({ default: modulo.TutorialPasse })));
 
 const rewardExamples = [
   "Notebook", "Monitor", "Fone sem fio", "Caixa de som", "Tênis", "Relógio",
@@ -137,21 +141,24 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   useEffect(() => {
     if (showEvents) document.getElementById("eventos")?.scrollIntoView();
   }, [showEvents, trailReady]);
+  // Antes de a conta responder, a página diz se há sessão (meta do servidor), para reservar o lugar certo.
+  const comSessao = auth.ready ? auth.authenticated : Boolean(document.querySelector('meta[name="lc-sessao"]'));
   const guided = useRef(false);
-  const [showIntro, setShowIntro] = useState(false);
+  const [tutorialEncerrado, setTutorialEncerrado] = useState(false);
+  const tutorial = !tutorialEncerrado && pass?.tutorial?.passos?.length ? pass.tutorial : null;
+
+  function terminarTutorial(resultado) {
+    setTutorialEncerrado(true);
+    if (!resultado?.creditado || !resultado.xp) return;
+    const subiu = resultado.nivelAtual > resultado.nivelAnterior;
+    notifyGain("Bônus do tutorial", [`+${resultado.xp} XP`, subiu ? `Nível ${resultado.nivelAtual} alcançado` : null,
+      resultado.recompensaLiberada ? "Recompensa disponível" : null].filter(Boolean).join(" · "), "xp");
+    overview.reload().catch(() => {});
+  }
 
   useEffect(() => {
-    if (!auth.ready) return;
-    const key = `level-commerce-pass-intro-${auth.id ?? "visitor"}`;
-    try {
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, "seen");
-    } catch {}
-    setShowIntro(true);
-  }, [auth.ready, auth.id]);
-
-  useEffect(() => {
-    if (!pass || guided.current) return;
+    // Com o tutorial aberto, o aviso de boas-vindas fica para a próxima visita.
+    if (!pass || guided.current || pass.tutorial) return;
     guided.current = true;
     if (!shouldShowPassGuide(auth.id)) return;
     if (pass.niveis.some(reward => reward.disponivelParaResgate && !reward.resgatado)) {
@@ -186,21 +193,22 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
           </div>` : auth.ready && !auth.authenticated
             ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-btn-primary">Entrar para ver meu passe<//>`
             // Ainda carregando: guarda o lugar da barra (ou do botão), para a página não pular.
-            : html`<div className=${`lc-pass-banner-reserva${auth.authenticated ? " lc-level-pass-progress" : ""}`} aria-hidden="true">
-              ${auth.authenticated ? html`<div><strong>${"\u00a0"}</strong><${XpBar} atual=${0} total=${1} grande /><small>${"\u00a0"}</small></div>` : null}
+            : html`<div className=${`lc-pass-banner-reserva${comSessao ? " lc-level-pass-progress" : ""}`} aria-hidden="true">
+              ${comSessao ? html`<div><strong>${"\u00a0"}</strong><${XpBar} atual=${0} total=${1} grande /><small>${"\u00a0"}</small></div>` : null}
               <span className="lc-btn">${"\u00a0"}</span>
-            </div>`}
+            </div>
+            ${comSessao ? html`<div className="lc-pass-extras lc-pass-banner-reserva" aria-hidden="true">
+              <p className="lc-pass-countdown"><${Icon} name="clock" /> A temporada termina em <strong>00 dias e 00 h</strong></p>
+              <span className="lc-pass-next"><img src="/app/level-free.webp" alt="" decoding="async" />
+                <span><small>Próximo prêmio · nível 00</small><strong>Recompensa do nível</strong><em>Faltam 000 XP</em></span></span>
+            </div>` : null}`}
         </div>
         <${RewardHighlights} products=${products} target="#trilha-do-passe" levels=${levels} />
       </div>
     </header>
-    ${showIntro ? html`<div className="lc-page lc-rewards-content">
-    ${showIntro ? html`<aside className="lc-pass-intro" aria-label="Como subir de nível">
-      <p>Suba de nível com compras, missões e eventos para liberar recompensas.</p>
-      <${AppLink} href="/passe/missoes">Ver missões<//>
-      <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setShowIntro(false)}>Entendi</button>
-    </aside>` : null}
-    </div>` : null}
+    ${tutorial ? html`<${React.Suspense} fallback=${null} key="tutorial">
+      <${TutorialPasse} tutorial=${tutorial} aoTerminar=${terminarTutorial} />
+    <//>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} standalone />
     <${React.Suspense} fallback=${null}>
       <${PassEvents} auth=${auth} notify=${(title, text) => notifyGain(title, text, "prize")} />

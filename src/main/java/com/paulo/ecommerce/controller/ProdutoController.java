@@ -47,7 +47,9 @@ public class ProdutoController {
         String pagina = assets.pagina(request.getRequestURI());
         pagina = DESCRICAO.matcher(pagina).replaceFirst("");
         pagina = TITULO.matcher(pagina).replaceFirst(java.util.regex.Matcher.quoteReplacement(metas.cabecalho(meta) + "    <"));
-        pagina = pagina.replace("</head>", metaEvento() + "</head>");
+        // Só "há sessão": a página guarda o lugar certo (passe, barra de nível) antes de a conta carregar.
+        String sessao = request.getUserPrincipal() != null ? "<meta name=\"lc-sessao\" content=\"1\">" : "";
+        pagina = pagina.replace("</head>", metaEvento() + sessao + "</head>");
         return ResponseEntity.status(meta.existe() ? HttpStatus.OK : HttpStatus.NOT_FOUND)
             .cacheControl(CacheControl.noCache())
             .contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))

@@ -51,6 +51,16 @@ class FaixaEventoIntegrationTest {
     return mvc.perform(get(caminho).with(user("cliente@faixa.test").roles("CLIENTE"))).andReturn().getResponse().getContentAsString();
   }
 
+  /** A página diz só se há sessão (para reservar o lugar do passe antes de a conta carregar), nada da conta. */
+  @Test void pageMarksAnOpenSessionWithoutAccountData() throws Exception {
+    faixa.limpar();
+    String anonimo = mvc.perform(get("/passe")).andReturn().getResponse().getContentAsString();
+    assertFalse(anonimo.contains("lc-sessao"));
+    String comConta = pagina("/passe");
+    assertTrue(comConta.contains("<meta name=\"lc-sessao\" content=\"1\">"));
+    assertFalse(comConta.contains("cliente@faixa.test"));
+  }
+
   @Test void activeOrSoonEventGoesIntoThePageEscaped() throws Exception {
     var agora = LocalDateTime.now();
     eventos.deleteAll();

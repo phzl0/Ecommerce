@@ -28,6 +28,7 @@ public class PasseApiController {
   @org.springframework.beans.factory.annotation.Autowired
   private com.paulo.ecommerce.service.MissoesContaService missoesConta;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PasseResumoService resumo;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.TutorialPasseService tutorialPasse;
 
   public PasseApiController(PasseService passeService) {
     this.passeService = passeService;
@@ -59,6 +60,15 @@ public class PasseApiController {
       // O passe abre mesmo se a conferência falhar; ela é repetida na próxima abertura.
     }
     return passeService.carregarDashboard(userDetails.getUsername());
+  }
+
+  public record TutorialRequest(boolean concluido, int passo) {}
+
+  /** Encerra o tutorial do passe (concluído ou pulado) e credita o bônus uma única vez. */
+  @PostMapping("/tutorial")
+  public com.paulo.ecommerce.service.TutorialPasseService.Resultado tutorial(
+      @RequestBody TutorialRequest pedido, @AuthenticationPrincipal UserDetails userDetails) {
+    return tutorialPasse.encerrar(userDetails.getUsername(), pedido.concluido(), pedido.passo());
   }
 
   @GetMapping("/missions/review/{produtoId}")

@@ -1,0 +1,42 @@
+/* Tutorial do passe (etapa 6): cartão no canto inferior esquerdo (os avisos ficam à direita) e contorno no alvo. */
+.lc-tutorial { position: fixed; z-index: 35; inset: auto auto 24px 24px; display: grid; gap: 12px; width: min(400px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--lc-green); border-radius: 10px; background: var(--lc-surface); color: var(--lc-text); box-shadow: 0 0 0 1px var(--lc-canvas), 0 0 0 4px var(--lc-green-soft); animation: lc-tutorial-entra 260ms ease-out; }
+.lc-tutorial::before { position: absolute; inset: 0 0 auto; height: 3px; border-radius: 10px 10px 0 0; background: var(--lc-brand); content: ""; }
+.lc-tutorial-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--lc-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.lc-tutorial-bonus { padding: 3px 10px; transform: skewX(-10deg); background: var(--lc-brand); color: var(--lc-primary-fg); font-size: 13px; font-style: italic; font-weight: 900; letter-spacing: 0; }
+.lc-tutorial-passos { display: grid; grid-auto-flow: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lc-tutorial-passos li { height: 6px; transform: skewX(-20deg); background: var(--lc-line); }
+.lc-tutorial-passos li[data-estado="feito"] { background: var(--lc-green); }
+.lc-tutorial-passos li[data-estado="atual"] { background: var(--lc-brand); }
+.lc-tutorial-corpo { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; animation: lc-tutorial-passo 240ms ease-out; }
+.lc-tutorial-icone { display: grid; width: 48px; height: 48px; place-items: center; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--lc-brand); color: var(--lc-primary-fg); }
+.lc-tutorial-icone svg { width: 24px; height: 24px; }
+.lc-tutorial h2 { margin: 0 0 4px; font-size: 18px; font-style: italic; text-transform: uppercase; }
+.lc-tutorial h2:focus { outline: none; }
+.lc-tutorial p { margin: 0; color: var(--lc-muted); font-size: 14px; line-height: 1.45; }
+.lc-tutorial-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-tutorial-acoes > span { display: flex; gap: 8px; margin-left: auto; }
+.lc-tutorial-convite .lc-tutorial-acoes { justify-content: flex-end; }
+.lc-tutorial-pular { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.lc-tutorial-pular:hover { color: var(--lc-text); }
+.lc-tutorial-nota { color: var(--lc-muted); font-size: 12px; text-align: right; }
+.lc-tutorial-erro { padding: 8px 10px; border-radius: 6px; background: var(--lc-error-soft); color: var(--lc-error) !important; }
+
+/* Parte da página do passo atual: contorno fixo e um anel que pulsa poucas vezes. */
+.lc-tutorial-alvo { outline: 2px solid var(--lc-accent); outline-offset: 4px; }
+.lc-tutorial-alvo-rel { position: relative; }
+.lc-tutorial-alvo::after { position: absolute; z-index: 1; inset: 0; border: 2px solid var(--lc-accent); border-radius: inherit; content: ""; pointer-events: none; opacity: 0; animation: lc-tutorial-anel 1.2s ease-out 3; }
+
+@keyframes lc-tutorial-entra { from { transform: translateY(16px); opacity: 0; } }
+@keyframes lc-tutorial-passo { from { transform: translateX(12px); opacity: 0; } }
+@keyframes lc-tutorial-anel { 0% { transform: scale(.96); opacity: .9; } 100% { transform: scale(1.06); opacity: 0; } }
+
+@media (max-width: 700px) {
+  .lc-tutorial { inset: auto 8px 8px; width: auto; padding: 14px; }
+  .lc-tutorial-corpo { grid-template-columns: 40px minmax(0, 1fr); }
+  .lc-tutorial-icone { width: 40px; height: 40px; }
+  .lc-tutorial h2 { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-tutorial, .lc-tutorial-corpo { animation: none; }
+  .lc-tutorial-alvo::after { display: none; }
+}

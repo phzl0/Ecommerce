@@ -23,7 +23,9 @@ public record PasseDashboardResponse(
     /** Último dia da temporada (contagem regressiva no passe). */
     java.time.LocalDate temporadaFim,
     /** Dias seguidos de check-in (conta a partir de ontem se ainda não houve check-in hoje). */
-    int sequenciaDias) {
+    int sequenciaDias,
+    /** Tutorial da primeira entrada no passe; null depois de concluído ou pulado. */
+    com.paulo.ecommerce.service.TutorialPasse.Tutorial tutorial) {
 
   public record ProdutoAvaliavel(Long id, String nome, String imagemUrl, java.math.BigDecimal preco, int estoque, String descricaoCurta) {}
 }
