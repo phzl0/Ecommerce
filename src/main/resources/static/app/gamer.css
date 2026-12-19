@@ -75,13 +75,16 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 .lc-netflix-banner { border: 1px solid var(--lc-line); }
 .lc-netflix-banner::before { display: none; }
 .lc-netflix-art { border-radius: 0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); transform: none; }
+/* Etiqueta dos banners de jogo na cor da área (level-brand.css), não sempre no verde. */
+:is(.lc-rewards-banner, .lc-events-hero) .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
 .lc-rewards-banner {
-  border-bottom: 2px solid var(--lc-green);
-  background: linear-gradient(90deg, var(--lc-canvas) 0, rgb(10 13 10 / 88%) 42%, rgb(10 13 10 / 45%)), linear-gradient(118deg, transparent 50%, rgb(88 248 8 / 45%) 80%, transparent 80.2%),
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--lc-area), var(--lc-area-2)) 1;
+  background: linear-gradient(90deg, var(--lc-canvas) 0, rgb(10 13 10 / 88%) 42%, rgb(10 13 10 / 45%)), linear-gradient(118deg, transparent 50%, color-mix(in srgb, var(--lc-area) 45%, transparent) 72%, color-mix(in srgb, var(--lc-area-2) 40%, transparent) 80%, transparent 80.2%),
     var(--lc-rewards-banner-image) center 45% / cover no-repeat, #083808;
   background-blend-mode: normal, normal, luminosity, normal;
 }
-.lc-events-hero { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 50%, var(--lc-glow) 76%, rgb(124 240 58 / 24%) 86%, transparent 86.2%), var(--lc-surface); }
+.lc-events-hero { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 50%, color-mix(in srgb, var(--lc-area) 22%, transparent) 76%, color-mix(in srgb, var(--lc-area-2) 26%, transparent) 86%, transparent 86.2%), var(--lc-surface); }
 .lc-rail-labels > strong { background-blend-mode: normal, luminosity; background-color: var(--lc-glow); }
 
 /* Entrar e criar conta */
