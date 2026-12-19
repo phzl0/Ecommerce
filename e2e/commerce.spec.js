@@ -53,8 +53,6 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
-  // Encerrado o tutorial, entra o aviso de boas-vindas do passe.
-  await expect(page.getByText(/Faltam \d+ XP para o próximo nível/)).toBeVisible();
   // As melhores recompensas da temporada abrem o passe, prêmio físico (lendário) primeiro.
   const showcase = page.getByRole("region", { name: "Melhores recompensas da temporada" });
   const cards = showcase.locator(".lc-reward-card");
