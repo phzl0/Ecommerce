@@ -364,6 +364,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
         <p>Compra única válida na temporada ${pass.temporadaPeriodo}. O progresso encerra com a temporada.</p>
         ${!pass.premiumAtivo && auth.ambienteLocal ? html`<p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>` : null}
         <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
+        <p><a href="/regulamento">Ler o regulamento completo do programa</a></p>
       </details>` : null}
       ${standalone && pass?.historico.length ? html`<details className="lc-pass-xp-history">
         <summary>Últimos ganhos de XP</summary>

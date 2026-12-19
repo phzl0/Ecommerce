@@ -38,6 +38,19 @@ class TermosAceiteIntegrationTest {
   }
 
   @Test
+  void programRulesArePublicAndUseCurrentSettings() throws Exception {
+    mvc.perform(get("/regulamento"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(Matchers.containsString("Regulamento do programa de recompensas")))
+        .andExpect(content().string(Matchers.containsString("Lei 5.768/1971")))
+        .andExpect(content().string(Matchers.containsString("cada nível pede\n            <span>100</span> XP")))
+        .andExpect(content().string(Matchers.containsString("Coroa do Campeão")))
+        .andExpect(content().string(Matchers.containsString("R$ <span>10,00</span>")));
+    mvc.perform(get("/termos")).andExpect(content().string(Matchers.containsString("href=\"/regulamento\"")));
+    mvc.perform(get("/sitemap.xml")).andExpect(content().string(Matchers.containsString("/regulamento")));
+  }
+
+  @Test
   void signupRequiresTermsAcceptanceAndRecordsVersion() throws Exception {
     String sem = "{\"nome\":\"Sem aceite\",\"email\":\"sem-aceite@example.test\",\"senha\":\"uma-senha-bem-longa-1\","
         + "\"cpf\":\"" + TestCpf.novo() + "\",\"maioridade\":true,\"aceiteTermos\":false}";
