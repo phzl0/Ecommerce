@@ -28,7 +28,7 @@ function ProfileProgress() {
   ].filter(mission => mission.concluida).length;
   const rewards = dashboard.niveis.filter(reward => reward.disponivelParaResgate && !reward.resgatado).length;
   const history = dashboard.historico.slice(0, 6);
-  const maxXp = Math.max(1, ...history.map(entry => entry.xpGanho));
+  const maxXp = Math.max(1, ...history.map(entry => Math.abs(entry.xpGanho)));
 
   return html`<div className="lc-profile-progress">
     <section className="lc-jogo-painel lc-profile-hud" aria-labelledby="profile-hud-title">
@@ -55,7 +55,7 @@ function ProfileProgress() {
       ${history.length === 0 ? html`<p>Seu histórico aparece quando você ganha XP.</p>`
         : html`<ul>${history.map((entry, index) => html`<li key=${index}>
             <div><strong>${entry.descricao}</strong><small>${entry.criadoEm}</small></div>
-            <div className="lc-profile-xp-track" aria-hidden="true"><span style=${{width: `${entry.xpGanho / maxXp * 100}%`}}></span></div>
+            <div className="lc-profile-xp-track" aria-hidden="true"><span style=${{width: `${Math.abs(entry.xpGanho) / maxXp * 100}%`}}></span></div>
             <strong>${entry.xpGanho > 0 ? "+" : ""}${entry.xpGanho} XP</strong>
           </li>`)}</ul>`}
     </section>

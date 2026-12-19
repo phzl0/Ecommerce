@@ -31,6 +31,12 @@
             </dl>
         </section>
 
+        <section class="form-card" aria-labelledby="jogo-titulo">
+            <h2 id="jogo-titulo">Passe, VIP e Baú</h2>
+            <p class="admin-subtitle">Veja o passe, as missões, o Baú, o VIP e os selos como o cliente vê, e os ajustes manuais com motivo.</p>
+            <a class="admin-button secondary" th:href="@{/admin/clientes/{id}/jogo(id=${d.cliente.id})}">Ver como cliente</a>
+        </section>
+
         <section class="form-card" aria-labelledby="situacao-titulo">
             <h2 id="situacao-titulo">Situação</h2>
             <div th:if="${d.cliente.bloqueado}">

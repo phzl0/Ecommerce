@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V47`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V48`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -263,6 +263,16 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Eventos (etapa 5): faixa no topo das páginas de compra e do passe com o evento em andamento (ou o próximo que começa em até 48 h) e contagem regressiva (`FaixaEvento` em `jogo.js`). O evento vem na própria página (`<meta name="lc-evento">`, `EventoFaixaService`, guardado 1 minuto e limpo ao publicar), para a faixa sair junto com o cabeçalho, sem a tela pular; só dados públicos, escapados. Fechada, some até o fim da sessão do navegador. Coleção de selos na aba Progresso do perfil (conquistados, prontos para resgatar, em andamento, perdidos). Cor do selo pelo multiplicador do evento (fixa). Estilos em `eventos.css`.
   - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
   - Tutorial (etapa 6): convite e 6 passos (passe → missão fácil → XP → recompensa → Baú → VIP) num cartão no canto, com contorno pulsando na parte da página de cada passo, sem tela escura por cima (`tutorial.js`, sob demanda; `tutorial.css`). Vem em `tutorial` de `/api/pass/current` enquanto a conta não o encerrou; `POST /api/pass/tutorial` encerra (`TutorialPasseService`, conta travada) e credita o bônus uma única vez (`app.pass.tutorial-xp`, exemplo: 50 XP; referência `TUTORIAL-PASSE`). A conta guarda quando, se concluiu ou pulou e o passo alcançado (`usuarios.tutorial_passe_*`, V46), para o painel da etapa 7. Os textos ficam em `TutorialPasse` até o admin poder editá-los (etapa 7).
+  - Admin da gamificação (etapa 7, `AdminGamificacaoController`):
+    - **Ajuste manual** de XP ou pontos VIP na ficha do cliente → "Ver como cliente" (`AjusteGamificacaoService`). Só o dono ajusta; o atendimento pode ver como o cliente.
+    - O ajuste exige motivo e guarda o autor (`gamificacao_ajustes`, V47).
+    - XP vale na temporada do mês e entra na soma do `recalcularXp`. VIP vira um movimento `AJUSTE-<id>`.
+    - O ajuste é limitado ao que a conta permite: nada abaixo de zero nem acima do teto. Assim, um ajuste negativo não come ganhos futuros.
+    - O cliente vê "Ajuste da loja", sem o motivo.
+    - **Ver como cliente:** passe, missões, Baú, VIP e selos, só consulta (`VisaoClienteService`).
+    - **Tutorial:** `/admin/tutorial` edita título e texto de cada passo (`tutorial_passos`; os textos de fábrica ficam em `TutorialPasse.PADRAO` e são gravados na subida). O painel mostra concluídos, pulados e onde quem pulou parou; o passo 0 é o convite.
+    - **Calendário:** `/admin/calendario` mostra temporadas (começo e fim), eventos e missões especiais com data. Missões que valem a temporada toda ficam só na lista.
+    - **Destaque escolhido pelo admin:** coluna `destaque` da recompensa, no editor da temporada. Vazio = automático pelo tipo. É só visual: pode mudar mesmo com a temporada publicada.
   - Páginas da loja levam `<meta name="lc-sessao">` quando há sessão aberta (só isso, nada da conta), para reservar o lugar certo antes de `/api/auth/me` responder.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
@@ -271,7 +281,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Itens visuais avançados (molduras profissionais, pets e afins) ficam para o fim da fase.
   - Efeitos de jogo sem sorte (regra 7) e dentro das regras de "Loja leve": só CSS de transform/opacity, `prefers-reduced-motion` respeitado, módulos da gamificação carregados sob demanda.
   - Motor visual (etapa 1): peças em `jogo.js` e `jogo.css` (`XpBar`, `SeloNivel`, `HudNivel`, `RewardCard`, `RewardCardVazio`, `LevelUp`, `voarXp`); telas novas usam essas peças em vez de criar outras. Cores de destaque em `level-brand.css` (`--lc-tier-*`). Sem `box-shadow` com desfoque nem `:has()` nos cartões (pesaram ~0,3 s no celular simulado).
-  - Destaque da recompensa (`lendario`, `epico`, `raro`, `comum`) vem do tipo em `TrilhaPasse.destaque` (físico > cupom/digital > tema/avatar > emblema), como exemplo até o admin escolher (etapa 7). A barra do cabeçalho lê `GET /api/pass/resumo` (`PasseResumoService`, só leitura, sem check-in).
+  - Destaque da recompensa (`lendario`, `epico`, `raro`, `comum`): o escolhido no admin vale; sem escolha, vem do tipo em `TrilhaPasse.destaque` (físico > cupom/digital > tema/avatar > emblema). A barra do cabeçalho lê `GET /api/pass/resumo` (`PasseResumoService`, só leitura, sem check-in).
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -335,7 +345,7 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 4. ✅ Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas (início da conta, Baú, VIP, aba de progresso). Compra sempre destacada como a forma que mais rende XP e pontos VIP. Fim da temporada leva ao Baú o que não foi pego.
 5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
 6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
-7. Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos do tutorial e painel do tutorial.
+7. ✅ Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos e painel do tutorial e destaque das recompensas escolhido pelo admin.
 8. Regulamento do programa, itens visuais avançados (molduras, pets) e teste final em celular fraco.
 
 ### Fase C — servidor (por último)
