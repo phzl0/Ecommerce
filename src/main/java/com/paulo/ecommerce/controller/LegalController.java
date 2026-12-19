@@ -6,7 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Termos de uso e política de privacidade, públicos e versionados (app.legal.versao). */
+/** Termos de uso, política de privacidade e regulamento do programa, públicos e versionados (app.legal.versao). */
 @Controller
 public class LegalController {
   private final CadastroTitular titular;
@@ -44,6 +44,29 @@ public class LegalController {
   public String termos(Model model) {
     dados(model);
     return "legal/termos";
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FidelidadeService fidelidade;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.VipNivelRepository vipNiveis;
+  @Value("${app.pass.total-levels:30}") private int totalNiveis;
+  @Value("${app.pass.xp-per-level:100}") private int xpPorNivel;
+  @Value("${app.pass.tutorial-xp:50}") private int tutorialXp;
+  @Value("${app.pass.coupon-value:10.00}") private java.math.BigDecimal cupomValor;
+  @Value("${app.pass.coupon-minimum:100.00}") private java.math.BigDecimal cupomMinimo;
+
+  /** Regulamento do programa de recompensas: os números vêm da configuração atual, não do texto. */
+  @GetMapping("/regulamento")
+  public String regulamento(Model model) {
+    dados(model);
+    model.addAttribute("totalNiveis", totalNiveis);
+    model.addAttribute("xpPorNivel", xpPorNivel);
+    model.addAttribute("tutorialXp", tutorialXp);
+    model.addAttribute("cupomValor", cupomValor);
+    model.addAttribute("cupomMinimo", cupomMinimo);
+    model.addAttribute("vip", fidelidade.config());
+    model.addAttribute("vipNiveis", vipNiveis.findByAtivoTrueOrderByPontosAsc());
+    model.addAttribute("molduras", com.paulo.ecommerce.service.PerfilPublicoService.MOLDURAS);
+    return "legal/regulamento";
   }
 
   @GetMapping("/privacidade")

@@ -284,6 +284,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
     - **Nome de exibição** (não confundir com "nome social" legal): de 3 a 24 caracteres, filtrado em `NomeExibicao` (palavrões, disfarces como "p0rr4" e nomes da loja). Aparece no perfil e nas avaliações.
     - Se um nome impróprio passar pelo filtro, o admin o remove em "Ver como cliente". O cliente é avisado no Correio.
     - **Ranking:** continua fora do MVP (sem decisão nova). Se entrar, o perfil já está pronto para ser aberto a partir dele.
+  - Regulamento do programa (etapa 8, parte 2): `/regulamento` (`legal/regulamento.html`, `LegalController`), público, no sitemap, ligado nos termos, no rodapé e nas regras do passe. Os números (níveis, XP por nível, bônus do tutorial, cupom, pontos e níveis VIP, molduras) vêm da configuração atual, não do texto; regra nova do programa entra lá também. É rascunho para revisão jurídica, com valores de demonstração e o prazo de aviso de encerramento marcado como "A DEFINIR".
   - Páginas da loja levam `<meta name="lc-sessao">` quando há sessão aberta (só isso, nada da conta), para reservar o lugar certo antes de `/api/auth/me` responder.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
@@ -357,7 +358,7 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
 6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
 7. ✅ Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos e painel do tutorial e destaque das recompensas escolhido pelo admin.
-8. ⚠️ Molduras, perfil de jogador e nome de exibição ✅ (parte 1). Faltam o regulamento do programa e o teste final em celular fraco. Pets e itens de avatar ficam num sprint separado.
+8. ⚠️ Molduras, perfil de jogador e nome de exibição ✅ (parte 1). Regulamento do programa ✅ (parte 2, rascunho). Falta o teste final em celular fraco. Pets e itens de avatar ficam num sprint separado.
 
 ### Fase C — servidor (por último)
 11. Resolver a lista `⏳ SERVIDOR` da seção 13 (inclui validar o pagamento real do Mercado Pago).
@@ -401,3 +402,4 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 |---|---|
 | Dados falsos da vitrine | Trocar CNPJ, endereço, contatos, banners e promessas de exemplo pelos reais |
 | Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |
+| Regulamento do programa | Revisão jurídica, valores oficiais de XP/VIP/prêmios e o prazo de aviso de encerramento ("A DEFINIR") em `/regulamento` |

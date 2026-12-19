@@ -22,6 +22,7 @@
         <a href="/">‹ Voltar para a loja</a>
         <a href="/termos" th:attr="aria-current=${atual == 'termos'} ? 'page' : null">Termos de uso</a>
         <a href="/privacidade" th:attr="aria-current=${atual == 'privacidade'} ? 'page' : null">Política de privacidade</a>
+        <a href="/regulamento" th:attr="aria-current=${atual == 'regulamento'} ? 'page' : null">Regulamento do programa</a>
     </nav>
     <p th:if="${rascunho}" class="aviso" role="note"><strong>Rascunho em revisão jurídica.</strong>
         Este texto ainda será revisado por advogado antes do lançamento e pode mudar. Quando mudar,

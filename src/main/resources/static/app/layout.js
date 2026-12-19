@@ -140,6 +140,7 @@ export function Footer({ auth }) {
           <p>Loja com missões, XP e recompensas.</p>
           <a href="/termos">Termos de uso</a>
           <a href="/privacidade">Política de privacidade</a>
+          <a href="/regulamento">Regulamento do programa</a>
         </section>
         <nav aria-labelledby="footer-support">
           <h2 id="footer-support">Suporte</h2>

@@ -131,7 +131,7 @@ public class MetaPaginaService {
   @Transactional(readOnly = true)
   public List<Url> enderecos() {
     var lista = new ArrayList<Url>();
-    for (String p : List.of("/", "/catalogo", "/ofertas", "/ajuda", "/termos", "/privacidade")) lista.add(new Url(base + p, null));
+    for (String p : List.of("/", "/catalogo", "/ofertas", "/ajuda", "/termos", "/privacidade", "/regulamento")) lista.add(new Url(base + p, null));
     categorias.listarTodas().forEach(c -> lista.add(new Url(base + "/catalogo?categoriaId=" + c.getId(), null)));
     produtos.findAll().stream().filter(p -> p.getProdutoPrincipalId() == null && p.publicado())
         .sorted(java.util.Comparator.comparing(Produto::getId))
