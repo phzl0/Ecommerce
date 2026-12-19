@@ -29,19 +29,21 @@ public class OpiniaoService {
   private final UsuarioRepository usuarios;
   private final ProdutoService produtos;
   private final AnexoService anexos;
+  private final PerfilPublicoService perfis;
 
   public OpiniaoService(AvaliacaoRepository avaliacoes, AvaliacaoVotoRepository votos, UsuarioRepository usuarios,
-      ProdutoService produtos, AnexoService anexos) {
+      ProdutoService produtos, AnexoService anexos, PerfilPublicoService perfis) {
     this.avaliacoes = avaliacoes;
     this.votos = votos;
     this.usuarios = usuarios;
     this.produtos = produtos;
     this.anexos = anexos;
+    this.perfis = perfis;
   }
 
   /** {@code propria}: escrita por quem está vendo, que não vota nela. */
   public record Opiniao(Long id, String autor, int nota, String comentario, String criadoEm, List<Long> fotos,
-      long uteis, boolean votada, boolean propria) {}
+      long uteis, boolean votada, boolean propria, String perfil, String moldura, int nivel) {}
 
   public record Pagina(List<Opiniao> itens, long total) {}
 
@@ -72,10 +74,11 @@ public class OpiniaoService {
     Long cliente = email == null ? null : usuarios.findByEmail(email).map(Usuario::getId).orElse(null);
     Set<Long> votadas = cliente == null ? Set.of() : votos.votadas(cliente, idsPagina);
     var fotos = anexos.de(AnexoCliente.Contexto.AVALIACAO, idsPagina);
-    return new Pagina(pagina.stream().map(a -> new Opiniao(a.getId(), StorefrontService.nomePublico(a.getUsuario().getNome()),
+    var cartoes = perfis.cartoes(pagina.stream().map(Avaliacao::getUsuario).toList());
+    return new Pagina(pagina.stream().map(a -> { var c = cartoes.get(a.getUsuario().getId()); return new Opiniao(a.getId(), c.nome(),
         a.getNota(), a.getComentario(), a.getCriadoEm() == null ? "" : a.getCriadoEm().format(DIA),
         fotos.getOrDefault(a.getId(), List.of()), uteis.getOrDefault(a.getId(), 0L), votadas.contains(a.getId()),
-        a.getUsuario().getId().equals(cliente))).toList(), lista.size());
+        a.getUsuario().getId().equals(cliente), c.codigo(), c.moldura(), c.nivel()); }).toList(), lista.size());
   }
 
   /** Repetir o pedido não muda nada. A trava na conta evita dois votos em cliques simultâneos. */

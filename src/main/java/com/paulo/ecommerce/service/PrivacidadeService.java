@@ -72,6 +72,8 @@ public class PrivacidadeService {
         "emailConfirmadoEm", u.getEmailConfirmadoEm(), "maioridadeDeclaradaEm", u.getMaioridadeDeclaradaEm(),
         "termosVersao", u.getTermosVersao(), "termosAceitosEm", u.getTermosAceitosEm(),
         "avisoDeDescontoDesde", u.getAvisoDescontoEm()));
+    dados.put("perfilDeJogador", mapa("nomeExibicao", u.getNomeExibicao(), "publico", u.isPerfilPublico(),
+        "moldura", u.getMoldura(), "codigo", u.getPerfilCodigo()));
     dados.put("enderecos", enderecos.findByUsuarioIdOrderByPrincipalDescIdDesc(u.getId()).stream().map(e ->
         mapa("apelido", e.apelido, "cep", e.cep, "endereco", e.endereco, "numero", e.numero, "complemento", e.complemento,
             "bairro", e.bairro, "cidade", e.cidade, "estado", e.estado, "principal", e.principal)).toList());

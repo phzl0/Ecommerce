@@ -12,4 +12,9 @@ public interface PasseProgressoUsuarioRepository extends JpaRepository<PasseProg
     @org.springframework.data.jpa.repository.Query(
         "select p.usuario.id from PasseProgressoUsuario p where p.temporada.id = :temporada and p.xpTotal >= :xp")
     java.util.List<Long> usuariosComXp(Long temporada, int xp);
+
+    /** [id do cliente, nível mais alto em qualquer temporada]: define as molduras conquistadas. */
+    @org.springframework.data.jpa.repository.Query(
+        "select p.usuario.id, max(p.nivelAtual) from PasseProgressoUsuario p where p.usuario.id in :ids group by p.usuario.id")
+    java.util.List<Object[]> nivelMaximo(java.util.Collection<Long> ids);
 }

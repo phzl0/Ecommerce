@@ -1,0 +1,17 @@
+/* Molduras de avatar (molduras.js). Só transform/opacity; paradas no tamanho pequeno e com movimento reduzido. */
+.lc-moldura { display: inline-block; line-height: 0; flex: none; }
+.lc-moldura svg { overflow: visible; }
+.lc-m-giro { transform-box: view-box; transform-origin: 100px 100px; animation: lc-m-giro 48s linear infinite; }
+.lc-m-giro-inverso { animation-direction: reverse; animation-duration: 64s; }
+.lc-m-brilho { opacity: .2; animation: lc-m-brilho 3.2s ease-in-out infinite; }
+.lc-m-aura { transform-box: view-box; transform-origin: 100px 100px; animation: lc-m-aura 3.6s ease-in-out infinite; }
+.lc-m-faisca { opacity: 0; transform-box: fill-box; animation: lc-m-faisca 3.2s ease-out infinite; }
+.lc-m-d1 { animation-delay: .45s; } .lc-m-d2 { animation-delay: .9s; } .lc-m-d3 { animation-delay: 1.35s; }
+.lc-m-d4 { animation-delay: 1.8s; } .lc-m-d5 { animation-delay: 2.25s; } .lc-m-d6 { animation-delay: 2.7s; } .lc-m-d7 { animation-delay: 3.15s; }
+@keyframes lc-m-giro { to { transform: rotate(360deg); } }
+@keyframes lc-m-brilho { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+@keyframes lc-m-aura { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes lc-m-faisca { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px); } }
+.lc-moldura[data-pequena="true"] * { animation: none !important; }
+.lc-moldura[data-pequena="true"] .lc-m-externo { display: none; }
+@media (prefers-reduced-motion: reduce) { .lc-moldura * { animation: none !important; } }

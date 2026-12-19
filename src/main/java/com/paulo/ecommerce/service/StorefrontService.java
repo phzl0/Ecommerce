@@ -149,7 +149,7 @@ public class StorefrontService {
                 avaliacoes.stream()
                         .limit(50)
                         .map(avaliacao -> new StoreReviewResponse(
-                                nomePublico(avaliacao.getUsuario().getNome()),
+                                PerfilPublicoService.nome(avaliacao.getUsuario()),
                                 avaliacao.getNota(),
                                 avaliacao.getComentario(),
                                 avaliacao.getCriadoEm() == null ? "" : avaliacao.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),

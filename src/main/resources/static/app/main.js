@@ -56,6 +56,7 @@ const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryP
 const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
 const BenefitsPage = sobDemanda(() => import("./bau.js"), "BenefitsPage");
+const PublicProfilePage = sobDemanda(() => import("./jogador.js"), "PublicProfilePage");
 const CarregandoPagina = html`<main className="lc-page lc-page-loading" aria-busy="true"></main>`;
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
@@ -69,7 +70,8 @@ const PAGE_TITLES = {
 };
 /** null = a própria página define (produto e catálogo). */
 const pageTitle = path => PAGE_TITLES[path] ?? (path.startsWith("/pedidos/") ? "Detalhes da compra"
-  : /^\/(produto|catalogo)/.test(path) ? null : path.startsWith("/conta/bau/") ? "Entrega da recompensa" : "");
+  : /^\/(produto|catalogo)/.test(path) ? null : path.startsWith("/conta/bau/") ? "Entrega da recompensa"
+  : path.startsWith("/jogador/") ? "Perfil de jogador" : "");
 function useRoute() {
   const getRoute = () =>
     `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -241,6 +243,7 @@ function App() {
       const uniqueProducts = [...new Map(products.map(product => [product.id, product])).values()];
       return html`<${PassPage} auth=${auth} route=${route} notify=${notify} notifyGain=${notifyGain} products=${uniqueProducts} />`;
     }
+    if (path.startsWith("/jogador/")) return html`<${PublicProfilePage} route=${route} />`;
     if (path === "/passe/missoes") return html`<${PassMissionsPage} auth=${auth} demoProducts=${homeData?.destaques || []} />`;
     if (path === "/sacola") {
       return html`

@@ -115,6 +115,17 @@ public class FidelidadeService {
     movimentos.findByUsuarioIdAndReferencia(usuarioId, referencia).ifPresent(m -> m.estornado = !completa);
   }
 
+  /** Nome do degrau VIP para o perfil público. Só lê: não cria conta nem reinicia o ciclo. */
+  @Transactional(readOnly = true)
+  public String nivelPublico(Long usuarioId) {
+    var conta = contas.findById(usuarioId).orElse(null);
+    boolean vencida = conta == null || conta.expirado || (conta.ultimaAtividade != null
+        && !conta.ultimaAtividade.plusDays(config().diasInatividade).isAfter(LocalDateTime.now()));
+    long pontos = vencida ? 0 : saldo(conta);
+    return niveis.findByAtivoTrueOrderByPontosAsc().stream().filter(n -> pontos >= n.pontos)
+        .reduce((a, b) -> b).map(n -> n.nome).orElse("Explorador");
+  }
+
   private long saldo(VipConta conta) {
     return movimentos.findByUsuarioIdAndEstornadoFalseOrderByCriadoEmDesc(conta.usuarioId).stream()
         .filter(m -> !m.criadoEm.isBefore(conta.cicloInicio)).mapToLong(m -> m.liquido()).sum();

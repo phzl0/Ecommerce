@@ -3,6 +3,7 @@ package com.paulo.ecommerce.controller;
 import com.paulo.ecommerce.model.GamificacaoAjuste;
 import com.paulo.ecommerce.service.AjusteGamificacaoService;
 import com.paulo.ecommerce.service.CalendarioGamificacaoService;
+import com.paulo.ecommerce.service.PerfilPublicoService;
 import com.paulo.ecommerce.service.TutorialPasse;
 import com.paulo.ecommerce.service.VisaoClienteService;
 import java.security.Principal;
@@ -25,9 +26,11 @@ public class AdminGamificacaoController {
   private final VisaoClienteService visao;
   private final TutorialPasse tutorial;
   private final CalendarioGamificacaoService calendario;
+  private final PerfilPublicoService perfis;
 
   public AdminGamificacaoController(AjusteGamificacaoService ajustes, VisaoClienteService visao,
-      TutorialPasse tutorial, CalendarioGamificacaoService calendario) {
+      TutorialPasse tutorial, CalendarioGamificacaoService calendario, PerfilPublicoService perfis) {
+    this.perfis = perfis;
     this.ajustes = ajustes;
     this.visao = visao;
     this.tutorial = tutorial;
@@ -36,7 +39,9 @@ public class AdminGamificacaoController {
 
   @GetMapping("/clientes/{id}/jogo")
   public String verComoCliente(@PathVariable Long id, Model model) {
-    model.addAttribute("v", visao.visao(id));
+    var v = visao.visao(id);
+    model.addAttribute("v", v);
+    model.addAttribute("perfil", perfis.meu(v.cliente().getEmail()));
     model.addAttribute("ajustes", ajustes.recentes(id));
     return "admin/clientes/jogo";
   }
@@ -56,6 +61,14 @@ public class AdminGamificacaoController {
       flash.addFlashAttribute("erro", e.getMessage());
     }
     return "redirect:/admin/clientes/" + id + "/jogo#ajuste";
+  }
+
+  /** Tira um nome de exibição impróprio que passou pelo filtro; o cliente é avisado. */
+  @PostMapping("/clientes/{id}/nome-exibicao/remover")
+  public String removerNome(@PathVariable Long id, RedirectAttributes flash) {
+    flash.addFlashAttribute("msg", perfis.removerNome(id) ? "Nome de exibição removido. O cliente foi avisado no Correio."
+        : "Essa conta não tem nome de exibição.");
+    return "redirect:/admin/clientes/" + id + "/jogo#perfil-publico";
   }
 
   @GetMapping("/tutorial")

@@ -23,7 +23,7 @@ public class MetaPaginaService {
   static final String DESCRICAO_LOJA = "Periféricos, tecnologia e códigos digitais com Pix, cartão em até 12x e devolução grátis em 7 dias.";
   /** Páginas da conta e da compra: não entram no Google. */
   private static final List<String> PRIVADAS = List.of("/sacola", "/conta", "/checkout", "/login", "/cadastro", "/recuperar-senha",
-      "/redefinir-senha", "/confirmar-email", "/pagamento", "/pedidos", "/perfil");
+      "/redefinir-senha", "/confirmar-email", "/pagamento", "/pedidos", "/perfil", "/jogador");
 
   public record Meta(String titulo, String descricao, String imagem, String canonical, String tipo, String jsonLd, boolean indexar, boolean existe) {}
   public record Url(String endereco, java.time.LocalDateTime alterado) {}
@@ -52,6 +52,9 @@ public class MetaPaginaService {
     if (caminho.startsWith("/produto/")) return produto(caminho.substring("/produto/".length()));
     boolean privada = PRIVADAS.stream().anyMatch(p -> caminho.equals(p) || caminho.startsWith(p + "/"));
     String imagem = base + "/app/compartilhar.png";
+    // Perfil de jogador: prévia de link sem o nome da pessoa e sem indexação.
+    if (caminho.startsWith("/jogador/"))
+      return new Meta("Perfil de jogador | " + MARCA, "Conquistas, molduras e selos no Passe LEVEL.", imagem, null, "profile", null, false, true);
     return switch (caminho) {
       case "/" -> new Meta(MARCA + " | Tecnologia e periféricos com Pix e 12x", DESCRICAO_LOJA, imagem, base + "/", "website", loja(), true, true);
       case "/catalogo" -> catalogo(categoriaId, imagem);

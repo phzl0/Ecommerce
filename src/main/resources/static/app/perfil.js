@@ -7,6 +7,7 @@ import { PasswordStrength } from "./experience.js";
 import { ColecaoSelos } from "./eventos.js";
 import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
+import { PerfilJogador } from "./jogador.js";
 
 function ProfileProgress() {
   const [dashboard, setDashboard] = useState(null);
@@ -69,7 +70,7 @@ export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const tab = parseRoute(route).params.get("aba");
-  const active = ["progresso", "seguranca"].includes(tab) ? tab : "conta";
+  const active = ["progresso", "seguranca", "jogador"].includes(tab) ? tab : "conta";
 
   useEffect(() => {
     setMessage("");
@@ -111,11 +112,13 @@ export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
   }
 
   return html`<main className="lc-page lc-profile-page">
-    <header className="lc-account-head"><h1>${active === "progresso" ? "Progresso e XP" : active === "seguranca" ? "Segurança" : "Meu perfil"}</h1>
-      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Trocar a senha encerra a conta nos outros aparelhos.</p>` : null}</header>
-    ${message && (!profile || active !== "progresso") ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
+    <header className="lc-account-head"><h1>${active === "progresso" ? "Progresso e XP" : active === "seguranca" ? "Segurança" : active === "jogador" ? "Perfil de jogador" : "Meu perfil"}</h1>
+      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Trocar a senha encerra a conta nos outros aparelhos.</p>`
+        : active === "jogador" ? html`<p>Como os outros clientes veem você nas avaliações e no seu perfil.</p>` : null}</header>
+    ${message && (!profile || !["progresso", "jogador"].includes(active)) ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
     ${!profile ? !message ? html`<p role="status">Carregando perfil…</p>` : null
       : active === "progresso" ? html`<${ProfileProgress} />`
+      : active === "jogador" ? html`<${PerfilJogador} notify=${notify} />`
       : html`
         <form key=${active} className="lc-profile-form lc-account-panel" onSubmit=${submitProfile}>
           ${active === "conta" ? html`
