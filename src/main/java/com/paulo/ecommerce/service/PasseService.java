@@ -54,6 +54,7 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.RecompensaOpcaoRepository opcoes;
   @org.springframework.beans.factory.annotation.Autowired private TrilhaPasse trilha;
   @org.springframework.beans.factory.annotation.Autowired private SequenciaDias sequencia;
+  @org.springframework.beans.factory.annotation.Autowired private TutorialPasse tutorialPasse;
 
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
 
@@ -220,7 +221,8 @@ public class PasseService {
         historico,
         produtosParaAvaliar,
         temporada.getFimEm(),
-        sequencia.dias(usuario.getId()));
+        sequencia.dias(usuario.getId()),
+        tutorialPasse.pendente(usuario));
   }
 
   @Transactional
@@ -903,6 +905,26 @@ public class PasseService {
         PasseOrigemXpTipo.MISSION,
         referencia,
         template.getTitulo());
+  }
+
+  public record GanhoBonus(int xp, int nivelAnterior, int nivelAtual, boolean recompensaLiberada) {}
+
+  /**
+   * XP fixo e único (referência própria) na temporada atual, como o bônus do tutorial. Quem chama já
+   * travou a conta. Diz se algum prêmio gratuito foi liberado pelos níveis ganhos.
+   */
+  @Transactional
+  public GanhoBonus creditarBonus(Usuario usuario, int xp, String referencia, String descricao) {
+    PasseTemporada temporada = obterPasseAtual();
+    PasseProgressoUsuario antes = obterOuCriarProgresso(usuario, temporada);
+    int xpAntes = antes.getXpTotal();
+    int nivelAntes = antes.getNivelAtual();
+    if (xp > 0) adicionarXp(usuario, temporada, xp, PasseOrigemXpTipo.MISSION, referencia, descricao);
+    PasseProgressoUsuario depois = obterOuCriarProgresso(usuario, temporada);
+    int nivelDepois = depois.getNivelAtual();
+    boolean premio = nivelDepois > nivelAntes && recompensaRepository.findByTemporadaIdOrderByNivelAsc(temporada.getId())
+        .stream().anyMatch(r -> !r.isPremium() && r.getNivel() > nivelAntes && r.getNivel() <= nivelDepois);
+    return new GanhoBonus(depois.getXpTotal() - xpAntes, nivelAntes, nivelDepois, premio);
   }
 
   private void adicionarXp(

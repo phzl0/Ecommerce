@@ -95,6 +95,26 @@ public class Usuario extends BaseEntity {
     emailConfirmadoEm = value;
   }
 
+  /** Tutorial do passe: quando foi encerrado, se foi concluído ou pulado e até que passo a pessoa foi. */
+  @Column(name = "tutorial_passe_em")
+  private java.time.LocalDateTime tutorialPasseEm;
+
+  @Column(name = "tutorial_passe_resultado", length = 12)
+  private String tutorialPasseResultado;
+
+  @Column(name = "tutorial_passe_passo")
+  private Short tutorialPassePasso;
+
+  public java.time.LocalDateTime getTutorialPasseEm() { return tutorialPasseEm; }
+  public String getTutorialPasseResultado() { return tutorialPasseResultado; }
+  public Short getTutorialPassePasso() { return tutorialPassePasso; }
+
+  public void encerrarTutorialPasse(String resultado, int passo, java.time.LocalDateTime quando) {
+    tutorialPasseEm = quando;
+    tutorialPasseResultado = resultado;
+    tutorialPassePasso = (short) passo;
+  }
+
   /** Versão dos termos de uso/política de privacidade aceita pelo titular, e quando. */
   @Column(name = "termos_versao", length = 40)
   private String termosVersao;

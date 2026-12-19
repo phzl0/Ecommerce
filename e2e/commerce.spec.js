@@ -47,8 +47,14 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByText("Trilha Premium bloqueada")).toBeVisible();
   await expect(page.locator(".lc-rail")).toHaveCSS("background-color", "rgb(20, 26, 20)");
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
-  const intro = page.getByRole("complementary", { name: "Como subir de nível" });
-  await expect(intro).toContainText("Suba de nível com compras, missões e eventos");
+  // Primeira entrada: convite do tutorial. Pular também dá o bônus, e ele não volta.
+  const tutorial = page.getByRole("dialog", { name: "Primeira vez no Passe?" });
+  await expect(tutorial).toContainText("+50 XP");
+  await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
+  await expect(tutorial).toHaveCount(0);
+  await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
+  // Encerrado o tutorial, entra o aviso de boas-vindas do passe.
+  await expect(page.getByText(/Faltam \d+ XP para o próximo nível/)).toBeVisible();
   // As melhores recompensas da temporada abrem o passe, prêmio físico (lendário) primeiro.
   const showcase = page.getByRole("region", { name: "Melhores recompensas da temporada" });
   const cards = showcase.locator(".lc-reward-card");
@@ -78,14 +84,13 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("navigation", { name: "Navegação da loja" })
     .getByRole("link", { name: "Missões", exact: true })).toBeVisible();
-  await expect(page.getByText(/Faltam \d+ XP para o próximo nível/)).toBeVisible();
   await expect(page.getByText(/Recompensa final ·/)).toHaveCount(0);
   await expect(page.locator(".lc-rail-labels .premium")).toHaveCSS("background-image", /level-premium\.webp/);
   await expect(page.locator(".lc-rail-reward").first()).toHaveCSS("background-image", "none");
   await page.reload();
   await expect(page.getByRole("button", { name: "Liberar Premium" })).toBeVisible();
   await expect(page.locator(".lc-toast-region .lc-toast")).toHaveCount(0);
-  await expect(intro).toHaveCount(0);
+  await expect(page.locator(".lc-tutorial")).toHaveCount(0);
   const account = await (await page.request.get("/api/auth/me")).json();
   await page.evaluate(id => {
     localStorage.setItem(`level-commerce-pass-guide-${id}`, String(Date.now() - 301_000));

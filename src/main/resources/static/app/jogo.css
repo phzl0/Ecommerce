@@ -39,9 +39,11 @@
 .lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"])::after { position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 30%) 50%, transparent 65%); content: ""; transform: translateX(-110%); pointer-events: none; animation: lc-carta-brilho 1.4s 400ms ease-out; }
 .lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"]):hover::after { animation: lc-carta-brilho 900ms ease-out; }
 @keyframes lc-carta-brilho { to { transform: translateX(110%); } }
-.lc-reward-card-topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 800; line-height: 1.6; text-transform: uppercase; }
-.lc-reward-card-topo > span { white-space: nowrap; }
-.lc-reward-card-nivel { padding: 2px 8px; border-radius: 999px; background: var(--tier); color: var(--lc-tier-fg); }
+.lc-reward-card-topo { display: flex; justify-content: space-between; gap: 4px; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.6; text-transform: uppercase; }
+/* Sempre numa linha: o cartão vazio (enquanto carrega) tem a mesma altura e a tela não pula. */
+.lc-reward-card-topo > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { .lc-reward-card-topo :is(.lc-reward-card-nivel, .lc-reward-card-premium) { padding-inline: 6px; } }
+.lc-reward-card-nivel { padding: 2px 8px; border: 1px solid var(--tier); border-radius: 999px; background: var(--tier); color: var(--lc-tier-fg); }
 .lc-reward-card-premium { padding: 2px 8px; border: 1px solid var(--tier); border-radius: 999px; }
 .lc-reward-card-arte { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: var(--lc-frame); }
 .lc-reward-card-arte img { width: 86%; height: 86%; object-fit: contain; }

@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V46`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V47`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -249,7 +249,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - `AcessoEntreContasIntegrationTest` garante que um cliente não abre nem altera o pedido de outro; rota nova da conta precisa entrar nele.
 - **Loja leve (17/12/2026), regras para não pesar em celular fraco (valem também para a gamificação):**
   - A página da loja sai do `LojaAssets`: endereços `/app/v-<versão>/…` guardados por 1 ano (a versão muda sozinha com o conteúdo), CSS do `index.html` num arquivo só (`loja.pacote.css`, mesma ordem) e `modulepreload` dos módulos da primeira tela e da rota pedida. CSS novo da loja entra no `index.html`; rota nova com página própria entra em `LojaAssets.ROTAS`.
-  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe e a trilha da página inicial), `missoes.js`, `bau.js` (Baú e entrega de prêmio), `vip.js`, `colecao.js` (produtos digitais), `eventos.js` (eventos do passe e coleção de selos; o passe o carrega sob demanda) e `perfil.js`. `/perfil` e `/pedidos` também saem do `LojaAssets` (`ProdutoController`).
+  - Páginas grandes são carregadas sob demanda em `main.js` (`sobDemanda`). Página nova vai para um módulo próprio e entra por ali, não por `import` no topo. Gamificação: `passe.js` (passe e a trilha da página inicial), `missoes.js`, `bau.js` (Baú e entrega de prêmio), `vip.js`, `colecao.js` (produtos digitais), `eventos.js` (eventos do passe e coleção de selos; o passe o carrega sob demanda), `tutorial.js` (só enquanto a conta não viu o tutorial) e `perfil.js`. `/perfil` e `/pedidos` também saem do `LojaAssets` (`ProdutoController`).
   - Formatadores `Intl` só via `formatador()` de `common.js` (criar um é caro, principalmente de data). Nada caro no topo dos módulos.
   - Imagem fora da primeira tela usa `loading="lazy" decoding="async"`. Fotos enviadas são reduzidas para 1600 px.
   - Listas da loja buscam dados em lote (`ProdutoRepository.familias`, `hibernate.default_batch_fetch_size=50`); `DesempenhoIntegrationTest` limita as consultas do catálogo.
@@ -262,6 +262,8 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - Baú e VIP (etapa 4): o Baú é um inventário (itens do Baú + benefícios do passe numa grade, com filtros e "pedem ação"); o VIP é uma escada (topo = degrau mais alto) e mostra quanto rende cada fonte, com a compra em destaque (`ganhos` em `/api/account/vip`). Painéis de jogo escuros dentro da conta clara usam `.lc-jogo-painel` (cores escuras em `level-brand.css`, estilos em `bau.css`).
   - Eventos (etapa 5): faixa no topo das páginas de compra e do passe com o evento em andamento (ou o próximo que começa em até 48 h) e contagem regressiva (`FaixaEvento` em `jogo.js`). O evento vem na própria página (`<meta name="lc-evento">`, `EventoFaixaService`, guardado 1 minuto e limpo ao publicar), para a faixa sair junto com o cabeçalho, sem a tela pular; só dados públicos, escapados. Fechada, some até o fim da sessão do navegador. Coleção de selos na aba Progresso do perfil (conquistados, prontos para resgatar, em andamento, perdidos). Cor do selo pelo multiplicador do evento (fixa). Estilos em `eventos.css`.
   - Tutorial na primeira entrada no passe, que pode ser recusado. Quem conclui **ou pula** ganha um bônus fixo de XP automaticamente. O "já viu" fica guardado na conta.
+  - Tutorial (etapa 6): convite e 6 passos (passe → missão fácil → XP → recompensa → Baú → VIP) num cartão no canto, com contorno pulsando na parte da página de cada passo, sem tela escura por cima (`tutorial.js`, sob demanda; `tutorial.css`). Vem em `tutorial` de `/api/pass/current` enquanto a conta não o encerrou; `POST /api/pass/tutorial` encerra (`TutorialPasseService`, conta travada) e credita o bônus uma única vez (`app.pass.tutorial-xp`, exemplo: 50 XP; referência `TUTORIAL-PASSE`). A conta guarda quando, se concluiu ou pulou e o passo alcançado (`usuarios.tutorial_passe_*`, V46), para o painel da etapa 7. Os textos ficam em `TutorialPasse` até o admin poder editá-los (etapa 7).
+  - Páginas da loja levam `<meta name="lc-sessao">` quando há sessão aberta (só isso, nada da conta), para reservar o lugar certo antes de `/api/auth/me` responder.
   - Fim da temporada: recompensas liberadas e não resgatadas vão automaticamente para o Baú do cliente.
   - Sequência de dias seguidos entra; os valores ainda serão decididos.
   - Benefícios de cada nível VIP: decididos no final. Até lá, recompensas, benefícios e valores são **exemplos de demonstração**, marcados como tal, e os oficiais são escolhidos depois.
@@ -332,7 +334,7 @@ Etapas combinadas em 17/12/2026 (decisões na seção 8, "Gamificação"):
 3. ✅ Missões redesenhadas e novas (favoritar, completar perfil, confirmar e-mail, sequência de dias; avaliar já existia). Página em `missoes.js` (sob demanda), estilos em `passe.css`.
 4. ✅ Baú como inventário e VIP como escada de níveis; páginas da conta ligadas à gamificação refeitas (início da conta, Baú, VIP, aba de progresso). Compra sempre destacada como a forma que mais rende XP e pontos VIP. Fim da temporada leva ao Baú o que não foi pego.
 5. ✅ Eventos: faixa com contagem regressiva no topo da loja e coleção de selos no perfil.
-6. Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), depois das telas prontas.
+6. ✅ Tutorial guiado (passe → missão fácil → XP → recompensa → Baú → VIP), com bônus fixo para quem conclui ou pula.
 7. Admin: calendário, ver como cliente, ajuste manual de XP/VIP com motivo, textos do tutorial e painel do tutorial.
 8. Regulamento do programa, itens visuais avançados (molduras, pets) e teste final em celular fraco.
 
