@@ -49,12 +49,14 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   await page.getByRole("button", { name: "Próximo", exact: true }).click();
   // Próximo passo em outra página: o balão aponta o link que leva até lá.
   await expect(page.getByRole("dialog", { name: "Próximo: Comece por uma missão fácil" })).toContainText("Toque no destaque");
+  await expect(page.locator(".lc-tour-buraco")).toBeVisible();
   await page.locator(".lc-level-pass-progress").getByRole("link", { name: "Ver missões" }).click();
   await expect(page.getByRole("dialog", { name: "Comece por uma missão fácil" })).toBeVisible();
   await page.getByRole("button", { name: "Próximo", exact: true }).click();
 
   // XP: o destaque é a barra do cabeçalho, que leva de volta ao passe (trilha).
   await expect(page.getByRole("dialog", { name: "Seu XP fica sempre à vista" })).toBeVisible();
+  await expect(page.locator(".lc-tour-buraco")).toBeVisible();
   await page.locator("a.lc-hud").click();
   await expect(page).toHaveURL(/\/passe$/);
   await expect(page.getByRole("dialog", { name: "Cada nível libera um prêmio" })).toBeVisible();
@@ -68,6 +70,7 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   await page.getByRole("button", { name: "Próximo", exact: true }).click();
   // VIP: o destaque é "Meu VIP" no menu da conta.
   await expect(page.getByRole("dialog", { name: "Próximo: Suba também no VIP" })).toBeVisible();
+  await expect(page.locator(".lc-tour-buraco")).toBeVisible();
   await page.locator('.lc-account-side a[href="/conta/vip"]').click();
   await expect(page).toHaveURL(/\/conta\/vip$/);
   await expect(page.getByRole("dialog", { name: "Suba também no VIP" })).toContainText("Passo 6 de 6");

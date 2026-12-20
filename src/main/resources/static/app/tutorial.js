@@ -205,7 +205,10 @@ export function TourGuiado({ tour, path, notifyGain }) {
   useEffect(() => {
     const guarda = event => {
       if (balao.current?.contains(event.target)) return;
-      if (alvo?.contains(event.target)) {
+      // O alvo vale mesmo antes de a busca terminar (clique logo depois de trocar de passo).
+      const seletores = (ponte ? roteiro.entrada : roteiro.alvo) || [];
+      const area = alvo?.contains(event.target) ? alvo : seletores.length ? event.target.closest(seletores.join(", ")) : null;
+      if (area) {
         const link = event.target.closest("a[href]");
         if (link) {
           const destino = new URL(link.href, location.href).pathname;
