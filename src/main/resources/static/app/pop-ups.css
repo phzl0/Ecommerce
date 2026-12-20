@@ -43,3 +43,21 @@
   .lc-dialog[open], .lc-notice, .lc-notice-time, .lc-gain-toast::before, .lc-gain-toast .lc-gain-mark, .lc-gain-sparks i { animation: none; }
   .lc-notice-time { display: none; }
 }
+
+/* Superfícies brancas (19/12/2026): menu da conta, notificações, categorias, menu do celular, avisos,
+   confirmações e "subiu de nível" usam as cores claras (lista em level-brand.css), texto preto e
+   contorno cinza, sem borda verde. O verde fica só no botão principal. */
+.lc-popover-panel { border: 1px solid #dfe3e8; box-shadow: 0 12px 28px rgb(10 13 10 / 16%); }
+.lc-popover-panel a, .lc-popover-panel button { color: #1a1d21; }
+.lc-categories-menu .lc-popover-panel a:hover, .lc-account-popover .lc-popover-panel :is(a, button):hover { background: #f2f4f7; color: #1a1d21; }
+/* body na frente: correio.css carrega depois deste arquivo. */
+body :is(.lc-notification-menu li.unread a, .lc-mail-list li.unread a) { background: #f3f6fa; }
+body .lc-notification-menu .lc-mail-all { color: #1a1d21; }
+body .lc-notification-menu .lc-mail-all:hover { background: #f2f4f7; }
+.lc-mobile-drawer header { border-bottom: 1px solid #dfe3e8; background: #fff; color: #1a1d21; }
+.lc-mobile-drawer nav [aria-current="page"] { background: #f2f4f7; color: #1a1d21; }
+.lc-toast, .lc-gain-toast { border: 1px solid #dfe3e8; box-shadow: 0 10px 24px rgb(10 13 10 / 18%); }
+.lc-toast.error { border-color: var(--lc-error); }
+.lc-toast-link { color: #1a1d21; }
+.lc-dialog { border: 0; border-top: 0; }
+.lc-gain-toast { background: #fff; }

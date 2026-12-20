@@ -108,6 +108,9 @@ function App() {
   const [gains, setGains] = useState([]);
   const gainSerial = useRef(0);
   const gainCursor = useRef(new Map());
+  // Ganhos de XP já mostrados na hora (ex.: bônus do tutorial): a notificação do servidor que chega
+  // depois com o mesmo XP não abre um segundo aviso (nem uma segunda tela de "subiu de nível").
+  const gainsDiretos = useRef([]);
   const dismissGain = useMemo(() => id => setGains(items => items.filter(item => item.id !== id)), []);
   const [notificationBox, setNotificationBox] = useState(null);
   const toastTimer = useRef(null);
@@ -142,6 +145,8 @@ function App() {
 
   const notifyGain = (title, text, kind) => {
     const item = { id: `gain-${++gainSerial.current}`, title, text, kind };
+    const xp = kind === "xp" && String(text).match(/^\+(\d+) XP/);
+    if (xp) gainsDiretos.current.push({ xp: xp[1], em: Date.now() });
     setGains(items => [...items, item]);
     refreshNotifications();
   };
@@ -157,6 +162,14 @@ function App() {
     const updates = notificationBox.itens
       .filter(item => item.id > previous && !item.lida && item.titulo === "XP recebido")
       .reverse()
+      .filter(item => {
+        const xp = String(item.mensagem).match(/^\+(\d+) XP/)?.[1];
+        gainsDiretos.current = gainsDiretos.current.filter(g => Date.now() - g.em < 20000);
+        const repetido = gainsDiretos.current.findIndex(g => g.xp === xp);
+        if (repetido < 0) return true;
+        gainsDiretos.current.splice(repetido, 1);
+        return false;
+      })
       .map(item => ({ id: `xp-${item.id}`, title: item.titulo, text: item.mensagem, kind: "xp" }));
     if (updates.length) setGains(items => [...items, ...updates]);
   }, [auth.id, auth.authenticated, notificationBox]);

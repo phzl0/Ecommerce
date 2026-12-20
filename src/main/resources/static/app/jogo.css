@@ -35,10 +35,9 @@
 .lc-reward-card[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); outline: 2px solid color-mix(in srgb, var(--lc-tier-lendario) 35%, transparent); outline-offset: 2px; }
 .lc-reward-card[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
 .lc-reward-card[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
-/* Brilho que atravessa os melhores (uma vez ao aparecer e ao passar o mouse). */
-.lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"])::after { position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 30%) 50%, transparent 65%); content: ""; transform: translateX(-110%); pointer-events: none; animation: lc-carta-brilho 1.4s 400ms ease-out; }
-.lc-reward-card:is([data-destaque="lendario"], [data-destaque="epico"]):hover::after { animation: lc-carta-brilho 900ms ease-out; }
-@keyframes lc-carta-brilho { to { transform: translateX(110%); } }
+/* Brilho de "janela limpa": só nos lendários, atravessa o cartão a cada 5 s (o resto do ciclo fica parado). */
+.lc-reward-card[data-destaque="lendario"]::after { position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 34%) 47%, rgb(255 255 255 / 12%) 53%, transparent 65%); content: ""; transform: translateX(-110%); pointer-events: none; animation: lc-carta-brilho 5s 400ms ease-out infinite; }
+@keyframes lc-carta-brilho { 0% { transform: translateX(-110%); } 26%, 100% { transform: translateX(110%); } }
 .lc-reward-card-topo { display: flex; justify-content: space-between; gap: 4px; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.6; text-transform: uppercase; }
 /* Sempre numa linha: o cartão vazio (enquanto carrega) tem a mesma altura e a tela não pula. */
 .lc-reward-card-topo > span { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
@@ -73,9 +72,9 @@
 }
 
 /* Subiu de nível */
-.lc-levelup { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; overflow: hidden; padding: 16px; background: rgb(5 8 5 / 82%); animation: lc-levelup-fundo 300ms ease-out; }
-.lc-levelup-raios { position: absolute; width: 160vmax; height: 160vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--lc-green) 22%, transparent) 0 8deg, transparent 8deg 22deg); mask-image: radial-gradient(circle, #000 10%, transparent 55%); animation: lc-levelup-giro 8s linear; }
-.lc-levelup-caixa { position: relative; display: grid; justify-items: center; gap: 6px; width: min(420px, 100%); padding: 28px 22px; border: 2px solid var(--lc-green); border-radius: 16px; background: var(--lc-surface); color: var(--lc-text); text-align: center; box-shadow: 0 0 60px color-mix(in srgb, var(--lc-green) 45%, transparent); animation: lc-levelup-entrada 600ms cubic-bezier(.2, 1.5, .4, 1); }
+.lc-levelup { position: fixed; z-index: 70; inset: 0; pointer-events: auto; display: grid; place-items: center; overflow: hidden; padding: 16px; background: rgb(5 8 5 / 82%); animation: lc-levelup-fundo 300ms ease-out; }
+.lc-levelup-raios { position: absolute; width: 160vmax; height: 160vmax; background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 9%) 0 8deg, transparent 8deg 22deg); mask-image: radial-gradient(circle, #000 10%, transparent 55%); animation: lc-levelup-giro 8s linear; }
+.lc-levelup-caixa { position: relative; display: grid; justify-items: center; gap: 6px; width: min(420px, 100%); padding: 28px 22px; border: 0; border-radius: 16px; background: var(--lc-surface); color: var(--lc-text); text-align: center; box-shadow: 0 24px 48px rgb(0 0 0 / 35%); animation: lc-levelup-entrada 600ms cubic-bezier(.2, 1.5, .4, 1); }
 .lc-levelup-caixa .lc-selo-nivel { animation: lc-levelup-selo 800ms 150ms cubic-bezier(.2, 1.6, .4, 1) both; }
 .lc-levelup-rotulo { margin: 8px 0 0; color: var(--lc-accent); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .06em; }
 .lc-levelup h2 { margin: 0; font-size: 2.2rem; font-style: italic; text-transform: uppercase; }

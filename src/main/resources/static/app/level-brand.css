@@ -44,7 +44,8 @@
   --lc-shadow-hover: 0 0 0 1px var(--lc-green);
 }
 /* Fundo claro: páginas com produtos, conta (claro.css), pop-ups e o modo claro do admin */
-.lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro, :root[data-admin-tema="claro"] {
+.lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro, :root[data-admin-tema="claro"],
+.lc-popover-panel, .lc-mobile-drawer, .lc-toast, .lc-dialog, .lc-levelup-caixa {
   color-scheme: light;
   --lc-canvas: #ebedea; /* branco mais escuro; os cartões são brancos */
   --lc-surface: #fff;
@@ -70,6 +71,16 @@
   --lc-shadow: 0 0 0 1px var(--lc-line);
   --lc-shadow-hover: 0 0 0 1px var(--lc-green), 0 8px 20px rgb(10 13 10 / 12%);
 }
+/* Cor de cada área da gamificação (19/12/2026): banners e painéis de jogo deixam de ser todos verdes.
+   --lc-area pinta o feixe e a linha de baixo; --lc-area-2 é o segundo tom do degradê. */
+:root { --lc-area: #7cf03a; --lc-area-2: #19c3b3; }
+.lc-level-pass-header, .lc-account-jogo, .lc-profile-hud { --lc-area: #7cf03a; --lc-area-2: #19c3b3; }
+.lc-missions-banner { --lc-area: #3d8bff; --lc-area-2: #2fd3ff; }
+.lc-bau { --lc-area: #ffb020; --lc-area-2: #ff7a18; }
+.lc-vip-topo, .lc-vip-escada { --lc-area: #a855f7; --lc-area-2: #e879f9; }
+.lc-events-page, .lc-events-hero { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+.lc-jogador-topo, .lc-perfil-jogador-previa { --lc-area: #4cc9f0; --lc-area-2: #a855f7; }
+
 /* Cosmético do passe: troca o verde pelo azul nos controles */
 body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail) { --lc-green: #6fb7ff; --lc-green-dark: #6fb7ff; --lc-green-soft: #1a2833; --lc-primary-hover: #9accff; --lc-offer: #6fb7ff; --lc-shadow-hover: 0 0 0 1px #6fb7ff; }
 
