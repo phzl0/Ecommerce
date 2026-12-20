@@ -43,8 +43,8 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 .lc-btn-ghost:hover:not(:disabled) { border-color: var(--lc-green); }
 
 /* Etiquetas e selos */
-.lc-mission-product-tag, .lc-pdp-badge, .lc-pdp-off, .lc-event-state, .lc-home-campaign > div > span,
-:is(.lc-hero-full, .lc-rewards-banner, .lc-events-hero) .lc-eyebrow {
+.lc-mission-product-tag, .lc-pdp-badge, .lc-pdp-off, .lc-home-campaign > div > span,
+:is(.lc-hero-full, .lc-rewards-banner) .lc-eyebrow {
   justify-self: start; width: fit-content; padding: 4px 14px; border-radius: 0; background: var(--lc-brand); color: #0a0d0a;
   clip-path: var(--lc-cut); font-style: italic; font-weight: 800; letter-spacing: .02em;
 }
@@ -76,7 +76,7 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 .lc-netflix-banner::before { display: none; }
 .lc-netflix-art { border-radius: 0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); transform: none; }
 /* Etiqueta dos banners de jogo na cor da área (level-brand.css), não sempre no verde. */
-:is(.lc-rewards-banner, .lc-events-hero) .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
+.lc-rewards-banner .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
 .lc-rewards-banner {
   border-bottom: 2px solid transparent;
   border-image: linear-gradient(90deg, var(--lc-area), var(--lc-area-2)) 1;
@@ -84,7 +84,6 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
     var(--lc-rewards-banner-image) center 45% / cover no-repeat, #083808;
   background-blend-mode: normal, normal, luminosity, normal;
 }
-.lc-events-hero { border: 1px solid var(--lc-line); background: linear-gradient(118deg, transparent 50%, color-mix(in srgb, var(--lc-area) 22%, transparent) 76%, color-mix(in srgb, var(--lc-area-2) 26%, transparent) 86%, transparent 86.2%), var(--lc-surface); }
 .lc-rail-labels > strong { background-blend-mode: normal, luminosity; background-color: var(--lc-glow); }
 
 /* Entrar e criar conta */

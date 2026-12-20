@@ -82,7 +82,7 @@
 .lc-missions-banner { --lc-area: #3d8bff; --lc-area-2: #2fd3ff; }
 .lc-bau { --lc-area: #ffb020; --lc-area-2: #ff7a18; }
 .lc-vip-topo, .lc-vip-escada { --lc-area: #a855f7; --lc-area-2: #e879f9; }
-.lc-events-page, .lc-events-hero, .lc-events-banner { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+.lc-events-main, .lc-events-banner { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
 .lc-jogador-topo, .lc-perfil-jogador-previa { --lc-area: #4cc9f0; --lc-area-2: #a855f7; }
 
 /* Cosmético do passe: troca o verde pelo azul nos controles */
@@ -765,7 +765,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-order-more summary { cursor: pointer; color: var(--lc-green-dark); font-weight: 700; }
 
 .lc-level-trail { --lc-reward-width: 144px; --lc-reward-height: 128px; }
-.lc-events-hero h2 { font-size: clamp(1.1rem, 2.8vw, 1.75rem); margin-block: 8px; }
 
 @media (max-width: 800px) {
   .lc-nav-shell .lc-nav-bottom { display: none; }
