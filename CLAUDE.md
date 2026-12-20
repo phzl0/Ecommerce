@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V50`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V51`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -321,6 +321,10 @@ Fechamento do e-commerce, decididas em 15/12/2026:
     - Meu VIP (`vip.js`, arte em `vip-arte.js`, estilos em `vip.css`): moeda "VIP n" e selo facetado em SVG com efeito 3D (só transform), escada horizontal que abre no degrau atual, selos grandes, tabela ✓/✗ com a coluna atual marcada, ganhos e histórico. Cores das gemas em `--lc-gema-*` (`level-brand.css`).
     - O perfil de jogador mostra o selo VIP mais alto (`vipPublico`). A aba Progresso tem dois cards (progresso e últimos ganhos de XP); os selos de eventos ficam só em `/eventos`.
     - Benefícios e valores do VIP continuam exemplos de demonstração (`FidelidadeDemoService`).
+  - **Etapa 6 (Correio):**
+    - Pastas à esquerda (Todas, Não lidas e cada tipo, com o número de não lidas), lista com seleção múltipla e leitura ao lado; no celular, as pastas viram fichas e lista e leitura aparecem uma de cada vez (`correio.js`, `correio.css`).
+    - Ações em grupo: marcar como lida, como não lida e excluir de vez (`/api/account/notifications/mark` e `/delete`, até 200 por vez, sempre presas à conta).
+    - O "x" do sino só tira a mensagem do sino (`notificacoes.oculta_sino`, V50; `/hide`): ela continua no Correio, lida ou não, e sai do número do sino. Excluir de vez só pela página do Correio, depois de `confirmar.js`.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).

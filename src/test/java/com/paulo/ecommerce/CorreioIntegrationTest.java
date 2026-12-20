@@ -34,14 +34,14 @@ class CorreioIntegrationTest {
     for (int i = 0; i < 21; i++) notificacoes.registrar(ana.getId(), "Pedido recebido", "Pedido " + i, "/pedidos/" + (i + 1));
     notificacoes.registrar(ana.getId(), "XP recebido", "+15 XP · Compra", "/passe");
 
-    var tudo = notificacoes.correio(ana.getId(), null, null);
+    var tudo = notificacoes.correio(ana.getId(), null, null, false);
     assertEquals(20, tudo.itens().size());
     assertTrue(tudo.temMais());
     assertEquals(Notificacao.Tipo.PASSE, tudo.itens().get(0).tipo());
-    var resto = notificacoes.correio(ana.getId(), null, tudo.itens().get(19).id());
+    var resto = notificacoes.correio(ana.getId(), null, tudo.itens().get(19).id(), false);
     assertEquals(2, resto.itens().size());
     assertFalse(resto.temMais());
-    assertEquals(1, notificacoes.correio(ana.getId(), Notificacao.Tipo.PASSE, null).itens().size());
+    assertEquals(1, notificacoes.correio(ana.getId(), Notificacao.Tipo.PASSE, null, false).itens().size());
 
     Long id = tudo.itens().get(0).id();
     String abrir = "/api/account/notifications/" + id + "/open";
@@ -67,13 +67,60 @@ class CorreioIntegrationTest {
       assertThrows(IllegalArgumentException.class, () -> anuncios.publicar("Oferta", texto, fora, "adm"), fora);
 
     var a = anuncios.publicar("Semana dos headsets", texto, "/ofertas", "adm@example.test");
-    var item = notificacoes.correio(ana.getId(), Notificacao.Tipo.ANUNCIO, null).itens().get(0);
+    var item = notificacoes.correio(ana.getId(), Notificacao.Tipo.ANUNCIO, null, false).itens().get(0);
     assertEquals("/ofertas", item.destino());
     assertEquals(texto.strip(), item.detalhe());
     assertTrue(item.mensagem().length() <= 160 && item.mensagem().endsWith("…"));
-    assertEquals(0, notificacoes.correio(bloqueada.getId(), null, null).itens().size());
+    assertEquals(0, notificacoes.correio(bloqueada.getId(), null, null, false).itens().size());
 
     anuncios.retirar(a.id);
-    assertEquals(0, notificacoes.correio(ana.getId(), null, null).itens().size());
+    assertEquals(0, notificacoes.correio(ana.getId(), null, null, false).itens().size());
+  }
+
+  @Test
+  void bellHidesWithoutDeletingAndBulkActionsTouchOnlyOwnMessages() throws Exception {
+    var ana = cliente("sino-ana@example.test");
+    var bia = cliente("sino-bia@example.test");
+    for (int i = 0; i < 3; i++) notificacoes.registrar(ana.getId(), "Aviso " + i, "Texto " + i, "/conta");
+    notificacoes.registrar(bia.getId(), "Da Bia", "Texto", "/conta");
+    var ids = notificacoes.correio(ana.getId(), null, null, false).itens().stream().map(NotificacaoService.Item::id).toList();
+    Long daBia = notificacoes.correio(bia.getId(), null, null, false).itens().get(0).id();
+    var comoAna = user(ana.getEmail()).roles("CLIENTE");
+
+    // Sino: tirar some do sino e do número dele, mas a mensagem fica no Correio, ainda não lida.
+    mvc.perform(post("/api/account/notifications/hide").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + ids.get(0) + "]}")).andExpect(status().isOk()).andExpect(jsonPath("$.alteradas").value(1));
+    var sino = notificacoes.caixa(ana.getId());
+    assertEquals(2, sino.itens().size());
+    assertEquals(2, sino.naoLidas());
+    var correio = notificacoes.correio(ana.getId(), null, null, false);
+    assertEquals(3, correio.itens().size());
+    assertEquals(3, correio.naoLidas());
+    assertEquals(3L, correio.naoLidasPorTipo().get(Notificacao.Tipo.CONTA));
+    assertEquals(ids.get(0), correio.ultimoId());
+
+    // Ações em grupo: o id da Bia no meio é ignorado.
+    mvc.perform(post("/api/account/notifications/mark").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + ids.get(1) + "," + daBia + "],\"lida\":true}")).andExpect(jsonPath("$.alteradas").value(1));
+    assertEquals(2, notificacoes.correio(ana.getId(), null, null, true).itens().size());
+    mvc.perform(post("/api/account/notifications/mark").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + ids.get(1) + "],\"lida\":false}")).andExpect(jsonPath("$.alteradas").value(1));
+    assertEquals(3, notificacoes.correio(ana.getId(), null, null, true).itens().size());
+
+    mvc.perform(post("/api/account/notifications/delete").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + ids.get(0) + "," + ids.get(2) + "," + daBia + "]}")).andExpect(jsonPath("$.alteradas").value(2));
+    assertEquals(1, notificacoes.correio(ana.getId(), null, null, false).itens().size());
+    assertEquals(1, notificacoes.correio(bia.getId(), null, null, false).itens().size());
+
+    // Seleção vazia ou grande demais é recusada; sem login, nada.
+    mvc.perform(post("/api/account/notifications/delete").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[]}")).andExpect(status().is4xxClientError());
+    var muitos = java.util.stream.LongStream.rangeClosed(1, NotificacaoService.MAX_SELECAO + 1).mapToObj(String::valueOf)
+        .collect(java.util.stream.Collectors.joining(","));
+    mvc.perform(post("/api/account/notifications/mark").with(comoAna).with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + muitos + "]}")).andExpect(status().is4xxClientError());
+    mvc.perform(post("/api/account/notifications/delete").with(csrf()).contentType("application/json")
+        .content("{\"ids\":[" + daBia + "]}")).andExpect(status().is4xxClientError());
+    assertEquals(1, notificacoes.correio(bia.getId(), null, null, false).itens().size());
   }
 }

@@ -50,8 +50,29 @@ public class EngajamentoApiController {
 
   @GetMapping("/account/notifications/inbox")
   public NotificacaoService.Correio correio(@RequestParam(required = false) Notificacao.Tipo tipo,
-      @RequestParam(required = false) Long antes, @AuthenticationPrincipal UserDetails user) {
-    return notificacoes.correio(usuarioId(user), tipo, antes);
+      @RequestParam(required = false) Long antes, @RequestParam(defaultValue = "false") boolean naoLidas,
+      @AuthenticationPrincipal UserDetails user) {
+    return notificacoes.correio(usuarioId(user), tipo, antes, naoLidas);
+  }
+
+  public record Selecao(List<Long> ids, Boolean lida) {}
+  public record Resultado(int alteradas) {}
+
+  /** Lixeira do sino: tira do sino, a mensagem continua no Correio. */
+  @PostMapping("/account/notifications/hide")
+  public Resultado tirarDoSino(@RequestBody Selecao selecao, @AuthenticationPrincipal UserDetails user) {
+    return new Resultado(notificacoes.ocultarDoSino(usuarioId(user), selecao.ids()));
+  }
+
+  @PostMapping("/account/notifications/mark")
+  public Resultado marcar(@RequestBody Selecao selecao, @AuthenticationPrincipal UserDetails user) {
+    return new Resultado(notificacoes.marcar(usuarioId(user), selecao.ids(), !Boolean.FALSE.equals(selecao.lida())));
+  }
+
+  /** Excluir de vez, pela página do Correio. */
+  @PostMapping("/account/notifications/delete")
+  public Resultado excluir(@RequestBody Selecao selecao, @AuthenticationPrincipal UserDetails user) {
+    return new Resultado(notificacoes.excluir(usuarioId(user), selecao.ids()));
   }
 
   @PostMapping("/account/notifications/{id}/open")
