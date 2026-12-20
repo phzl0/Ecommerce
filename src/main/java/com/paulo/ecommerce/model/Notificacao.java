@@ -19,6 +19,8 @@ public class Notificacao {
   /** Texto completo, quando a mensagem é só um resumo. */
   @Column(length = 2000) public String detalhe;
   public Long anuncioId;
+  /** Tirada do sino pelo cliente; continua no Correio. */
+  @Column(nullable = false) public boolean ocultaSino;
 
   public enum Tipo {
     PEDIDO, PASSE, ANUNCIO, CONTA;
