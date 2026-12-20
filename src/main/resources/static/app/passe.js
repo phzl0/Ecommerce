@@ -134,7 +134,17 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   const comSessao = auth.ready ? auth.authenticated : Boolean(document.querySelector('meta[name="lc-sessao"]'));
   const guided = useRef(false);
   const [tutorialEncerrado, setTutorialEncerrado] = useState(false);
-  const tutorial = !tutorialEncerrado && pass?.tutorial?.passos?.length ? pass.tutorial : null;
+  // Com o tour guiado aberto (tutorial.js, montado pelo app), o convite some; no fim, o passe é lido de novo.
+  const [emTour, setEmTour] = useState(() => Boolean(sessionStorage.getItem("level-commerce-tour")));
+  useEffect(() => {
+    const ouvir = event => {
+      setEmTour(Boolean(sessionStorage.getItem("level-commerce-tour")));
+      if (event.detail?.estado === "fim") { setTutorialEncerrado(true); overview.reload().catch(() => {}); }
+    };
+    window.addEventListener("lc-tour", ouvir);
+    return () => window.removeEventListener("lc-tour", ouvir);
+  }, []);
+  const tutorial = !tutorialEncerrado && !emTour && pass?.tutorial?.passos?.length ? pass.tutorial : null;
 
   function terminarTutorial(resultado) {
     setTutorialEncerrado(true);
@@ -147,7 +157,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
 
   useEffect(() => {
     // Com o tutorial aberto, o aviso de boas-vindas fica para a próxima visita.
-    if (!pass || guided.current || pass.tutorial) return;
+    if (!pass || guided.current || pass.tutorial || emTour) return;
     guided.current = true;
     if (!shouldShowPassGuide(auth.id)) return;
     if (pass.niveis.some(reward => reward.disponivelParaResgate && !reward.resgatado)) {
@@ -196,7 +206,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
       </div>
     </header>
     ${tutorial ? html`<${React.Suspense} fallback=${null} key="tutorial">
-      <${TutorialPasse} tutorial=${tutorial} aoTerminar=${terminarTutorial} />
+      <${TutorialPasse} tutorial=${tutorial} conta=${auth.id} aoTerminar=${terminarTutorial} />
     <//>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} standalone />
     <${BestRewards} levels=${levels} />

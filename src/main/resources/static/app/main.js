@@ -58,6 +58,9 @@ const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
 const BenefitsPage = sobDemanda(() => import("./bau.js"), "BenefitsPage");
 const PublicProfilePage = sobDemanda(() => import("./jogador.js"), "PublicProfilePage");
+// Tour guiado do passe (etapa 7): só baixa enquanto houver um tour salvo nesta aba (mesmo nome de CHAVE_TOUR em tutorial.js).
+const TourGuiado = sobDemanda(() => import("./tutorial.js"), "TourGuiado");
+const lerTour = () => readStorage("level-commerce-tour", null, sessionStorage);
 const CarregandoPagina = html`<main className="lc-page lc-page-loading" aria-busy="true"></main>`;
 
 const BUY_NOW_KEY = "level-commerce-buy-now";
@@ -143,6 +146,13 @@ function App() {
 
   const readNotifications = id => postJson(`/api/account/notifications/read/${id}`, {})
     .then(refreshNotifications).catch(() => notify("Não foi possível marcar as notificações", "", true));
+
+  const [tour, setTour] = useState(lerTour);
+  useEffect(() => {
+    const ouvir = () => setTour(lerTour());
+    window.addEventListener("lc-tour", ouvir);
+    return () => window.removeEventListener("lc-tour", ouvir);
+  }, []);
 
   const notifyGain = (title, text, kind) => {
     const item = { id: `gain-${++gainSerial.current}`, title, text, kind };
@@ -370,6 +380,8 @@ function App() {
       <//>
       <${Footer} auth=${auth} />
       <${CompareBar} path=${path} />
+      ${tour && auth.authenticated && tour.conta === auth.id ? html`<${React.Suspense} fallback=${null}>
+        <${TourGuiado} tour=${tour} path=${path} notifyGain=${notifyGain} /><//>` : null}
       <div className="lc-gain-region" role="status" aria-label="Ganhos de XP e prêmios">
         ${gains.length ? html`<${GainToast} key=${gains[0].id} item=${gains[0]} dismiss=${dismissGain} />` : null}
       </div>
