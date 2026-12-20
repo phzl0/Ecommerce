@@ -97,7 +97,7 @@ export function FaixaEvento({ path }) {
       <span className="lc-faixa-texto"><small>${aoVivo ? "Evento ao vivo" : "Evento em breve"}</small>
         <strong>${evento.titulo}</strong></span>
       ${tempo ? html`<span className="lc-faixa-tempo"><${Icon} name="clock" />${aoVivo ? "Termina em " : "Começa em "}<strong>${tempo.texto}</strong></span>` : null}
-      <${AppLink} href="/passe#eventos" className="lc-faixa-cta">${aoVivo ? "Participar" : "Ver evento"}<//>
+      <${AppLink} href="/eventos" className="lc-faixa-cta">${aoVivo ? "Participar" : "Ver evento"}<//>
       <button type="button" className="lc-faixa-fechar" aria-label="Fechar aviso do evento" onClick=${fechar}>×</button>
     </div>
   </aside>`;

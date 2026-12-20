@@ -10,7 +10,7 @@ export function usePageTitle(title) {
 }
 
 export function navigate(path) {
-  const target = path === "/eventos" ? "/passe#eventos" : path;
+  const target = path;
   window.history.pushState({}, "", target);
   window.dispatchEvent(new PopStateEvent("popstate"));
   const section = document.getElementById(target.split("#")[1] || "");

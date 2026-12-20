@@ -83,11 +83,15 @@ class FaixaEventoIntegrationTest {
     assertEquals(proximo.id, eventos.findById(proximo.id).orElseThrow().id);
   }
 
-  @Test void eventsModuleLoadsOnlyWithPassAndProfile() throws Exception {
+  @Test void eventsModuleLoadsOnlyWithEventsPageAndProfile() throws Exception {
     String prefixo = assets.prefixo();
     assertFalse(assets.modulosIniciais().contains("eventos.js"), "Eventos não pesam na primeira tela");
     assertFalse(pagina("/").contains(prefixo + "/eventos.js"), "A trilha da página inicial não precisa dos eventos");
-    assertTrue(pagina("/passe").contains(prefixo + "/eventos.js"));
+    // Eventos têm página própria; o passe só mostra a faixa do topo quando há um.
+    assertFalse(pagina("/passe").contains(prefixo + "/eventos.js"));
+    String eventosPagina = pagina("/eventos");
+    assertTrue(eventosPagina.contains(prefixo + "/eventos.js"));
+    assertTrue(eventosPagina.contains("<title>Eventos | "), "Página de eventos com título próprio");
     String perfil = pagina("/perfil");
     assertTrue(perfil.contains(prefixo + "/eventos.js") && perfil.contains(prefixo + "/loja.pacote.css"),
         "Perfil sai do LojaAssets como as outras páginas da loja");

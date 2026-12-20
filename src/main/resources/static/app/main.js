@@ -51,6 +51,7 @@ const ConfirmEmailPage = sobDemanda(() => import("./conta.js"), "ConfirmEmailPag
 const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
+const EventsPage = sobDemanda(() => import("./eventos.js"), "EventsPage");
 const HomeTrail = sobDemanda(() => import("./passe.js"), "HomeTrail");
 const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryPage");
 const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
@@ -65,7 +66,7 @@ const PAGE_TITLES = {
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
   "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
-  "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/login": "Entrar", "/cadastro": "Criar conta",
+  "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
 /** null = a própria página define (produto e catálogo). */
@@ -258,6 +259,7 @@ function App() {
     }
     if (path.startsWith("/jogador/")) return html`<${PublicProfilePage} route=${route} />`;
     if (path === "/passe/missoes") return html`<${PassMissionsPage} auth=${auth} demoProducts=${homeData?.destaques || []} />`;
+    if (path === "/eventos") return html`<${EventsPage} auth=${auth} notifyGain=${notifyGain} />`;
     if (path === "/sacola") {
       return html`
         <${CartPage}

@@ -30,7 +30,7 @@ function Ganhos({ ganhos }) {
       <li><strong>Missões</strong><b>+${ganhos.missao} por missão</b><span>Missões diárias, semanais e especiais.</span>
         <${AppLink} href="/passe/missoes">Ver missões →<//></li>
       <li><strong>Eventos</strong><b>+${ganhos.evento} por evento</b><span>Participe dos eventos da semana.</span>
-        <${AppLink} href="/passe#eventos">Ver eventos →<//></li>
+        <${AppLink} href="/eventos">Ver eventos →<//></li>
     </ul>
   </section>`;
 }

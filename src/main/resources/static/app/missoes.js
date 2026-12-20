@@ -166,7 +166,7 @@ export function PassMissionsPage({ auth, demoProducts }) {
             <span className="lc-mission-icone" aria-hidden="true"><${Icon} name="gift" /></span>
             <div className="lc-mission-corpo"><h2>${event.titulo}</h2><p>${event.descricao}</p></div>
             <div className="lc-mission-premio"><strong>${event.estado}</strong>
-              <${AppLink} href="/passe#eventos" className="lc-btn lc-btn-ghost lc-mission-cta">Ver evento<//></div>
+              <${AppLink} href="/eventos" className="lc-btn lc-btn-ghost lc-mission-cta">Ver evento<//></div>
           </article>`) : null}
         </div>
         ${!missions.length && !(selected === 3 && events.length) ? html`<p className="lc-muted">Nenhuma missão disponível nesta aba agora.</p>` : null}`}

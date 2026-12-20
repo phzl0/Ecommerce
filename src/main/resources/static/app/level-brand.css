@@ -34,6 +34,10 @@
   --lc-tier-raro: #4cc9f0;
   --lc-tier-comum: #9aa79a;
   --lc-tier-fg: #0a0d0a;
+  /* Artes da gamificação (baús e banner animado do passe, passe-arte.js). */
+  --lc-arte-prata: #e9eef3; --lc-arte-prata-2: #8d99a6; --lc-arte-prata-3: #55606c;
+  --lc-arte-ouro: #ffe37a; --lc-arte-ouro-2: #e09a12; --lc-arte-ouro-3: #8a5200;
+  --lc-arte-chama: #ff5a1f; --lc-arte-chama-2: #ffb020; --lc-arte-gema: #ff3d6e;
   --lc-frame: #fff; /* quadro claro das fotos de produto */
   --lc-header: var(--lc-canvas);
   --lc-header-text: var(--lc-text);
@@ -78,7 +82,7 @@
 .lc-missions-banner { --lc-area: #3d8bff; --lc-area-2: #2fd3ff; }
 .lc-bau { --lc-area: #ffb020; --lc-area-2: #ff7a18; }
 .lc-vip-topo, .lc-vip-escada { --lc-area: #a855f7; --lc-area-2: #e879f9; }
-.lc-events-page, .lc-events-hero { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+.lc-events-page, .lc-events-hero, .lc-events-banner { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
 .lc-jogador-topo, .lc-perfil-jogador-previa { --lc-area: #4cc9f0; --lc-area-2: #a855f7; }
 
 /* Cosmético do passe: troca o verde pelo azul nos controles */
@@ -560,7 +564,7 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
     var(--lc-rewards-banner-image) center 45% / cover no-repeat, var(--lc-ink);
 }
 .lc-level-pass-header { --lc-rewards-banner-image: url("/app/level-premium.webp"); padding: 0; }
-.lc-missions-banner { --lc-rewards-banner-image: url("/app/level-free.webp"); }
+.lc-missions-banner, .lc-events-banner { --lc-rewards-banner-image: url("/app/level-free.webp"); }
 .lc-rewards-banner-content {
   min-height: clamp(212px, 24vw, 312px);
   display: grid;
@@ -571,7 +575,7 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-rewards-banner .lc-eyebrow, .lc-rewards-banner strong span { color: var(--lc-green); }
 .lc-rewards-banner h1 {
   margin: 8px 0;
-  font-size: clamp(1.6rem, 4.9vw, 3.15rem);
+  font-size: clamp(1.4rem, 3.8vw, 2.45rem);
   line-height: 1;
   letter-spacing: -.02em;
 }
@@ -590,49 +594,7 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-pass-products { padding-top: 0; }
 .lc-pass-products .lc-home-shelf { margin-top: 0; }
 #trilha-do-passe { scroll-margin-top: 144px; }
-.lc-reward-highlights {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--lc-line);
-  border-radius: 12px;
-  background: rgb(0 0 0 / 88%);
-}
-.lc-reward-highlights-row { min-width: 0; overflow: hidden; border-radius: 8px; }
-.lc-reward-highlights-track {
-  display: flex;
-  width: max-content;
-  animation: lc-reward-loop 32s linear infinite;
-}
-.lc-reward-highlights-track[data-direction="right"] { animation-direction: reverse; }
-.lc-reward-highlight-set { display: flex; gap: 8px; padding-right: 8px; }
-.lc-reward-highlights-row:focus-within .lc-reward-highlights-track { animation-play-state: paused; }
-@keyframes lc-reward-loop { to { transform: translateX(-50%); } }
 .lc-mission-products h2 { margin: 0; font-size: .8rem; }
-.lc-reward-highlight {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  width: 136px;
-  min-height: 58px;
-  padding: 8px;
-  border: 1px solid var(--lc-line);
-  border-radius: 8px;
-  background: var(--lc-surface-alt);
-  color: var(--lc-text);
-  font-size: .78rem;
-  line-height: 1.25;
-}
-.lc-reward-highlight:hover { border-color: var(--lc-green); }
-.lc-reward-highlight img {
-  width: 40px; height: 40px; object-fit: contain; border-radius: 4px; background: var(--lc-surface-alt);
-}
-.lc-reward-highlight strong {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  overflow: hidden; overflow-wrap: anywhere;
-}
 .lc-rail {
   color: var(--lc-text);
   color-scheme: dark;
@@ -659,7 +621,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-premium-overlay .lc-btn { pointer-events: auto; }
 @media (max-width: 760px) {
   .lc-level-pass-header .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .lc-reward-highlights { width: min(100%, 424px); }
 }
 @media (max-width: 480px) {
   .lc-premium-overlay .lc-premium-access { flex-wrap: wrap; gap: 8px; padding: 8px; font-size: .875rem; }
@@ -723,9 +684,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   #trilha-do-passe { scroll-margin-top: 230px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lc-reward-highlights-row { overflow-x: auto; scrollbar-width: none; }
-  .lc-reward-highlights-track { animation: none; }
-  .lc-reward-highlight-set[aria-hidden="true"] { display: none; }
 }
 
 .lc-checkout-page .lc-checkout-card h2 {
@@ -807,12 +765,10 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-order-more summary { cursor: pointer; color: var(--lc-green-dark); font-weight: 700; }
 
 .lc-level-trail { --lc-reward-width: 144px; --lc-reward-height: 128px; }
-.lc-level-pass > #eventos { width: 100%; padding-block: 0; scroll-margin-top: 120px; }
 .lc-events-hero h2 { font-size: clamp(1.1rem, 2.8vw, 1.75rem); margin-block: 8px; }
 
 @media (max-width: 800px) {
   .lc-nav-shell .lc-nav-bottom { display: none; }
-  .lc-level-pass > #eventos { scroll-margin-top: 16px; }
 }
 @media (max-width: 600px) {
   .lc-level-trail { --lc-reward-width: 128px; }

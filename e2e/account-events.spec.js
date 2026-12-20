@@ -74,20 +74,25 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(admin.getByRole("status")).toHaveText("Evento publicado.");
 
     await page.goto("/eventos");
-    await expect(page).toHaveURL(/\/passe#eventos$/);
+    await expect(page).toHaveURL(/\/eventos$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Eventos da loja" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
     const event = page.getByRole("article").filter({ hasText: "Semana XP em Dobro" });
     await expect(event.getByRole("button", { name: "Resgatar selo" })).toBeDisabled();
     await expect(event).toContainText(/Termina em/);
-    // Faixa do topo com a contagem regressiva; fechada, fica fechada nesta sessão.
+    // No passe, o evento aparece só como aviso: a faixa do topo com a contagem regressiva; fechada, fica fechada nesta sessão.
+    await page.goto("/passe");
+    await expect(page.locator("#eventos")).toHaveCount(0);
     const faixa = page.getByRole("complementary", { name: "Evento da loja" });
     await expect(faixa).toContainText("Semana XP em Dobro");
     await expect(faixa).toContainText(/Termina em \d/);
     await faixa.getByRole("button", { name: "Fechar aviso do evento" }).click();
     await expect(faixa).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Passe LEVEL" })).toBeVisible();
     await expect(faixa).toHaveCount(0);
+    await page.goto("/eventos");
+    await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
 
     const catalog = await (await page.request.get("/api/store/catalog")).json();
     const product = catalog.produtos.find((item) => item.sku === "THERMAL-ELITE");

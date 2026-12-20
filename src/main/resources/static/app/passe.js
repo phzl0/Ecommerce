@@ -6,6 +6,7 @@ import {
 import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
 import { RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
+import { BannerPasseArte, EmblemaTrilha } from "./passe-arte.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -55,15 +56,8 @@ function usePassOverview(auth) {
   };
 }
 
-// Eventos só quando a página do passe abre (a trilha da página inicial não precisa deles).
-const PassEvents = React.lazy(() => import("./eventos.js").then(modulo => ({ default: modulo.PassEvents })));
 // Tutorial só na primeira entrada (a conta guarda que já viu); quem já viu nunca baixa o módulo.
 const TutorialPasse = React.lazy(() => import("./tutorial.js").then(modulo => ({ default: modulo.TutorialPasse })));
-
-const rewardExamples = [
-  "Notebook", "Monitor", "Fone sem fio", "Caixa de som", "Tênis", "Relógio",
-  "Garrafa térmica", "Kit para setup", "Mochila", "Acessório para jogos",
-];
 
 /** "13 dias e 4 h" até o fim do último dia da temporada; null se já acabou. Sem relógio correndo (leveza). */
 function tempoRestante(fim) {
@@ -94,57 +88,48 @@ function NextReward({ pass }) {
 
 const ORDEM_DESTAQUE = { lendario: 0, epico: 1, raro: 2, comum: 3 };
 
-/** As melhores recompensas da temporada primeiro: prêmios físicos, depois digitais e cupons. */
-function BestRewards({ levels, target }) {
+/** As melhores recompensas da temporada primeiro: prêmios físicos, depois digitais e cupons (embaixo da trilha). */
+function BestRewards({ levels }) {
   // Sem dados ainda: cartões vazios do mesmo tamanho, para a página não pular quando chegarem.
-  if (!levels) return html`<section className="lc-best-rewards" aria-label="Melhores recompensas da temporada" aria-busy="true">
+  if (!levels) return html`<section className="lc-page lc-best-rewards" aria-label="Melhores recompensas da temporada" aria-busy="true">
     <h2>Melhores recompensas da temporada</h2>
     <div className="lc-best-rewards-grid">${[0, 1, 2, 3, 4, 5].map(i => html`<${RewardCardVazio} key=${i} />`)}</div>
   </section>`;
   const melhores = [...levels]
     .sort((a, b) => (ORDEM_DESTAQUE[a.destaque] ?? 9) - (ORDEM_DESTAQUE[b.destaque] ?? 9) || b.nivel - a.nivel)
     .slice(0, 6);
-  return html`<section className="lc-best-rewards" aria-labelledby="melhores-recompensas">
+  if (!melhores.length) return null;
+  return html`<section className="lc-page lc-best-rewards" aria-labelledby="melhores-recompensas">
     <h2 id="melhores-recompensas">Melhores recompensas da temporada</h2>
     <div className="lc-best-rewards-grid">
-      ${melhores.map(recompensa => html`<${RewardCard} key=${recompensa.recompensaId} recompensa=${recompensa} href=${target} />`)}
+      ${melhores.map(recompensa => html`<${RewardCard} key=${recompensa.recompensaId} recompensa=${recompensa} href="#trilha-do-passe" />`)}
     </div>
   </section>`;
 }
 
-function RewardHighlights({ products, target, levels }) {
-  if (!levels || levels.some(level => level.destaque)) return html`<${BestRewards} levels=${levels} target=${target} />`;
-  const highlights = rewardExamples.map((label, index) => ({
-    label: products[index]?.nome || label,
-    image: products[index]?.imagemUrl || (index % 2 ? "/app/level-free.webp" : "/app/level-premium.webp"),
-  }));
-  const rows = [highlights.slice(0, 4), highlights.slice(4, 7), highlights.slice(7)];
-  return html`<section className="lc-reward-highlights" aria-label="Vitrine ilustrativa de prêmios">
-    ${rows.map((row, index) => html`<div key=${index} className="lc-reward-highlights-row">
-      <div className="lc-reward-highlights-track" data-direction=${index === 1 ? "left" : "right"}>
-        ${[false, true].map(copy => html`<div className="lc-reward-highlight-set" key=${String(copy)}
-          aria-hidden=${copy ? "true" : undefined}>
-          ${row.map(({ image, label }, itemIndex) => html`<a href=${target} className="lc-reward-highlight"
-            key=${itemIndex} tabIndex=${copy ? -1 : undefined} aria-label=${`${label} · Ver passe`}>
-            <img src=${image} alt="" decoding="async" onError=${event => {
-              if (!event.currentTarget.src.endsWith("/app/level-free.webp")) event.currentTarget.src = "/app/level-free.webp";
-            }} />
-            <strong>${label}</strong>
-          </a>`)}
-        </div>`)}
-      </div>
-    </div>`)}
+/** Regras e últimos ganhos de XP, pequenos, no fim da página (antes dos produtos). */
+function PassInfo({ auth, pass }) {
+  if (!pass) return null;
+  return html`<section className="lc-page lc-pass-info" aria-label="Regras e histórico do passe">
+    <details className="lc-pass-regras">
+      <summary>Regras do passe</summary>
+      <p>Compra única válida na temporada ${pass.temporadaPeriodo}. O progresso encerra com a temporada.</p>
+      ${!pass.premiumAtivo && auth.ambienteLocal ? html`<p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>` : null}
+      <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
+      <p><a href="/regulamento">Ler o regulamento completo do programa</a></p>
+    </details>
+    <details className="lc-pass-xp-history">
+      <summary>Últimos ganhos de XP</summary>
+      ${pass.historico.length ? pass.historico.map((item, index) => html`<div className="lc-summary-line" key=${index}>
+        <span>${item.descricao}</span><strong>${item.xpGanho > 0 ? "+" : ""}${item.xpGanho} XP</strong>
+      </div>`) : html`<p>Nenhum ganho ainda nesta temporada.</p>`}
+    </details>
   </section>`;
 }
 
 export function PassPage({ auth, route, notify, notifyGain, products }) {
   const overview = usePassOverview(auth);
   const { pass, levels } = overview;
-  const showEvents = route.endsWith("#eventos");
-  const trailReady = Boolean(levels?.length);
-  useEffect(() => {
-    if (showEvents) document.getElementById("eventos")?.scrollIntoView();
-  }, [showEvents, trailReady]);
   // Antes de a conta responder, a página diz se há sessão (meta do servidor), para reservar o lugar certo.
   const comSessao = auth.ready ? auth.authenticated : Boolean(document.querySelector('meta[name="lc-sessao"]'));
   const guided = useRef(false);
@@ -176,7 +161,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   }, [pass, notify, auth.id]);
   return html`<main className="lc-level-pass">
     <header className="lc-rewards-banner lc-level-pass-header">
-      <div className=${`lc-page lc-rewards-banner-content${!levels || levels.some(level => level.destaque) ? " lc-com-recompensas" : ""}`}>
+      <div className="lc-page lc-rewards-banner-content">
         <div className="lc-pass-banner-copy">
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1>Passe LEVEL</h1>
@@ -207,16 +192,15 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
                 <span><small>Próximo prêmio · nível 00</small><strong>Recompensa do nível</strong><em>Faltam 000 XP</em></span></span>
             </div>` : null}`}
         </div>
-        <${RewardHighlights} products=${products} target="#trilha-do-passe" levels=${levels} />
+        <${BannerPasseArte} />
       </div>
     </header>
     ${tutorial ? html`<${React.Suspense} fallback=${null} key="tutorial">
       <${TutorialPasse} tutorial=${tutorial} aoTerminar=${terminarTutorial} />
     <//>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} standalone />
-    <${React.Suspense} fallback=${null}>
-      <${PassEvents} auth=${auth} notify=${(title, text) => notifyGain(title, text, "prize")} />
-    <//>
+    <${BestRewards} levels=${levels} />
+    <${PassInfo} auth=${auth} pass=${pass} />
     ${products.length ? html`<div className="lc-page lc-pass-products">
       <${ProductShelf} title="Produtos da loja" products=${products} />
     </div>` : null}
@@ -350,7 +334,9 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       </div>
       <div className=${`lc-rail ${pass?.premiumAtivo ? "" : "lc-rail-locked"}`}>
         ${!pass?.premiumAtivo ? html`<div className="lc-premium-overlay">${premiumAccess}</div>` : null}
-        <div className="lc-rail-labels" aria-hidden="true"><strong className="premium">Premium</strong><span>Nível</span><strong className="free">Gratuito</strong></div>
+        <div className="lc-rail-labels" aria-hidden="true">
+          <strong className="premium"><${EmblemaTrilha} premium /><span>Premium</span></strong><span>Nível</span>
+          <strong className="free"><${EmblemaTrilha} /><span>Gratuito</span></strong></div>
         <div className="lc-rail-track" ref=${track} tabIndex="0" role="region" aria-label="Níveis e recompensas do passe">
           ${[...new Set(levels.map(r => r.nivel))].map(nivel => html`
             <div className=${`lc-rail-level ${levels.some(r => r.nivel === nivel && r.desbloqueado) ? "unlocked" : ""}${nivel === pass?.nivelAtual ? " atual" : ""}`} key=${nivel} aria-label=${`Nível ${nivel}`}
@@ -363,19 +349,6 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
         </div>
       </div>
       `}
-      ${standalone && pass ? html`<details className="lc-pass-regras">
-        <summary>Regras do passe</summary>
-        <p>Compra única válida na temporada ${pass.temporadaPeriodo}. O progresso encerra com a temporada.</p>
-        ${!pass.premiumAtivo && auth.ambienteLocal ? html`<p>Compra do Premium válida nesta temporada. Bônus VIP seguem as regras atuais; reembolso integral revoga o Premium e reverte os bônus vinculados.</p>` : null}
-        <p className="lc-pass-xp-rule"><strong>Importante:</strong> o XP de cada compra entra na temporada do mês em que o pagamento é aprovado, não no mês do pedido. Um Pix pago depois da virada do mês conta para a temporada seguinte.</p>
-        <p><a href="/regulamento">Ler o regulamento completo do programa</a></p>
-      </details>` : null}
-      ${standalone && pass?.historico.length ? html`<details className="lc-pass-xp-history">
-        <summary>Últimos ganhos de XP</summary>
-        ${pass.historico.map((item, index) => html`<div className="lc-summary-line" key=${index}>
-          <span>${item.descricao}</span><strong>${item.xpGanho > 0 ? "+" : ""}${item.xpGanho} XP</strong>
-        </div>`)}
-      </details>` : null}
       ${standalone && pass && !pass.premiumAtivo ? html`<p className="lc-pass-footnote"><small>XP de compras conta na temporada do mês em que o pagamento é aprovado.</small></p>` : null}
   </section>`;
 }
