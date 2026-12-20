@@ -58,7 +58,7 @@ function BannerCarousel({ banners }) {
 function QuickAccess() {
   return html`<${AppLink} href="/ajuda" className="lc-home-strip"><${Icon} name="refresh" /><span><strong>Devolução grátis</strong> em até 7 dias depois de receber</span><//>
     <nav className="lc-quick" aria-label="Acesso rápido">
-      ${[["/ofertas", "Ofertas", "tag"], ["/passe", "Passe", "star"], ["/passe/missoes", "Missões", "pulse"],
+      ${[["/ofertas", "Ofertas", "tag"], ["/passe", "Passe", "star"], ["/passe/missoes", "Missões", "pulse"], ["/eventos", "Eventos", "clock"],
         ["/conta/beneficios", "Meu Baú", "gift"], ["/conta/favoritos", "Favoritos", "heart"], ["/conta/digitais", "Digitais", "key"],
         ["/ajuda", "Ajuda", "help"]].map(([href, label, icon]) => html`<${AppLink} key=${href} href=${href}>
         <span><${Icon} name=${icon} /></span>${label}<//>`)}

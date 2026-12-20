@@ -28,7 +28,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <${Icon} name="pin" />
     <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
-  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"]];
+  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"], ["/eventos", "Eventos"]];
   const adminLink = ["ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"].includes(auth.role) || (!auth.authenticated && auth.ambienteLocal)
     ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
 
@@ -111,7 +111,7 @@ function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
       ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>
         ${categories.map(category => html`<${AppLink} key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
       </details>` : null}
-      ${[["/passe", "Passe mensal", "star"], ["/passe/missoes", "Missões", "pulse"]].map(item)}
+      ${[["/passe", "Passe mensal", "star"], ["/passe/missoes", "Missões", "pulse"], ["/eventos", "Eventos", "clock"]].map(item)}
       ${auth.authenticated ? html`<hr />${[["/pedidos", "Meus pedidos", "box"], ["/conta/favoritos", "Favoritos", "heart"],
         ["/conta/digitais", "Produtos digitais", "key"], ["/conta/vip", "Meu VIP", "shield"], ["/conta/beneficios", "Meu Baú", "gift"],
         ["/perfil", "Meu perfil", "user"]].map(item)}` : null}

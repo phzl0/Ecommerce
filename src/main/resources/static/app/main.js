@@ -51,7 +51,7 @@ const ConfirmEmailPage = sobDemanda(() => import("./conta.js"), "ConfirmEmailPag
 const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
-const EventsPage = sobDemanda(() => import("./eventos.js"), "EventsPage");
+const EventsPage = sobDemanda(() => import("./eventos-pagina.js"), "EventsPage");
 const HomeTrail = sobDemanda(() => import("./passe.js"), "HomeTrail");
 const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryPage");
 const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");

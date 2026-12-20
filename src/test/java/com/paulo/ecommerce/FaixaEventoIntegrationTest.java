@@ -90,7 +90,9 @@ class FaixaEventoIntegrationTest {
     // Eventos têm página própria; o passe só mostra a faixa do topo quando há um.
     assertFalse(pagina("/passe").contains(prefixo + "/eventos.js"));
     String eventosPagina = pagina("/eventos");
-    assertTrue(eventosPagina.contains(prefixo + "/eventos.js"));
+    assertTrue(eventosPagina.contains(prefixo + "/eventos-pagina.js") && eventosPagina.contains(prefixo + "/eventos.js"),
+        "A página de eventos pré-carrega o módulo dela e as peças que ele importa");
+    assertFalse(pagina("/perfil").contains(prefixo + "/eventos-pagina.js"), "O perfil só usa a coleção de selos");
     assertTrue(eventosPagina.contains("<title>Eventos | "), "Página de eventos com título próprio");
     String perfil = pagina("/perfil");
     assertTrue(perfil.contains(prefixo + "/eventos.js") && perfil.contains(prefixo + "/loja.pacote.css"),

@@ -120,7 +120,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   ]);
   await expect(home.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
-  await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveAttribute("href", "/eventos");
   await expect(home.locator(".lc-product-card").first().locator(".lc-product-copy p")).toBeVisible();
   await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   await expect(home.getByRole("region", { name: "Netflix" })).toContainText("CAMPANHA FICTÍCIA");

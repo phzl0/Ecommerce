@@ -1,12 +1,11 @@
-/** Eventos da loja (página /eventos) e coleção de selos do perfil. Carregado sob demanda (main.js) e por perfil.js. */
+/** Peças dos eventos: selo, situação, resgate e coleção de selos (perfil e página /eventos, em eventos-pagina.js). */
 import { useEffect, useState } from "./vendor/react-bundle.js";
-import { AppLink, currency, formatador, getJson, html, postJson } from "./common.js";
+import { AppLink, getJson, html, postJson } from "./common.js";
 import { Icon } from "./experience.js";
-import { XpBar, tempoAte } from "./jogo.js";
+import { XpBar } from "./jogo.js";
 
 // dd/mm à mão: o formatador de datas custava ~40 ms para nascer num celular fraco.
-const dia = valor => { const d = new Date(valor); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
-const diaHora = valor => formatador("data", { dateStyle: "short", timeStyle: "short" }).format(new Date(valor));
+export const dia = valor => { const d = new Date(valor); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
 
 /** Cor do selo pelo multiplicador do evento (fixa, nunca sorteada). */
 export const destaqueDoEvento = evento =>
@@ -32,7 +31,7 @@ export function SeloEvento({ evento, estado, grande = false }) {
   </span>`;
 }
 
-function useEventos(auth) {
+export function useEventos(auth) {
   const [eventos, setEventos] = useState(null);
   const [erro, setErro] = useState("");
   const carregar = () => getJson("/api/events").then(setEventos).catch(() => setErro("Não foi possível carregar os eventos."));
@@ -40,7 +39,7 @@ function useEventos(auth) {
   return { eventos, erro, setErro, carregar };
 }
 
-async function resgatar(evento, { carregar, setErro, setOcupado, avisar }) {
+export async function resgatar(evento, { carregar, setErro, setOcupado, avisar }) {
   setOcupado(evento.id);
   setErro("");
   try {
@@ -54,77 +53,6 @@ async function resgatar(evento, { carregar, setErro, setOcupado, avisar }) {
   }
 }
 
-/** Página própria dos eventos: banner padrão e a lista (o passe só mostra a faixa do topo quando há evento). */
-export function EventsPage({ auth, notifyGain }) {
-  return html`<main className="lc-events-main">
-    <header className="lc-rewards-banner lc-events-banner">
-      <div className="lc-page lc-rewards-banner-content">
-        <span className="lc-eyebrow">LEVEL REWARDS</span>
-        <h1>Eventos da loja</h1>
-        <p>Durante o evento suas compras rendem XP extra. Bata a meta e o selo entra na sua coleção.</p>
-        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Ver passe mensal<//>
-      </div>
-    </header>
-    <${PassEvents} auth=${auth} notify=${(titulo, texto) => notifyGain(titulo, texto, "prize")} />
-  </main>`;
-}
-
-/** Cartões com contagem regressiva, progresso e o selo. */
-function PassEvents({ auth, notify }) {
-  const { eventos, erro, setErro, carregar } = useEventos(auth);
-  const [ocupado, setOcupado] = useState(null);
-  const visiveis = eventos && [...eventos].sort((a, b) =>
-    (a.estado === "Encerrado") - (b.estado === "Encerrado") || new Date(a.fim) - new Date(b.fim));
-  return html`<section id="eventos" className="lc-page lc-events-page" aria-label="Eventos da loja">
-    ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
-    ${visiveis === null ? html`<p role="status">Carregando eventos…</p>`
-      : visiveis.length === 0 ? html`<div className="lc-event-card"><h3>Nenhum evento publicado</h3>
-        <p>As próximas campanhas da loja aparecem aqui e na faixa do topo.</p><${AppLink} href="/passe">Explorar a trilha →<//></div>`
-      : html`<div className="lc-events-grid">${visiveis.map(evento => html`<${CartaoEvento} key=${evento.id}
-          evento=${evento} auth=${auth} ocupado=${ocupado}
-          onResgatar=${() => resgatar(evento, { carregar, setErro, setOcupado, avisar: notify })} />`)}</div>`}
-  </section>`;
-}
-
-function CartaoEvento({ evento, auth, ocupado, onResgatar }) {
-  const estado = auth.authenticated ? estadoDoSelo(evento) : evento.estado === "Agendado" ? "agendado" : "andamento";
-  const aoVivo = evento.estado === "Em andamento";
-  const tempo = evento.estado === "Encerrado" ? null : tempoAte(aoVivo ? evento.fim : evento.inicio);
-  return html`<article className="lc-event-card" data-destaque=${destaqueDoEvento(evento)} data-situacao=${evento.estado === "Encerrado" ? "encerrado" : aoVivo ? "ao-vivo" : "agendado"}>
-    <div className="lc-event-top">
-      <span className="lc-event-state">${aoVivo ? "Ao vivo" : evento.estado}</span>
-      <strong className="lc-event-mult">${evento.multiplicador}× XP</strong>
-    </div>
-    <h3>${evento.titulo}</h3>
-    <p>${evento.descricao}</p>
-    ${tempo ? html`<p className=${`lc-event-tempo${tempo.urgente ? " urgente" : ""}`}><${Icon} name="clock" />
-      ${aoVivo ? "Termina em" : "Começa em"} <strong>${tempo.texto}</strong></p>` : null}
-    <div className="lc-event-reward">
-      <${SeloEvento} evento=${evento} estado=${estado} />
-      <span><small>Selo do evento</small><strong>${evento.selo}</strong></span>
-    </div>
-    ${auth.authenticated ? html`
-      <div className="lc-event-progress">
-        <span>${Math.min(evento.xp, evento.metaXp)} de ${evento.metaXp} XP para o selo</span>
-        <${XpBar} atual=${Math.min(evento.xp, evento.metaXp)} total=${evento.metaXp} rotulo="Progresso para o selo do evento" />
-      </div>
-      ${estado === "agendado" ? html`<p className="lc-event-fim">O selo abre quando o evento começar.</p>`
-        : evento.resgatado
-        ? html`<strong className="lc-event-fim">${estado === "conquistado" ? "Selo na sua coleção" : "Selo indisponível após ajuste de XP"}</strong>`
-        : html`<button className="lc-btn lc-btn-primary" type="button"
-            disabled=${!evento.podeResgatar || ocupado !== null} onClick=${onResgatar}>
-            ${ocupado === evento.id ? "Resgatando…" : "Resgatar selo"}
-          </button>`}`
-      : html`<a href="/login?returnUrl=%2Feventos">Entre para acompanhar seu XP →</a>`}
-    <dl>
-      <div><dt>Período</dt><dd>${diaHora(evento.inicio)} – ${diaHora(evento.fim)}</dd></div>
-      <div><dt>Compra mínima</dt><dd>${currency(evento.minimoCompra)} em produtos</dd></div>
-      <div><dt>Limite por cliente</dt><dd>${evento.limiteXp} XP</dd></div>
-    </dl>
-    <small>XP do evento separado do passe. Resgates até sete dias após o fim.</small>
-  </article>`;
-}
-
 const TEXTO = {
   pronto: () => "Pronto para resgatar",
   andamento: e => `${Math.min(e.xp, e.metaXp)}/${e.metaXp} XP · até ${dia(e.fim)}`,
@@ -134,9 +62,13 @@ const TEXTO = {
   perdido: () => "Evento encerrado",
 };
 
-/** Coleção de selos na aba Progresso do perfil. */
+/** Coleção de selos na aba Progresso do perfil (busca os eventos sozinha). */
 export function ColecaoSelos() {
-  const { eventos, erro, setErro, carregar } = useEventos({ authenticated: true });
+  return html`<${GradeSelos} ...${useEventos({ authenticated: true })} />`;
+}
+
+/** Grade dos selos com os eventos já carregados (a página /eventos reaproveita a busca dela). */
+export function GradeSelos({ eventos, erro, setErro, carregar }) {
   const [ocupado, setOcupado] = useState(null);
   const [aviso, setAviso] = useState("");
   if (eventos === null && !erro) return html`<section className="lc-jogo-painel lc-selos lc-selos-reserva" aria-hidden="true"></section>`;

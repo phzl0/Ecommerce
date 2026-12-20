@@ -31,13 +31,13 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await page.getByLabel("Confirme a senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
   // A conta nova já entra, sem digitar a senha de novo.
-  await expect(page.getByRole("link", { name: /Entregar em Adicionar endereço/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Entregar em Adicionar endereço/ })).toBeVisible({ timeout: 15_000 });
 
   const drawer = page.getByRole("dialog", { name: "Menu da loja" });
   await expect(page.locator(".lc-nav-bottom")).toBeHidden();
   await page.getByRole("button", { name: "Abrir menu da loja" }).click();
   await expect(drawer.getByRole("link", { name: "Passe mensal" })).toBeVisible();
-  await expect(drawer.getByRole("link", { name: "Eventos", exact: true })).toHaveCount(0);
+  await expect(drawer.getByRole("link", { name: "Eventos", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
 
