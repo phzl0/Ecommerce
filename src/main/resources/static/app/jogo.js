@@ -157,7 +157,8 @@ export function voarXp(origem, texto) {
 
 export const CATEGORIAS = { fisico: "Físico", digital: "Digital", cupom: "Cupom", visual: "Visual" };
 export const DESTAQUES = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
-export const ARTE = { fisico: "/app/level-premium.webp", digital: "/app/level-free.webp", cupom: "/app/level-free.webp", visual: "/app/level-free.webp" };
+/** Arte de exemplo do prêmio sem imagem própria, por categoria (SVG em /app/demo). */
+export const ARTE = { fisico: "/app/demo/premio-fisico.svg", digital: "/app/demo/premio-digital.svg", cupom: "/app/demo/premio-cupom.svg", visual: "/app/demo/premio-visual.svg" };
 
 /**
  * Cartão de recompensa. O destaque (lendário, épico, raro, comum) é fixo pelo tipo da recompensa:

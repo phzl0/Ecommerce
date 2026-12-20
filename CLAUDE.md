@@ -310,6 +310,11 @@ Fechamento do e-commerce, decididas em 15/12/2026:
     - `/eventos` em `eventos-pagina.js` (sob demanda; `LojaAssets.ROTAS`), fundo escuro nas cores da área (vermelho e laranja). Estilos no fim de `eventos.css`.
     - Ordem: banner com arte SVG animada de exemplo (some no celular) → evento ao vivo em destaque (multiplicador, relógio em caixas que anda a cada segundo, regras, selo e progresso com "Resgatar selo") ou aviso "Nenhum evento ao vivo" com a contagem do próximo → também ao vivo → próximos → encerrados ainda dentro dos 7 dias de resgate → selos (a mesma grade do perfil, `GradeSelos`, sem buscar os eventos de novo) → como funciona.
     - "Eventos" entrou no menu do cabeçalho, no menu do celular e nos atalhos da página inicial. A faixa do topo não aparece na própria página de eventos.
+  - **Etapa 4 (imagens de exemplo):**
+    - Ilustrações gamer em SVG em `static/app/demo/` (geradas à mão, sem foto de fora): `produto-*` para os produtos de demonstração, `premio-*` para prêmios sem imagem (`ARTE` em `jogo.js`), `banner-*` para a página inicial e `fundo-*` para os banners do passe, missões e eventos.
+    - `ImagensDemo` (SKU → ilustração) só roda com `DEMO_DATA_ENABLED` e troca apenas imagens de exemplo antigas (Unsplash e as artes verdes `.webp`); foto enviada pela loja nunca é substituída.
+    - Página inicial: 5 banners com `tema` (setup, promoção, lançamento, parceria e eventos), cada um com suas cores (`.lc-hero-full[data-tema]` em `level-brand.css`). Promoção e lançamento são marcados "EXEMPLO"; a parceria usa a marca inventada NovaForge.
+    - A campanha "Netflix" (marca real) virou a parceria fictícia "CineVerso", em rosa e roxo. Parceria só com marca inventada e marcada como fictícia.
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).
@@ -419,4 +424,5 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 |---|---|
 | Dados falsos da vitrine | Trocar CNPJ, endereço, contatos, banners e promessas de exemplo pelos reais |
 | Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |
+| Imagens e banners de exemplo | Trocar as ilustrações de `static/app/demo` pelas fotos reais (envio no admin) e os banners de exemplo de `StorefrontService` (promoção, lançamento, parceria NovaForge e CineVerso) por campanhas reais. Prévia de link com imagem SVG não aparece no WhatsApp: produto real precisa de foto em JPG/WebP |
 | Regulamento do programa | Revisão jurídica, valores oficiais de XP/VIP/prêmios e o prazo de aviso de encerramento ("A DEFINIR") em `/regulamento` |

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1016"/><stop offset="1" stop-color="#171d27"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2fd3ff" stop-opacity=".42"/><stop offset=".55" stop-color="#a855f7" stop-opacity=".12"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+<radialGradient id="chao" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2fd3ff" stop-opacity=".55"/><stop offset="1" stop-color="#2fd3ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd3ff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4452"/><stop offset=".5" stop-color="#1d232c"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+<linearGradient id="metal2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1f27"/><stop offset=".5" stop-color="#3b4554"/><stop offset="1" stop-color="#1a1f27"/></linearGradient>
+<pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 V48 L28 64 L0 48 V16 Z M28 64 V97" fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="1.5"/></pattern>
+
+</defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<rect width="600" height="600" fill="url(#hex)"/>
+<polygon points="372.0,0 468.0,0 228.0,600 132.0,600" fill="#2fd3ff" opacity=".07"/>
+<line x1="480.0" y1="0" x2="240.0" y2="600" stroke="#a855f7" stroke-opacity=".35" stroke-width="2"/>
+<circle cx="300.0" cy="282.0" r="252.0" fill="url(#glow)"/>
+<ellipse cx="300.0" cy="504.0" rx="216.0" ry="27.0" fill="url(#chao)"/>
+<g fill="none" stroke="#2fd3ff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round">
+<path d="M24 64 V24 H64"/><path d="M536 24 H576 V64"/><path d="M24 536 V576 H64"/><path d="M536 576 H576 V536"/></g>
+
+<polygon points="300,120 410,190 410,330 300,400 190,330 190,190" fill="#0a1220" stroke="url(#ac)" stroke-width="6"/>
+<polygon points="300,160 374,206 374,314 300,360 226,314 226,206" fill="url(#ac)" opacity=".35"/>
+<path d="M300 200 V300 M260 262 L300 302 L340 262" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="250" y="410" width="100" height="14" rx="7" fill="url(#ac)"/>
+<g fill="#a855f7"><path d="M498.0 120.0 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5Z" opacity=".9"/><path d="M96.0 180.0 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" opacity=".7"/><circle cx="120.0" cy="432.0" r="3" opacity=".6"/><circle cx="516.0" cy="372.0" r="4" opacity=".5"/></g>
+</svg>

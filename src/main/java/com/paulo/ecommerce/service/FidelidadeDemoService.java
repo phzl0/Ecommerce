@@ -39,12 +39,12 @@ public class FidelidadeDemoService {
     if (produtos.findBySku("DEMO-CATALOGO-P").isEmpty()) {
       var principal = produto("DEMO-CATALOGO-P", "Camiseta LEVEL Essential · demo", Produto.Tipo.FISICO, "Moda LEVEL");
       principal.setTamanho("P"); principal.setCor("Preto"); principal.setPesoKg(new BigDecimal("0.250"));
-      principal.setImagemUrl("/app/level-free.webp"); principal.setGaleria("/app/level-premium.webp");
+      principal.setImagemUrl("/app/demo/produto-camiseta.svg"); principal.setGaleria("/app/demo/produto-camiseta-verde.svg");
       principal.setXpExtra(50); principal.setXpExtraInicio(java.time.LocalDateTime.now().minusDays(1)); principal.setXpExtraFim(java.time.LocalDateTime.now().plusDays(30));
       produtos.saveAndFlush(principal);
       var variacao = produto("DEMO-CATALOGO-M", principal.getNome(), Produto.Tipo.FISICO, "Moda LEVEL");
       variacao.setProdutoPrincipalId(principal.getId()); variacao.setTamanho("M"); variacao.setCor("Verde"); variacao.setPreco(new BigDecimal("59.90"));
-      variacao.setImagemUrl("/app/level-premium.webp"); produtos.save(variacao);
+      variacao.setImagemUrl("/app/demo/produto-camiseta-verde.svg"); produtos.save(variacao);
     }
     if (niveis.count() == 0) {
       nivel("Bronze", 100, "Selo Bronze LEVEL", null);
@@ -78,7 +78,7 @@ public class FidelidadeDemoService {
       p.setDescricaoCurta("Produto demonstrativo para testar a operação LEVEL.");
       p.setDescricao("Exemplo de desenvolvimento. Configure fornecedor, conteúdo e condições antes de vender.");
       p.setPreco(new BigDecimal("49.90")); p.setEstoque(100);
-      p.setImagemUrl("/app/level-free.webp");
+      p.setImagemUrl(com.paulo.ecommerce.config.ImagensDemo.de(sku));
       return produtos.save(p);
     });
   }

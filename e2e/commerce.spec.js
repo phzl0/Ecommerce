@@ -116,18 +116,22 @@ test("catalog, private pass, checkout without live charges and profile", async (
     sections.map(section => section.getAttribute("aria-label") || section.querySelector("h2")?.textContent));
   expect(sections).toEqual([
     "Campanhas em destaque", "Atalhos da loja", "Destaques da loja", "Compre por categoria",
-    "Campanhas da LEVEL", "Novidades", "Trilha de recompensas", "Netflix",
+    "Campanhas da LEVEL", "Novidades", "Trilha de recompensas", "CineVerso",
   ]);
   await expect(home.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
   await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveAttribute("href", "/eventos");
   await expect(home.locator(".lc-product-card").first().locator(".lc-product-copy p")).toBeVisible();
   await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
-  await expect(home.getByRole("region", { name: "Netflix" })).toContainText("CAMPANHA FICTÍCIA");
+  // Parceria com marca inventada, marcada como fictícia; banners com arte própria da loja, nada de foto de fora.
+  await expect(home.getByRole("region", { name: "CineVerso" })).toContainText("PARCERIA FICTÍCIA");
+  await expect(home.locator(".lc-hero-full[data-tema] > img[src^='/app/demo/banner-']")).toHaveCount(5);
+  await expect(home.getByRole("region", { name: "Campanhas em destaque" })).toContainText("PROMOÇÃO · EXEMPLO");
+  await expect(home.locator("img[src*='unsplash']")).toHaveCount(0);
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("Endereço e cadastro fictícios");
   await expect(footer.getByRole("link", { name: "Acompanhar pedido" })).toHaveAttribute("href", "/pedidos");
-  await home.getByRole("button", { name: /^Mostrar destaque 2/ }).click();
+  await home.getByRole("button", { name: /^Mostrar destaque 5/ }).click();
   await home.getByRole("link", { name: "Ver eventos", exact: true }).click();
   await expect(page).toHaveURL(/\/eventos$/);
   await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();

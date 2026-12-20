@@ -39,28 +39,31 @@ public class StorefrontService {
                 "LEVEL COMMERCE",
                 "Tecnologia, lifestyle e performance em uma vitrine premium.",
                 "Uma loja pensada para conversao, com curadoria forte e visual de marca.",
+                // Banners de exemplo: promoção, lançamento e parceria com marca inventada (marcados como exemplo).
                 List.of(
-                        new StoreBannerResponse(
-                                "Tecnologia para o seu dia",
-                                "Encontre acessórios, áudio e equipamentos para trabalho e lazer.",
-                                "DESTAQUES DA LOJA",
-                                "Explorar catálogo",
-                                "/catalogo",
-                                "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80"
-                        ),
-                        new StoreBannerResponse(
-                                "Descubra os eventos da LEVEL",
-                                "Acompanhe as campanhas da semana e desbloqueie selos na sua conta.",
-                                "LEVEL REWARDS",
-                                "Ver eventos",
-                                "/eventos",
-                                "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=80"
-                        )
+                        banner("Monte o seu setup", "Notebooks, monitores, áudio e acessórios para jogar e trabalhar.",
+                                "DESTAQUES DA LOJA", "Explorar catálogo", "/catalogo", "setup"),
+                        banner("Semana do Setup: até 30% off", "Periféricos selecionados com preço de exemplo. Campanha demonstrativa.",
+                                "PROMOÇÃO · EXEMPLO", "Ver ofertas", "/ofertas", "promocao"),
+                        banner("Chegou o Headphone Pulse ANC", "Cancelamento de ruído para jogar sem distração. Lançamento de exemplo.",
+                                "LANÇAMENTO · EXEMPLO", "Conhecer", "/catalogo?busca=Pulse", "lancamento"),
+                        banner("LEVEL × NovaForge", "Parceria fictícia com uma marca inventada, só para mostrar o espaço de parcerias.",
+                                "PARCERIA FICTÍCIA", "Ver produtos", "/catalogo", "parceria"),
+                        banner("Descubra os eventos da LEVEL", "Acompanhe as campanhas da semana e desbloqueie selos na sua conta.",
+                                "LEVEL REWARDS", "Ver eventos", "/eventos", "eventos")
                 ),
                 categoriaService.listarTodas().stream().map(this::toCategory).toList(),
                 cards(raizes("relevancia",8)),
                 cards(raizes("recentes",6))
         );
+    }
+
+    private static final java.util.Map<String, String> ARTE_BANNER = java.util.Map.of(
+            "setup", "banner-setup.svg", "promocao", "banner-promocao.svg", "lancamento", "banner-lancamento.svg",
+            "parceria", "banner-parceria.svg", "eventos", "banner-eventos.svg");
+
+    private static StoreBannerResponse banner(String titulo, String subtitulo, String destaque, String cta, String href, String tema) {
+        return new StoreBannerResponse(titulo, subtitulo, destaque, cta, href, "/app/demo/" + ARTE_BANNER.get(tema), tema);
     }
 
     public StoreCatalogResponse carregarCatalogo(String busca,

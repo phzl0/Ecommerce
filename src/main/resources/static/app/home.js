@@ -32,7 +32,7 @@ function BannerCarousel({ banners }) {
         const step = children.length > 1 ? children[1].offsetLeft - children[0].offsetLeft : 1;
         setActiveIndex(Math.min(children.length - 1, Math.round(scrollLeft / step)));
       }}>
-        ${banners.map((banner, index) => html`<div key=${banner.titulo} className="lc-hero-full">
+        ${banners.map((banner, index) => html`<div key=${banner.titulo} className="lc-hero-full" data-tema=${banner.tema}>
           <img src=${banner.imagemUrl} alt="" fetchPriority=${index ? "low" : "high"} loading=${index ? "lazy" : "eager"} decoding="async"
             onError=${event => { event.currentTarget.hidden = true; }} />
           <div className="lc-hero-inner">
@@ -143,22 +143,22 @@ export function HomePage({ data, auth, address, trail }) {
             ${featured?.imagemUrl ? html`<img src=${featured.imagemUrl} alt="" loading="lazy"
               onError=${event => { event.currentTarget.hidden = true; }} />` : null}
           <//>
-          <a href="#campanha-netflix" className="lc-home-campaign entertainment">
-            <div><span>ENTRETENIMENTO</span><strong>Noite de cinema</strong>
-              <small>Conheça a campanha demonstrativa</small></div>
+          <a href="#campanha-parceria" className="lc-home-campaign entertainment">
+            <div><span>PARCERIA FICTÍCIA</span><strong>Noite de cinema CineVerso</strong>
+              <small>Conheça a campanha de exemplo</small></div>
             <span className="lc-campaign-play" aria-hidden="true">▶</span>
           </a>
         </section>
         <${ProductShelf} title="Novidades" products=${data.novidades} />
         ${trail}
-        <section id="campanha-netflix" className="lc-hero-full lc-netflix-banner" aria-labelledby="netflix-heading">
+        <section id="campanha-parceria" className="lc-hero-full lc-parceria-banner" aria-labelledby="parceria-heading">
           <div className="lc-hero-inner">
-            <span className="lc-eyebrow">CAMPANHA FICTÍCIA</span>
-            <h2 id="netflix-heading">Netflix</h2>
-            <p>Prepare o som e escolha o filme. Explore produtos para a sua próxima sessão em casa.</p>
-            <${AppLink} href=${entertainmentHref} className="lc-btn lc-netflix-action">Ver produtos para a sessão<//>
+            <span className="lc-eyebrow">PARCERIA FICTÍCIA · EXEMPLO</span>
+            <h2 id="parceria-heading">CineVerso</h2>
+            <p>Prepare o som e escolha o filme. Explore produtos para a sua próxima sessão em casa. Marca inventada, só para demonstração.</p>
+            <${AppLink} href=${entertainmentHref} className="lc-btn lc-parceria-acao">Ver produtos para a sessão<//>
           </div>
-          <div className="lc-netflix-art" aria-hidden="true"><span>▶</span></div>
+          <div className="lc-parceria-arte" aria-hidden="true"><span>▶</span></div>
         </section>
       </div>
     </main>
