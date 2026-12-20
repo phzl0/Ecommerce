@@ -249,6 +249,12 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await page.getByRole("link", { name: "Progresso e XP" }).click();
     await expect(page.getByRole("heading", { name: "Últimos ganhos de XP" })).toBeVisible();
     await expect(page.getByText("XP na temporada")).toBeVisible();
+    // Progresso em dois cards; a coleção de selos de eventos saiu da aba e fica na página de eventos.
+    await expect(page.getByRole("region", { name: "Seu progresso" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Últimos ganhos de XP" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selos de eventos" })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    await page.goto("/eventos");
     await expect(page.getByRole("heading", { name: "Selos de eventos" })).toBeVisible();
     const selos = page.getByRole("region", { name: "Selos de eventos" });
     await expect(selos.getByText("Veterano da Semana LEVEL")).toBeVisible();

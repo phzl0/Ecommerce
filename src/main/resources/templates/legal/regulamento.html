@@ -102,8 +102,8 @@
         <li>Cada nível VIP entrega seu prêmio uma única vez por conta:</li>
     </ul>
     <ul th:if="${!vipNiveis.isEmpty()}">
-        <li th:each="n : ${vipNiveis}"><strong th:text="${n.nome}">Bronze</strong>:
-            <span th:text="${n.pontos}">100</span> pontos · <span th:text="${n.premio}">prêmio</span></li>
+        <li th:each="n : ${vipNiveis}"><strong th:text="${n.numero == null ? n.nome : 'VIP ' + n.numero + ' · ' + n.nome}">Bronze</strong>:
+            <span th:text="${n.pontos}">100</span> pontos · <span th:text="${n.premio}">prêmio</span><span th:if="${n.selo != null}" th:text="${' · selo ' + #strings.capitalize(#strings.toLowerCase(n.selo)) + ' no perfil'}"></span></li>
     </ul>
     <p th:if="${vipNiveis.isEmpty()}">Os níveis VIP serão publicados aqui antes do lançamento.</p>
 

@@ -4,7 +4,6 @@ import {
   AppLink, getJson, html, parseRoute, putJson, requireLogin,
 } from "./common.js";
 import { PasswordStrength } from "./experience.js";
-import { ColecaoSelos } from "./eventos.js";
 import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
 import { PerfilJogador } from "./jogador.js";
@@ -31,27 +30,32 @@ function ProfileProgress() {
   const history = dashboard.historico.slice(0, 6);
   const maxXp = Math.max(1, ...history.map(entry => Math.abs(entry.xpGanho)));
 
+  // Dois cards (redesenho, etapa 5): progresso (XP, nível, missões e prêmios) e últimos ganhos de XP.
+  // A coleção de selos de eventos fica na página /eventos.
   return html`<div className="lc-profile-progress">
-    <section className="lc-jogo-painel lc-profile-hud" aria-labelledby="profile-hud-title">
-      <${SeloNivel} nivel=${dashboard.nivelAtual} />
-      <div>
-        <small className="lc-bau-rotulo">${dashboard.temporadaNome}</small>
-        <h2 id="profile-hud-title">Seu progresso</h2>
-        <${XpBar} atual=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)} total=${dashboard.xpPorNivel} />
-        <p>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`} · ${dashboard.temporadaPeriodo}</p>
+    <section className="lc-profile-card lc-profile-resumo" aria-labelledby="profile-hud-title">
+      <div className="lc-jogo-painel lc-profile-hud">
+        <${SeloNivel} nivel=${dashboard.nivelAtual} />
+        <div>
+          <small className="lc-bau-rotulo">${dashboard.temporadaNome}</small>
+          <h2 id="profile-hud-title">Seu progresso</h2>
+          <${XpBar} atual=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)} total=${dashboard.xpPorNivel} />
+          <p>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`} · ${dashboard.temporadaPeriodo}</p>
+        </div>
       </div>
-      <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Abrir passe<//>
+      <dl className="lc-profile-metrics">
+        <div><dt>XP na temporada</dt><dd>${dashboard.xpTotal}</dd></div>
+        <div><dt>Nível atual</dt><dd>${dashboard.nivelAtual}<small> / ${dashboard.totalNiveis}</small></dd></div>
+        <div><dt>Missões concluídas</dt><dd>${completed}</dd></div>
+        <div><dt>Prêmios disponíveis</dt><dd>${rewards}</dd></div>
+      </dl>
+      <nav className="lc-profile-atalhos" aria-label="Gamificação">
+        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Abrir passe<//>
+        <${AppLink} href="/passe/missoes">Missões →<//><${AppLink} href="/conta/beneficios">Meu Baú →<//><${AppLink} href="/conta/vip">Meu VIP →<//>
+        <${AppLink} href="/eventos">Selos de eventos →<//>
+      </nav>
     </section>
-    <dl className="lc-profile-metrics">
-      <div><dt>XP na temporada</dt><dd>${dashboard.xpTotal}</dd></div>
-      <div><dt>Nível atual</dt><dd>${dashboard.nivelAtual}<small> / ${dashboard.totalNiveis}</small></dd></div>
-      <div><dt>Missões concluídas</dt><dd>${completed}</dd></div>
-      <div><dt>Prêmios disponíveis</dt><dd>${rewards}</dd></div>
-    </dl>
-    <nav className="lc-profile-atalhos" aria-label="Gamificação">
-      <${AppLink} href="/passe/missoes">Missões →<//><${AppLink} href="/conta/beneficios">Meu Baú →<//><${AppLink} href="/conta/vip">Meu VIP →<//>
-    </nav>
-    <section className="lc-profile-history" aria-labelledby="profile-xp-title">
+    <section className="lc-profile-card lc-profile-history" aria-labelledby="profile-xp-title">
       <h2 id="profile-xp-title">Últimos ganhos de XP</h2>
       ${history.length === 0 ? html`<p>Seu histórico aparece quando você ganha XP.</p>`
         : html`<ul>${history.map((entry, index) => html`<li key=${index}>
@@ -60,7 +64,6 @@ function ProfileProgress() {
             <strong>${entry.xpGanho > 0 ? "+" : ""}${entry.xpGanho} XP</strong>
           </li>`)}</ul>`}
     </section>
-    <${ColecaoSelos} />
   </div>`;
 }
 

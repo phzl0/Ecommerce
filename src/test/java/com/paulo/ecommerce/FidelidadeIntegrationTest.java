@@ -78,11 +78,16 @@ class FidelidadeIntegrationTest {
   @Test
   void vipExpiresButClaimedRewardsSurviveAndCannotBeClaimedTwice() {
     var u = cliente();
-    var n = new VipNivel(); n.nome = "Bronze"; n.pontos = 10; n.premio = "Selo Bronze";
+    var n = new VipNivel(); n.nome = "Bronze"; n.pontos = 10; n.premio = "Selo Bronze"; n.selo = "OURO";
+    var usados = niveis.findAll().stream().map(x -> x.numero).toList();
+    n.numero = java.util.stream.IntStream.rangeClosed(1, 15).filter(i -> !usados.contains(i)).findFirst().orElseThrow();
     niveis.saveAndFlush(n);
     vip.creditar(u.getId(), "EVENTO-TESTE", 20, null);
     vip.creditar(u.getId(), "EVENTO-TESTE", 20, null);
     assertEquals(20L, vip.perfil(u.getEmail()).get("pontos"));
+    // VIP numerado: o nível alcançado vira "VIP n" e o selo dele vai para o perfil público.
+    assertEquals(n.numero, vip.perfil(u.getEmail()).get("vip"));
+    assertEquals("OURO", vip.vipPublico(u.getId()).selo());
     Long premio = vip.resgatar(u.getEmail(), n.id);
     contas.findById(u.getId()).orElseThrow().ultimaAtividade = LocalDateTime.now().minusDays(91);
     assertEquals(0L, vip.perfil(u.getEmail()).get("pontos"));
