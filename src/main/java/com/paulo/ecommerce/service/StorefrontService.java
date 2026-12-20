@@ -167,7 +167,8 @@ public class StorefrontService {
                         .map(l->new StoreProductDetailResponse.Caracteristica(l[0],l[1])).toList(),
                 java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList(),
                 produto.getGarantiaMeses()!=null?produto.getGarantiaMeses():raiz.getGarantiaMeses(),
-                compreJunto(produto, raiz)
+                compreJunto(produto, raiz),
+                produto.visualizador().isEmpty() ? raiz.visualizador() : produto.visualizador()
         );
     }
 

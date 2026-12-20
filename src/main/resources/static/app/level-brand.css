@@ -45,6 +45,7 @@
   --lc-gema-rubi: #ffb3c4; --lc-gema-rubi-2: #ff2a55; --lc-gema-rubi-3: #8c0a2a;
   --lc-vip-moeda: #c9d3de; --lc-vip-moeda-2: #6d7a88; --lc-vip-moeda-3: #2c343e;
   --lc-tour-veu: rgba(4, 7, 4, .62); /* véu do tour guiado em volta do destaque */
+  --lc-vis-reflexo: rgba(255, 255, 255, .5); /* reflexo que corre pela foto ao inclinar no visualizador 3D */
   --lc-frame: #fff; /* quadro claro das fotos de produto */
   --lc-header: var(--lc-canvas);
   --lc-header-text: var(--lc-text);

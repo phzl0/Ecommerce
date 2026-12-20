@@ -1,0 +1,53 @@
+/* Visualizador com zoom e efeito 3D (etapa 8): janela clara, palco com perspectiva e controles. Só transform/opacity. */
+.lc-vis { width: min(980px, 96vw); max-height: 96vh; padding: 16px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); overflow: auto; }
+.lc-vis[open] { display: grid; gap: 12px; }
+.lc-vis::backdrop { background: var(--lc-tour-veu); }
+.lc-vis-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lc-vis-topo small { color: var(--lc-muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.lc-vis-topo h2 { margin: 2px 0 0; font-size: 18px; line-height: 24px; }
+.lc-vis-palco { position: relative; height: min(62vh, 560px); overflow: hidden; border-radius: 10px; background: var(--lc-frame); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lc-vis-palco:active { cursor: grabbing; }
+.lc-vis-palco[data-zoom="sim"] { cursor: move; }
+.lc-vis-palco:focus-visible { outline: 2px solid var(--lc-text); outline-offset: 2px; }
+.lc-vis-cena { position: absolute; inset: 0; perspective: 900px; }
+.lc-vis-objeto { position: relative; width: 100%; height: 100%; overflow: hidden; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+.lc-vis-objeto img { display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 24px; object-fit: contain; pointer-events: none; animation: lc-vis-entra .25s ease-out; }
+.lc-vis-brilho { position: absolute; inset: 0 -50%; pointer-events: none; opacity: .35; background: linear-gradient(105deg, transparent 40%, var(--lc-vis-reflexo) 50%, transparent 60%); transform: translateX(calc(var(--lc-vis-luz, 50%) - 50%)); }
+.lc-vis-palco[data-zoom="sim"] .lc-vis-brilho { opacity: 0; }
+@keyframes lc-vis-entra { from { opacity: .35; } to { opacity: 1; } }
+.lc-vis-controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lc-vis-vistas { display: flex; flex-wrap: wrap; gap: 6px; }
+.lc-vis-vistas button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: 13px; cursor: pointer; }
+.lc-vis-vistas .lc-vis-miniatura { width: 44px; height: 44px; padding: 3px; border-radius: 6px; background: var(--lc-frame); }
+.lc-vis-vistas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lc-vis-vistas button[aria-pressed="true"] { border: 2px solid var(--lc-text); font-weight: 700; }
+.lc-vis-zoom { display: flex; align-items: center; gap: 6px; }
+.lc-vis-zoom button { min-width: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--lc-line); border-radius: 8px; background: var(--lc-surface); color: var(--lc-text); font-size: 16px; font-weight: 700; cursor: pointer; }
+.lc-vis-zoom button:last-child { font-size: 13px; }
+.lc-vis-zoom button:disabled { opacity: .4; cursor: default; }
+.lc-vis-zoom output { min-width: 48px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lc-vis-dica { margin: 0; color: var(--lc-muted); font-size: 12px; }
+
+/* Atalhos que abrem o visualizador: na foto do produto e no canto da arte dos prêmios. */
+.lc-pdp-3d { position: absolute; bottom: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: 13px; font-weight: 700; cursor: pointer; }
+.lc-pdp-3d svg, .lc-ver-perto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.lc-rail-arte, .lc-slot-arte { position: relative; }
+.lc-ver-perto { position: absolute; top: 3px; right: 3px; display: inline-flex; align-items: center; gap: 2px; min-height: 20px; padding: 1px 6px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: 10px; font-weight: 700; line-height: 14px; cursor: pointer; }
+.lc-ver-perto svg { width: 12px; height: 12px; }
+.lc-slot-arte .lc-ver-perto { top: 6px; right: 6px; min-height: 26px; padding: 2px 8px; font-size: 11px; }
+
+@media (max-width: 640px) {
+  .lc-vis { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; padding: 12px; border-radius: 0; }
+  .lc-vis[open] { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .lc-vis-palco { height: auto; min-height: 280px; }
+  .lc-vis-objeto img { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-vis-objeto { transition: none; }
+  .lc-vis-objeto img { animation: none; }
+  .lc-vis-brilho { display: none; }
+}
+/* Na trilha a arte é pequena: só o ícone, num círculo. */
+.lc-ver-perto-compacto { top: 2px; right: 2px; width: 22px; min-height: 22px; padding: 0; justify-content: center; }
+.lc-ver-perto-compacto span { display: none; }
+.lc-ver-perto-compacto[data-3d="sim"] { border-color: var(--lc-text); }

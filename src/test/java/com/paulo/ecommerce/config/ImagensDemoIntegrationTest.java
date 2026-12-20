@@ -48,4 +48,21 @@ class ImagensDemoIntegrationTest {
     assertEquals("/app/demo/produto-camiseta-verde.svg", c.getGaleria());
     assertEquals("/uploads/produtos/minha-foto.webp", produtos.findById(enviada.getId()).orElseThrow().getImagemUrl());
   }
+
+  @Test
+  void demoBackpacksGetTheViewerButNeverOverAnUploadedAngle() {
+    var mochila = comSku("COMMUTE-PACK", "/app/demo/produto-mochila.svg", null);
+    var outra = comSku("DEMO-MOCHILA", "/app/demo/produto-mochila.svg", null);
+    outra.definirAngulo("frente", "/media/products/enviada.png");
+    produtos.saveAndFlush(outra);
+
+    ImagensDemo.aplicar(produtos);
+
+    var m = produtos.findById(mochila.getId()).orElseThrow();
+    org.junit.jupiter.api.Assertions.assertTrue(m.isVisualizavel());
+    assertEquals(java.util.List.of("frente", "esquerda", "direita", "cima", "baixo"), java.util.List.copyOf(m.angulos().keySet()));
+    var o = produtos.findById(outra.getId()).orElseThrow();
+    assertEquals("/media/products/enviada.png", o.angulo("frente"));
+    assertEquals(1, o.angulos().size());
+  }
 }

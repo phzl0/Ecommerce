@@ -7,6 +7,7 @@ import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
 import { ARTE, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 import { BannerPasseArte, EmblemaTrilha } from "./passe-arte.js";
+import { BotaoVerDePerto } from "./ver-de-perto.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -285,7 +286,9 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       ${justClaimed === reward.recompensaId && !calmo() ? html`<span className="lc-explosao" aria-hidden="true">
         ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => html`<i key=${i} style=${{ "--r": `${i * 36}deg` }}></i>`)}</span>` : null}
       <span className="lc-rail-arte"><img src=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital}
-        alt="" loading="lazy" decoding="async" /></span>
+        alt="" loading="lazy" decoding="async" />
+        <${BotaoVerDePerto} compacto titulo=${reward.titulo} angulos=${reward.angulos}
+          arte=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital} /></span>
       <span className="lc-rail-tipo">${DESTAQUE_NOME[reward.destaque] || ""}${reward.tipoDigital ? ` · ${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital}` : ""}</span>
       <strong title=${reward.descricao}>${reward.titulo}</strong>
       ${reward.opcoes?.length && !reward.resgatado ? html`<select aria-label=${`Escolher prêmio do nível ${reward.nivel}`}

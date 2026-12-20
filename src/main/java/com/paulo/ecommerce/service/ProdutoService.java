@@ -228,6 +228,15 @@ public class ProdutoService {
     p.setImagemUrl(imagens.isEmpty()?null:imagens.remove(0));p.setGaleria(String.join("\n",imagens));
   }
 
+  /** Troca (url) ou remove (null) a foto de um ângulo do visualizador. Sem a frente, o visualizador desliga. */
+  @Transactional @CacheEvict(value={"produto","produtos"},allEntries=true)
+  public void angulo(Long id,String angulo,String url){
+    if(!Produto.ANGULOS.contains(angulo))throw new IllegalArgumentException("Ângulo inválido.");
+    produtoComercialBloqueado(id).definirAngulo(angulo,url);
+  }
+  @Transactional @CacheEvict(value={"produto","produtos"},allEntries=true)
+  public void visualizador(Long id,boolean ligar){produtoComercialBloqueado(id).ligarVisualizador(ligar);}
+
   private Produto produtoComercialBloqueado(Long id) {
     Produto produto = produtoRepository.findLockedById(id)
         .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", id));

@@ -111,7 +111,10 @@ public class BauService {
       dados.put("origem", item.origem);
       dados.put("fisico", item.produto != null || !escolhas.isEmpty());
       dados.put("imagem", item.produto != null ? item.produto.getImagemUrl()
-          : escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(Objects::nonNull).findFirst().orElse(null));
+          : java.util.stream.Stream.concat(escolhas.stream().filter(o -> o.produto.isVisualizavel()), escolhas.stream())
+              .map(o -> o.produto.getImagemUrl()).filter(Objects::nonNull).findFirst().orElse(null));
+      dados.put("angulos", item.produto != null ? item.produto.visualizador()
+          : escolhas.stream().map(o -> o.produto.visualizador()).filter(m -> !m.isEmpty()).findFirst().orElse(Map.of()));
       dados.put("pedidoId", item.pedido == null ? null : item.pedido.getId());
       dados.put("estado", item.pedido == null ? (escolhas.isEmpty() ? "NO_BAU" : "ESCOLHER")
           : item.pedido.getStatus().name());

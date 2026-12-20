@@ -19,6 +19,8 @@ public record PasseNivelResponse(
     /** Destaque visual: lendario, epico, raro ou comum. Fixo por tipo, nunca sorteado (regra 7). */
     String destaque,
     /** Foto da primeira opção de produto, quando houver. */
-    String imagemUrl) {
+    String imagemUrl,
+    /** Fotos por ângulo do visualizador 3D (produto da primeira opção, se visualizável); vazio sem elas. */
+    java.util.Map<String, String> angulos) {
   public record Opcao(Long produtoId, String nome, boolean disponivel) {}
 }

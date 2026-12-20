@@ -205,6 +205,8 @@ export function TourGuiado({ tour, path, notifyGain }) {
   useEffect(() => {
     const guarda = event => {
       if (balao.current?.contains(event.target)) return;
+      // O visualizador aberto pelo botão de um prêmio fica fora do alvo, mas precisa responder.
+      if (event.target.closest?.(".lc-vis")) return;
       // O alvo vale mesmo antes de a busca terminar (clique logo depois de trocar de passo).
       const seletores = (ponte ? roteiro.entrada : roteiro.alvo) || [];
       const area = alvo?.contains(event.target) ? alvo : seletores.length ? event.target.closest(seletores.join(", ")) : null;
@@ -223,7 +225,7 @@ export function TourGuiado({ tour, path, notifyGain }) {
       event.stopPropagation();
       setChamada(n => n + 1);
     };
-    const tecla = event => { if (event.key === "Escape") encerrar(false); };
+    const tecla = event => { if (event.key === "Escape" && !document.querySelector(".lc-vis[open]")) encerrar(false); };
     document.addEventListener("click", guarda, true);
     addEventListener("keydown", tecla);
     return () => { document.removeEventListener("click", guarda, true); removeEventListener("keydown", tecla); };

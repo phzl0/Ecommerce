@@ -28,6 +28,8 @@ public final class ImagensDemo {
       Map.entry("DEMO-LICENCA", "produto-codigo-digital.svg"),
       Map.entry("DEMO-CATALOGO-P", "produto-camiseta.svg"),
       Map.entry("DEMO-CATALOGO-M", "produto-camiseta-verde.svg"));
+  /** Produtos de exemplo com o visualizador 3D ligado (vistas em {@code produto-mochila-*.svg}). */
+  static final Set<String> VISUALIZAVEIS = Set.of("COMMUTE-PACK", "DEMO-MOCHILA");
   private static final Set<String> ANTIGAS = Set.of("/app/level-free.webp", "/app/level-premium.webp");
 
   private ImagensDemo() {}
@@ -50,6 +52,15 @@ public final class ImagensDemo {
       boolean mudou = false;
       if (antiga(produto.getImagemUrl())) { produto.setImagemUrl(PASTA + item.getValue()); mudou = true; }
       if (produto.getGaleria() != null && ANTIGAS.contains(produto.getGaleria())) { produto.setGaleria(PASTA + "produto-camiseta-verde.svg"); mudou = true; }
+      // Visualizador 3D de exemplo: só nas mochilas, só se ainda não há foto de ângulo enviada.
+      if (VISUALIZAVEIS.contains(item.getKey()) && produto.angulo("frente") == null
+          && (PASTA + "produto-mochila.svg").equals(produto.getImagemUrl())) {
+        produto.definirAngulo("frente", PASTA + "produto-mochila.svg");
+        for (var lado : java.util.List.of("esquerda", "direita", "cima", "baixo"))
+          produto.definirAngulo(lado, PASTA + "produto-mochila-" + lado + ".svg");
+        produto.ligarVisualizador(true);
+        mudou = true;
+      }
       if (mudou) { produtos.save(produto); trocados++; }
     }
     return trocados;
