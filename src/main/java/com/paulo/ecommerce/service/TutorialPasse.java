@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Passos e bônus do tutorial do passe (etapa 6). O bônus é fixo e entra para quem conclui ou pula.
- * Título e texto de cada passo são editados no admin (etapa 7, tabela tutorial_passos); {@code alvo} diz
- * que parte da página do passe o passo destaca (vazio: só o cartão) e não é editável.
+ * Título e texto de cada passo são editados no admin (etapa 7, tabela tutorial_passos). Onde cada passo acontece
+ * (página, parte destacada e o link que leva até ela) fica no ROTEIRO de tutorial.js, pela chave; {@code alvo} é legado.
  */
 @Component
 public class TutorialPasse {
