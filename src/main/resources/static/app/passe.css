@@ -2,39 +2,41 @@
    Cores só por variáveis; animações só de transform/opacity; "reduzir movimento" no fim. */
 
 /* Tamanhos: cada nível é uma coluna com o prêmio Premium em cima, o nó no meio e o Gratuito embaixo. */
-.lc-level-trail { --lc-reward-width: 152px; --lc-reward-height: 214px; --lc-rail-margem: 6px; }
-.lc-rail { --lc-rail-rows: var(--lc-reward-height) 64px var(--lc-reward-height); border-radius: 14px; }
+/* Redesenho (19/12/2026): trilha ~22% mais curta, cartões e botões menores. */
+.lc-level-trail { --lc-reward-width: 124px; --lc-reward-height: 166px; --lc-rail-margem: 5px; }
+.lc-rail { --lc-rail-rows: var(--lc-reward-height) 52px var(--lc-reward-height); border-radius: 12px; }
 .lc-rail-track { scroll-snap-type: x proximity; }
 /* 30 níveis com 2 cartões cada: o navegador só desenha os que estão na tela (pesa bem menos no celular). */
-.lc-rail-level { content-visibility: auto; contain-intrinsic-size: var(--lc-reward-width) calc(var(--lc-reward-height) * 2 + 64px); }
+.lc-rail-level { content-visibility: auto; contain-intrinsic-size: var(--lc-reward-width) calc(var(--lc-reward-height) * 2 + 52px); }
 /* A camada "Premium bloqueado" cobre exatamente a linha dos prêmios Premium. */
 .lc-premium-overlay { top: var(--lc-rail-margem); height: calc(var(--lc-reward-height) - var(--lc-rail-margem) * 2); }
 
 /* Caminho de progresso: trilho apagado e a parte já percorrida acesa até onde a pessoa chegou. */
-.lc-rail-level::before { inset: calc(var(--lc-reward-height) + 28px) 0 auto; height: 8px; background: var(--lc-surface-alt); }
+.lc-rail-level::before { inset: calc(var(--lc-reward-height) + 23px) 0 auto; height: 6px; background: var(--lc-surface-alt); }
 .lc-rail-level.unlocked::before { background: var(--lc-surface-alt); }
-.lc-rail-level::after { position: absolute; inset: calc(var(--lc-reward-height) + 28px) auto auto 0; width: 100%; height: 8px; background: var(--lc-brand); content: ""; transform: scaleX(calc(var(--fill, 0%) / 100%)); transform-origin: left; }
+.lc-rail-level::after { position: absolute; inset: calc(var(--lc-reward-height) + 23px) auto auto 0; width: 100%; height: 6px; background: var(--lc-brand); content: ""; transform: scaleX(calc(var(--fill, 0%) / 100%)); transform-origin: left; }
 
 /* Nó do nível em hexágono; o atual brilha e diz "Você". */
-.lc-rail-node { position: relative; width: 40px; height: 44px; border: 0; border-radius: 0; background: var(--lc-surface-alt); color: var(--lc-muted); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-style: italic; font-weight: 900; }
+.lc-rail-node { position: relative; width: 34px; height: 38px; font-size: .82rem; border: 0; border-radius: 0; background: var(--lc-surface-alt); color: var(--lc-muted); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-style: italic; font-weight: 900; }
 .lc-rail-level.unlocked .lc-rail-node { background: var(--lc-green-soft); color: var(--lc-text); }
-.lc-rail-node[aria-current="step"] { width: 50px; height: 56px; background: var(--lc-brand); color: var(--lc-primary-fg); font-size: 1.1rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-.lc-rail-voce { position: absolute; z-index: 2; top: calc(var(--lc-reward-height) - 6px); left: 50%; padding: 1px 8px; border-radius: 999px; background: var(--lc-accent); color: var(--lc-primary-fg); font-size: 10px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; transform: translateX(-50%); white-space: nowrap; }
+.lc-rail-node[aria-current="step"] { width: 42px; height: 47px; background: var(--lc-brand); color: var(--lc-primary-fg); font-size: .95rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.lc-rail-voce { position: absolute; z-index: 2; top: calc(var(--lc-reward-height) - 6px); left: 50%; padding: 1px 8px; border-radius: 999px; background: var(--lc-accent); color: var(--lc-primary-fg); font-size: 9px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; transform: translateX(-50%); white-space: nowrap; }
 .lc-rail-level.atual { background: radial-gradient(circle at 50% 50%, var(--lc-glow), transparent 70%); }
 
 /* Prêmio da trilha como mini cartão com a cor do destaque (sem imagem de fundo nem sombra com desfoque). */
-.lc-rail-reward { --tier: var(--lc-tier-comum); position: relative; display: grid; grid-template-rows: 72px auto auto 1fr auto; align-content: start; align-self: stretch; gap: 4px; margin: var(--lc-rail-margem); padding: 8px; height: auto; border: 2px solid color-mix(in srgb, var(--tier) 55%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tier) 10%, var(--lc-surface)); text-align: left; }
+.lc-rail-reward { --tier: var(--lc-tier-comum); position: relative; display: grid; grid-template-rows: 48px auto auto 1fr auto; align-content: start; align-self: stretch; gap: 3px; margin: var(--lc-rail-margem); padding: 6px; height: auto; border: 2px solid color-mix(in srgb, var(--tier) 55%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tier) 10%, var(--lc-surface)); text-align: left; }
 .lc-rail-reward[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); border-color: var(--tier); }
 .lc-rail-reward[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
 .lc-rail-reward[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
 .lc-rail-reward.empty { border: 1px dashed var(--lc-line); background: transparent; }
 .lc-rail-arte { display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--lc-frame); }
-.lc-rail-arte img { width: 80%; height: 64px; object-fit: contain; }
+.lc-rail-arte img { width: 80%; height: 42px; object-fit: contain; }
 .lc-rail-reward[data-estado="bloqueado"] .lc-rail-arte img { opacity: .5; filter: grayscale(.7); }
-.lc-rail-reward .lc-rail-tipo { overflow: hidden; color: var(--tier); font-size: 10px; font-weight: 800; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.lc-rail-reward strong { font-size: .82rem; line-height: 1.2; }
-.lc-rail-reward small { color: var(--lc-muted); font-size: 11px; }
-.lc-rail-reward .lc-reward-state { width: 100%; }
+.lc-rail-reward .lc-rail-tipo { overflow: hidden; color: var(--tier); font-size: 9px; font-weight: 800; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.lc-rail-reward strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .74rem; line-height: 1.2; }
+.lc-rail-reward small { color: var(--lc-muted); font-size: 10px; }
+.lc-rail-reward select { min-height: 26px; padding: 2px 4px; font-size: .7rem; }
+.lc-rail-reward .lc-reward-state { align-self: end; width: 100%; min-height: 26px; height: auto; padding: 3px 6px; font-size: .72rem; }
 .lc-rail-reward.available { border-color: var(--lc-green); }
 .lc-rail-reward.available .lc-reward-state { animation: lc-pulso 1.6s ease-in-out 3; }
 .lc-rail-reward[data-estado="resgatado"] { opacity: .7; }
@@ -46,70 +48,73 @@
 .lc-explosao i:nth-child(even) { background: var(--lc-accent); }
 @keyframes lc-explosao { from { opacity: 1; transform: rotate(var(--r)) translateY(0) scale(1.2); } to { opacity: 0; transform: rotate(var(--r)) translateY(-70px) scale(.3); } }
 
-/* Regras e histórico recolhidos embaixo da trilha. */
-.lc-pass-regras, .lc-pass-xp-history { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--lc-line); border-radius: 10px; }
-.lc-pass-regras summary, .lc-pass-xp-history summary { cursor: pointer; font-weight: 800; }
-.lc-pass-regras p { margin: 8px 0 0; color: var(--lc-muted); font-size: .85rem; }
+/* Regras e últimos ganhos: pequenos, lado a lado, no fim da página (antes dos produtos). */
+.lc-pass-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.lc-pass-info > :is(.lc-pass-regras, .lc-pass-xp-history) { margin: 0; padding: 8px 12px; border: 1px solid var(--lc-line); border-radius: 8px; background: var(--lc-surface); font-size: .78rem; }
+.lc-pass-regras summary, .lc-pass-xp-history summary { cursor: pointer; font-size: .82rem; font-weight: 800; }
+.lc-pass-regras p, .lc-pass-xp-history > p { margin: 6px 0 0; color: var(--lc-muted); font-size: .78rem; }
+.lc-pass-xp-history .lc-summary-line { padding-block: 4px; font-size: .78rem; }
 
 /* Barra acima da trilha: atalho para os prêmios liberados. */
 .lc-rail-toolbar { flex-wrap: wrap; }
-.lc-rail-pegar { min-height: 36px; animation: lc-pulso 1.6s ease-in-out 3; }
+.lc-rail-pegar { min-height: 30px; padding: 4px 12px; font-size: .78rem; animation: lc-pulso 1.6s ease-in-out 3; }
 
 /* Banner: contagem regressiva e próximo prêmio. */
-.lc-pass-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
-.lc-pass-countdown { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); font-size: .85rem; }
+.lc-pass-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.lc-pass-countdown { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); font-size: .78rem; }
 .lc-pass-countdown strong { color: var(--lc-accent); }
 .lc-pass-countdown.urgente { border-color: var(--lc-warning); }
 .lc-pass-countdown.urgente strong { color: var(--lc-warning); }
-.lc-pass-next { --tier: var(--lc-tier-comum); display: flex; align-items: center; gap: 10px; max-width: 320px; padding: 6px 12px 6px 6px; border: 2px solid var(--tier); border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); text-decoration: none; }
+.lc-pass-next { --tier: var(--lc-tier-comum); display: flex; align-items: center; gap: 10px; max-width: 280px; padding: 4px 10px 4px 4px; border: 2px solid var(--tier); border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); text-decoration: none; }
 .lc-pass-next[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); }
 .lc-pass-next[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
 .lc-pass-next[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
-.lc-pass-next img { width: 48px; height: 48px; padding: 4px; border-radius: 8px; background: var(--lc-frame); object-fit: contain; }
+.lc-pass-next img { width: 40px; height: 40px; padding: 4px; border-radius: 8px; background: var(--lc-frame); object-fit: contain; }
 .lc-pass-next span { display: grid; min-width: 0; }
-.lc-pass-next small { color: var(--tier); font-size: 11px; font-weight: 800; text-transform: uppercase; }
-.lc-pass-next strong { overflow: hidden; font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
-.lc-pass-next em { color: var(--lc-muted); font-size: .8rem; font-style: normal; }
+.lc-pass-next small { color: var(--tier); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.lc-pass-next strong { overflow: hidden; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.lc-pass-next em { color: var(--lc-muted); font-size: .74rem; font-style: normal; }
 
 @media (max-width: 600px) {
-  .lc-level-trail { --lc-reward-width: 136px; --lc-reward-height: 206px; --lc-rail-margem: 4px; }
-  .lc-rail-arte img { height: 56px; }
-  .lc-rail-reward { grid-template-rows: 64px auto auto 1fr auto; padding: 6px; }
+  .lc-level-trail { --lc-reward-width: 112px; --lc-reward-height: 160px; --lc-rail-margem: 4px; }
+  .lc-rail-arte img { height: 38px; }
+  .lc-rail-reward { grid-template-rows: 44px auto auto 1fr auto; padding: 5px; }
+  .lc-pass-info { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lc-rail-reward.available .lc-reward-state, .lc-rail-pegar, .lc-explosao i { animation: none; }
 }
 
 /* ---------- Missões (etapa 3): cartões de jogo ---------- */
-.lc-missions-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.lc-mission-card { --acento: var(--lc-green); display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--lc-line); border-left: 4px solid var(--acento); border-radius: 12px; background: var(--lc-surface); }
+.lc-missions-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.lc-mission-card { --acento: var(--lc-green); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px; border: 1px solid var(--lc-line); border-left: 4px solid var(--acento); border-radius: 12px; background: var(--lc-surface); }
 .lc-mission-card.compra { --acento: var(--lc-tier-lendario); background: linear-gradient(110deg, color-mix(in srgb, var(--lc-tier-lendario) 12%, var(--lc-surface)), var(--lc-surface) 60%); }
 .lc-mission-card.evento { --acento: var(--lc-tier-epico); }
 .lc-mission-card.feita { --acento: var(--lc-line); opacity: .62; }
-.lc-mission-icone { display: grid; width: 48px; height: 54px; place-items: center; background: color-mix(in srgb, var(--acento) 22%, var(--lc-surface-alt)); color: var(--acento); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-.lc-mission-icone svg { width: 24px; height: 24px; }
+.lc-mission-icone { display: grid; width: 40px; height: 45px; place-items: center; background: color-mix(in srgb, var(--acento) 22%, var(--lc-surface-alt)); color: var(--acento); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.lc-mission-icone svg { width: 20px; height: 20px; }
 .lc-mission-corpo { min-width: 0; overflow-wrap: anywhere; }
-.lc-mission-corpo h2 { margin: 0; font-size: 1rem; }
-.lc-mission-corpo p { margin: 4px 0 8px; color: var(--lc-muted); font-size: .84rem; }
-.lc-mission-corpo small { color: var(--lc-muted); font-size: .75rem; }
+.lc-mission-corpo h2 { margin: 0; font-size: .86rem; }
+.lc-mission-corpo p { margin: 3px 0 6px; color: var(--lc-muted); font-size: .76rem; }
+.lc-mission-corpo small { color: var(--lc-muted); font-size: .7rem; }
 .lc-mission-progresso { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 4px; }
 .lc-mission-progresso > span { color: var(--lc-text); font-size: .8rem; font-weight: 800; }
-.lc-mission-premio { display: grid; justify-items: end; gap: 8px; text-align: right; font-size: .82rem; }
-.lc-mission-xp { padding: 4px 12px; background: var(--acento); color: var(--lc-tier-fg); font-style: italic; font-weight: 900; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.lc-mission-premio { display: grid; justify-items: end; gap: 6px; text-align: right; font-size: .76rem; }
+.lc-mission-xp { padding: 3px 10px; font-size: .78rem; background: var(--acento); color: var(--lc-tier-fg); font-style: italic; font-weight: 900; white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .lc-mission-card.feita .lc-mission-xp { background: var(--lc-surface-alt); color: var(--lc-muted); }
 .lc-mission-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--lc-green); font-weight: 800; }
 .lc-mission-ok svg { width: 16px; height: 16px; }
-.lc-mission-cta { min-height: 34px; padding: 6px 12px; font-size: .8rem; white-space: nowrap; }
+.lc-mission-cta { min-height: 28px; padding: 4px 10px; font-size: .74rem; white-space: nowrap; }
 /* Abas numa linha só (rolam de lado no celular) e com altura fixa: a contagem que chega depois não empurra nada. */
 .lc-mission-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.lc-mission-tabs button { display: inline-flex; flex: none; align-items: center; height: 40px; white-space: nowrap; }
+.lc-mission-tabs button { display: inline-flex; flex: none; align-items: center; height: 34px; font-size: .84rem; white-space: nowrap; }
 .lc-mission-conta { display: inline-grid; min-width: 18px; height: 18px; margin-left: 6px; place-items: center; padding: 0 5px; border-radius: 999px; background: var(--lc-accent); color: var(--lc-primary-fg); font-size: 11px; font-weight: 900; }
 
 /* Uma linha de altura fixa (reservada enquanto carrega, para a página não pular); no celular rola de lado. */
-.lc-mission-resumo { display: flex; gap: 10px; min-height: 40px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.lc-mission-resumo { display: flex; gap: 8px; min-height: 34px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
 .lc-mission-chip { flex: none; }
-.lc-mission-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: .88rem; text-decoration: none; }
-.lc-mission-chip svg { width: 20px; height: 20px; color: var(--lc-green); }
+.lc-mission-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--lc-line); border-radius: 999px; background: var(--lc-surface); color: var(--lc-text); font-size: .8rem; text-decoration: none; }
+.lc-mission-chip svg { width: 16px; height: 16px; color: var(--lc-green); }
 .lc-mission-sequencia svg { color: var(--lc-muted); }
 .lc-mission-sequencia.acesa { border-color: var(--lc-warning); }
 .lc-mission-sequencia.acesa svg, .lc-mission-sequencia.acesa strong { color: var(--lc-warning); }
@@ -118,7 +123,87 @@
 
 @media (max-width: 600px) {
   .lc-missions-grid { grid-template-columns: minmax(0, 1fr); }
-  .lc-mission-card { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; }
-  .lc-mission-icone { width: 40px; height: 46px; }
+  .lc-mission-card { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+  .lc-mission-icone { width: 34px; height: 38px; }
   .lc-mission-premio { grid-column: 2; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+}
+
+/* ---------- Redesenho do passe (19/12/2026): banner com arte animada, baús das trilhas, destaques ---------- */
+/* Banner na altura padrão das outras páginas: texto à esquerda, arte de exemplo à direita. */
+.lc-level-pass-header .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px; padding-block: 22px; }
+.lc-level-pass-header .lc-level-pass-progress { gap: 16px; }
+.lc-level-pass-header .lc-level-pass-progress > div { gap: 6px; width: min(100%, 360px); }
+.lc-level-pass-header .lc-level-pass-progress .lc-btn { min-height: 38px; padding: 6px 16px; font-size: .86rem; }
+.lc-rewards-banner .lc-pass-season { margin: 4px 0 10px; font-size: .92rem; }
+.lc-pass-arte { justify-self: end; width: 100%; max-width: 300px; }
+.lc-pass-arte svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lc-arte-hex { transform-box: fill-box; transform-origin: center; }
+.lc-arte-hex-fora { fill: none; stroke: var(--lc-area); stroke-width: 3; stroke-dasharray: 18 10; opacity: .85; animation: lc-arte-giro 26s linear infinite; }
+.lc-arte-hex-dentro { fill: color-mix(in srgb, var(--lc-area) 12%, transparent); stroke: var(--lc-area-2); stroke-width: 2; animation: lc-arte-giro 20s linear infinite reverse; }
+.lc-arte-raios { transform-box: view-box; transform-origin: 160px 120px; fill: var(--lc-area-2); opacity: .45; animation: lc-arte-giro 40s linear infinite; }
+.lc-arte-centro { animation: lc-arte-flutua 3.2s ease-in-out infinite; }
+.lc-arte-gema { fill: var(--lc-accent); opacity: 0; animation: lc-arte-sobe 4s var(--atraso, 0s) ease-out infinite; }
+.lc-arte-gema:nth-child(even) { fill: var(--lc-arte-ouro); }
+.lc-arte-xp { fill: var(--lc-accent); font-size: 26px; font-style: italic; font-weight: 900; transform-box: fill-box; transform-origin: center; animation: lc-pulso 2.4s ease-in-out infinite; }
+@keyframes lc-arte-giro { to { transform: rotate(360deg); } }
+@keyframes lc-arte-flutua { 50% { transform: translateY(-6px); } }
+@keyframes lc-arte-sobe { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-150px) scale(1); } }
+
+/* Baús das trilhas (no lugar das fotos): prata com anel verde (gratuita) e ouro com coroa e chamas (Premium). */
+.lc-rail-labels { width: 104px; }
+.lc-rail .lc-rail-labels > strong { display: grid; place-items: center; align-content: center; gap: 2px; background-image: none; font-size: .78rem; font-style: italic; text-transform: uppercase; }
+.lc-rail .lc-rail-labels > .premium { background-color: color-mix(in srgb, var(--lc-arte-ouro-2) 16%, var(--lc-surface)); color: var(--lc-arte-ouro); }
+.lc-rail .lc-rail-labels > .free { background-color: color-mix(in srgb, var(--lc-green) 12%, var(--lc-surface)); color: var(--lc-green); }
+.lc-rail-labels > span { font-size: .72rem; }
+.lc-emblema { display: block; width: 84px; height: 84px; overflow: visible; }
+.lc-emblema * { transform-box: fill-box; }
+.lc-emblema-prata .lc-emb-c1 { stop-color: var(--lc-arte-prata); }
+.lc-emblema-prata .lc-emb-c2 { stop-color: var(--lc-arte-prata-2); }
+.lc-emblema-prata .lc-emb-c3 { stop-color: var(--lc-arte-prata-3); }
+.lc-emblema-ouro .lc-emb-c1 { stop-color: var(--lc-arte-ouro); }
+.lc-emblema-ouro .lc-emb-c2 { stop-color: var(--lc-arte-ouro-2); }
+.lc-emblema-ouro .lc-emb-c3 { stop-color: var(--lc-arte-ouro-3); }
+.lc-emblema-prata .lc-emb-faixa, .lc-emblema-prata .lc-emb-furo { fill: var(--lc-arte-prata-3); }
+.lc-emblema-ouro .lc-emb-faixa, .lc-emblema-ouro .lc-emb-furo { fill: var(--lc-arte-ouro-3); }
+.lc-emblema-prata .lc-emb-tranca { fill: var(--lc-arte-prata); stroke: var(--lc-arte-prata-3); stroke-width: 1.5; }
+.lc-emblema-ouro .lc-emb-tranca { fill: var(--lc-arte-ouro); stroke: var(--lc-arte-ouro-3); stroke-width: 1.5; }
+.lc-emb-bau { transform-origin: center; animation: lc-arte-flutua 3s ease-in-out infinite; }
+.lc-emb-anel circle { fill: none; stroke: var(--lc-green); stroke-width: 4; }
+.lc-emb-anel .lc-emb-anel-giro { stroke: var(--lc-accent); stroke-width: 2; stroke-dasharray: 5 9; opacity: .8; transform-origin: center; animation: lc-arte-giro 14s linear infinite; }
+.lc-emb-chama { fill: var(--lc-arte-chama); transform-origin: 50% 100%; animation: lc-emb-chama 1.4s ease-in-out infinite; }
+.lc-emb-chama-c { fill: var(--lc-arte-chama-2); animation-delay: -.5s; }
+.lc-emb-chama-b { animation-delay: -.9s; }
+@keyframes lc-emb-chama { 50% { opacity: .75; transform: scaleY(1.12) scaleX(.94); } }
+.lc-emb-coroa path { fill: var(--lc-arte-ouro); stroke: var(--lc-arte-ouro-3); stroke-width: 1.5; stroke-linejoin: round; }
+.lc-emb-gema { fill: var(--lc-arte-gema); }
+.lc-emb-faiscas path { fill: var(--lc-accent); transform-origin: center; animation: lc-emb-faisca 2.2s ease-in-out infinite; }
+.lc-emblema-ouro .lc-emb-faiscas path { fill: var(--lc-arte-ouro); }
+.lc-emb-faiscas .lc-emb-faisca-2 { animation-delay: -1.1s; }
+@keyframes lc-emb-faisca { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
+
+/* Melhores recompensas embaixo da trilha, menores (6 por linha). */
+.lc-level-pass > :is(.lc-best-rewards, .lc-pass-info) { width: 100%; padding-block: 0; }
+.lc-level-pass > .lc-best-rewards { gap: 8px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card-arte { aspect-ratio: auto; height: 84px; }
+.lc-level-pass .lc-best-rewards h2 { font-size: .9rem; }
+.lc-level-pass .lc-best-rewards-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card { gap: 6px; padding: 7px; border-radius: 10px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card-topo { font-size: 9px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card-texto strong { font-size: 12px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card-texto small { font-size: 10px; }
+.lc-level-pass .lc-best-rewards .lc-reward-card-estado { padding: 4px; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .lc-level-pass-header .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); }
+  .lc-pass-arte { display: none; }
+  .lc-level-pass .lc-best-rewards-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 38%; }
+}
+@media (max-width: 600px) {
+  .lc-rail-labels { width: 74px; }
+  .lc-emblema { width: 58px; height: 58px; }
+  .lc-rail .lc-rail-labels > strong { font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-emblema *, .lc-pass-arte * { animation: none !important; }
+  .lc-arte-gema { opacity: .8; }
 }

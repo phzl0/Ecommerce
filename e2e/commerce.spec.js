@@ -53,19 +53,22 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
-  // As melhores recompensas da temporada abrem o passe, prêmio físico (lendário) primeiro.
+  // As melhores recompensas da temporada ficam embaixo da trilha, prêmio físico (lendário) primeiro.
   const showcase = page.getByRole("region", { name: "Melhores recompensas da temporada" });
   const cards = showcase.locator(".lc-reward-card");
   await expect(cards).toHaveCount(6);
   await expect(cards.first()).toHaveAttribute("data-destaque", "lendario");
   await expect(cards.first()).toHaveAttribute("href", "#trilha-do-passe");
   await expect(showcase.getByRole("button")).toHaveCount(0);
-  expect(await showcase.evaluate(element => {
-    const banner = element.closest("header");
-    const frame = element.getBoundingClientRect();
-    return banner && frame.left >= banner.querySelector("h1").getBoundingClientRect().right
-      && frame.right <= banner.getBoundingClientRect().right;
-  })).toBeTruthy();
+  expect(await showcase.evaluate(element => !element.closest("header")
+    && Boolean(document.getElementById("trilha-do-passe").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+  // Banner na altura padrão, com a arte animada de exemplo; baús desenhados no lugar das fotos das trilhas.
+  await expect(page.locator(".lc-level-pass-header .lc-pass-arte > svg")).toBeVisible();
+  expect((await page.locator(".lc-level-pass-header").boundingBox()).height).toBeLessThan(360);
+  await expect(page.locator(".lc-rail-labels .lc-emblema-ouro")).toHaveCount(1);
+  await expect(page.locator(".lc-rail-labels .lc-emblema-prata")).toHaveCount(1);
+  // Eventos têm página própria: o passe não lista eventos.
+  await expect(page.locator("#eventos")).toHaveCount(0);
   const overlay = page.locator(".lc-rail > .lc-premium-overlay");
   await expect(overlay.getByRole("button", { name: "Liberar Premium" })).toBeVisible();
   expect(await overlay.evaluate(element => {
@@ -83,7 +86,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("navigation", { name: "Navegação da loja" })
     .getByRole("link", { name: "Missões", exact: true })).toBeVisible();
   await expect(page.getByText(/Recompensa final ·/)).toHaveCount(0);
-  await expect(page.locator(".lc-rail-labels .premium")).toHaveCSS("background-image", /level-premium\.webp/);
+  await expect(page.locator(".lc-rail-labels .premium")).toHaveCSS("background-image", "none");
   await expect(page.locator(".lc-rail-reward").first()).toHaveCSS("background-image", "none");
   await page.reload();
   await expect(page.getByRole("button", { name: "Liberar Premium" })).toBeVisible();
@@ -126,7 +129,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(footer.getByRole("link", { name: "Acompanhar pedido" })).toHaveAttribute("href", "/pedidos");
   await home.getByRole("button", { name: /^Mostrar destaque 2/ }).click();
   await home.getByRole("link", { name: "Ver eventos", exact: true }).click();
-  await expect(page).toHaveURL(/\/passe#eventos$/);
+  await expect(page).toHaveURL(/\/eventos$/);
   await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
   await navigation.getByRole("link", { name: "Início", exact: true }).click();
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();

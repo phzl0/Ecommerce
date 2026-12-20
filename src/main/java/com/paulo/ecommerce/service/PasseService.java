@@ -806,7 +806,7 @@ public class PasseService {
     CtaMissao cta = resolverCta(template.getAcaoTipo(), produtoParaAvaliar);
     if(template.getProdutoId()!=null)cta=new CtaMissao(template.getAcaoTipo()==PasseAcaoTipo.REVIEW_SUBMITTED?"Avaliar":"Ver produto","/produto/"+template.getProdutoId()+(template.getAcaoTipo()==PasseAcaoTipo.REVIEW_SUBMITTED?"?avaliar=1":""));
     else if(template.getCategoriaId()!=null)cta=new CtaMissao("Ver categoria","/catalogo?categoriaId="+template.getCategoriaId());
-    else if(template.getEventoId()!=null&&template.getAcaoTipo()==PasseAcaoTipo.CHECKIN)cta=new CtaMissao("Ver evento","/passe#eventos");
+    else if(template.getEventoId()!=null&&template.getAcaoTipo()==PasseAcaoTipo.CHECKIN)cta=new CtaMissao("Ver evento","/eventos");
     var fimTemporada = template.getTemporada().getFimEm().plusDays(1).atStartOfDay();
     var fim = periodo.fim().isAfter(fimTemporada) ? fimTemporada : periodo.fim();
     if(template.getFimEm()!=null&&fim.isAfter(template.getFimEm().plusDays(1).atStartOfDay()))fim=template.getFimEm().plusDays(1).atStartOfDay();

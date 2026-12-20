@@ -1,6 +1,6 @@
-/** Eventos da loja (página do passe) e coleção de selos do perfil. Carregado só por passe.js e perfil.js. */
-import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { currency, formatador, getJson, html, postJson } from "./common.js";
+/** Eventos da loja (página /eventos) e coleção de selos do perfil. Carregado sob demanda (main.js) e por perfil.js. */
+import { useEffect, useState } from "./vendor/react-bundle.js";
+import { AppLink, currency, formatador, getJson, html, postJson } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar, tempoAte } from "./jogo.js";
 
@@ -54,28 +54,32 @@ async function resgatar(evento, { carregar, setErro, setOcupado, avisar }) {
   }
 }
 
-/** Página de eventos dentro do passe (#eventos): cartões com contagem regressiva, progresso e o selo. */
-export function PassEvents({ auth, notify }) {
+/** Página própria dos eventos: banner padrão e a lista (o passe só mostra a faixa do topo quando há evento). */
+export function EventsPage({ auth, notifyGain }) {
+  return html`<main className="lc-events-main">
+    <header className="lc-rewards-banner lc-events-banner">
+      <div className="lc-page lc-rewards-banner-content">
+        <span className="lc-eyebrow">LEVEL REWARDS</span>
+        <h1>Eventos da loja</h1>
+        <p>Durante o evento suas compras rendem XP extra. Bata a meta e o selo entra na sua coleção.</p>
+        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Ver passe mensal<//>
+      </div>
+    </header>
+    <${PassEvents} auth=${auth} notify=${(titulo, texto) => notifyGain(titulo, texto, "prize")} />
+  </main>`;
+}
+
+/** Cartões com contagem regressiva, progresso e o selo. */
+function PassEvents({ auth, notify }) {
   const { eventos, erro, setErro, carregar } = useEventos(auth);
   const [ocupado, setOcupado] = useState(null);
-  const secao = useRef(null);
-  const carregados = eventos !== null;
-  // Quem chega por /passe#eventos (faixa do topo, notificação) vai direto para cá quando a lista aparece.
-  useEffect(() => {
-    if (carregados && window.location.hash === "#eventos") secao.current?.scrollIntoView();
-  }, [carregados]);
   const visiveis = eventos && [...eventos].sort((a, b) =>
     (a.estado === "Encerrado") - (b.estado === "Encerrado") || new Date(a.fim) - new Date(b.fim));
-  return html`<section id="eventos" ref=${secao} className="lc-page lc-events-page" aria-labelledby="pass-events-title">
-    <section className="lc-events-hero">
-      <span className="lc-eyebrow">LEVEL REWARDS</span>
-      <h2 id="pass-events-title">Eventos da loja</h2>
-      <p>Durante o evento suas compras rendem XP extra. Bata a meta e o selo entra na sua coleção.</p>
-    </section>
+  return html`<section id="eventos" className="lc-page lc-events-page" aria-label="Eventos da loja">
     ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
     ${visiveis === null ? html`<p role="status">Carregando eventos…</p>`
       : visiveis.length === 0 ? html`<div className="lc-event-card"><h3>Nenhum evento publicado</h3>
-        <p>As próximas campanhas da loja aparecem aqui e na faixa do topo.</p><a href="#trilha-do-passe">Explorar a trilha →</a></div>`
+        <p>As próximas campanhas da loja aparecem aqui e na faixa do topo.</p><${AppLink} href="/passe">Explorar a trilha →<//></div>`
       : html`<div className="lc-events-grid">${visiveis.map(evento => html`<${CartaoEvento} key=${evento.id}
           evento=${evento} auth=${auth} ocupado=${ocupado}
           onResgatar=${() => resgatar(evento, { carregar, setErro, setOcupado, avisar: notify })} />`)}</div>`}
@@ -111,7 +115,7 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar }) {
             disabled=${!evento.podeResgatar || ocupado !== null} onClick=${onResgatar}>
             ${ocupado === evento.id ? "Resgatando…" : "Resgatar selo"}
           </button>`}`
-      : html`<a href="/login?returnUrl=%2Fpasse%23eventos">Entre para acompanhar seu XP →</a>`}
+      : html`<a href="/login?returnUrl=%2Feventos">Entre para acompanhar seu XP →</a>`}
     <dl>
       <div><dt>Período</dt><dd>${diaHora(evento.inicio)} – ${diaHora(evento.fim)}</dd></div>
       <div><dt>Compra mínima</dt><dd>${currency(evento.minimoCompra)} em produtos</dd></div>
@@ -158,7 +162,7 @@ export function ColecaoSelos() {
         ${estado === "pronto" ? html`<button type="button" className="lc-btn lc-btn-primary" disabled=${ocupado !== null}
             onClick=${() => resgatar(evento, { carregar, setErro, setOcupado, avisar: (titulo, selo) => setAviso(`${titulo}: ${selo}`) })}>
             ${ocupado === evento.id ? "Resgatando…" : "Resgatar"}</button>`
-          : estado === "andamento" ? html`<a href="/passe#eventos">Ver evento →</a>` : null}
+          : estado === "andamento" ? html`<${AppLink} href="/eventos">Ver evento →<//>` : null}
       </li>`)}
       ${Array.from({ length: vazios }, (_, i) => html`<li key=${`vazio-${i}`} data-estado="vazio" aria-hidden="true">
         <span className="lc-selo-evento grande" data-estado="vazio"><span>?</span></span><small>Próximo evento</small>
