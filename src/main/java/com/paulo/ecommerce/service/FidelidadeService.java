@@ -15,9 +15,12 @@ public class FidelidadeService {
   private final VipNivelRepository niveis;
   private final UsuarioRepository usuarios;
   private final BauService bau;
+  private final VipBeneficioRepository beneficios;
 
   public FidelidadeService(FidelidadeConfigRepository configuracoes, VipContaRepository contas,
-      VipMovimentoRepository movimentos, VipNivelRepository niveis, UsuarioRepository usuarios, BauService bau) {
+      VipMovimentoRepository movimentos, VipNivelRepository niveis, UsuarioRepository usuarios, BauService bau,
+      VipBeneficioRepository beneficios) {
+    this.beneficios = beneficios;
     this.configuracoes = configuracoes;
     this.contas = contas;
     this.movimentos = movimentos;
@@ -115,15 +118,25 @@ public class FidelidadeService {
     movimentos.findByUsuarioIdAndReferencia(usuarioId, referencia).ifPresent(m -> m.estornado = !completa);
   }
 
-  /** Nome do degrau VIP para o perfil público. Só lê: não cria conta nem reinicia o ciclo. */
+  /** VIP 0 a 15 para o perfil público, com o selo mais alto já alcançado. Só lê: não cria conta nem reinicia o ciclo. */
   @Transactional(readOnly = true)
-  public String nivelPublico(Long usuarioId) {
+  public VipPublico vipPublico(Long usuarioId) {
     var conta = contas.findById(usuarioId).orElse(null);
     boolean vencida = conta == null || conta.expirado || (conta.ultimaAtividade != null
         && !conta.ultimaAtividade.plusDays(config().diasInatividade).isAfter(LocalDateTime.now()));
     long pontos = vencida ? 0 : saldo(conta);
-    return niveis.findByAtivoTrueOrderByPontosAsc().stream().filter(n -> pontos >= n.pontos)
-        .reduce((a, b) -> b).map(n -> n.nome).orElse("Explorador");
+    var alcancados = escada().stream().filter(n -> pontos >= n.pontos).toList();
+    int numero = alcancados.stream().mapToInt(n -> n.numero).max().orElse(0);
+    String selo = alcancados.stream().filter(n -> n.selo != null).reduce((a, b) -> b).map(n -> n.selo).orElse(null);
+    return new VipPublico(numero, selo);
+  }
+
+  public record VipPublico(int numero, String selo) {}
+
+  /** Níveis ativos com número (VIP 1 a 15), em ordem. */
+  private List<VipNivel> escada() {
+    return niveis.findByAtivoTrueOrderByPontosAsc().stream().filter(n -> n.numero != null)
+        .sorted(Comparator.comparingInt(n -> n.numero)).toList();
   }
 
   private long saldo(VipConta conta) {
@@ -136,11 +149,12 @@ public class FidelidadeService {
     var usuario = usuarios.findLockedByEmail(email).orElseThrow();
     var conta = conta(usuario.getId());
     long pontos = saldo(conta);
-    var ativos = niveis.findByAtivoTrueOrderByPontosAsc();
-    var nivel = ativos.stream().filter(n -> pontos >= n.pontos).reduce((a, b) -> b);
+    var ativos = escada();
+    int vip = ativos.stream().filter(n -> pontos >= n.pontos).mapToInt(n -> n.numero).max().orElse(0);
     var resposta = new LinkedHashMap<String, Object>();
     resposta.put("pontos", pontos);
-    resposta.put("nivel", nivel.map(n -> n.nome).orElse("Explorador"));
+    resposta.put("vip", vip);
+    resposta.put("nivel", "VIP " + vip);
     resposta.put("expirado", conta.expirado);
     resposta.put("validade", conta.ultimaAtividade == null ? null
         : conta.ultimaAtividade.plusDays(config().diasInatividade));
@@ -150,12 +164,23 @@ public class FidelidadeService {
       var dados = new LinkedHashMap<String, Object>();
       dados.put("id", n.id);
       dados.put("nome", n.nome);
+      dados.put("numero", n.numero);
+      dados.put("selo", n.selo);
       dados.put("pontos", n.pontos);
       dados.put("premio", n.premio);
       dados.put("fisico", n.produto != null);
       dados.put("imagem", n.produto == null ? null : n.produto.getImagemUrl());
       dados.put("disponivel", pontos >= n.pontos && !resgatado);
       dados.put("resgatado", resgatado);
+      return dados;
+    }).toList());
+    // Tabela de 0 a 15: benefícios cadastrados (exibição; os marcados como exemplo ainda não valem na loja).
+    resposta.put("beneficios", beneficios.findByAtivoTrueOrderByVipMinimoAscOrdemAscIdAsc().stream().map(b -> {
+      var dados = new LinkedHashMap<String, Object>();
+      dados.put("nome", b.nome);
+      dados.put("descricao", b.descricao);
+      dados.put("vipMinimo", b.vipMinimo);
+      dados.put("exemplo", b.exemplo);
       return dados;
     }).toList());
     // Quanto rende cada fonte, para a tela mostrar a compra como a maior.
@@ -171,7 +196,7 @@ public class FidelidadeService {
   public Long resgatar(String email, Long id) {
     var usuario = usuarios.findLockedByEmail(email).orElseThrow();
     var nivel = niveis.findById(id).orElseThrow();
-    if (!nivel.ativo || saldo(conta(usuario.getId())) < nivel.pontos)
+    if (!nivel.ativo || nivel.numero == null || saldo(conta(usuario.getId())) < nivel.pontos)
       throw new IllegalStateException("Este nível VIP ainda está bloqueado.");
     return bau.conceder(usuario.getId(), "VIP-" + id, nivel.premio, nivel.produto).id;
   }

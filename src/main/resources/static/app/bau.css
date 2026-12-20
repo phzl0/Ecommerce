@@ -69,8 +69,6 @@
 .lc-vip-topo[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); }
 .lc-vip-topo[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
 .lc-vip-topo[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
-.lc-vip-emblema { display: grid; flex: none; place-items: center; width: 120px; height: 134px; background: var(--tier); color: var(--lc-tier-fg); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: 56px; font-style: italic; font-weight: 900; animation: lc-vip-entrada 700ms cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes lc-vip-entrada { from { opacity: 0; transform: scale(.4) rotate(-60deg); } }
 .lc-vip-resumo { display: grid; flex: 1; gap: 6px; min-width: 0; }
 .lc-vip-resumo h1 { margin: 0; color: var(--lc-muted); font-size: .9rem; letter-spacing: .06em; }
 .lc-vip-nome { color: var(--tier); font-size: 2.4rem; font-style: italic; font-weight: 900; line-height: 1; text-transform: uppercase; }
@@ -92,30 +90,7 @@
 .lc-vip-ganhos li a:not(.lc-btn) { color: var(--lc-green-dark); font-weight: 800; }
 .lc-vip-ganho-rotulo { justify-self: start; padding: 2px 10px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg) !important; font-size: 11px !important; font-weight: 900; text-transform: uppercase; transform: skewX(-12deg); }
 
-/* Escada VIP: o topo é o maior prêmio; o trilho liga os degraus */
-.lc-vip-escada > p { margin: 0 0 16px; color: var(--lc-muted); font-size: 14px; }
-.lc-vip-escada ol { position: relative; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.lc-vip-escada ol::before { position: absolute; top: 28px; bottom: 28px; left: 25px; width: 6px; border-radius: 3px; background: var(--lc-surface-alt); content: ""; }
-.lc-vip-degrau { --tier: var(--lc-tier-comum); position: relative; display: grid; grid-template-columns: 56px minmax(120px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 8px 12px 8px 0; border-radius: 12px; }
-.lc-vip-degrau[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); }
-.lc-vip-degrau[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
-.lc-vip-degrau[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
-.lc-vip-inicio { --tier: var(--lc-green); }
-.lc-vip-no { position: relative; z-index: 1; display: grid; place-items: center; width: 50px; height: 56px; background: var(--lc-surface-alt); color: var(--lc-muted); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: 1.2rem; font-style: italic; font-weight: 900; }
-.lc-vip-degrau:is([data-estado="alcancado"], [data-estado="atual"]) .lc-vip-no { background: var(--tier); color: var(--lc-tier-fg); }
-.lc-vip-degrau[data-estado="atual"] { background: color-mix(in srgb, var(--tier) 14%, var(--lc-surface)); outline: 2px solid var(--tier); }
-.lc-vip-degrau-nome h3 { margin: 0; font-size: 1.1rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
-.lc-vip-degrau:is([data-estado="alcancado"], [data-estado="atual"]) h3 { color: var(--tier); }
-.lc-vip-degrau-nome small { color: var(--lc-muted); font-size: 13px; }
-.lc-vip-voce { display: inline-block; margin-bottom: 2px; padding: 1px 8px; border-radius: 999px; background: var(--lc-accent); color: var(--lc-primary-fg); font-size: 10px; font-weight: 900; text-transform: uppercase; }
-.lc-vip-premio { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.lc-vip-premio img { flex: none; width: 48px; height: 48px; padding: 2px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
-.lc-vip-premio span { display: grid; min-width: 0; }
-.lc-vip-premio strong { font-size: 14px; }
-.lc-vip-premio small { color: var(--lc-muted); font-size: 12px; }
-.lc-vip-degrau[data-estado="bloqueado"] .lc-vip-premio { opacity: .7; }
-.lc-vip-estado { padding: 6px 10px; border-radius: 8px; background: var(--lc-surface-alt); color: var(--lc-muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
-.lc-vip-degrau .lc-btn-primary { animation: lc-pulso 1.6s ease-in-out 3; }
+/* Escada VIP horizontal, moedas, selos e tabela de benefícios: vip.css. */
 
 /* Histórico de pontos: a cor da borda diz a origem */
 .lc-vip-historico { margin-top: 24px; }
@@ -138,14 +113,10 @@
   .lc-slot { min-height: 270px; padding: 8px; }
   .lc-slot-cupom { flex-direction: column; align-items: stretch; }
   .lc-vip-topo { gap: 14px; }
-  .lc-vip-emblema { width: 76px; height: 86px; font-size: 36px; }
   .lc-vip-nome { font-size: 1.7rem; }
   .lc-vip-ganhos ul { grid-template-columns: 1fr; }
-  .lc-vip-degrau { grid-template-columns: 56px minmax(0, 1fr) auto; }
-  .lc-vip-premio { grid-row: 2; grid-column: 2 / -1; }
-  .lc-vip-degrau > :is(.lc-vip-estado, .lc-btn) { grid-row: 1; grid-column: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lc-vip-emblema, .lc-slot .lc-btn-primary, .lc-vip-degrau .lc-btn-primary { animation: none !important; }
+  .lc-slot .lc-btn-primary { animation: none !important; }
 }

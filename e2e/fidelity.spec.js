@@ -113,6 +113,10 @@ test("premium reward enters the chest and ships as a normal free order", async (
     await expect(page.getByRole("region", { name: "Itens guardados no Baú" })).toContainText("Entrega: Enviado");
     await page.goto("/conta/vip");
     await expect(page.getByRole("heading", { name: "Meu VIP", exact: true })).toBeVisible();
+    // VIP numerado de 0 a 15: escada horizontal, selos e tabela de benefícios.
+    await expect(page.getByRole("list", { name: "Níveis VIP de 0 a 15" }).getByRole("listitem")).toHaveCount(16);
+    await expect(page.getByRole("region", { name: "Tabela de benefícios do VIP 0 ao 15" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selos VIP" })).toBeVisible();
     await page.screenshot({ path: "test-results/vip-desktop.png", fullPage: true });
   } finally {
     await admin.close();

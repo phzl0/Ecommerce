@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class FidelidadeDemoService {
   @org.springframework.beans.factory.annotation.Autowired private DigitalService digitais;
   @org.springframework.beans.factory.annotation.Autowired private DigitalConfigRepository digitalConfigs;
+  @org.springframework.beans.factory.annotation.Autowired private VipBeneficioRepository beneficios;
   private final ProdutoRepository produtos;
   private final CategoriaRepository categorias;
   private final VipNivelRepository niveis;
@@ -46,11 +47,7 @@ public class FidelidadeDemoService {
       variacao.setProdutoPrincipalId(principal.getId()); variacao.setTamanho("M"); variacao.setCor("Verde"); variacao.setPreco(new BigDecimal("59.90"));
       variacao.setImagemUrl("/app/demo/produto-camiseta-verde.svg"); produtos.save(variacao);
     }
-    if (niveis.count() == 0) {
-      nivel("Bronze", 100, "Selo Bronze LEVEL", null);
-      nivel("Prata", 500, "Selo Prata LEVEL", null);
-      nivel("Ouro", 1500, "Camisa LEVEL · demonstração", camisa);
-    }
+    escadaDemo(camisa, mochila);
     var mes = YearMonth.now();
     var temporada = temporadas.findByAnoAndMes(mes.getYear(), mes.getMonthValue()).orElseThrow();
     if (temporada.isGerenciada()) return;
@@ -83,8 +80,48 @@ public class FidelidadeDemoService {
     });
   }
 
-  private void nivel(String nome, long pontos, String premio, Produto produto) {
+  private VipNivel nivel(String nome, long pontos, String premio, Produto produto) {
     var n = new VipNivel(); n.nome = nome; n.pontos = pontos; n.premio = premio; n.produto = produto;
-    niveis.save(n);
+    return niveis.save(n);
+  }
+
+  /** VIP 1 a 15 de exemplo (valores de demonstração): completa os números que faltam e põe os selos combinados. */
+  private static final Object[][] ESCADA = {
+      {1, "Bronze", 100L, "Selo Bronze LEVEL", null}, {2, "Prata", 500L, "Selo Prata LEVEL", null},
+      {3, "Ouro", 1500L, "Camisa LEVEL · demonstração", "OURO"}, {4, "Platina", 2500L, "Emblema Platina", null},
+      {5, "Cobalto", 4000L, "Emblema Cobalto", null}, {6, "Titânio", 6000L, "Emblema Titânio", null},
+      {7, "Diamante", 8500L, "Selo Diamante", "DIAMANTE"}, {8, "Safira", 11000L, "Emblema Safira", null},
+      {9, "Ônix", 14000L, "Emblema Ônix", null}, {10, "Esmeralda", 18000L, "Mochila LEVEL · demonstração", "ESMERALDA"},
+      {11, "Âmbar", 23000L, "Emblema Âmbar", null}, {12, "Obsidiana", 29000L, "Emblema Obsidiana", null},
+      {13, "Quasar", 36000L, "Emblema Quasar", null}, {14, "Nebulosa", 45000L, "Emblema Nebulosa", null},
+      {15, "Rubi", 60000L, "Selo Rubi", "RUBI"}};
+
+  private void escadaDemo(Produto camisa, Produto mochila) {
+    var existentes = niveis.findAll();
+    for (var linha : ESCADA) {
+      int numero = (Integer) linha[0];
+      var nivel = existentes.stream().filter(n -> Integer.valueOf(numero).equals(n.numero)).findFirst()
+          .orElseGet(() -> {
+            var novo = nivel((String) linha[1], (Long) linha[2], (String) linha[3], numero == 3 ? camisa : numero == 10 ? mochila : null);
+            novo.numero = numero;
+            return novo;
+          });
+      if (nivel.selo == null && linha[4] != null) nivel.selo = (String) linha[4];
+    }
+    if (beneficios.count() == 0) {
+      beneficio("Pontos VIP em toda compra", "Cada real em produtos vira pontos.", 0, 0);
+      beneficio("Missões e eventos da loja", "XP e pontos extras participando.", 0, 1);
+      beneficio("Cupom de aniversário", "Um cupom no mês do seu aniversário.", 2, 0);
+      beneficio("Frete grátis uma vez por mês", "Em um pedido por mês.", 4, 0);
+      beneficio("Acesso antecipado a lançamentos", "Compre antes da abertura geral.", 6, 0);
+      beneficio("Atendimento prioritário", "Sua conversa entra na frente da fila.", 8, 0);
+      beneficio("Cupom mensal de 10%", "Um cupom pessoal por mês.", 11, 0);
+      beneficio("Presente de fim de ano", "Um presente exclusivo em dezembro.", 13, 0);
+    }
+  }
+
+  private void beneficio(String nome, String descricao, int vipMinimo, int ordem) {
+    var b = new VipBeneficio(); b.nome = nome; b.descricao = descricao; b.vipMinimo = vipMinimo; b.ordem = ordem;
+    beneficios.save(b);
   }
 }

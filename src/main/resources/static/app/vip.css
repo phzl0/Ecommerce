@@ -1,0 +1,113 @@
+/* Meu VIP (redesenho, etapa 5): moedas VIP 0 a 15, selos facetados, escada horizontal e tabela de benefícios.
+   Cores em level-brand.css (--lc-gema-*, --lc-vip-moeda*, área roxa); efeito 3D só com transform. */
+
+/* Moeda "VIP n": a cor vem da faixa (último selo alcançado até o número). */
+.lc-vip-moeda { --m1: var(--lc-vip-moeda); --m2: var(--lc-vip-moeda-2); --m3: var(--lc-vip-moeda-3); display: inline-block; flex: none; width: 54px; height: 61px; perspective: 400px; }
+.lc-vip-moeda[data-faixa="OURO"] { --m1: var(--lc-gema-ouro); --m2: var(--lc-gema-ouro-2); --m3: var(--lc-gema-ouro-3); }
+.lc-vip-moeda[data-faixa="DIAMANTE"] { --m1: var(--lc-gema-diamante); --m2: var(--lc-gema-diamante-2); --m3: var(--lc-gema-diamante-3); }
+.lc-vip-moeda[data-faixa="ESMERALDA"] { --m1: var(--lc-gema-esmeralda); --m2: var(--lc-gema-esmeralda-2); --m3: var(--lc-gema-esmeralda-3); }
+.lc-vip-moeda[data-faixa="RUBI"] { --m1: var(--lc-gema-rubi); --m2: var(--lc-gema-rubi-2); --m3: var(--lc-gema-rubi-3); }
+.lc-vip-moeda svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotateY(-16deg) rotateX(6deg); transition: transform 300ms ease; }
+.lc-moeda-borda { fill: var(--m3); }
+.lc-moeda-face { fill: var(--m2); stroke: var(--m1); stroke-width: 2.5; }
+.lc-moeda-luz { fill: var(--m1); opacity: .4; }
+.lc-moeda-vip { fill: var(--m3); font-size: 17px; font-style: italic; font-weight: 900; letter-spacing: 1px; }
+.lc-moeda-numero { fill: var(--lc-arte-prata); stroke: var(--m3); stroke-width: 6px; paint-order: stroke; font-size: 42px; font-style: italic; font-weight: 900; }
+.lc-vip-moeda[data-estado="bloqueado"] { opacity: .45; filter: grayscale(1); }
+.lc-vip-moeda[data-estado="atual"] svg, .lc-vip-moeda.grande svg { animation: lc-vip-3d 4.5s ease-in-out infinite; }
+.lc-vip-degrau:hover .lc-vip-moeda svg { transform: rotateY(20deg) rotateX(-4deg); }
+.lc-vip-moeda.grande { width: 108px; height: 122px; }
+@keyframes lc-vip-3d { 0%, 100% { transform: rotateY(-24deg) rotateX(8deg); } 50% { transform: rotateY(24deg) rotateX(-6deg); } }
+
+/* Selos facetados (Ouro, Diamante, Esmeralda, Rubi): giram em 3D e um brilho atravessa. */
+.lc-gema { --g1: var(--lc-gema-ouro); --g2: var(--lc-gema-ouro-2); --g3: var(--lc-gema-ouro-3); display: inline-block; flex: none; perspective: 300px; }
+.lc-gema-diamante { --g1: var(--lc-gema-diamante); --g2: var(--lc-gema-diamante-2); --g3: var(--lc-gema-diamante-3); }
+.lc-gema-esmeralda { --g1: var(--lc-gema-esmeralda); --g2: var(--lc-gema-esmeralda-2); --g3: var(--lc-gema-esmeralda-3); }
+.lc-gema-rubi { --g1: var(--lc-gema-rubi); --g2: var(--lc-gema-rubi-2); --g3: var(--lc-gema-rubi-3); }
+.lc-gema svg { display: block; width: 100%; height: 100%; overflow: visible; animation: lc-gema-3d 5s ease-in-out infinite; }
+.lc-gema-t1 { fill: var(--g1); }
+.lc-gema-t2 { fill: var(--g2); }
+.lc-gema-t3 { fill: var(--g3); }
+.lc-gema-contorno { fill: none; stroke: var(--g3); stroke-width: 2.5; stroke-linejoin: round; }
+.lc-gema-estrela { fill: var(--g1); stroke: var(--g3); stroke-width: 1.5; }
+.lc-gema-brilho { fill: var(--lc-arte-prata); opacity: .75; transform-box: view-box; transform-origin: 50px 50px; animation: lc-gema-brilho 3.4s ease-in-out infinite; }
+@keyframes lc-gema-3d { 0%, 100% { transform: rotateY(-28deg) rotateX(8deg); } 50% { transform: rotateY(28deg) rotateX(-6deg); } }
+@keyframes lc-gema-brilho { 0% { transform: translateX(0) skewX(-20deg); } 55%, 100% { transform: translateX(190px) skewX(-20deg); } }
+.lc-gema[data-parado] svg { animation: none; transform: rotateY(-18deg); }
+.lc-gema[data-parado] .lc-gema-brilho { animation: none; opacity: 0; }
+.lc-gema[data-apagado] { opacity: .4; filter: grayscale(1); }
+.lc-gema[data-apagado] svg, .lc-gema[data-apagado] .lc-gema-brilho { animation: none; }
+.lc-gema[data-apagado] .lc-gema-brilho { opacity: 0; }
+
+/* Topo: moeda do VIP atual, nome e selo da faixa. */
+.lc-vip-topo { --tier: var(--lc-area-2); }
+.lc-vip-topo[data-faixa="OURO"] { --tier: var(--lc-gema-ouro); }
+.lc-vip-topo[data-faixa="DIAMANTE"] { --tier: var(--lc-gema-diamante-2); }
+.lc-vip-topo[data-faixa="ESMERALDA"] { --tier: var(--lc-gema-esmeralda-2); }
+.lc-vip-topo[data-faixa="RUBI"] { --tier: var(--lc-gema-rubi-2); }
+.lc-vip-nome small { color: var(--lc-muted); font-size: .9rem; font-style: normal; text-transform: none; }
+.lc-vip-topo-selo { display: grid; flex: none; justify-items: center; gap: 4px; }
+.lc-vip-topo-selo small { color: var(--lc-muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+
+/* Escada horizontal de 0 a 15: a linha liga as moedas; o degrau atual fica no meio ao abrir. */
+.lc-vip-escada { display: grid; gap: 10px; margin-top: 20px; }
+.lc-vip-escada header h2 { margin: 0; color: var(--lc-text); font-size: 1rem; font-style: italic; text-transform: uppercase; }
+.lc-vip-escada header p { margin: 4px 0 0; color: var(--lc-muted); font-size: .85rem; }
+.lc-vip-escada ol { display: grid; grid-auto-columns: 128px; grid-auto-flow: column; gap: 10px; margin: 0; padding: 18px 2px 8px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.lc-vip-degrau { position: relative; display: grid; align-content: start; justify-items: center; gap: 4px; padding: 12px 8px; border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); text-align: center; scroll-snap-align: center; }
+.lc-vip-degrau::before { position: absolute; top: 40px; left: -11px; width: 10px; height: 4px; background: var(--lc-surface-alt); content: ""; }
+.lc-vip-degrau:first-child::before { display: none; }
+.lc-vip-degrau:is([data-estado="alcancado"], [data-estado="atual"])::before { background: var(--lc-area); }
+.lc-vip-degrau[data-estado="atual"] { border-color: var(--lc-area); background: color-mix(in srgb, var(--lc-area) 16%, var(--lc-surface)); }
+.lc-vip-degrau[data-estado="bloqueado"] > :not(.lc-vip-moeda) { opacity: .72; }
+.lc-vip-voce { position: absolute; top: -10px; padding: 1px 8px; border-radius: 999px; background: var(--lc-area); color: var(--lc-tier-fg); font-size: .62rem; font-weight: 900; text-transform: uppercase; white-space: nowrap; }
+.lc-vip-degrau h3 { margin: 4px 0 0; color: var(--lc-text); font-size: .82rem; font-style: italic; text-transform: uppercase; }
+.lc-vip-degrau-pontos { color: var(--lc-muted); font-size: .7rem; }
+.lc-vip-degrau-selo { display: inline-flex; align-items: center; gap: 4px; color: var(--lc-text); font-size: .68rem; font-weight: 800; }
+.lc-vip-premio { display: grid; justify-items: center; gap: 4px; width: 100%; min-height: 66px; padding-top: 6px; border-top: 1px solid var(--lc-line); }
+.lc-vip-premio img { width: 40px; height: 40px; padding: 2px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
+.lc-vip-premio span { display: grid; gap: 1px; }
+.lc-vip-premio strong { color: var(--lc-text); font-size: .7rem; line-height: 1.2; }
+.lc-vip-premio small { color: var(--lc-muted); font-size: .62rem; }
+.lc-vip-estado { padding: 4px 6px; border-radius: 6px; background: var(--lc-surface-alt); color: var(--lc-muted); font-size: .66rem; font-weight: 800; white-space: nowrap; }
+.lc-vip-degrau .lc-btn { width: 100%; min-height: 28px; padding: 2px 8px; font-size: .72rem; }
+.lc-vip-degrau .lc-btn-primary { animation: lc-pulso 1.6s ease-in-out 3; }
+
+/* Selos grandes (fundo claro da conta). */
+.lc-vip-selos, .lc-vip-beneficios { margin-top: 24px; }
+.lc-vip-selos h2, .lc-vip-beneficios h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.lc-vip-selos ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-vip-selos li { display: grid; justify-items: center; gap: 6px; padding: 16px 10px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); text-align: center; }
+.lc-vip-selos li[data-conquistado] { border-color: var(--lc-area); }
+.lc-vip-selos strong { font-size: .95rem; font-style: italic; text-transform: uppercase; }
+.lc-vip-selos small { color: var(--lc-muted); font-size: .75rem; }
+
+/* Tabela de 0 a 15: primeira coluna fixa ao rolar no celular; a coluna do VIP atual fica marcada. */
+.lc-vip-tabela { position: relative; overflow-x: auto; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-vip-tabela table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .78rem; }
+.lc-vip-tabela th, .lc-vip-tabela td { padding: 7px 2px; border-top: 1px solid var(--lc-line); text-align: center; }
+.lc-vip-tabela thead th { border-top: 0; color: var(--lc-muted); font-size: .8rem; font-weight: 900; }
+.lc-vip-tabela thead th small { display: block; font-size: .55rem; letter-spacing: .04em; }
+.lc-vip-tabela th[scope="row"], .lc-vip-tabela thead th:first-child { position: sticky; left: 0; z-index: 1; min-width: 190px; padding-inline: 12px; background: var(--lc-surface); text-align: left; }
+.lc-vip-tabela th[scope="row"] { font-weight: 700; }
+.lc-vip-tabela th[scope="row"] small { display: block; color: var(--lc-muted); font-size: .68rem; font-weight: 400; }
+.lc-vip-tabela sup { color: var(--lc-area); font-weight: 900; }
+.lc-vip-tabela td[data-tem="sim"] { color: var(--lc-green-dark); font-weight: 900; }
+.lc-vip-tabela td[data-tem="nao"] { color: var(--lc-muted); opacity: .55; }
+.lc-vip-tabela [data-atual] { background: color-mix(in srgb, var(--lc-area) 14%, transparent); }
+.lc-vip-tabela thead th[data-atual] { color: var(--lc-area); }
+.lc-vip-nota { margin: 8px 0 0; color: var(--lc-muted); font-size: .75rem; }
+
+@media (max-width: 760px) {
+  .lc-vip-topo { flex-wrap: wrap; }
+  .lc-vip-moeda.grande { width: 76px; height: 86px; }
+  .lc-vip-topo-selo { display: none; }
+  .lc-vip-escada ol { grid-auto-columns: 116px; }
+  .lc-vip-selos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lc-vip-tabela table { width: max-content; min-width: 100%; }
+  .lc-vip-tabela th[scope="row"], .lc-vip-tabela thead th:first-child { width: 136px; min-width: 136px; max-width: 136px; }
+  .lc-vip-tabela td, .lc-vip-tabela thead th:not(:first-child) { min-width: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-vip-moeda svg, .lc-gema svg, .lc-gema-brilho, .lc-vip-degrau .lc-btn-primary { animation: none !important; }
+}

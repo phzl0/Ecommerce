@@ -121,3 +121,14 @@
   .lc-order-actions .lc-btn { min-height: 40px; }
   .lc-orders-filter :is(input, select) { flex: 1 1 100%; }
 }
+
+/* Aba Progresso (redesenho, etapa 5): dois cards lado a lado; no celular, um embaixo do outro. */
+.lc-profile-progress { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.lc-profile-card { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-profile-resumo .lc-profile-metrics { margin: 0; }
+.lc-profile-resumo .lc-profile-atalhos { align-items: center; margin: 0; }
+.lc-profile-history ul { margin: 0; }
+.lc-profile-history p { margin: 0; color: var(--lc-muted); }
+@media (max-width: 900px) {
+  .lc-profile-progress { grid-template-columns: minmax(0, 1fr); }
+}

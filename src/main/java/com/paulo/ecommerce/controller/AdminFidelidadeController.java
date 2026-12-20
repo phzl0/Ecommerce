@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminFidelidadeController {
   @org.springframework.beans.factory.annotation.Autowired private BauItemRepository bau;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PasseService passe;
+  @org.springframework.beans.factory.annotation.Autowired private VipBeneficioRepository beneficios;
   private final FidelidadeService fidelidade;
   private final FidelidadeConfigRepository configuracoes;
   private final VipNivelRepository niveis;
@@ -42,7 +43,10 @@ public class AdminFidelidadeController {
     var mes = YearMonth.now();
     var temporada = temporadas.findByAnoAndMes(mes.getYear(), mes.getMonthValue()).orElseThrow();
     model.addAttribute("config", fidelidade.config());
-    model.addAttribute("niveis", niveis.findAll());
+    model.addAttribute("niveis", niveis.findAll().stream().sorted(java.util.Comparator.comparing((VipNivel n) -> n.numero,
+        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())).thenComparingLong(n -> n.pontos)).toList());
+    model.addAttribute("beneficios", beneficios.findAllByOrderByVipMinimoAscOrdemAscIdAsc());
+    model.addAttribute("selos", VipNivel.SELOS);
     model.addAttribute("produtos", produtos.findAll().stream().filter(p -> p.getTipo() == Produto.Tipo.FISICO).toList());
     model.addAttribute("recompensas", recompensas.findByTemporadaIdOrderByNivelAsc(temporada.getId()));
     model.addAttribute("opcoes", opcoes.findAll());
@@ -74,18 +78,78 @@ public class AdminFidelidadeController {
 
   @PostMapping("/nivel")
   @Transactional
-  public String nivel(@RequestParam String nome, @RequestParam long pontos, @RequestParam String premio,
+  public String nivel(@RequestParam String nome, @RequestParam int numero, @RequestParam long pontos,
+      @RequestParam String premio, @RequestParam(required=false) String selo,
       @RequestParam(required=false) Long produtoId, RedirectAttributes flash) {
-    if (nome.isBlank() || nome.length() > 80 || premio.isBlank() || premio.length() > 120
-        || pontos < 1 || pontos > 100000000) {
-      flash.addFlashAttribute("erro", "Confira o nome, os pontos e o prêmio.");
-      return "redirect:/admin/fidelidade";
+    String erro = validarNivel(null, nome, numero, pontos, premio, selo);
+    if (erro != null) {
+      flash.addFlashAttribute("erro", erro);
+      return "redirect:/admin/fidelidade#niveis";
     }
-    var n = new VipNivel(); n.nome = nome.trim(); n.pontos = pontos; n.premio = premio.trim();
+    var n = new VipNivel(); n.nome = nome.trim(); n.numero = numero; n.pontos = pontos; n.premio = premio.trim();
+    n.selo = selo == null || selo.isBlank() ? null : selo;
     n.produto = produtoId == null ? null : produtos.findById(produtoId).orElseThrow();
     if (n.produto != null && n.produto.getTipo() != Produto.Tipo.FISICO) throw new IllegalArgumentException("Selecione um produto físico.");
     niveis.save(n);
-    return "redirect:/admin/fidelidade";
+    flash.addFlashAttribute("msg", "VIP " + numero + " criado.");
+    return "redirect:/admin/fidelidade#niveis";
+  }
+
+  /** Edita nome, pontos, prêmio e selo; o número do VIP não muda (o Baú guarda o resgate pelo nível). */
+  @PostMapping("/nivel/{id}/editar")
+  @Transactional
+  public String editarNivel(@PathVariable Long id, @RequestParam String nome, @RequestParam long pontos,
+      @RequestParam String premio, @RequestParam(required=false) String selo, RedirectAttributes flash) {
+    var n = niveis.findById(id).orElseThrow();
+    String erro = n.numero == null ? "Este nível não tem número VIP." : validarNivel(id, nome, n.numero, pontos, premio, selo);
+    if (erro != null) {
+      flash.addFlashAttribute("erro", erro);
+      return "redirect:/admin/fidelidade#niveis";
+    }
+    n.nome = nome.trim(); n.pontos = pontos; n.premio = premio.trim();
+    n.selo = selo == null || selo.isBlank() ? null : selo;
+    flash.addFlashAttribute("msg", "VIP " + n.numero + " atualizado.");
+    return "redirect:/admin/fidelidade#niveis";
+  }
+
+  /** Regras explicadas também na tela: número livre de 1 a 15 e pontos entre o nível anterior e o seguinte. */
+  private String validarNivel(Long id, String nome, int numero, long pontos, String premio, String selo) {
+    if (nome == null || nome.isBlank() || nome.length() > 80 || premio == null || premio.isBlank() || premio.length() > 120)
+      return "Preencha o nome (até 80 letras) e o prêmio (até 120).";
+    if (numero < 1 || numero > 15) return "O número do VIP vai de 1 a 15 (o VIP 0 é o começo de todo cliente).";
+    if (pontos < 1 || pontos > 100000000) return "Os pontos vão de 1 a 100.000.000.";
+    if (selo != null && !selo.isBlank() && !VipNivel.SELOS.contains(selo)) return "Selo inválido.";
+    for (var outro : niveis.findAll()) {
+      if (outro.numero == null || outro.id.equals(id)) continue;
+      if (outro.numero == numero) return "Já existe um VIP " + numero + ". Edite o existente em vez de criar outro.";
+      if (outro.numero < numero && outro.pontos >= pontos)
+        return "O VIP " + numero + " precisa de mais pontos que o VIP " + outro.numero + " (" + outro.pontos + ").";
+      if (outro.numero > numero && outro.pontos <= pontos)
+        return "O VIP " + numero + " precisa de menos pontos que o VIP " + outro.numero + " (" + outro.pontos + ").";
+    }
+    return null;
+  }
+
+  @PostMapping("/beneficio")
+  @Transactional
+  public String beneficio(@RequestParam String nome, @RequestParam(required=false) String descricao,
+      @RequestParam int vipMinimo, @RequestParam(defaultValue="false") boolean exemplo, RedirectAttributes flash) {
+    if (nome.isBlank() || nome.length() > 80 || (descricao != null && descricao.length() > 200) || vipMinimo < 0 || vipMinimo > 15) {
+      flash.addFlashAttribute("erro", "Confira o nome (até 80 letras), a descrição (até 200) e o VIP mínimo (0 a 15).");
+      return "redirect:/admin/fidelidade#beneficios";
+    }
+    var b = new VipBeneficio(); b.nome = nome.trim(); b.descricao = descricao == null || descricao.isBlank() ? null : descricao.trim();
+    b.vipMinimo = vipMinimo; b.exemplo = exemplo;
+    beneficios.save(b);
+    flash.addFlashAttribute("msg", "Benefício criado.");
+    return "redirect:/admin/fidelidade#beneficios";
+  }
+
+  @PostMapping("/beneficio/{id}/estado")
+  @Transactional
+  public String beneficioEstado(@PathVariable Long id) {
+    var b = beneficios.findById(id).orElseThrow(); b.ativo = !b.ativo;
+    return "redirect:/admin/fidelidade#beneficios";
   }
 
   @PostMapping("/nivel/{id}/estado")

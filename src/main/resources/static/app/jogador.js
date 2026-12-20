@@ -2,6 +2,7 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { AppLink, getJson, html, putJson, requireLogin } from "./common.js";
 import { Moldura } from "./molduras.js";
+import { SeloGema } from "./vip-arte.js";
 
 const MOLDURAS = [
   ["bronze", "Aro de Bronze", "comum", 1], ["prata", "Guarda de Prata", "raro", 10],
@@ -40,7 +41,7 @@ export function PublicProfilePage({ route }) {
         <dl className="lc-jogador-numeros">
           <div><dt>Nível mais alto</dt><dd>${jogador.nivelMaximo}</dd></div>
           ${jogador.temporada ? html`<div><dt>${jogador.temporada}</dt><dd>Nível ${jogador.nivelTemporada}</dd></div>` : null}
-          <div><dt>VIP</dt><dd>${jogador.vip}</dd></div>
+          <div><dt>VIP</dt><dd className="lc-jogador-vip">${jogador.vipSelo ? html`<${SeloGema} tipo=${jogador.vipSelo} tamanho=${26} />` : null}${jogador.vip}</dd></div>
           <div><dt>Selos</dt><dd>${jogador.selos.length}</dd></div>
           <div><dt>Avaliações</dt><dd>${jogador.avaliacoes}</dd></div>
         </dl>

@@ -83,7 +83,7 @@ class FaixaEventoIntegrationTest {
     assertEquals(proximo.id, eventos.findById(proximo.id).orElseThrow().id);
   }
 
-  @Test void eventsModuleLoadsOnlyWithEventsPageAndProfile() throws Exception {
+  @Test void eventsModuleLoadsOnlyWithEventsPage() throws Exception {
     String prefixo = assets.prefixo();
     assertFalse(assets.modulosIniciais().contains("eventos.js"), "Eventos não pesam na primeira tela");
     assertFalse(pagina("/").contains(prefixo + "/eventos.js"), "A trilha da página inicial não precisa dos eventos");
@@ -95,8 +95,9 @@ class FaixaEventoIntegrationTest {
     assertFalse(pagina("/perfil").contains(prefixo + "/eventos-pagina.js"), "O perfil só usa a coleção de selos");
     assertTrue(eventosPagina.contains("<title>Eventos | "), "Página de eventos com título próprio");
     String perfil = pagina("/perfil");
-    assertTrue(perfil.contains(prefixo + "/eventos.js") && perfil.contains(prefixo + "/loja.pacote.css"),
+    assertTrue(perfil.contains(prefixo + "/perfil.js") && perfil.contains(prefixo + "/loja.pacote.css"),
         "Perfil sai do LojaAssets como as outras páginas da loja");
+    assertFalse(perfil.contains(prefixo + "/eventos.js"), "Os selos de eventos saíram da aba Progresso (ficam em /eventos)");
     assertTrue(pagina("/pedidos").contains(prefixo + "/pedidos.js"));
   }
 }

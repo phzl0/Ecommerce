@@ -6,7 +6,7 @@
 <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='fidelidade')}"></div>
 <main class="admin-main">
         <div th:replace="~{admin/fragments/sidebar :: topbar}"></div><header class="admin-header"><div><h1>Passe, VIP e Baú</h1>
-<p class="admin-subtitle">Configure pontos, recompensas e missões. Os valores iniciais são exemplos de desenvolvimento.</p></div></header><div class="admin-actions"><a class="admin-button" href="/admin/temporadas">Temporadas e recompensas</a></div><nav class="admin-section-nav" aria-label="Seções de fidelidade"><a href="#regras">Regras</a><a href="#niveis">VIP</a><a href="#premios">Prêmios</a><a href="#missoes">Missões</a><a href="#resgates">Baú</a></nav>
+<p class="admin-subtitle">Configure pontos, recompensas e missões. Os valores iniciais são exemplos de desenvolvimento.</p></div></header><div class="admin-actions"><a class="admin-button" href="/admin/temporadas">Temporadas e recompensas</a></div><nav class="admin-section-nav" aria-label="Seções de fidelidade"><a href="#regras">Regras</a><a href="#niveis">VIP</a><a href="#beneficios">Benefícios VIP</a><a href="#premios">Prêmios</a><a href="#missoes">Missões</a><a href="#resgates">Baú</a></nav>
 <p th:if="${msg}" th:text="${msg}" role="status" class="alert alert-sucesso"></p><p th:if="${erro}" th:text="${erro}" role="alert" class="alert alert-erro"></p>
 <section id="regras" class="form-card"><h2>Regras comerciais</h2><p>O passe termina no último dia da temporada. O VIP expira após o período de inatividade configurado.</p>
 <form method="post" th:action="@{/admin/fidelidade/config}" class="lc-admin-event-form">
@@ -18,15 +18,54 @@
 <label>Bônus VIP do primeiro passe<input type="number" name="bonusPrimeiroPasse" min="0" max="10000" step="1" required th:value="${config.bonusPrimeiroPasse}"></label>
 <label>Bônus VIP por temporada adquirida<input type="number" name="bonusPasseTemporada" min="0" max="10000" step="1" required th:value="${config.bonusPasseTemporada}"></label>
 <button class="admin-button">Salvar configuração</button></form></section>
-<section id="niveis" class="form-card"><h2>Níveis VIP</h2>
+<section id="niveis" class="form-card"><h2>Níveis VIP (0 a 15)</h2>
+<div class="alert"><strong>Como acrescentar ou mudar um nível VIP</strong>
+<ol>
+<li>Todo cliente começa no <strong>VIP 0</strong>, que não é cadastrado. Cadastre do VIP 1 ao VIP 15, cada número uma vez só.</li>
+<li>Os pontos precisam subir com o número: o VIP 5 pede mais pontos que o VIP 4 e menos que o VIP 6. A tela recusa valores fora da ordem.</li>
+<li><strong>Selo</strong> (Ouro, Diamante, Esmeralda ou Rubi) é opcional: aparece na escada, no perfil de jogador e na tabela de benefícios. O combinado é Ouro no VIP 3, Diamante no 7, Esmeralda no 10 e Rubi no 15.</li>
+<li><strong>Prêmio:</strong> sem produto, vira um selo digital no Baú. Com produto físico, ele precisa estar publicado, com estoque e foto; o estoque é reservado quando o cliente pede a entrega.</li>
+<li>O número não muda depois de criado (o Baú guarda quem já recebeu o prêmio daquele nível). Para trocar, desative o nível e crie outro.</li>
+<li>Os valores atuais são <strong>exemplos de demonstração</strong>; os oficiais serão definidos antes do lançamento.</li>
+</ol></div>
 <form method="post" th:action="@{/admin/fidelidade/nivel}" class="lc-admin-event-form">
-<label>Nome<input name="nome" maxlength="80" required></label>
+<label>Número do VIP<input name="numero" type="number" min="1" max="15" required></label>
+<label>Nome<input name="nome" maxlength="80" required placeholder="Ex.: Diamante"></label>
 <label>Pontos necessários<input name="pontos" type="number" min="1" max="100000000" required></label>
-<label>Nome da recompensa<input name="premio" maxlength="120" required></label>
+<label>Nome do prêmio<input name="premio" maxlength="120" required></label>
+<div class="form-group"><label for="fidelidade-selo">Selo</label><select id="fidelidade-selo" name="selo"><option value="">Sem selo</option><option th:each="s : ${selos}" th:value="${s}" th:text="${#strings.capitalize(#strings.toLowerCase(s))}"></option></select></div>
 <div class="form-group"><label for="fidelidade-select-1">Produto físico</label><select id="fidelidade-select-1" name="produtoId"><option value="">Selo digital no Baú</option><option th:each="p : ${produtos}" th:value="${p.id}" th:text="${p.nome}"></option></select></div>
 <button class="admin-button">Criar nível</button></form>
-<div th:each="n : ${niveis}" class="admin-data-grid"><span th:text="${n.nome + ' · ' + n.pontos + ' pontos · ' + n.premio}"></span>
-<form method="post" th:action="@{/admin/fidelidade/nivel/{id}/estado(id=${n.id})}"><button class="admin-button secondary" th:text="${n.ativo ? 'Desativar' : 'Ativar'}"></button></form></div></section>
+<div class="admin-table-wrap"><table class="admin-table admin-vip-niveis"><thead><tr><th>VIP</th><th>Nome</th><th>Pontos</th><th>Prêmio</th><th>Selo</th><th>Situação</th><th></th></tr></thead><tbody>
+<tr th:each="n : ${niveis}">
+<td th:text="${n.numero == null ? 'Sem número' : 'VIP ' + n.numero}"></td>
+<td><input th:form="${'nivel-' + n.id}" name="nome" maxlength="80" required th:value="${n.nome}" aria-label="Nome do nível"></td>
+<td><input th:form="${'nivel-' + n.id}" name="pontos" type="number" min="1" max="100000000" required th:value="${n.pontos}" aria-label="Pontos necessários"></td>
+<td><input th:form="${'nivel-' + n.id}" name="premio" maxlength="120" required th:value="${n.premio}" aria-label="Nome do prêmio"><span class="table-subtext" th:text="${n.produto == null ? 'Selo digital no Baú' : 'Produto: ' + n.produto.nome}"></span></td>
+<td><select th:form="${'nivel-' + n.id}" name="selo" aria-label="Selo"><option value="">Sem selo</option><option th:each="s : ${selos}" th:value="${s}" th:selected="${s == n.selo}" th:text="${#strings.capitalize(#strings.toLowerCase(s))}"></option></select></td>
+<td th:text="${n.ativo ? 'Ativo' : 'Desativado'}"></td>
+<td class="admin-vip-acoes"><form th:id="${'nivel-' + n.id}" method="post" th:action="@{/admin/fidelidade/nivel/{id}/editar(id=${n.id})}" th:if="${n.numero != null}"><button class="admin-button secondary">Salvar</button></form>
+<form method="post" th:action="@{/admin/fidelidade/nivel/{id}/estado(id=${n.id})}"><button class="admin-button secondary" th:text="${n.ativo ? 'Desativar' : 'Ativar'}"></button></form></td>
+</tr></tbody></table></div></section>
+<section id="beneficios" class="form-card"><h2>Benefícios VIP (tabela de 0 a 15)</h2>
+<div class="alert"><strong>Antes de cadastrar um benefício</strong>
+<ol>
+<li>O benefício aparece na tabela da página Meu VIP com ✓ a partir do <strong>VIP mínimo</strong> e ✗ antes dele.</li>
+<li>Esta tela <strong>só mostra</strong> o benefício. Se ele muda preço, frete, cupom ou atendimento (ex.: "frete grátis uma vez por mês"), a regra precisa ser implementada na loja antes. Até lá, deixe marcado <strong>Exemplo</strong>: o cliente vê o aviso "exemplo" ao lado.</li>
+<li>Os selos dos níveis entram na tabela sozinhos; não cadastre de novo aqui.</li>
+</ol></div>
+<form method="post" th:action="@{/admin/fidelidade/beneficio}" class="lc-admin-event-form">
+<label>Benefício<input name="nome" maxlength="80" required placeholder="Ex.: Atendimento prioritário"></label>
+<label>Descrição curta<input name="descricao" maxlength="200"></label>
+<label>VIP mínimo<input name="vipMinimo" type="number" min="0" max="15" required value="0"></label>
+<label class="admin-check"><input type="checkbox" name="exemplo" value="true" checked> Exemplo (ainda não vale na loja)</label>
+<button class="admin-button">Criar benefício</button></form>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Benefício</th><th>A partir do</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody>
+<tr th:each="b : ${beneficios}"><td><strong th:text="${b.nome}"></strong><span class="table-subtext" th:text="${b.descricao}"></span></td>
+<td th:text="${'VIP ' + b.vipMinimo}"></td><td th:text="${b.exemplo ? 'Exemplo' : 'Valendo'}"></td><td th:text="${b.ativo ? 'Ativo' : 'Desativado'}"></td>
+<td><form method="post" th:action="@{/admin/fidelidade/beneficio/{id}/estado(id=${b.id})}"><button class="admin-button secondary" th:text="${b.ativo ? 'Desativar' : 'Ativar'}"></button></form></td></tr>
+<tr th:if="${beneficios.isEmpty()}"><td colspan="5" class="admin-empty">Nenhum benefício cadastrado.</td></tr>
+</tbody></table></div></section>
 <section id="premios" class="form-card"><h2>Produtos das recompensas do passe</h2><p>Cadastre uma opção para um prêmio fixo ou duas para permitir escolha. O estoque é reservado no resgate.</p>
 <form method="post" th:action="@{/admin/fidelidade/opcao}" class="lc-admin-event-form">
 <div class="form-group"><label for="fidelidade-select-2">Recompensa</label><select id="fidelidade-select-2" name="recompensaId"><option th:each="r : ${recompensas}" th:value="${r.id}" th:text="${r.nivel + ' · ' + (r.premium ? 'Premium' : 'Gratuito') + ' · ' + r.titulo}"></option></select></div>

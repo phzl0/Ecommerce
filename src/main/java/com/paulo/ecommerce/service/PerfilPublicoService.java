@@ -38,7 +38,7 @@ public class PerfilPublicoService {
   public record Selo(String nome, String evento, int multiplicador, String quando) {}
 
   public record Jogador(String nome, String inicial, String moldura, int nivelMaximo, List<String> molduras,
-      String temporada, Integer nivelTemporada, String vip, List<Selo> selos, long avaliacoes, String membroDesde) {}
+      String temporada, Integer nivelTemporada, String vip, String vipSelo, List<Selo> selos, long avaliacoes, String membroDesde) {}
 
   public record MolduraOpcao(String chave, String nome, String raridade, int nivelMinimo, boolean conquistada) {}
 
@@ -118,9 +118,10 @@ public class PerfilPublicoService {
       var selos = eventos.selosConquistados(u.getId()).stream()
           .map(e -> new Selo(e.selo, e.titulo, e.multiplicador, e.fim.format(DIA))).toList();
       String nome = nome(u);
+      var vip = fidelidade.vipPublico(u.getId());
       return new Jogador(nome, nome.substring(0, 1).toUpperCase(Locale.ROOT), moldura(u, nivelMaximo), nivelMaximo,
           MOLDURAS.stream().filter(m -> nivelMaximo >= m.nivelMinimo()).map(Moldura::chave).toList(),
-          temporada == null ? null : temporada.getNome(), nivelTemporada, fidelidade.nivelPublico(u.getId()), selos,
+          temporada == null ? null : temporada.getNome(), nivelTemporada, "VIP " + vip.numero(), vip.selo(), selos,
           avaliacoes.countByUsuarioId(u.getId()), u.getCriadoEm() == null ? null : u.getCriadoEm().format(MES));
     });
   }
