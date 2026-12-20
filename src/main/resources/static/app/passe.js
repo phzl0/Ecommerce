@@ -5,7 +5,7 @@ import {
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
-import { RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
+import { ARTE, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 import { BannerPasseArte, EmblemaTrilha } from "./passe-arte.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
@@ -75,12 +75,12 @@ function NextReward({ pass }) {
     .sort((a, b) => a.nivel - b.nivel)[0];
   // Trilha completa: cartão do mesmo tamanho (o lugar já foi reservado; sem ele a página sobe).
   if (!proximo) return html`<a href="#trilha-do-passe" className="lc-pass-next lc-pass-next-completo" data-destaque="lendario">
-    <img src="/app/level-premium.webp" alt="" decoding="async" />
+    <img src=${ARTE.fisico} alt="" decoding="async" />
     <span><small>Trilha da temporada</small><strong>Todos os prêmios liberados</strong><em>Resgate o que faltar na trilha</em></span>
   </a>`;
   const falta = Math.max(0, proximo.xpNecessario - pass.xpTotal);
   return html`<a href="#trilha-do-passe" className="lc-pass-next" data-destaque=${proximo.destaque || "comum"}>
-    <img src=${proximo.imagemUrl || "/app/level-free.webp"} alt="" decoding="async" />
+    <img src=${proximo.imagemUrl || ARTE[proximo.categoria] || ARTE.digital} alt="" decoding="async" />
     <span><small>Próximo prêmio · nível ${proximo.nivel}</small><strong>${proximo.titulo}</strong>
       <em>Faltam ${falta} XP</em></span>
   </a>`;
@@ -188,7 +188,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
             </div>
             ${comSessao ? html`<div className="lc-pass-extras lc-pass-banner-reserva" aria-hidden="true">
               <p className="lc-pass-countdown"><${Icon} name="clock" /> A temporada termina em <strong>00 dias e 00 h</strong></p>
-              <span className="lc-pass-next"><img src="/app/level-free.webp" alt="" decoding="async" />
+              <span className="lc-pass-next"><img src=${ARTE.digital} alt="" decoding="async" />
                 <span><small>Próximo prêmio · nível 00</small><strong>Recompensa do nível</strong><em>Faltam 000 XP</em></span></span>
             </div>` : null}`}
         </div>
@@ -274,7 +274,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       data-destaque=${reward.destaque || "comum"} data-estado=${estado}>
       ${justClaimed === reward.recompensaId && !calmo() ? html`<span className="lc-explosao" aria-hidden="true">
         ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => html`<i key=${i} style=${{ "--r": `${i * 36}deg` }}></i>`)}</span>` : null}
-      <span className="lc-rail-arte"><img src=${reward.imagemUrl || (reward.categoria === "fisico" ? "/app/level-premium.webp" : "/app/level-free.webp")}
+      <span className="lc-rail-arte"><img src=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital}
         alt="" loading="lazy" decoding="async" /></span>
       <span className="lc-rail-tipo">${DESTAQUE_NOME[reward.destaque] || ""}${reward.tipoDigital ? ` · ${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital}` : ""}</span>
       <strong title=${reward.descricao}>${reward.titulo}</strong>

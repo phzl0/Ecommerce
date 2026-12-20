@@ -79,7 +79,7 @@ public class DataInitializer {
             "Level Tech",
             "Notebook leve para rotina intensa.",
             "Tela 14 polegadas, SSD NVMe e design premium para operacoes de alta produtividade.",
-            "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("LEVEL-X14"),
             new BigDecimal("6499.90"),
             18,
             true);
@@ -91,7 +91,7 @@ public class DataInitializer {
             "Vision",
             "Monitor ultrawide para setups elegantes.",
             "Tela curva 34 polegadas, taxa elevada e contraste forte para criativos e gamers.",
-            "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("VISION-34"),
             new BigDecimal("2899.90"),
             12,
             true);
@@ -103,7 +103,7 @@ public class DataInitializer {
             "Sense Home",
             "Central de automacao compacta.",
             "Controle luzes, rotinas e sensores em um unico painel de comando.",
-            "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("SENSE-HUB"),
             new BigDecimal("899.90"),
             24,
             false);
@@ -115,7 +115,7 @@ public class DataInitializer {
             "Aura",
             "Iluminacao inteligente com clima premium.",
             "Ajuste cenas, temperatura de cor e horarios para toda a casa.",
-            "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("AURA-SMART"),
             new BigDecimal("199.90"),
             40,
             false);
@@ -127,7 +127,7 @@ public class DataInitializer {
             "Pulse",
             "Cancelamento de ruido para foco total.",
             "Audio premium com bateria duradoura para estudo, trabalho e viagem.",
-            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("PULSE-ANC"),
             new BigDecimal("1299.90"),
             20,
             true);
@@ -139,7 +139,7 @@ public class DataInitializer {
             "Flow",
             "Caixa compacta com assinatura sonora forte.",
             "Bluetooth rapido, visual minimalista e grave equilibrado para ambientes modernos.",
-            "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("FLOW-MINI"),
             new BigDecimal("459.90"),
             28,
             false);
@@ -151,7 +151,7 @@ public class DataInitializer {
             "Volt",
             "Mobilidade urbana com acabamento premium.",
             "Patinete eletrico para deslocamentos curtos com boa autonomia e estilo.",
-            "https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("VOLT-STREET"),
             new BigDecimal("3899.90"),
             6,
             true);
@@ -163,7 +163,7 @@ public class DataInitializer {
             "Commute",
             "Mochila urbana para laptop e acessorios.",
             "Compartimentos inteligentes, tecido resistente e desenho executivo.",
-            "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("COMMUTE-PACK"),
             new BigDecimal("349.90"),
             34,
             false);
@@ -175,7 +175,7 @@ public class DataInitializer {
             "Core",
             "Relogio para treino, rotina e notificacoes.",
             "Monitoramento de saude, tela vibrante e design clean para uso diario.",
-            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("CORE-FIT"),
             new BigDecimal("999.90"),
             22,
             true);
@@ -187,12 +187,14 @@ public class DataInitializer {
             "Elite",
             "Hidratacao premium para alta performance.",
             "Garrafa termica em acabamento fosco, pensada para treino e trabalho.",
-            "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80",
+            ImagensDemo.de("THERMAL-ELITE"),
             new BigDecimal("159.90"),
             50,
             false);
       }
       fidelidadeDemo.preparar();
+      int trocadas = ImagensDemo.aplicar(produtoRepository);
+      if (trocadas > 0) log.info("Ilustrações de exemplo aplicadas em {} produtos de demonstração.", trocadas);
     };
   }
 

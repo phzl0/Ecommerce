@@ -7,7 +7,7 @@
   color: var(--lc-text);
 }
 body[data-tema="azul"] :is(.lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro) { --lc-green: #1f68ad; --lc-green-soft: #e6f1fc; }
-:is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-jogo-painel) { color: var(--lc-text); }
+:is(.lc-hero, .lc-home-campaign, .lc-parceria-banner, .lc-rail, .lc-jogo-painel) { color: var(--lc-text); }
 
 /* Conta: menu branco ao lado do fundo claro */
 [data-fundo="claro"] .lc-account-side { background: var(--lc-surface); box-shadow: 1px 0 var(--lc-line); }

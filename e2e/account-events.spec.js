@@ -97,6 +97,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     const catalog = await (await page.request.get("/api/store/catalog")).json();
     const product = catalog.produtos.find((item) => item.sku === "THERMAL-ELITE");
     expect(product).toBeDefined();
+    expect(product.imagemUrl).toBe("/app/demo/produto-garrafa.svg");
     const productPath = "/produto/" + product.id;
     const reviewEndpoint = "/api/pass/missions/review/" + product.id;
     await page.goto(productPath);

@@ -38,7 +38,7 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 
 /* Botões */
 .lc-btn { font-family: inherit; }
-.lc-btn-primary:hover:not(:disabled), .lc-netflix-action:hover { background: var(--lc-primary-hover); color: var(--lc-primary-fg); }
+.lc-btn-primary:hover:not(:disabled), .lc-parceria-acao:hover { background: var(--lc-primary-hover); color: var(--lc-primary-fg); }
 .lc-btn-ghost { border: 1px solid var(--lc-field-line); background: transparent; }
 .lc-btn-ghost:hover:not(:disabled) { border-color: var(--lc-green); }
 
@@ -72,9 +72,23 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
 .lc-hero-full::before { position: absolute; inset: 0; z-index: -1; background: var(--lc-brand); clip-path: polygon(61% 0, 62% 0, 46% 100%, 45% 100%); content: ""; }
 .lc-hero-full::after { background: linear-gradient(118deg, transparent 55%, rgb(88 248 8 / 30%)), linear-gradient(transparent 60%, rgb(10 13 10 / 85%)); }
 .lc-hero-full .lc-hero-title { max-width: 18ch; }
-.lc-netflix-banner { border: 1px solid var(--lc-line); }
-.lc-netflix-banner::before { display: none; }
-.lc-netflix-art { border-radius: 0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); transform: none; }
+/* Banners com arte de exemplo (data-tema): arte colorida inteira, faixa e etiqueta na cor do tema, texto sobre o escuro da esquerda. */
+.lc-hero-full[data-tema] > img { clip-path: none; filter: none; object-position: right center; }
+.lc-hero-full[data-tema]::before { display: none; }
+.lc-hero-full[data-tema]::after { background: linear-gradient(90deg, var(--lc-canvas) 0, rgb(10 13 10 / 82%) 38%, transparent 62%), linear-gradient(transparent 70%, rgb(10 13 10 / 70%)); }
+.lc-hero-full[data-tema] .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
+.lc-hero-full[data-tema] { border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--lc-area), var(--lc-area-2)) 1; }
+.lc-parceria-banner { border: 1px solid var(--lc-line); }
+.lc-parceria-banner::before { display: none; }
+.lc-parceria-arte { border-radius: 0; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); transform: none; }
+/* Parceria fictícia (CineVerso): cores de cinema da área, sem o verde da marca. */
+.lc-parceria-banner { background: linear-gradient(118deg, transparent 52%, color-mix(in srgb, var(--lc-area) 26%, transparent) 76%, color-mix(in srgb, var(--lc-area-2) 36%, transparent) 88%, transparent 88.2%), url("/app/hex.svg"), var(--lc-canvas); }
+.lc-parceria-banner::after { background: none; }
+.lc-home-campaign.entertainment { background: linear-gradient(118deg, transparent 45%, color-mix(in srgb, var(--lc-area) 24%, transparent) 78%, color-mix(in srgb, var(--lc-area-2) 30%, transparent) 88%, transparent 88.3%), var(--lc-surface); }
+.lc-home-campaign.entertainment:hover { border-color: var(--lc-area); }
+.lc-home-campaign.entertainment > div > span { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
+.lc-parceria-banner .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
+.lc-parceria-arte { border-color: var(--lc-area); background: repeating-linear-gradient(120deg, color-mix(in srgb, var(--lc-area) 18%, transparent) 0 2px, transparent 2px 28px), var(--lc-ink); box-shadow: none; color: var(--lc-area); }
 /* Etiqueta dos banners de jogo na cor da área (level-brand.css), não sempre no verde. */
 .lc-rewards-banner .lc-eyebrow { background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); }
 .lc-rewards-banner {
@@ -108,8 +122,10 @@ body:has(> .legal) { margin: 0; color: var(--lc-text); font-family: "Segoe UI", 
   .lc-hero { background: linear-gradient(var(--lc-canvas) 55%, transparent 55%); }
   .lc-hero-full > img { clip-path: polygon(72% 0, 100% 0, 100% 100%, 54% 100%); }
   .lc-hero-full::before { clip-path: polygon(70.5% 0, 72% 0, 54% 100%, 52.5% 100%); }
+  .lc-hero-full[data-tema] > img { clip-path: none; }
+  .lc-hero-full[data-tema]::after { background: linear-gradient(90deg, var(--lc-canvas) 0, rgb(10 13 10 / 80%) 52%, rgb(10 13 10 / 25%) 100%); }
   .lc-hero .lc-hero-title { max-width: 15ch; }
-  .lc-netflix-banner { background: linear-gradient(118deg, transparent 45%, var(--lc-glow) 88%, rgb(124 240 58 / 22%) 97%, transparent 97.2%), var(--lc-surface); }
+  .lc-parceria-banner { background: linear-gradient(118deg, transparent 45%, color-mix(in srgb, var(--lc-area) 26%, transparent) 88%, color-mix(in srgb, var(--lc-area-2) 30%, transparent) 97%, transparent 97.2%), var(--lc-surface); }
   :is(.lc-home-products, .lc-catalog-shell) .lc-product-card .lc-product-visual { margin: 0; }
   .lc-rewards-banner { background: linear-gradient(rgb(10 13 10 / 82%), rgb(10 13 10 / 82%)), var(--lc-rewards-banner-image) center / cover no-repeat, #083808; background-blend-mode: normal, luminosity, normal; }
 }

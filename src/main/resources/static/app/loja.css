@@ -98,9 +98,9 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-category-pill svg { width: 32px; height: 32px; color: var(--lc-green); stroke-width: 1.3; }
 .lc-home-campaign { border-radius: 6px; min-height: 148px; padding: 20px 24px; }
 .lc-home-campaign.product img { border-radius: 6px; width: clamp(72px, 12vw, 148px); height: 104px; object-fit: cover; }
-.lc-netflix-banner { border-radius: 6px; min-height: 220px; }
-.lc-netflix-banner h2 { font-size: clamp(1.26rem, 2.8vw, 1.925rem); }
-.lc-netflix-art { font-size: clamp(2rem, 6vw, 4rem); }
+.lc-parceria-banner { border-radius: 6px; min-height: 220px; }
+.lc-parceria-banner h2 { font-size: clamp(1.26rem, 2.8vw, 1.925rem); }
+.lc-parceria-arte { font-size: clamp(2rem, 6vw, 4rem); }
 
 /* Catálogo: filtros à esquerda, resultados em grade */
 .lc-breadcrumb { flex-wrap: wrap; margin-bottom: 16px; }

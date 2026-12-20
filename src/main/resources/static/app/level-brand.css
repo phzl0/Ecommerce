@@ -1,7 +1,7 @@
 /* Cores da LEVEL: verde neon sobre escuro. Onde há produtos, o fundo é branco (claro.css).
    Paleta definida em 16/12/2026. As áreas listadas com :root seguem escuras dentro de uma página branca.
    Os outros estilos só usam estas variáveis; fundo, títulos e etiquetas ficam em gamer.css. */
-:root, :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail, .lc-jogo-painel) {
+:root, :is(.lc-hero, .lc-home-campaign, .lc-parceria-banner, .lc-rail, .lc-jogo-painel) {
   color-scheme: dark;
   --lc-canvas: #0a0d0a;
   --lc-surface: #141a14;
@@ -84,9 +84,16 @@
 .lc-vip-topo, .lc-vip-escada { --lc-area: #a855f7; --lc-area-2: #e879f9; }
 .lc-events-main, .lc-events-banner { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
 .lc-jogador-topo, .lc-perfil-jogador-previa { --lc-area: #4cc9f0; --lc-area-2: #a855f7; }
+/* Banners da página inicial por tema (etapa 4): cores das artes de exemplo em /app/demo. */
+.lc-hero-full[data-tema="setup"] { --lc-area: #7cf03a; --lc-area-2: #19c3b3; }
+.lc-hero-full[data-tema="promocao"] { --lc-area: #ff7a18; --lc-area-2: #ffcf3d; }
+.lc-hero-full[data-tema="lancamento"] { --lc-area: #2fd3ff; --lc-area-2: #3d8bff; }
+.lc-hero-full[data-tema="parceria"] { --lc-area: #e879f9; --lc-area-2: #a855f7; }
+.lc-hero-full[data-tema="eventos"] { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+.lc-parceria-banner, .lc-home-campaign.entertainment { --lc-area: #ff3d6e; --lc-area-2: #a855f7; }
 
 /* Cosmético do passe: troca o verde pelo azul nos controles */
-body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, .lc-netflix-banner, .lc-rail) { --lc-green: #6fb7ff; --lc-green-dark: #6fb7ff; --lc-green-soft: #1a2833; --lc-primary-hover: #9accff; --lc-offer: #6fb7ff; --lc-shadow-hover: 0 0 0 1px #6fb7ff; }
+body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, .lc-parceria-banner, .lc-rail) { --lc-green: #6fb7ff; --lc-green-dark: #6fb7ff; --lc-green-soft: #1a2833; --lc-primary-hover: #9accff; --lc-offer: #6fb7ff; --lc-shadow-hover: 0 0 0 1px #6fb7ff; }
 
 :focus-visible { outline-color: var(--lc-focus); }
 .lc-nav-shell { background: var(--lc-ink); border-color: var(--lc-ink-line); }
@@ -466,8 +473,6 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   align-self: stretch; display: grid; place-items: center; padding: 8px;
   background-position: center; background-size: cover; color: var(--lc-text);
 }
-.lc-rail-labels .premium { background-image: linear-gradient(rgb(10 13 10 / 60%), rgb(10 13 10 / 80%)), url("/app/level-premium.webp"); }
-.lc-rail-labels .free { background-image: linear-gradient(rgb(10 13 10 / 40%), rgb(10 13 10 / 72%)), url("/app/level-free.webp"); }
 .lc-rail-locked .lc-rail-labels .premium { filter: grayscale(.6); }
 .lc-rail-reward {
   height: 100%;
@@ -561,10 +566,12 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-rewards-banner {
   color: var(--lc-text);
   background: linear-gradient(90deg, var(--lc-ink) 0%, rgb(10 13 10 / 90%) 40%, rgb(10 13 10 / 25%) 100%),
-    var(--lc-rewards-banner-image) center 45% / cover no-repeat, var(--lc-ink);
+    var(--lc-rewards-banner-image) right center / cover no-repeat, var(--lc-ink);
 }
-.lc-level-pass-header { --lc-rewards-banner-image: url("/app/level-premium.webp"); padding: 0; }
-.lc-missions-banner, .lc-events-banner { --lc-rewards-banner-image: url("/app/level-free.webp"); }
+/* Fundos de exemplo por área (SVG em /app/demo, etapa 4): luz e feixes na cor da área, arte à direita. */
+.lc-level-pass-header { --lc-rewards-banner-image: url("/app/demo/fundo-passe.svg"); padding: 0; }
+.lc-missions-banner { --lc-rewards-banner-image: url("/app/demo/fundo-missoes.svg"); }
+.lc-events-banner { --lc-rewards-banner-image: url("/app/demo/fundo-eventos.svg"); }
 .lc-rewards-banner-content {
   min-height: clamp(212px, 24vw, 312px);
   display: grid;
@@ -697,12 +704,12 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
 .lc-checkout-page .lc-cart-summary { align-self: start; }
 
 
-.lc-netflix-banner { min-height: clamp(232px, 24vw, 320px); scroll-margin-top: 144px; }
-.lc-netflix-banner .lc-hero-inner { z-index: 1; }
-.lc-netflix-banner h2 { margin: 8px 0 12px; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; }
-.lc-netflix-action { background: var(--lc-green); color: var(--lc-primary-fg); }
-.lc-netflix-action:hover { background: var(--lc-primary-hover); }
-.lc-netflix-art {
+.lc-parceria-banner { min-height: clamp(232px, 24vw, 320px); scroll-margin-top: 144px; }
+.lc-parceria-banner .lc-hero-inner { z-index: 1; }
+.lc-parceria-banner h2 { margin: 8px 0 12px; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; }
+.lc-parceria-acao { background: var(--lc-green); color: var(--lc-primary-fg); }
+.lc-parceria-acao:hover { background: var(--lc-primary-hover); }
+.lc-parceria-arte {
   position: absolute; inset: 18% 10% 18% auto; width: 36%;
   display: grid; place-items: center; transform: rotate(-6deg);
   border: 1px solid var(--lc-green);
@@ -735,8 +742,8 @@ body[data-tema="azul"], body[data-tema="azul"] :is(.lc-hero, .lc-home-campaign, 
   .lc-footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .lc-netflix-banner { scroll-margin-top: 230px; }
-  .lc-netflix-art { opacity: .28; right: 4%; }
+  .lc-parceria-banner { scroll-margin-top: 230px; }
+  .lc-parceria-arte { opacity: .28; right: 4%; }
   .lc-footer-inner { padding: 16px; }
 }
 
