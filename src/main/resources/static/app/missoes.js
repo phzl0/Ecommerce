@@ -134,8 +134,8 @@ export function PassMissionsPage({ auth, demoProducts }) {
         <span className="lc-eyebrow">LEVEL REWARDS</span>
         <h1>Missões do passe</h1>
         <p>Cumpra missões e o XP entra sozinho na sua barra.</p>
-        <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Ver passe mensal<//>
       </div>
+      <span className="lc-banner-degrade" aria-hidden="true"></span>
     </header>
     <div className="lc-page lc-rewards-content">
     ${auth.ready && !auth.authenticated ? html`<p><${AppLink} href=${buildLoginUrl("/passe/missoes")}

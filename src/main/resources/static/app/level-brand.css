@@ -55,11 +55,15 @@
   --lc-shadow: 0 0 0 1px var(--lc-line);
   --lc-shadow-hover: 0 0 0 1px var(--lc-green);
 }
+/* Fundo da página abaixo dos banners, para onde desce o degradê. Fora da lista escura acima de propósito:
+   um banner escuro dentro de página clara herda o fundo claro da página. */
+:root { --lc-fundo-pagina: #0a0d0a; }
 /* Fundo claro: páginas com produtos, conta (claro.css), pop-ups e o modo claro do admin */
 .lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro, :root[data-admin-tema="claro"],
-.lc-popover-panel, .lc-mobile-drawer, .lc-toast, .lc-dialog, .lc-levelup-caixa {
+.lc-popover-panel, .lc-mobile-drawer, .lc-toast, .lc-dialog, .lc-levelup-caixa, .lc-footer, .lc-mission-card {
   color-scheme: light;
   --lc-canvas: #ebedea; /* branco mais escuro; os cartões são brancos */
+  --lc-fundo-pagina: #ebedea; /* para onde o degradê dos banners desce */
   --lc-surface: #fff;
   --lc-surface-alt: #f2f6ef;
   --lc-glow: #d3f2c0;

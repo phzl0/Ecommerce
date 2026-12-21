@@ -20,7 +20,7 @@ export const CHAVE_TOUR = "level-commerce-tour";
 const ROTEIRO = {
   passe: { rota: "/passe", alvo: [".lc-level-pass-progress"], entrada: ['a.lc-hud[href="/passe"]', '.lc-nav-bottom a[href="/passe"]'] },
   missao: { rota: "/passe/missoes", alvo: [".lc-missions-grid .lc-mission-card", ".lc-mission-panel"],
-    entrada: ['.lc-level-pass-progress a[href="/passe/missoes"]', '.lc-nav-bottom a[href="/passe/missoes"]'] },
+    entrada: ['a.lc-level-pass-progress[href="/passe/missoes"]', '.lc-nav-bottom a[href="/passe/missoes"]'] },
   xp: { rota: "/passe/missoes", alvo: [".lc-hud", ".lc-mission-panel"] },
   recompensa: { rota: "/passe", alvo: ["#trilha-do-passe .lc-rail", "#trilha-do-passe"], entrada: ['a.lc-hud[href="/passe"]'] },
   bau: { rota: "/conta/beneficios", alvo: [".lc-bau-grade", ".lc-bau"], entrada: ['main a[href="/conta/beneficios"]'] },

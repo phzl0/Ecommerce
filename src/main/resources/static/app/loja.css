@@ -54,7 +54,8 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-shortcut strong { justify-self: start; font-size: .95rem; text-align: left; }
 .lc-shortcut > svg { width: 44px; height: 44px; margin-top: 4px; color: var(--lc-green); stroke-width: 1.2; }
 .lc-shortcut p { margin: 0; color: var(--lc-muted); line-height: 1.35; overflow-wrap: anywhere; }
-.lc-shortcut-action { width: 100%; padding: 8px; border-radius: 6px; background: var(--lc-green-soft); color: var(--lc-green-dark); font-weight: 600; }
+/* Botão do atalho 30% menor (largura e altura), a pedido de 20/12/2026. */
+.lc-shortcut-action { width: 70%; padding: 3px 6px; border-radius: 5px; font-size: .74rem; line-height: 1.4; background: var(--lc-green-soft); color: var(--lc-green-dark); font-weight: 600; }
 .lc-shortcut:hover, .lc-home-categories .lc-category-pill:hover { box-shadow: var(--lc-shadow-hover); }
 
 .lc-section-header { align-items: baseline; justify-content: flex-start; gap: 16px; margin-bottom: 12px; }

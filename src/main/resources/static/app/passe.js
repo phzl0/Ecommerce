@@ -178,24 +178,24 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
           <h1>Passe LEVEL</h1>
           ${pass ? html`<p className="lc-pass-season">${pass.temporadaNome} <span>· ${pass.temporadaPeriodo}</span></p>`
             : html`<p>Suba de nível com suas compras e missões e desbloqueie recompensas na temporada.</p>`}
-          ${pass ? html`<div className="lc-level-pass-progress">
+          ${pass ? html`<${AppLink} href="/passe/missoes" className="lc-level-pass-progress">
             <div>
               <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pass.xpTotal} XP</span></strong>
               <${XpBar} atual=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)} total=${pass.xpPorNivel} grande />
               <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
             </div>
-            <${AppLink} href="/passe/missoes" className="lc-btn lc-btn-primary">Ver missões<//>
-          </div>
+            <span className="lc-level-pass-link">Ver missões →</span>
+          <//>
           <div className="lc-pass-extras">
             ${tempoRestante(pass.temporadaFim) ? html`<p className=${`lc-pass-countdown${tempoRestante(pass.temporadaFim).urgente ? " urgente" : ""}`}>
               <${Icon} name="clock" /> A temporada termina em <strong>${tempoRestante(pass.temporadaFim).texto}</strong></p>` : null}
             <${NextReward} pass=${pass} />
           </div>` : auth.ready && !auth.authenticated
-            ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-btn lc-btn-primary">Entrar para ver meu passe<//>`
+            ? html`<${AppLink} href=${buildLoginUrl("/passe")} className="lc-level-pass-link">Entrar para ver meu passe →<//>`
             // Ainda carregando: guarda o lugar da barra (ou do botão), para a página não pular.
             : html`<div className=${`lc-pass-banner-reserva${comSessao ? " lc-level-pass-progress" : ""}`} aria-hidden="true">
               ${comSessao ? html`<div><strong>${"\u00a0"}</strong><${XpBar} atual=${0} total=${1} grande /><small>${"\u00a0"}</small></div>` : null}
-              <span className="lc-btn">${"\u00a0"}</span>
+              <span className="lc-level-pass-link">${"\u00a0"}</span>
             </div>
             ${comSessao ? html`<div className="lc-pass-extras lc-pass-banner-reserva" aria-hidden="true">
               <p className="lc-pass-countdown"><${Icon} name="clock" /> A temporada termina em <strong>00 dias e 00 h</strong></p>
@@ -205,6 +205,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
         </div>
         <${BannerPasseArte} />
       </div>
+      <span className="lc-banner-degrade" aria-hidden="true"></span>
     </header>
     ${tutorial ? html`<${React.Suspense} fallback=${null} key="tutorial">
       <${TutorialPasse} tutorial=${tutorial} conta=${auth.id} aoTerminar=${terminarTutorial} />

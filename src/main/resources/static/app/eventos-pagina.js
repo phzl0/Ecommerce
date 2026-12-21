@@ -31,13 +31,10 @@ export function EventsPage({ auth, notifyGain }) {
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1>Eventos da loja</h1>
           <p>Durante o evento suas compras rendem XP extra. Bata a meta e o selo entra na sua coleção.</p>
-          <div className="lc-events-banner-acoes">
-            <${AppLink} href="/ofertas" className="lc-btn lc-btn-primary">Ver ofertas<//>
-            <${AppLink} href="/passe" className="lc-btn lc-btn-ghost">Passe mensal<//>
-          </div>
         </div>
         <${BannerEventoArte} mult=${destaque?.multiplicador || 2} />
       </div>
+      <span className="lc-banner-degrade" aria-hidden="true"></span>
     </header>
     <section id="eventos" className="lc-page lc-events-page" aria-label="Eventos da loja">
       ${dados.erro ? html`<p className="lc-form-notice error" role="alert">${dados.erro}</p>` : null}
