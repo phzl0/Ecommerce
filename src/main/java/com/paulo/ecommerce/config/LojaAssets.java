@@ -66,7 +66,7 @@ public class LojaAssets {
     ROTAS.put("/perfil", "perfil.js,conta.js,jogador.js,molduras.js");
     ROTAS.put("/confirmar-email", "conta.js");
   }
-  private static final String INICIO = "passe.js";
+  private static final String INICIO = "passe-inicio.js";
   private final java.util.Map<String, String> paginas = new java.util.HashMap<>();
 
   public LojaAssets() throws IOException {
@@ -97,7 +97,7 @@ public class LojaAssets {
 
   /** index.html com endereços versionados, CSS único e pré-carregamento dos módulos da rota pedida. */
   public String pagina(String caminho) {
-    // A página inicial mostra a trilha do passe (passe.js, carregado sob demanda).
+    // A página inicial mostra o resumo do passe (passe-inicio.js, carregado sob demanda).
     if ("/".equals(caminho)) return paginas.get(INICIO);
     for (var rota : ROTAS.entrySet())
       if (caminho != null && caminho.startsWith(rota.getKey())) return paginas.get(rota.getValue());

@@ -52,7 +52,7 @@ const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
 const EventsPage = sobDemanda(() => import("./eventos-pagina.js"), "EventsPage");
-const HomeTrail = sobDemanda(() => import("./passe.js"), "HomeTrail");
+const PasseInicio = sobDemanda(() => import("./passe-inicio.js"), "PasseInicio");
 const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryPage");
 const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
@@ -347,7 +347,7 @@ function App() {
         data=${homeData}
         auth=${auth}
         address=${auth.authenticated ? address : null}
-        trail=${html`<${React.Suspense} fallback=${null}><${HomeTrail} auth=${auth} notifyGain=${notifyGain} /><//>`}
+        trail=${html`<${React.Suspense} fallback=${null}><${PasseInicio} auth=${auth} notifyGain=${notifyGain} /><//>`}
       />
     `;
   }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, addresses, path === "/conta/correio" && notificationBox]);

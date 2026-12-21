@@ -17,7 +17,7 @@ body { background: url("/app/hex.svg") var(--lc-canvas); }
   font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none;
 }
 /* Título de seção: etiqueta verde inclinada */
-.lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2, .lc-mission-products h2 {
+.lc-home-shelf .lc-section-header h2, .lc-home-categories .lc-section-header h2, .lc-passe-inicio .lc-section-header h2, .lc-mission-products h2 {
   width: fit-content; padding: 4px 16px; background: var(--lc-brand); color: #0a0d0a; clip-path: var(--lc-cut);
 }
 
