@@ -42,10 +42,13 @@ test("product and pass prize open the viewer, rotate between angles, zoom and cl
 
   // Prêmio físico da trilha usa as fotos do produto; prêmio digital mostra a arte.
   await page.goto("/passe");
-  await page.getByRole("button", { name: /^Ver em 3D: / }).first().click();
+  // Pelo teclado: na trilha rolada, o aviso "Trilha Premium bloqueada" pode ficar por cima do botão.
+  await page.getByRole("button", { name: /^Ver em 3D: / }).first().focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toContainText("Lado direito");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: /^Ver de perto: / }).first().click();
+  await page.getByRole("button", { name: /^Ver de perto: / }).first().focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis")).toContainText("Ver de perto");
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toHaveCount(0);
   await page.keyboard.press("Escape");

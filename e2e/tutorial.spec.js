@@ -36,7 +36,7 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   await expect(balao).toHaveAttribute("data-chamada", "a");
 
   // Tocar no link destacado leva às missões e avança o tour.
-  await page.locator(".lc-level-pass-progress").getByRole("link", { name: "Ver missões" }).click();
+  await page.locator("a.lc-level-pass-progress").click();
   await expect(page).toHaveURL(/\/passe\/missoes$/);
   await expect(page.getByRole("dialog", { name: "Comece por uma missão fácil" })).toContainText("Passo 2 de 6");
   // O passo fica salvo na aba: recarregar continua de onde parou.
@@ -50,7 +50,7 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   // Próximo passo em outra página: o balão aponta o link que leva até lá.
   await expect(page.getByRole("dialog", { name: "Próximo: Comece por uma missão fácil" })).toContainText("Toque no destaque");
   await expect(page.locator(".lc-tour-buraco")).toBeVisible();
-  await page.locator(".lc-level-pass-progress").getByRole("link", { name: "Ver missões" }).click();
+  await page.locator("a.lc-level-pass-progress").click();
   await expect(page.getByRole("dialog", { name: "Comece por uma missão fácil" })).toBeVisible();
   await page.getByRole("button", { name: "Próximo", exact: true }).click();
 

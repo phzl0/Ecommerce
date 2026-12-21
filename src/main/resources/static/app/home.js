@@ -32,17 +32,18 @@ function BannerCarousel({ banners }) {
         const step = children.length > 1 ? children[1].offsetLeft - children[0].offsetLeft : 1;
         setActiveIndex(Math.min(children.length - 1, Math.round(scrollLeft / step)));
       }}>
-        ${banners.map((banner, index) => html`<div key=${banner.titulo} className="lc-hero-full" data-tema=${banner.tema}>
+        ${banners.map((banner, index) => html`<${AppLink} key=${banner.titulo} href=${banner.ctaHref} className="lc-hero-full" data-tema=${banner.tema}
+          aria-label=${`${banner.titulo}: ${banner.ctaLabel}`}>
           <img src=${banner.imagemUrl} alt="" fetchPriority=${index ? "low" : "high"} loading=${index ? "lazy" : "eager"} decoding="async"
             onError=${event => { event.currentTarget.hidden = true; }} />
           <div className="lc-hero-inner">
             <span className="lc-eyebrow">${banner.destaque}</span>
             <${index ? "h2" : "h1"} className="lc-hero-title">${banner.titulo}<//>
             <p>${banner.subtitulo}</p>
-            <${AppLink} href=${banner.ctaHref} className="lc-btn lc-btn-primary">${banner.ctaLabel}<//>
           </div>
-        </div>`)}
+        <//>`)}
       </div>
+      <span className="lc-banner-degrade" aria-hidden="true"></span>
       ${banners.length > 1 ? html`<div className="lc-hero-dots">
         ${banners.map((item, index) => html`
           <button key=${item.titulo} type="button"
@@ -151,15 +152,15 @@ export function HomePage({ data, auth, address, trail }) {
         </section>
         <${ProductShelf} title="Novidades" products=${data.novidades} />
         ${trail}
-        <section id="campanha-parceria" className="lc-hero-full lc-parceria-banner" aria-labelledby="parceria-heading">
+        <${AppLink} id="campanha-parceria" href=${entertainmentHref} className="lc-hero-full lc-parceria-banner" aria-labelledby="parceria-heading">
           <div className="lc-hero-inner">
             <span className="lc-eyebrow">PARCERIA FICTÍCIA · EXEMPLO</span>
             <h2 id="parceria-heading">CineVerso</h2>
             <p>Prepare o som e escolha o filme. Explore produtos para a sua próxima sessão em casa. Marca inventada, só para demonstração.</p>
-            <${AppLink} href=${entertainmentHref} className="lc-btn lc-parceria-acao">Ver produtos para a sessão<//>
           </div>
           <div className="lc-parceria-arte" aria-hidden="true"><span>▶</span></div>
-        </section>
+          <span className="lc-banner-degrade" aria-hidden="true"></span>
+        <//>
       </div>
     </main>
   `;

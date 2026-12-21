@@ -130,3 +130,23 @@ body:has(> .legal) { margin: 0; color: var(--lc-text); font-family: "Segoe UI", 
   .lc-rewards-banner { background: linear-gradient(rgb(10 13 10 / 82%), rgb(10 13 10 / 82%)), var(--lc-rewards-banner-image) center / cover no-repeat, #083808; background-blend-mode: normal, luminosity, normal; }
 }
 @media (max-width: 360px) { .lc-shelf-card .lc-card-price { font-size: 1rem; white-space: nowrap; } }
+
+/* Degradê na base dos banners (como no Mercado Livre): 120 px que descem até o fundo da página (--lc-fundo-pagina).
+   Fica atrás do texto do banner e por baixo dos cartões que sobem sobre ele. */
+.lc-hero, .lc-rewards-banner, .lc-parceria-banner { position: relative; }
+.lc-banner-degrade { position: absolute; inset: auto 0 0; z-index: 0; height: 120px; pointer-events: none; background: linear-gradient(transparent, var(--lc-fundo-pagina)); }
+.lc-rewards-banner-content, .lc-parceria-banner > .lc-hero-inner, .lc-parceria-arte { position: relative; z-index: 1; }
+.lc-hero .lc-hero-dots { z-index: 2; }
+/* Banner sem botão: o banner inteiro é o link. */
+a.lc-hero-full { color: var(--lc-text); text-decoration: none; }
+a.lc-hero-full:focus-visible { outline: 3px solid var(--lc-green); outline-offset: -3px; }
+a.lc-hero-full:hover .lc-hero-title, a.lc-parceria-banner:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* Cartões de missão brancos (variáveis claras em level-brand.css): texto escuro para leitura. */
+.lc-mission-card, .lc-footer { color: var(--lc-text); }
+/* No passe, a barra de nível leva às missões (link de texto, sem botão). */
+a.lc-level-pass-progress { color: inherit; text-decoration: none; }
+.lc-level-pass-link { color: var(--lc-green); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+a.lc-level-pass-progress:hover .lc-level-pass-link, a.lc-level-pass-link:hover { text-decoration: underline; }
+@media (max-width: 800px) {
+  .lc-banner-degrade { height: 64px; }
+}
