@@ -323,6 +323,11 @@ public class PagamentoService {
         motivo, paymentId, pedidoId, mp.getStatus(), mp.getTransactionAmount(), mp.getCurrencyId());
   }
 
+  /** Pagamento real (Mercado Pago) ligado. */
+  public boolean pagamentosAtivos() {
+    return paymentsEnabled;
+  }
+
   public boolean simulacaoDisponivel() {
     return !paymentsEnabled && environment.matchesProfiles("local & !prod")
         && environment.getProperty("app.local-demo-enabled", Boolean.class, false);

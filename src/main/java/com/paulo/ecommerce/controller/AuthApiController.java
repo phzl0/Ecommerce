@@ -40,7 +40,7 @@ public class AuthApiController {
   public AuthStatusResponse me(@AuthenticationPrincipal UserDetails userDetails) {
     if (userDetails == null) {
       return new AuthStatusResponse(false, null, null, null, null, null, null, null, recuperacao.demonstracaoLocal(), false, false, false,
-          emailAtendimento(), false, recuperacao.habilitada(), null);
+          emailAtendimento(), false, recuperacao.habilitada(), null, vendaPremium.aberta());
     }
 
     var usuario = usuarios.buscarPorEmail(userDetails.getUsername());
@@ -48,8 +48,10 @@ public class AuthApiController {
         usuario.getAvatarPasse(), usuario.getBadgePasse(), usuario.getRole().name(), recuperacao.demonstracaoLocal(),
         titular.completo(usuario), usuario.getCpf() == null, !titular.termosEmDia(usuario), emailAtendimento(),
         usuario.getEmailConfirmadoEm() != null, recuperacao.habilitada(),
-        com.paulo.ecommerce.service.FotoPerfilService.versao(usuario));
+        com.paulo.ecommerce.service.FotoPerfilService.versao(usuario), vendaPremium.aberta());
   }
+
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.VendaPremium vendaPremium;
 
   @org.springframework.beans.factory.annotation.Value("${app.empresa.email:}")
   private String emailEmpresa;

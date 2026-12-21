@@ -287,31 +287,4 @@ body { overflow-x: visible; } /* o corte lateral fica só no html; nos dois, nad
 .lc-pdp-provider { display: flex; align-items: center; gap: 8px; margin-top: 8px !important; color: var(--lc-muted); }
 .lc-detail-actions .lc-btn { gap: 8px; }
 
-/* Passe na página inicial (etapa B): resumo num cartão branco, três colunas (nível, prontos, próximo). Medidas dos cartões do Mercado Livre. */
-.lc-passe-inicio-grade { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; min-height: 168px; padding: 20px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
-.lc-passe-inicio-grade.convite { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
-.lc-passe-inicio-nivel { display: flex; align-items: flex-start; gap: 14px; }
-.lc-passe-inicio-nivel > div { display: grid; flex: 1; gap: 6px; min-width: 0; }
-.lc-passe-inicio-nivel strong { font-size: 16px; line-height: 20px; font-weight: 600; }
-.lc-passe-inicio-nivel strong span { color: var(--lc-green-dark); font-weight: 600; }
-.lc-passe-inicio-nivel small { color: var(--lc-muted); font-size: 14px; line-height: 18px; }
-.lc-passe-inicio-nivel small.urgente { color: var(--lc-error); }
-.lc-passe-inicio-coluna { display: grid; align-content: start; gap: 8px; min-width: 0; padding-left: 24px; border-left: 1px solid var(--lc-line); }
-.lc-passe-inicio-coluna h3 { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; }
-.lc-passe-inicio-coluna p { margin: 0; color: var(--lc-muted); font-size: 14px; line-height: 18px; }
-.lc-passe-inicio-coluna ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.lc-passe-inicio-premio { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.lc-passe-inicio-premio img { width: 44px; height: 44px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
-.lc-passe-inicio-premio span { display: grid; min-width: 0; }
-.lc-passe-inicio-premio small { color: var(--lc-muted); font-size: 12px; line-height: 16px; }
-.lc-passe-inicio-premio strong { overflow: hidden; font-size: 14px; line-height: 18px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-.lc-passe-inicio-premio em { color: var(--lc-muted); font-size: 12px; font-style: normal; white-space: nowrap; }
-.lc-passe-inicio-acao { min-height: 24px; padding: 0 10px; border: 0; border-radius: 4px; background: var(--lc-green-soft); color: var(--lc-green-dark); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 24px; cursor: pointer; text-decoration: none; }
-.lc-passe-inicio-acao:disabled { opacity: .6; cursor: default; }
-.lc-passe-inicio-link { width: fit-content; color: var(--lc-green-dark); font-size: 14px; font-weight: 600; text-decoration: none; }
-.lc-passe-inicio-link:hover { text-decoration: underline; }
-.lc-passe-inicio-reserva { min-height: 168px; }
-@media (max-width: 800px) {
-  .lc-passe-inicio-grade, .lc-passe-inicio-grade.convite { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
-  .lc-passe-inicio-coluna { padding: 16px 0 0; border-top: 1px solid var(--lc-line); border-left: 0; }
-}
+/* Passe na página inicial: estilos em passe-inicio.css. */

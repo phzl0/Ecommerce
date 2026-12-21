@@ -133,6 +133,12 @@ public class FidelidadeService {
 
   public record VipPublico(int numero, String selo) {}
 
+  /** VIP atual da conta (número e selo), só leitura: o passe da página inicial mostra junto da foto. */
+  @Transactional(readOnly = true)
+  public VipPublico vipAtual(String email) {
+    return vipPublico(usuarios.findByEmail(email).orElseThrow().getId());
+  }
+
   /** Níveis ativos com número (VIP 1 a 15), em ordem. */
   private List<VipNivel> escada() {
     return niveis.findByAtivoTrueOrderByPontosAsc().stream().filter(n -> n.numero != null)

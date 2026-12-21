@@ -17,4 +17,6 @@ public record AuthStatusResponse(
     boolean emailConfirmado,
     boolean recuperacaoSenha,
     /** Versão da foto de perfil (muda a cada envio) ou null sem foto. */
-    String fotoPerfil) {}
+    String fotoPerfil,
+    /** Venda do Passe Premium aberta (pagamento real ligado ou simulação local). */
+    boolean compraPremium) {}

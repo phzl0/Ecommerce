@@ -29,6 +29,7 @@ public class PasseApiController {
   private com.paulo.ecommerce.service.MissoesContaService missoesConta;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.PasseResumoService resumo;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.TutorialPasseService tutorialPasse;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.VendaPremium vendaPremium;
 
   public PasseApiController(PasseService passeService) {
     this.passeService = passeService;
@@ -104,8 +105,8 @@ public class PasseApiController {
   @PostMapping("/premium")
   public com.paulo.ecommerce.dto.api.PaymentRedirectResponse premium(
       @AuthenticationPrincipal UserDetails user) {
-    if (!pagamentos.simulacaoDisponivel())
-      throw new IllegalStateException("A compra do passe está disponível apenas para testes no ambiente local.");
+    if (!vendaPremium.aberta())
+      throw new IllegalStateException("A compra do Passe Premium não está disponível agora.");
     Long id = passeService.criarPedidoPremium(user.getUsername());
     return new com.paulo.ecommerce.dto.api.PaymentRedirectResponse(
         pagamentos.iniciarFluxoPagamento(

@@ -214,11 +214,11 @@ test("registers, earns event XP from a local purchase and claims a badge", async
 
     await page.goto("/");
     // Na página inicial, o resumo do passe recebe o prêmio pronto (o primeiro é o do nível 1).
-    const homePass = page.getByRole("region", { name: "Passe LEVEL" });
+    const homePass = page.getByRole("region", { name: "PassLevel" });
     const prontos = homePass.getByRole("button", { name: /^Receber / });
     await expect(prontos.first()).toBeEnabled();
     const antes = await prontos.count();
-    await expect(homePass.locator(".lc-passe-inicio-premio").first()).toContainText("Nível 1");
+    await expect(homePass.locator(".lc-pl-prontos li").first()).toContainText("Nível 1");
     await prontos.first().click();
     await expect(prontos).toHaveCount(antes - 1);
     await expect(gains.getByText("Recompensa recebida", { exact: true })).toBeVisible();
