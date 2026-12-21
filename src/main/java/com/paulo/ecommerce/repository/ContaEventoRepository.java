@@ -14,7 +14,7 @@ public interface ContaEventoRepository extends JpaRepository<ContaEvento, Long> 
 
   boolean existsByUsuarioIdAndTipoIn(Long usuarioId, Collection<ContaEvento.Tipo> tipos);
 
-  boolean existsByUsuarioIdAndTipoInAndDispositivo(Long usuarioId, Collection<ContaEvento.Tipo> tipos, String dispositivo);
+  boolean existsByUsuarioIdAndTipoInAndAparelhoHash(Long usuarioId, Collection<ContaEvento.Tipo> tipos, String aparelhoHash);
 
   Optional<ContaEvento> findFirstByUsuarioIdAndSessaoHashAndTipoInOrderByCriadoEmDesc(
       Long usuarioId, String sessaoHash, Collection<ContaEvento.Tipo> tipos);

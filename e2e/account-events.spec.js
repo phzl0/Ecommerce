@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { verificarAdmin } from "./admin.js";
+import { confirmarAparelho, verificarAdmin } from "./admin.js";
 import { testCpf } from "./titular.js";
 
 async function login(page, email, password, destination = "/conta") {
@@ -7,6 +7,8 @@ async function login(page, email, password, destination = "/conta") {
   await page.getByLabel("E-mail", { exact: true }).fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.waitForURL(url => url.pathname !== "/login");
+  await confirmarAparelho(page); // outro navegador: confirma o código do e-mail (etapa D2)
   await expect(page).toHaveURL(new RegExp(destination + "$"));
 }
 

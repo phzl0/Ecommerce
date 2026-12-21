@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Confirme que é você · LEVEL</title>
+    <link rel="stylesheet" href="/app/level-brand.css">
+    <link rel="stylesheet" href="/app/loja.css">
+    <link rel="stylesheet" href="/app/gamer.css">
+    <style>
+        body { margin: 0; background: var(--lc-cabecalho-fundo); font-family: system-ui, sans-serif; }
+        .lc-verificar { display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; box-sizing: border-box; }
+        .lc-verificar section { width: min(420px, 100%); padding: 32px; border-radius: 6px; background: var(--lc-cabecalho-claro); color: var(--lc-cabecalho-tinta); box-sizing: border-box; }
+        .lc-verificar h1 { margin: 16px 0 8px; font-size: 24px; line-height: 30px; }
+        .lc-verificar p { margin: 0 0 16px; font-size: 14px; line-height: 20px; }
+        .lc-verificar .marca { margin: 0; font-style: italic; font-weight: 900; letter-spacing: .02em; }
+        .lc-verificar label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+        .lc-verificar input { padding: 12px; border: 1px solid var(--lc-cabecalho-linha); border-radius: 6px; font-size: 24px; letter-spacing: 6px; text-align: center; }
+        .lc-verificar button.principal { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 6px; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); font-size: 16px; font-weight: 700; cursor: pointer; }
+        .lc-verificar .acoes { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+        .lc-verificar .acoes button { padding: 0; border: 0; background: none; color: var(--lc-cabecalho-tinta); font-size: 14px; text-decoration: underline; cursor: pointer; }
+        .lc-verificar .aviso { padding: 10px 12px; border-radius: 6px; background: var(--lc-cabecalho-linha); }
+        .lc-verificar small { display: block; margin-top: 16px; color: var(--lc-cabecalho-suave); font-size: 12px; line-height: 16px; }
+    </style>
+</head>
+<body>
+<main class="lc-verificar">
+    <section aria-labelledby="titulo-codigo">
+        <p class="marca">LEVEL COMMERCE</p>
+        <h1 id="titulo-codigo">Confirme que é você</h1>
+        <p>Você está entrando por um aparelho novo (<strong th:text="${aparelho}"></strong>). Enviamos um código de 6 dígitos para
+            <strong th:text="${email}"></strong>. Ele vale por 10 minutos.</p>
+        <p th:if="${msg}" class="aviso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="aviso" role="alert" th:text="${erro}"></p>
+        <p th:if="${codigoLocal}" class="aviso" role="status">Ambiente local sem e-mail: o código é <strong th:text="${codigoLocal}"></strong>.</p>
+        <form method="post" th:action="@{/verificar-acesso}">
+            <label for="codigo">Código de acesso
+                <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"
+                       maxlength="7" required autofocus placeholder="000000"></label>
+            <button class="principal">Confirmar e entrar</button>
+        </form>
+        <div class="acoes">
+            <form method="post" th:action="@{/verificar-acesso/reenviar}"><button>Enviar outro código</button></form>
+            <form method="post" th:action="@{/auth/logout}"><button>Não sou eu, sair</button></form>
+        </div>
+        <small>Não chegou? Confira o spam e as promoções. Depois de confirmar, este aparelho fica reconhecido. Nunca passe este código para ninguém, nem para quem diz ser da loja.</small>
+    </section>
+</main>
+</body>
+</html>

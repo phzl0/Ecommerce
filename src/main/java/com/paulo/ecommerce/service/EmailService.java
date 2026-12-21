@@ -113,6 +113,43 @@ public class EmailService {
             + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
   }
 
+  /** Link que conclui a troca de e-mail, enviado ao endereço novo (etapa D2). */
+  public void enviarConfirmacaoTrocaEmail(Usuario usuario, String novoEmail, String token, int minutos) {
+    var m = base(novoEmail, usuario.getNome(), "Confirme seu novo e-mail", "O link vale por " + minutos + " minutos.", "email-troca-confirmar");
+    m.put("minutos", minutos);
+    m.put("botaoTexto", "Confirmar novo e-mail");
+    m.put("botaoUrl", appUrl + "/confirmar-troca-email#token=" + token);
+    despachar(render(m, "Confirme seu novo e-mail",
+        "Pediram para este passar a ser o e-mail da sua conta na LEVEL. Para concluir, abra o link em até " + minutos
+            + " minutos. Se não foi você, ignore este e-mail: nada muda."));
+  }
+
+  /** Aviso ao endereço antigo: troca pedida ({@code concluida} falso) ou feita. */
+  public void enviarAvisoTrocaEmail(Usuario usuario, String antigo, String novoEmail, boolean concluida) {
+    String titulo = concluida ? "O e-mail da sua conta foi alterado" : "Pediram a troca do e-mail da sua conta";
+    var m = base(antigo, usuario.getNome(), titulo, "Para " + mascarar(novoEmail) + ".", "email-troca-aviso");
+    m.put("novoMascarado", mascarar(novoEmail));
+    m.put("concluida", concluida);
+    m.put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm")));
+    despachar(render(m, titulo, (concluida
+        ? "O e-mail da sua conta foi trocado para " + m.get("novoMascarado") + " em " + m.get("quando") + ". As sessões abertas foram encerradas."
+        : "Pediram para trocar o e-mail da sua conta para " + m.get("novoMascarado") + ". A troca só acontece se o link enviado ao endereço novo for aberto.")
+        + " Se não foi você, troque a senha agora e fale com o atendimento."));
+  }
+
+  /** Código de 6 dígitos do aparelho novo (etapa D2). O assunto traz o código, como no do painel. */
+  public void enviarCodigoAcesso(Usuario usuario, String codigo, String aparelho, int minutos) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Seu código de acesso", "Código válido por " + minutos + " minutos.", "conta-codigo");
+    m.put("codigo", codigo);
+    m.put("minutos", minutos);
+    m.put("aparelho", aparelho);
+    m.put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm")));
+    despachar(render(m, "Código de acesso: " + codigo,
+        "Use o código " + codigo + " para terminar de entrar na sua conta pelo " + aparelho + ". Ele vale por " + minutos
+            + " minutos. Se não foi você, alguém sabe a sua senha: troque-a agora em \"Esqueci minha senha\"."
+            + " Nunca passe este código para ninguém, nem para quem diz ser da loja."));
+  }
+
   public void enviarNovoAcesso(Usuario usuario, String aparelho, String ip, LocalDateTime quando) {
     despachar(novoAcesso(usuario, aparelho, ip, quando));
   }

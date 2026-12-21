@@ -5,9 +5,12 @@ import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.ContaEventoRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.HexFormat;
@@ -15,6 +18,8 @@ import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
@@ -31,6 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AcessoContaService {
   private static final Logger log = LoggerFactory.getLogger(AcessoContaService.class);
   static final Set<ContaEvento.Tipo> LOGINS = Set.of(ContaEvento.Tipo.LOGIN, ContaEvento.Tipo.LOGIN_NOVO_APARELHO);
+  /** Cookie do aparelho confirmado: aleatório, só o navegador o tem; o banco guarda o SHA-256. */
+  public static final String COOKIE = "lc_aparelho";
+  private static final java.security.SecureRandom ALEATORIO = new java.security.SecureRandom();
 
   public record Sessao(String id, String dispositivo, String ip, LocalDateTime desde, LocalDateTime ultimoUso, boolean atual) {}
   public record Evento(String tipo, String descricao, String dispositivo, String ip, LocalDateTime quando) {}
@@ -41,29 +49,86 @@ public class AcessoContaService {
   private final SessionRegistry registro;
   private final EmailService email;
 
-  public AcessoContaService(ContaEventoRepository eventos, UsuarioRepository usuarios, SessionRegistry registro, EmailService email) {
+  private final boolean verificarAparelho;
+  private final boolean cookieSeguro;
+
+  public AcessoContaService(ContaEventoRepository eventos, UsuarioRepository usuarios, SessionRegistry registro, EmailService email,
+      @Value("${app.conta.verificacao-aparelho:true}") boolean verificarAparelho,
+      @Value("${server.servlet.session.cookie.secure:false}") boolean cookieSeguro) {
     this.eventos = eventos;
     this.usuarios = usuarios;
     this.registro = registro;
     this.email = email;
+    this.verificarAparelho = verificarAparelho;
+    this.cookieSeguro = cookieSeguro;
   }
 
-  /** Depois do login (nunca impede o login: falha só vai para o log). Avisa por e-mail se o aparelho é novo. */
+  /**
+   * Depois da senha certa. Aparelho já confirmado (cookie {@value #COOKIE} conhecido) ou primeiro login da conta: entra
+   * e fica registrado. Cliente em aparelho novo: devolve {@code true} e a sessão fica pendente até o código do e-mail
+   * ({@code VerificacaoAparelhoService}). Equipe em aparelho novo entra (o painel tem o próprio código) e recebe o aviso.
+   * Falha ao conferir: pede o código (na dúvida, não libera).
+   */
   @Transactional
-  public void registrarLogin(String emailConta, HttpServletRequest request) {
+  public boolean registrarLogin(String emailConta, HttpServletRequest request, HttpServletResponse response) {
+    var usuario = usuarios.findByEmail(emailConta).orElse(null);
+    if (usuario == null) return false;
     try {
-      var usuario = usuarios.findByEmail(emailConta).orElse(null);
-      if (usuario == null) return;
-      String aparelho = Dispositivo.rotulo(request.getHeader("User-Agent"));
+      String aparelhoHash = lerAparelho(request);
       boolean jaEntrou = eventos.existsByUsuarioIdAndTipoIn(usuario.getId(), LOGINS);
-      boolean novo = jaEntrou && !eventos.existsByUsuarioIdAndTipoInAndDispositivo(usuario.getId(), LOGINS, aparelho);
-      var sessao = request.getSession(false);
-      var evento = salvar(usuario.getId(), novo ? ContaEvento.Tipo.LOGIN_NOVO_APARELHO : ContaEvento.Tipo.LOGIN, request,
-          sessao == null ? null : hash(sessao.getId()));
-      if (novo) email.enviarNovoAcesso(usuario, aparelho, evento.ip, evento.criadoEm);
+      boolean conhecido = aparelhoHash != null
+          && eventos.existsByUsuarioIdAndTipoInAndAparelhoHash(usuario.getId(), LOGINS, aparelhoHash);
+      if (jaEntrou && !conhecido && verificarAparelho && usuario.getRole() == Usuario.Role.CLIENTE) return true;
+      boolean novo = jaEntrou && !conhecido;
+      var evento = concluir(usuario, novo ? ContaEvento.Tipo.LOGIN_NOVO_APARELHO : ContaEvento.Tipo.LOGIN, request, response);
+      if (novo) email.enviarNovoAcesso(usuario, evento.dispositivo, evento.ip, evento.criadoEm);
+      return false;
     } catch (RuntimeException falha) {
-      log.warn("Não foi possível registrar o login: {}", falha.getClass().getSimpleName());
+      log.warn("Não foi possível conferir o aparelho no login: {}", falha.getClass().getSimpleName());
+      return usuario.getRole() == Usuario.Role.CLIENTE && verificarAparelho;
     }
+  }
+
+  /** Código certo em aparelho novo: registra a entrada e guarda o aparelho como confirmado. */
+  @Transactional
+  public void aparelhoConfirmado(Usuario usuario, HttpServletRequest request, HttpServletResponse response) {
+    concluir(usuario, ContaEvento.Tipo.LOGIN_NOVO_APARELHO, request, response);
+  }
+
+  @Transactional
+  public void codigoErrado(Usuario usuario, HttpServletRequest request) {
+    salvar(usuario.getId(), ContaEvento.Tipo.CODIGO_ERRADO, request, null);
+  }
+
+  @Transactional
+  public void emailAlterado(Usuario usuario, HttpServletRequest request) {
+    salvar(usuario.getId(), ContaEvento.Tipo.EMAIL_ALTERADO, request, null);
+  }
+
+  /** Registra a entrada com a sessão atual e o aparelho (cria o cookie se o navegador ainda não tem). */
+  private ContaEvento concluir(Usuario usuario, ContaEvento.Tipo tipo, HttpServletRequest request, HttpServletResponse response) {
+    String aparelhoHash = lerAparelho(request);
+    if (aparelhoHash == null) aparelhoHash = criarAparelho(response);
+    var sessao = request.getSession(false);
+    var evento = novo(usuario.getId(), tipo, request, sessao == null ? null : hash(sessao.getId()));
+    evento.aparelhoHash = aparelhoHash;
+    return eventos.save(evento);
+  }
+
+  private static String lerAparelho(HttpServletRequest request) {
+    if (request.getCookies() == null) return null;
+    for (var c : request.getCookies())
+      if (COOKIE.equals(c.getName()) && c.getValue() != null && c.getValue().matches("[A-Za-z0-9_-]{43}")) return hash(c.getValue());
+    return null;
+  }
+
+  private String criarAparelho(HttpServletResponse response) {
+    byte[] bytes = new byte[32];
+    ALEATORIO.nextBytes(bytes);
+    String valor = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    response.addHeader("Set-Cookie", ResponseCookie.from(COOKIE, valor).httpOnly(true).secure(cookieSeguro)
+        .sameSite("Lax").path("/").maxAge(Duration.ofDays(365)).build().toString());
+    return hash(valor);
   }
 
   @Transactional
@@ -123,17 +188,23 @@ public class AcessoContaService {
       case SENHA_ALTERADA -> "Senha alterada";
       case SESSAO_ENCERRADA -> "Sessão encerrada em outro aparelho";
       case OUTRAS_SESSOES_ENCERRADAS -> "Outras sessões encerradas";
+      case CODIGO_ERRADO -> "Código de acesso incorreto";
+      case EMAIL_ALTERADO -> "E-mail da conta alterado";
     };
   }
 
   private ContaEvento salvar(Long usuarioId, ContaEvento.Tipo tipo, HttpServletRequest request, String sessaoHash) {
+    return eventos.save(novo(usuarioId, tipo, request, sessaoHash));
+  }
+
+  private static ContaEvento novo(Long usuarioId, ContaEvento.Tipo tipo, HttpServletRequest request, String sessaoHash) {
     var e = new ContaEvento();
     e.usuarioId = usuarioId;
     e.tipo = tipo;
     e.dispositivo = Dispositivo.rotulo(request.getHeader("User-Agent"));
     e.ip = Dispositivo.ipCortado(request.getRemoteAddr());
     e.sessaoHash = sessaoHash;
-    return eventos.save(e);
+    return e;
   }
 
   private Usuario conta(String emailConta) {

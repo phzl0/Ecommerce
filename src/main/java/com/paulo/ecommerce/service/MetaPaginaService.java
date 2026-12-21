@@ -23,7 +23,7 @@ public class MetaPaginaService {
   static final String DESCRICAO_LOJA = "Periféricos, tecnologia e códigos digitais com Pix, cartão em até 12x e devolução grátis em 7 dias.";
   /** Páginas da conta e da compra: não entram no Google. */
   private static final List<String> PRIVADAS = List.of("/sacola", "/conta", "/checkout", "/login", "/cadastro", "/recuperar-senha",
-      "/redefinir-senha", "/confirmar-email", "/pagamento", "/pedidos", "/perfil", "/jogador");
+      "/redefinir-senha", "/confirmar-email", "/confirmar-troca-email", "/pagamento", "/pedidos", "/perfil", "/jogador");
 
   public record Meta(String titulo, String descricao, String imagem, String canonical, String tipo, String jsonLd, boolean indexar, boolean existe) {}
   public record Url(String endereco, java.time.LocalDateTime alterado) {}

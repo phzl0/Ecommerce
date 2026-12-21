@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/account/security")
 public class SegurancaContaApiController {
   private final AcessoContaService acessos;
+  private final com.paulo.ecommerce.service.EmailTrocaService trocaEmail;
 
-  public SegurancaContaApiController(AcessoContaService acessos) {
+  public SegurancaContaApiController(AcessoContaService acessos, com.paulo.ecommerce.service.EmailTrocaService trocaEmail) {
     this.acessos = acessos;
+    this.trocaEmail = trocaEmail;
   }
 
   @GetMapping
@@ -32,6 +34,16 @@ public class SegurancaContaApiController {
   @PostMapping("/sessions/end-others")
   public Map<String, Integer> encerrarOutras(@AuthenticationPrincipal UserDetails conta, HttpServletRequest http) {
     return Map.of("encerradas", acessos.encerrarOutras(conta.getUsername(), sessaoAtual(http), http));
+  }
+
+  public record TrocaEmail(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 160) String novoEmail,
+      @jakarta.validation.constraints.Size(max = 72) String senhaAtual) {}
+
+  /** Pede a troca de e-mail (etapa D2): o link vai para o endereço novo; só lá a troca acontece. */
+  @PostMapping("/email-change")
+  @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.ACCEPTED)
+  public void trocarEmail(@jakarta.validation.Valid @RequestBody TrocaEmail pedido, @AuthenticationPrincipal UserDetails conta) {
+    trocaEmail.pedir(conta.getUsername(), pedido.novoEmail(), pedido.senhaAtual());
   }
 
   private static String sessaoAtual(HttpServletRequest http) {

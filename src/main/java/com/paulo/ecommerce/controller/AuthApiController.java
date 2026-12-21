@@ -111,6 +111,16 @@ public class AuthApiController {
     confirmacao.confirmar(request.token());
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.EmailTrocaService trocaEmail;
+
+  /** Link da troca de e-mail (etapa D2), aberto em qualquer navegador: o token é o segredo. */
+  @PostMapping("/email/change/confirm")
+  public java.util.Map<String, String> confirmarTrocaEmail(@Valid @RequestBody Confirmacao request, HttpServletRequest http) {
+    if (!permitir("troca-email:" + http.getRemoteAddr()))
+      throw new IllegalArgumentException("Muitas tentativas. Aguarde alguns minutos.");
+    return java.util.Map.of("email", trocaEmail.confirmar(request.token(), http));
+  }
+
   private boolean permitir(String chave) {
     return tentativas.asMap().compute(chave, (k, n) -> n == null ? 1 : Math.min(n + 1, 6)) <= 5;
   }

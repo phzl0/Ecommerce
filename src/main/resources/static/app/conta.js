@@ -176,6 +176,27 @@ export function ConfirmEmailPage({ auth, onConfirmed }) {
   </div></main>`;
 }
 
+/** Link da troca de e-mail (etapa D2): conclui a troca e pede para entrar de novo com o e-mail novo. */
+export function ConfirmEmailChangePage({ onConfirmed }) {
+  const [result, setResult] = useState(null);
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (!token) { setResult({ error: "Abra o link completo recebido no e-mail novo." }); return; }
+    postJson("/api/auth/email/change/confirm", { token }).then(data => { setResult({ email: data.email }); onConfirmed(); })
+      .catch(error => setResult({ error: error.message }));
+  }, []);
+  return html`<main className="lc-page"><div className="lc-empty-state">
+    <h1>${!result ? "Trocando seu e-mail…" : result.error ? "Não foi possível trocar o e-mail" : "E-mail alterado"}</h1>
+    ${result ? html`<p role=${result.error ? "alert" : "status"}>${result.error
+      || html`Pronto! Agora o e-mail da sua conta é <strong>${result.email}</strong>. Por segurança, saímos da conta em todos os aparelhos: entre de novo com o e-mail novo.`}</p>
+      <${AppLink} href=${result.error ? "/perfil" : "/login"} className="lc-btn lc-btn-primary">${result.error ? "Ir para Meu perfil" : "Entrar"}<//>` : null}
+  </div></main>`;
+}
+
 const emptyAddress = Object.fromEntries(["apelido", "cep", "endereco", "numero", "complemento", "bairro", "cidade", "estado"].map(field => [field, ""]));
 
 export function AddressPage({ addresses, onChange, notify, backHref = "/conta" }) {

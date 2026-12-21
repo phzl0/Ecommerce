@@ -161,7 +161,7 @@ public class PrivacidadeService {
 
     Long id = u.getId();
     anexos.apagarDoUsuario(id);
-    for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento"))
+    for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento", "EmailTroca"))
       banco.createQuery("delete from " + entidade + " x where x.usuarioId = :u").setParameter("u", id).executeUpdate();
     String substituto = "excluida-" + id + DOMINIO_EXCLUIDO;
     u.anonimizar(substituto, senhas.encode(UUID.randomUUID().toString()));
@@ -172,6 +172,16 @@ public class PrivacidadeService {
     trocarAutor("estoque_movimentos", "autor", email, "Cliente");
     trocarAutor("pedido_reembolsos", "solicitado_por", email, "Cliente");
     encerrarSessoes(email);
+  }
+
+  /** Troca de e-mail confirmada (etapa D2): os registros de autoria passam para o e-mail novo, para a exclusão futura achá-los. */
+  @Transactional
+  public void autoriaParaNovoEmail(String antigo, String novo) {
+    for (String tabela : AUDITADAS)
+      for (String coluna : List.of("criado_por", "atualizado_por")) trocarAutor(tabela, coluna, antigo, novo);
+    trocarAutor("pedido_atendimentos", "autor", antigo, novo);
+    trocarAutor("estoque_movimentos", "autor", antigo, novo);
+    trocarAutor("pedido_reembolsos", "solicitado_por", antigo, novo);
   }
 
   private void trocarAutor(String tabela, String coluna, String de, String para) {

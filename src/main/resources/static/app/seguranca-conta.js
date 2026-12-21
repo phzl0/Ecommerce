@@ -55,3 +55,40 @@ export function SegurancaConta({ notify }) {
       </li>`)}</ol>` : html`<p>Nenhuma atividade registrada ainda.</p>`}
     </section>`;
 }
+
+/** Meu perfil → "Alterar e-mail" (etapa D2): pede a senha; o link vai para o e-mail novo e só lá a troca acontece. */
+export function TrocarEmail({ atual }) {
+  const [aberto, setAberto] = useState(false);
+  const [form, setForm] = useState({ novoEmail: "", senhaAtual: "" });
+  const [estado, setEstado] = useState({ ocupado: false, erro: "", enviadoPara: "" });
+  async function enviar(event) {
+    event.preventDefault();
+    setEstado({ ocupado: true, erro: "", enviadoPara: "" });
+    try {
+      await postJson("/api/account/security/email-change", form);
+      setEstado({ ocupado: false, erro: "", enviadoPara: form.novoEmail.trim() });
+      setForm({ novoEmail: "", senhaAtual: "" });
+      setAberto(false);
+    } catch (falha) {
+      if (falha.code === "AUTH_REQUIRED") requireLogin();
+      else setEstado({ ocupado: false, erro: falha.message || "Não foi possível pedir a troca.", enviadoPara: "" });
+    }
+  }
+  return html`<section className="lc-account-panel lc-seguranca" aria-labelledby="trocar-email">
+    <header><h2 id="trocar-email">E-mail da conta</h2>
+      ${aberto ? null : html`<button type="button" className="lc-link-button" onClick=${() => setAberto(true)}>Alterar</button>`}</header>
+    <p className="lc-seguranca-nota">${atual}</p>
+    ${estado.enviadoPara ? html`<p className="lc-form-notice" role="status">Enviamos um link para <strong>${estado.enviadoPara}</strong>. A troca só acontece quando você abrir o link (vale 30 minutos). Avisamos também o e-mail atual.</p>` : null}
+    ${aberto ? html`<form className="lc-profile-form lc-troca-email" onSubmit=${enviar}>
+      ${estado.erro ? html`<p className="lc-form-notice error" role="alert">${estado.erro}</p>` : null}
+      <label>Novo e-mail<input type="email" required maxLength="160" autoComplete="email" value=${form.novoEmail}
+        onChange=${e => setForm({ ...form, novoEmail: e.target.value })} /></label>
+      <label>Senha atual<input type="password" required autoComplete="current-password" value=${form.senhaAtual}
+        onChange=${e => setForm({ ...form, senhaAtual: e.target.value })} /></label>
+      <div className="lc-troca-email-acoes">
+        <button type="submit" className="lc-btn lc-btn-primary" disabled=${estado.ocupado}>${estado.ocupado ? "Enviando…" : "Enviar link de confirmação"}</button>
+        <button type="button" className="lc-link-button" onClick=${() => { setAberto(false); setEstado({ ocupado: false, erro: "", enviadoPara: "" }); }}>Cancelar</button>
+      </div>
+    </form>` : null}
+  </section>`;
+}

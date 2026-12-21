@@ -112,7 +112,7 @@ public class SecurityConfig {
                         "/sacola",
                         "/conta",
                         "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega",
-                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/ajuda", "/confirmar-email",
+                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/ajuda", "/confirmar-email", "/confirmar-troca-email",
                         "/checkout",
                         "/login",
                         "/cadastro",
@@ -141,7 +141,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/store/products/*/reviews", "/api/store/products/*/questions")
                     .hasAnyRole(CONTAS)
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
-                        "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/events")
+                        "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/auth/email/change/confirm", "/api/events")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/checkout/quote").permitAll()
                     .requestMatchers("/api/checkout/**")
@@ -177,13 +177,22 @@ public class SecurityConfig {
                     .passwordParameter("senha")
                     .successHandler(
                         (request, response, authentication) -> {
-                          // Atividade e aviso de aparelho novo (etapa D1); nunca impede o login.
+                          // Atividade da conta (D1) e código por e-mail em aparelho novo de cliente (D2).
+                          boolean cliente = authentication.getAuthorities().stream()
+                              .anyMatch(a -> "ROLE_CLIENTE".equals(a.getAuthority()));
+                          boolean pedirCodigo;
                           try {
-                            acessosConta.getObject().registrarLogin(authentication.getName(), request);
-                          } catch (RuntimeException ignorada) {
-                            // registrarLogin já registra a falha no log
+                            pedirCodigo = acessosConta.getObject().registrarLogin(authentication.getName(), request, response);
+                          } catch (RuntimeException falha) {
+                            pedirCodigo = cliente; // na dúvida, o cliente confirma pelo e-mail
                           }
                           String returnUrl = request.getParameter("returnUrl");
+                          if (pedirCodigo) {
+                            com.paulo.ecommerce.service.VerificacaoAparelhoService.marcar(request.getSession(),
+                                authentication.getName(), safeReturn(returnUrl) ? returnUrl : null);
+                            response.sendRedirect("/verificar-acesso");
+                            return;
+                          }
                           if (safeReturn(returnUrl)) {
                             response.sendRedirect(returnUrl);
                             return;

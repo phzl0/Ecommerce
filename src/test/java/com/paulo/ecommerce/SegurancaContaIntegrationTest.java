@@ -11,7 +11,11 @@ import com.paulo.ecommerce.model.ContaEvento;
 import com.paulo.ecommerce.model.Usuario;
 import com.paulo.ecommerce.repository.ContaEventoRepository;
 import com.paulo.ecommerce.repository.UsuarioRepository;
+import com.paulo.ecommerce.service.AcessoContaService;
 import com.paulo.ecommerce.service.Dispositivo;
+import com.paulo.ecommerce.service.VerificacaoAparelhoService;
+import com.paulo.ecommerce.service.email.EmailMensagem;
+import org.mockito.ArgumentCaptor;
 import com.paulo.ecommerce.service.email.EmailEnvio;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -51,11 +55,54 @@ class SegurancaContaIntegrationTest {
     return usuarios.saveAndFlush(u);
   }
 
+  /** Cookie do aparelho por conta e navegador, como um navegador de verdade guardaria. */
+  private final java.util.Map<String, jakarta.servlet.http.Cookie> aparelhos = new java.util.HashMap<>();
+
+  /** Senha certa; se a loja pedir o código do aparelho novo, lê o código no e-mail e confirma. */
   private MockHttpSession entrar(Usuario u, String navegador) throws Exception {
-    var resultado = mvc.perform(post("/auth/login").with(csrf()).header("User-Agent", navegador)
-            .param("email", u.getEmail()).param("senha", SENHA))
-        .andExpect(redirectedUrl("/")).andReturn();
+    var sessao = senha(u, navegador);
+    if (VerificacaoAparelhoService.pendente(sessao)) {
+      mvc.perform(get("/verificar-acesso").session(sessao).header("User-Agent", navegador)).andExpect(status().isOk());
+      var resposta = mvc.perform(post("/verificar-acesso").session(sessao).with(csrf()).header("User-Agent", navegador)
+          .param("codigo", ultimoCodigo(u))).andExpect(redirectedUrl("/")).andReturn().getResponse();
+      guardarAparelho(u, navegador, resposta);
+    }
+    return sessao;
+  }
+
+  private MockHttpSession senha(Usuario u, String navegador) throws Exception {
+    var pedido = post("/auth/login").with(csrf()).header("User-Agent", navegador).param("email", u.getEmail()).param("senha", SENHA);
+    var cookie = aparelhos.get(u.getId() + navegador);
+    if (cookie != null) pedido.cookie(cookie);
+    var resultado = mvc.perform(pedido).andExpect(status().is3xxRedirection()).andReturn();
+    guardarAparelho(u, navegador, resultado.getResponse());
     return (MockHttpSession) resultado.getRequest().getSession(false);
+  }
+
+  private void guardarAparelho(Usuario u, String navegador, org.springframework.mock.web.MockHttpServletResponse resposta) {
+    for (String linha : resposta.getHeaders("Set-Cookie"))
+      if (linha.startsWith(AcessoContaService.COOKIE + "=")) {
+        assertTrue(linha.contains("HttpOnly") && linha.contains("SameSite=Lax"), linha);
+        aparelhos.put(u.getId() + navegador, new jakarta.servlet.http.Cookie(AcessoContaService.COOKIE,
+            linha.substring(AcessoContaService.COOKIE.length() + 1, linha.indexOf(';'))));
+      }
+  }
+
+  private String ultimoCodigo(Usuario u) {
+    var enviado = ArgumentCaptor.forClass(EmailMensagem.class);
+    Mockito.verify(envio, Mockito.timeout(5000).atLeastOnce())
+        .enviar(Mockito.argThat(m -> m.para().equals(u.getEmail()) && m.assunto().startsWith("Código de acesso: ")));
+    Mockito.verify(envio, Mockito.atLeastOnce()).enviar(enviado.capture());
+    var ultimo = enviado.getAllValues().stream()
+        .filter(m -> m.para().equals(u.getEmail()) && m.assunto().startsWith("Código de acesso: ")).reduce((a, b) -> b).orElseThrow();
+    return ultimo.assunto().substring(ultimo.assunto().length() - 6);
+  }
+
+  private java.util.List<EmailMensagem> emailsPara(String para, String assunto, int quantos) {
+    var enviado = ArgumentCaptor.forClass(EmailMensagem.class);
+    Mockito.verify(envio, Mockito.timeout(5000).times(quantos)).enviar(Mockito.argThat(m -> m.para().equals(para) && m.assunto().equals(assunto)));
+    Mockito.verify(envio, Mockito.atLeastOnce()).enviar(enviado.capture());
+    return enviado.getAllValues().stream().filter(m -> m.para().equals(para) && m.assunto().equals(assunto)).toList();
   }
 
   private JsonNode painel(MockHttpSession sessao) throws Exception {
@@ -76,7 +123,8 @@ class SegurancaContaIntegrationTest {
     assertEquals(ContaEvento.Tipo.LOGIN, lista.get(1).tipo);
     assertEquals(64, lista.get(0).sessaoHash.length());
     assertNotEquals(celular.getId(), lista.get(0).sessaoHash);
-    Mockito.verify(envio, Mockito.timeout(5000).times(1))
+    // Cliente em aparelho novo confirma pelo código (D2); o aviso "Novo acesso" fica para a equipe.
+    Mockito.verify(envio, Mockito.never())
         .enviar(Mockito.argThat(m -> m.para().equals(u.getEmail()) && m.assunto().equals("Novo acesso à sua conta")));
 
     var p = painel(celular);
@@ -120,9 +168,10 @@ class SegurancaContaIntegrationTest {
   void passwordChangeIsRecordedAndEmailedAndEndOthersLeavesThisSession() throws Exception {
     var u = conta("Paulo Senha");
     var a = entrar(u, CHROME_LINUX);
-    var b = entrar(u, CHROME_LINUX); // mesmo aparelho: sem aviso
+    var b = senha(u, CHROME_LINUX); // mesmo aparelho (cookie guardado): entra direto, sem código
+    assertFalse(VerificacaoAparelhoService.pendente(b));
     Mockito.verify(envio, Mockito.after(500).never())
-        .enviar(Mockito.argThat(m -> m.para().equals(u.getEmail()) && m.assunto().equals("Novo acesso à sua conta")));
+        .enviar(Mockito.argThat(m -> m.para().equals(u.getEmail()) && m.assunto().startsWith("Código de acesso")));
 
     mvc.perform(post("/api/account/security/sessions/end-others").session(b).with(csrf()))
         .andExpect(status().isOk()).andExpect(jsonPath("$.encerradas").value(1));
@@ -147,5 +196,92 @@ class SegurancaContaIntegrationTest {
     assertEquals("189.12.*.*", Dispositivo.ipCortado("189.12.34.56"));
     assertEquals("local", Dispositivo.ipCortado("0:0:0:0:0:0:0:1"));
     assertEquals("2804:14c:5b8a:…", Dispositivo.ipCortado("2804:14c:5b8a:1:2:3:4:5"));
+  }
+
+  @Test
+  void newDeviceNeedsTheEmailedCodeAndStaysPendingUntilThen() throws Exception {
+    var u = conta("Nina Nova");
+    entrar(u, CHROME_LINUX); // primeiro login da conta: sem código
+    var pendente = senha(u, FIREFOX_ANDROID);
+    assertTrue(VerificacaoAparelhoService.pendente(pendente));
+
+    // Pendente: nada da conta abre; páginas levam ao código, API recebe 401.
+    mvc.perform(get("/perfil").session(pendente)).andExpect(redirectedUrl("/verificar-acesso"));
+    mvc.perform(get("/api/account/security").session(pendente)).andExpect(status().isUnauthorized());
+    mvc.perform(post("/api/account/security/sessions/end-others").session(pendente).with(csrf())).andExpect(status().isUnauthorized());
+    mvc.perform(get("/verificar-acesso").session(pendente).header("User-Agent", FIREFOX_ANDROID))
+        .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Firefox no Android")));
+    String codigo = ultimoCodigo(u);
+
+    String errado = codigo.equals("000000") ? "111111" : "000000";
+    mvc.perform(post("/verificar-acesso").session(pendente).with(csrf()).param("codigo", errado))
+        .andExpect(redirectedUrl("/verificar-acesso")).andExpect(flash().attribute("erro", "Código incorreto. Restam 4 tentativas."));
+    assertEquals(ContaEvento.Tipo.CODIGO_ERRADO, eventos.findTop30ByUsuarioIdOrderByCriadoEmDescIdDesc(u.getId()).get(0).tipo);
+    assertTrue(VerificacaoAparelhoService.pendente(pendente));
+
+    String antes = pendente.getId();
+    var resposta = mvc.perform(post("/verificar-acesso").session(pendente).with(csrf()).header("User-Agent", FIREFOX_ANDROID)
+        .param("codigo", codigo)).andExpect(redirectedUrl("/")).andReturn().getResponse();
+    assertNotEquals(antes, pendente.getId());
+    assertFalse(VerificacaoAparelhoService.pendente(pendente));
+    guardarAparelho(u, FIREFOX_ANDROID, resposta);
+    var ultimo = eventos.findTop30ByUsuarioIdOrderByCriadoEmDescIdDesc(u.getId()).get(0);
+    assertEquals(ContaEvento.Tipo.LOGIN_NOVO_APARELHO, ultimo.tipo);
+    assertEquals(64, ultimo.aparelhoHash.length());
+    var p = painel(pendente);
+    assertTrue(p.get("sessoes").get(0).get("atual").asBoolean());
+
+    // O mesmo aparelho, já confirmado, entra direto; o código usado não vale de novo.
+    assertFalse(VerificacaoAparelhoService.pendente(senha(u, FIREFOX_ANDROID)));
+  }
+
+  @Test
+  void staffOnANewDeviceGetsTheAlertInsteadOfTheCode() throws Exception {
+    var u = conta("Otto Operação");
+    u.setRole(Usuario.Role.OPERACAO);
+    usuarios.saveAndFlush(u);
+    senha(u, CHROME_LINUX);
+    var outra = senha(u, FIREFOX_ANDROID);
+    assertFalse(VerificacaoAparelhoService.pendente(outra));
+    emailsPara(u.getEmail(), "Novo acesso à sua conta", 1);
+  }
+
+  @Test
+  void emailChangeIsConfirmedAtTheNewAddressAndEndsTheSessions() throws Exception {
+    var u = conta("Eva Email");
+    String antigo = u.getEmail();
+    var sessao = entrar(u, CHROME_LINUX);
+    var outra = conta("Ocupado");
+    String novo = "novo-" + UUID.randomUUID() + "@example.test";
+
+    mvc.perform(post("/api/account/security/email-change").session(sessao).with(csrf()).contentType("application/json")
+        .content("{\"novoEmail\":\"" + novo + "\",\"senhaAtual\":\"errada\"}")).andExpect(status().isBadRequest());
+    mvc.perform(post("/api/account/security/email-change").session(sessao).with(csrf()).contentType("application/json")
+        .content("{\"novoEmail\":\"" + outra.getEmail() + "\",\"senhaAtual\":\"" + SENHA + "\"}"))
+        .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Este e-mail já está em uso em outra conta."));
+    mvc.perform(post("/api/account/security/email-change").session(sessao).with(csrf()).contentType("application/json")
+        .content("{\"novoEmail\":\"" + novo.toUpperCase() + "\",\"senhaAtual\":\"" + SENHA + "\"}")).andExpect(status().isAccepted());
+    assertEquals(antigo, usuarios.findById(u.getId()).orElseThrow().getEmail()); // ainda não mudou
+
+    var link = emailsPara(novo, "Confirme seu novo e-mail", 1).get(0).texto();
+    emailsPara(antigo, "Pediram a troca do e-mail da sua conta", 1);
+    var m = java.util.regex.Pattern.compile("#token=([A-Za-z0-9_-]+)").matcher(link);
+    assertTrue(m.find(), link);
+    String token = m.group(1);
+
+    mvc.perform(post("/api/auth/email/change/confirm").with(csrf()).contentType("application/json").content("{\"token\":\"" + token + "\"}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(novo));
+    var trocado = usuarios.findById(u.getId()).orElseThrow();
+    assertEquals(novo, trocado.getEmail());
+    assertNotNull(trocado.getEmailConfirmadoEm());
+    assertTrue(registro.getSessionInformation(sessao.getId()).isExpired());
+    emailsPara(antigo, "O e-mail da sua conta foi alterado", 1);
+    assertEquals(ContaEvento.Tipo.EMAIL_ALTERADO, eventos.findTop30ByUsuarioIdOrderByCriadoEmDescIdDesc(u.getId()).get(0).tipo);
+
+    // Uso único; e a conta entra com o e-mail novo (o aparelho continua reconhecido).
+    mvc.perform(post("/api/auth/email/change/confirm").with(csrf()).contentType("application/json").content("{\"token\":\"" + token + "\"}"))
+        .andExpect(status().isBadRequest());
+    u.setEmail(novo);
+    assertFalse(VerificacaoAparelhoService.pendente(senha(u, CHROME_LINUX)));
   }
 }
