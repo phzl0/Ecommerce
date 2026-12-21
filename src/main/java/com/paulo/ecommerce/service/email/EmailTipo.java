@@ -10,6 +10,8 @@ public enum EmailTipo {
       "Recebemos um pedido para redefinir a senha da sua conta. Use o botão abaixo para criar uma nova senha."),
   SENHA_ALTERADA("senha-alterada", "Senha alterada", "Depois que a senha é trocada (aviso de segurança).", true, true,
       "A senha da sua conta foi alterada. Por segurança, as outras sessões abertas foram encerradas."),
+  NOVO_ACESSO("novo-acesso", "Novo acesso à conta", "Quando a conta entra por um aparelho ou navegador novo (aviso de segurança).", true, true,
+      "Sua conta foi acessada por um aparelho que ainda não tínhamos visto."),
   PEDIDO_RECEBIDO("pedido-recebido", "Pedido recebido", "Pedido criado, aguardando pagamento.", false, true,
       "Recebemos seu pedido. Falta só o pagamento: os itens ficam reservados por 24 horas."),
   PEDIDO_CONFIRMADO("pedido-confirmado", "Pagamento aprovado", "Quando o pagamento é aprovado.", false, true,

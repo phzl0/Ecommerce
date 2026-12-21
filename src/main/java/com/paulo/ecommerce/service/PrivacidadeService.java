@@ -161,7 +161,7 @@ public class PrivacidadeService {
 
     Long id = u.getId();
     anexos.apagarDoUsuario(id);
-    for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha"))
+    for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento"))
       banco.createQuery("delete from " + entidade + " x where x.usuarioId = :u").setParameter("u", id).executeUpdate();
     String substituto = "excluida-" + id + DOMINIO_EXCLUIDO;
     u.anonimizar(substituto, senhas.encode(UUID.randomUUID().toString()));

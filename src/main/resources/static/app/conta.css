@@ -132,3 +132,18 @@
 @media (max-width: 900px) {
   .lc-profile-progress { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Meu perfil → Segurança (etapa D1): aparelhos conectados e atividade, no padrão de lista do Mercado Livre. */
+.lc-seguranca { margin-top: 16px; }
+.lc-seguranca > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lc-seguranca h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 22px; }
+.lc-seguranca-nota { margin: 4px 0 0; color: var(--lc-muted); font-size: 14px; }
+.lc-seguranca-lista { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+.lc-seguranca-lista li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--lc-line); }
+.lc-seguranca-lista li > svg { color: var(--lc-muted); }
+.lc-seguranca-lista li[data-alerta] > svg { color: var(--lc-green); }
+.lc-seguranca-lista span { display: grid; gap: 2px; min-width: 0; }
+.lc-seguranca-lista strong { font-size: 14px; font-weight: 600; }
+.lc-seguranca-lista small { color: var(--lc-muted); font-size: 12px; overflow-wrap: anywhere; }
+.lc-seguranca-lista em { color: var(--lc-green); font-size: 12px; font-style: normal; font-weight: 600; }
+.lc-seguranca-lista .lc-btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
