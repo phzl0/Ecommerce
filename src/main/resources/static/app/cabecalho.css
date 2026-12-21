@@ -1,0 +1,123 @@
+/* Cabeçalho no padrão Mercado Livre (etapa C, 20/12/2026). Medidas tiradas do site deles com a janela em 1366 px:
+   100 px de altura, conteúdo de 1200 px, busca 588×40, selo de assinatura 325×39, links 14 px.
+   Cores em level-brand.css (--lc-cabecalho-*). No celular segue o layout de visual.css, só que claro. */
+
+.lc-nav-shell {
+  --lc-header: var(--lc-cabecalho-fundo);
+  --lc-header-text: var(--lc-cabecalho-texto);
+  --lc-header-strong: var(--lc-cabecalho-tinta);
+  --lc-header-muted: var(--lc-cabecalho-suave);
+  background: var(--lc-cabecalho-fundo);
+  color: var(--lc-cabecalho-texto);
+  box-shadow: 0 1px 0 var(--lc-cabecalho-linha);
+}
+.lc-nav-shell::before, .lc-nav-shell::after { content: none; }
+.lc-nav-shell .lc-brand-badge { background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); }
+.lc-nav-shell .lc-search, .lc-nav-top .lc-search { border: 0; border-radius: 2px; background: var(--lc-surface); box-shadow: 0 1px 2px rgb(0 0 0 / 20%); color-scheme: light; }
+.lc-nav-shell .lc-search button:hover { background: var(--lc-surface-alt); color: var(--lc-text); }
+.lc-nav-bottom > a[aria-current="page"] { box-shadow: none; }
+
+/* Selo PassLevel: pílula escura com a marca, o nível e a barra; um brilho atravessa de tempos em tempos. */
+.lc-hud { position: relative; display: flex; align-items: center; gap: 10px; overflow: hidden; height: 39px; min-height: 0; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); text-decoration: none; isolation: isolate; }
+.lc-hud:hover { border: 0; outline: 2px solid var(--lc-cabecalho-tinta); outline-offset: 2px; }
+.lc-hud::after { position: absolute; inset: 0 auto 0 0; z-index: 1; width: 40%; background: linear-gradient(100deg, transparent, var(--lc-cabecalho-brilho), transparent); transform: translateX(-120%); animation: lc-passlevel-brilho 4.5s ease-in-out 1s infinite; content: ""; pointer-events: none; }
+@keyframes lc-passlevel-brilho { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
+.lc-passlevel-marca { font-size: 15px; font-style: italic; font-weight: 900; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
+.lc-passlevel-marca b { color: var(--lc-cabecalho-claro); font-weight: 900; }
+.lc-hud .lc-selo-nivel { width: 26px; height: 29px; font-size: 12px; }
+.lc-hud-info small, .lc-hud-texto { color: var(--lc-cabecalho-neon); }
+.lc-hud-texto { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lc-hud .lc-xpbar { height: 5px; }
+.lc-hud-premios { top: 50%; right: 8px; transform: translateY(-50%); }
+.lc-hud.com-premios { padding-right: 36px; }
+.lc-hud-reserva { width: 325px; }
+
+/* Avatar e nome que abrem o menu do perfil */
+.lc-avatar-mini, .lc-avatar-perfil { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); font-weight: 700; }
+.lc-avatar-mini { width: 20px; height: 20px; font-size: 11px; }
+.lc-avatar-perfil { width: 40px; height: 40px; font-size: 18px; }
+.lc-menu-perfil summary, .lc-menu-favoritos summary { display: flex; align-items: center; gap: 6px; color: var(--lc-cabecalho-texto); font-size: 14px; font-weight: 400; line-height: 18px; cursor: pointer; list-style: none; }
+.lc-menu-perfil summary::-webkit-details-marker, .lc-menu-favoritos summary::-webkit-details-marker { display: none; }
+.lc-menu-perfil summary svg, .lc-menu-favoritos summary svg, .lc-categories-menu summary svg { width: 12px; height: 12px; }
+.lc-menu-nome { overflow: hidden; max-width: 110px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Menu do perfil: 304 px, sem raio, itens de 34 px com divisórias entre os grupos */
+.lc-account-popover .lc-perfil-painel { inset-inline: auto 0; width: 304px; padding: 0 0 8px; border-radius: 0; color: var(--lc-text); }
+.lc-perfil-painel header { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 16px 24px; }
+.lc-perfil-painel header > span:last-child { display: grid; min-width: 0; }
+.lc-perfil-painel header strong { overflow: hidden; font-size: 18px; font-weight: 600; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.lc-perfil-painel header small { overflow: hidden; color: var(--lc-muted); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.lc-account-popover .lc-perfil-painel header a { min-height: 0; padding: 0; color: var(--lc-green); font-size: 12px; line-height: 16px; }
+.lc-faixa-passlevel { display: flex; align-items: center; gap: 10px; width: auto; height: 33px; margin: 0 16px 8px; padding: 0 12px; border-radius: 999px; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); font-size: 13px; font-weight: 600; text-decoration: none; }
+.lc-account-popover .lc-perfil-painel a.lc-faixa-passlevel { display: flex; box-sizing: border-box; width: auto; min-height: 0; height: 33px; margin: 0 16px 8px; padding: 0 12px; border-radius: 999px; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); font-size: 13px; font-weight: 600; }
+.lc-account-popover .lc-perfil-painel a.lc-faixa-passlevel:hover { background: var(--lc-cabecalho-tinta); outline: 2px solid var(--lc-green); outline-offset: 1px; }
+.lc-faixa-passlevel .lc-passlevel-marca { font-size: 13px; }
+.lc-faixa-passlevel > span:nth-child(2) { flex: 1; overflow: hidden; color: var(--lc-cabecalho-claro); text-overflow: ellipsis; white-space: nowrap; }
+.lc-faixa-passlevel svg { width: 14px; height: 14px; }
+.lc-perfil-grupo { display: grid; padding-block: 8px; border-top: 1px solid var(--lc-line); }
+.lc-account-popover .lc-perfil-painel .lc-perfil-grupo :is(a, button) { min-height: 34px; padding: 8px 24px; border-radius: 0; color: var(--lc-text); font-size: 14px; font-weight: 400; line-height: 17.5px; text-align: left; }
+.lc-account-popover .lc-perfil-painel .lc-perfil-grupo :is(a, button):hover { background: var(--lc-surface-alt); color: var(--lc-green); }
+
+/* Menu Favoritos: ~420×380, lista rolável, rodapé fixo */
+.lc-menu-favoritos { position: relative; }
+.lc-favoritos-painel { inset-inline: auto -60px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 420px; max-height: 380px; padding: 0; border-radius: 0; color: var(--lc-text); }
+.lc-favoritos-painel h2 { margin: 0; padding: 14px 24px; border-bottom: 1px solid var(--lc-line); font-size: 14px; font-weight: 600; line-height: 18px; }
+.lc-favoritos-lista { overflow-y: auto; overscroll-behavior: contain; }
+.lc-favoritos-lista > p { margin: 0; padding: 24px; color: var(--lc-muted); font-size: 14px; }
+.lc-favoritos-lista ul { margin: 0; padding: 0; list-style: none; }
+.lc-favoritos-lista li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--lc-line); }
+.lc-favoritos-foto { display: grid; place-items: center; width: 96px; height: 96px; background: var(--lc-frame); }
+.lc-favoritos-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lc-favoritos-lista li > div { display: grid; align-content: start; gap: 4px; }
+.lc-favoritos-painel .lc-favoritos-lista li > div > a { display: -webkit-box; overflow: hidden; color: var(--lc-text); font-size: 14px; line-height: 18px; text-decoration: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lc-favoritos-preco { font-size: 20px; font-weight: 400; line-height: 25px; }
+.lc-favoritos-lista .lc-price-pix, .lc-favoritos-frete { font-size: 12px; line-height: 15px; }
+.lc-favoritos-frete { color: var(--lc-green); font-weight: 600; }
+.lc-favoritos-lista button { justify-self: start; padding: 0; border: 0; background: none; color: var(--lc-green); font: inherit; font-size: 12px; cursor: pointer; }
+.lc-favoritos-lista button:hover, .lc-favoritos-todos:hover { text-decoration: underline; }
+.lc-favoritos-painel a.lc-favoritos-todos { padding: 14px; border-top: 1px solid var(--lc-line); color: var(--lc-green); font-size: 14px; text-align: center; text-decoration: none; }
+
+/* Computador: duas linhas como no Mercado Livre. Linha 1: marca, busca e selo PassLevel; linha 2: endereço, links e a conta à direita. */
+@media (min-width: 801px) {
+  .lc-nav-top, .lc-nav-bottom { max-width: 1220px; padding-inline: 10px; }
+  .lc-nav-top { position: relative; grid-template-columns: 162px minmax(0, 588px) minmax(0, 1fr); gap: 0 24px; min-height: 56px; padding-block: 8px; }
+  .lc-nav-tools { position: absolute; top: 56px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 18px; height: 44px; font-size: 14px; }
+  .lc-nav-tools > .lc-hud { position: absolute; right: 0; bottom: calc(100% + 8px); width: 325px; }
+  .lc-nav-tool, .lc-nav-texto { color: var(--lc-cabecalho-texto); font-size: 14px; font-weight: 400; line-height: 18px; text-decoration: none; }
+  .lc-nav-tool:hover, .lc-nav-texto:hover { color: var(--lc-cabecalho-tinta); text-decoration: underline; }
+  .lc-nav-bag > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-nav-bag strong { position: absolute; top: -6px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 11px; line-height: 16px; text-align: center; }
+  .lc-nav-bottom { gap: 15px; height: 44px; min-height: 0; padding-block: 0; padding-right: 440px; align-items: center; flex-wrap: nowrap; }
+  .lc-nav-bottom > a, .lc-nav-bottom .lc-nav-popover summary { min-height: 0; padding-block: 0; color: var(--lc-cabecalho-texto); font-size: 14px; font-weight: 400; line-height: 18px; white-space: nowrap; }
+  .lc-nav-bottom > a:hover, .lc-nav-bottom .lc-nav-popover summary:hover, .lc-nav-bottom > a[aria-current="page"] { color: var(--lc-cabecalho-tinta); }
+  .lc-nav-bottom .lc-categories-menu summary { display: flex; align-items: center; gap: 4px; }
+  .lc-nav-bottom > .lc-nav-address { flex: none; max-width: 180px; padding-right: 8px; }
+  .lc-nav-address small { font-size: 12px; line-height: 12px; }
+  .lc-nav-address strong { font-size: 14px; font-weight: 400; line-height: 18px; }
+}
+/* Janela estreita: o selo encolhe e alguns links saem da linha (seguem no menu do perfil e no rodapé). */
+@media (min-width: 801px) and (max-width: 1180px) {
+  .lc-nav-tools > .lc-hud { width: auto; }
+  .lc-hud-texto { display: none; }
+  .lc-nav-bottom > a[href="/ajuda"], .lc-nav-bottom > a[href="/eventos"] { display: none; }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .lc-nav-top { grid-template-columns: 52px minmax(0, 1fr) 200px; }
+  .lc-nav-bottom > a[href="/ofertas"], .lc-nav-bottom > a[href="/passe/missoes"] { display: none; }
+  .lc-hud-info { display: none; }
+}
+
+/* Celular: o selo vira só o hexágono do nível; texto do convite e menus de texto ficam no menu lateral. */
+@media (max-width: 800px) {
+  .lc-hud { height: 34px; padding: 0 8px; background: transparent; color: var(--lc-cabecalho-tinta); }
+  .lc-hud::after, .lc-hud .lc-passlevel-marca, .lc-hud-texto, .lc-hud-convite, .lc-hud-reserva { display: none; }
+  .lc-hud.com-premios { padding-right: 8px; }
+  .lc-hud-premios { top: 0; right: 0; transform: none; }
+  .lc-nav-texto, .lc-menu-favoritos { display: none; }
+  .lc-drawer-passlevel { padding: 0 16px 12px; }
+  .lc-drawer-passlevel .lc-faixa-passlevel { margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-hud::after { animation: none; opacity: 0; }
+}

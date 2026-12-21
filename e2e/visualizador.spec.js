@@ -47,6 +47,7 @@ test("product and pass prize open the viewer, rotate between angles, zoom and cl
   await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toContainText("Lado direito");
   await page.keyboard.press("Escape");
+  await expect(page.locator(".lc-vis")).toHaveCount(0);
   await page.getByRole("button", { name: /^Ver de perto: / }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis")).toContainText("Ver de perto");

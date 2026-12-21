@@ -1,7 +1,8 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
 import { DiscountAlert } from "./avisos.js";
-import { AppLink, ProductCard, buildLoginUrl, deleteJson, getJson, html, putJson, requireLogin } from "./common.js";
+import { AppLink, Price, ProductCard, buildLoginUrl, deleteJson, getJson, html, putJson, requireLogin } from "./common.js";
+import { useMenuQueFecha } from "./cabecalho.js";
 
 // Estado único dos favoritos: o coração da página do produto e a lista ficam iguais.
 let state = { account: null, ids: new Set() };
@@ -81,4 +82,47 @@ export function FavoritesPage({ auth }) {
       : html`<div className="lc-empty-state"><p>Abra um produto e toque no coração para guardá-lo aqui e ver depois.</p>
         <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver catálogo<//></div>`}
   </main>`;
+}
+
+/** Menu "Favoritos" do cabeçalho (padrão Mercado Livre): lista rolável com foto, nome, preço e "Excluir"; busca só ao abrir. */
+export function FavoritesMenu({ route }) {
+  const { ids } = useFavorites();
+  const menu = useMenuQueFecha(route);
+  const [products, setProducts] = useState(null);
+  const [error, setError] = useState(false);
+  const abrir = event => {
+    if (!event.currentTarget.open) return;
+    setError(false);
+    getJson("/api/account/favorites").then(setProducts).catch(() => setError(true));
+  };
+  async function excluir(id) {
+    const next = new Set(state.ids);
+    next.delete(id);
+    publish({ ...state, ids: next });
+    try { await deleteJson(`/api/account/favorites/${id}`, {}); } catch {
+      publish({ ...state, ids: new Set([...state.ids, id]) });
+      window.dispatchEvent(new CustomEvent("level-notice", { detail: { title: "Não foi possível excluir o favorito", error: true } }));
+    }
+  }
+  const visible = (products || []).filter(product => ids.has(product.id));
+  return html`<details className="lc-nav-popover lc-menu-favoritos" ref=${menu.ref} onKeyDown=${menu.onKeyDown} onToggle=${abrir}>
+    <summary>Favoritos<${Icon} name="down" /></summary>
+    <div className="lc-popover-panel lc-favoritos-painel" onClick=${menu.onClick}>
+      <h2>Favoritos</h2>
+      <div className="lc-favoritos-lista">
+        ${error ? html`<p role="alert">Não foi possível carregar seus favoritos.</p>`
+          : !products ? html`<p role="status">Carregando…</p>`
+          : !visible.length ? html`<p>Você ainda não tem favoritos. Toque no coração de um produto para guardá-lo aqui.</p>`
+          : html`<ul>${visible.map(product => html`<li key=${product.id}>
+              <${AppLink} href=${`/produto/${product.id}`} className="lc-favoritos-foto"><img src=${product.imagemUrl} alt="" loading="lazy" decoding="async" /><//>
+              <div>
+                <${AppLink} href=${`/produto/${product.id}`}>${product.nome}<//>
+                <${Price} product=${product} className="lc-favoritos-preco" />
+                ${product.freteGratis ? html`<small className="lc-favoritos-frete">Frete grátis</small>` : null}
+                <button type="button" onClick=${() => excluir(product.id)} aria-label=${`Excluir dos favoritos: ${product.nome}`}>Excluir</button>
+              </div></li>`)}</ul>`}
+      </div>
+      <${AppLink} href="/conta/favoritos" className="lc-favoritos-todos">Ver todos os favoritos<//>
+    </div>
+  </details>`;
 }
