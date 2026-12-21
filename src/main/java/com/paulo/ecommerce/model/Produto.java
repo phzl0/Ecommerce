@@ -74,6 +74,10 @@ public class Produto extends BaseEntity{
     @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal larguraCm;
     @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal alturaCm;
     @Min(0) @Max(1000000) @Column(nullable=false) private int xpExtra;
+    /** Raridade do produto digital nos cards do passe (lendario, epico, raro, comum); vazio = automática. */
+    @Size(max=10) @Column(length=10) private String raridade;
+    /** Produto digital: mostra a etiqueta de raridade em cima do card. Físico sempre mostra. */
+    @Column(nullable=false) private boolean raridadeEtiqueta;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
     /** Uma característica por linha, no formato "Nome: valor". */
@@ -126,6 +130,10 @@ public class Produto extends BaseEntity{
     public int getXpExtra(){return xpExtra;} public void setXpExtra(int v){xpExtra=v;}
     public java.time.LocalDateTime getXpExtraInicio(){return xpExtraInicio;} public void setXpExtraInicio(java.time.LocalDateTime v){xpExtraInicio=v;}
     public java.time.LocalDateTime getXpExtraFim(){return xpExtraFim;} public void setXpExtraFim(java.time.LocalDateTime v){xpExtraFim=v;}
+    public String getRaridade(){return raridade;}
+    public void setRaridade(String valor){raridade=valor==null||valor.isBlank()?null:valor.strip();}
+    public boolean isRaridadeEtiqueta(){return raridadeEtiqueta;}
+    public void setRaridadeEtiqueta(boolean valor){raridadeEtiqueta=valor;}
     public int xpExtraAtual(){var agora=java.time.LocalDateTime.now();return xpExtra>0&&xpExtraInicio!=null&&xpExtraFim!=null&&!agora.isBefore(xpExtraInicio)&&agora.isBefore(xpExtraFim)?xpExtra:0;}
     public boolean publicado(){return ativo&&publicacao==Publicacao.PUBLICADO;}
     public String opcao(){return java.util.stream.Stream.of(tamanho,cor,modelo).filter(v->v!=null&&!v.isBlank()).collect(java.util.stream.Collectors.joining(" · "));}

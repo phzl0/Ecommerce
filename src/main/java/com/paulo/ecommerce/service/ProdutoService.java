@@ -170,7 +170,9 @@ public class ProdutoService {
       p.setNome(raiz.getNome());p.setCategoria(raiz.getCategoria());
       if(produtoRepository.familia(raiz.getId()).stream().anyMatch(v->!java.util.Objects.equals(v.getId(),p.getId())&&v.opcao().equalsIgnoreCase(p.opcao())))throw new IllegalArgumentException("Já existe uma variação com essa combinação.");
     }else if(p.getId()!=null && !p.opcao().isBlank() && produtoRepository.findByProdutoPrincipalIdOrderByIdAsc(p.getId()).stream().anyMatch(v->v.opcao().equalsIgnoreCase(p.opcao())))throw new IllegalArgumentException("Combinação já usada por uma variação.");
-    if(p.getXpExtra()<0||p.getXpExtra()>10000||p.getXpExtra()>0&&(p.getXpExtraInicio()==null||p.getXpExtraFim()==null||!p.getXpExtraFim().isAfter(p.getXpExtraInicio())))throw new IllegalArgumentException("XP extra exige um período válido e valor de 1 a 10.000 por unidade.");
+    if(p.getRaridade()!=null&&!TrilhaPasse.DESTAQUES.contains(p.getRaridade()))throw new IllegalArgumentException("Escolha uma raridade válida.");
+    if(p.getTipo()!=Produto.Tipo.DIGITAL){p.setRaridade(null);p.setRaridadeEtiqueta(false);}
+    if(p.getXpExtra()<0||p.getXpExtra()>1_000_000||p.getXpExtra()>0&&(p.getXpExtraInicio()==null||p.getXpExtraFim()==null||!p.getXpExtraFim().isAfter(p.getXpExtraInicio())))throw new IllegalArgumentException("XP extra exige um período válido e valor de 1 a 10.000 por unidade.");
     if(p.getTipo()==Produto.Tipo.DIGITAL){p.setPesoKg(null);p.setComprimentoCm(null);p.setLarguraCm(null);p.setAlturaCm(null);}
   }
   /** Preço no Pix exige custo conhecido e margem mínima preservada. Encerrado não trava o cadastro. */

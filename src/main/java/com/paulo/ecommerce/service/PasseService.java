@@ -598,9 +598,14 @@ public class PasseService {
   @Transactional
   public List<Map<String, Object>> colecao(String email) {
     Usuario usuario = buscarUsuario(email);
-    return recompensaResgateRepository.findByUsuarioId(usuario.getId()).stream()
+    var resgates = recompensaResgateRepository.findByUsuarioId(usuario.getId());
+    Map<Long, List<com.paulo.ecommerce.model.RecompensaOpcao>> escolhasPorRecompensa = resgates.isEmpty() ? Map.of()
+        : opcoes.findByRecompensaIdInOrderByIdAsc(resgates.stream().map(r -> r.getRecompensa().getId()).distinct().toList())
+            .stream().collect(java.util.stream.Collectors.groupingBy(o -> o.recompensa.getId()));
+    return resgates.stream()
         .map(
             r -> {
+              var escolhas = escolhasPorRecompensa.getOrDefault(r.getRecompensa().getId(), List.of());
               Map<String, Object> item = new java.util.LinkedHashMap<>();
               item.put("id", r.getRecompensa().getId());
               item.put("titulo", r.getRecompensa().getTitulo());
@@ -619,7 +624,8 @@ public class PasseService {
                           != com.paulo.ecommerce.model.Pedido.Status.CANCELADO);
               item.put("ativo", beneficioAtivo(usuario, r));
               item.put("categoria", TrilhaPasse.categoria(r.getRecompensa().getTipoDigital()));
-              item.put("destaque", TrilhaPasse.destaque(r.getRecompensa()));
+              item.put("destaque", TrilhaPasse.destaque(r.getRecompensa(), escolhas));
+              item.put("etiqueta", TrilhaPasse.etiqueta(r.getRecompensa(), escolhas));
               item.put("nivel", r.getRecompensa().getNivel());
               item.put("temporada", r.getTemporada().getNome());
               item.put("automatico", r.isAutomatico());

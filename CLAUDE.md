@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V57`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V58`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -350,6 +350,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Vitrine e sacola (16/12/2026):** filtros de um toque com contagem (`FacetasService`, mesmas condições de `ProdutoRepository.FILTRO`: mudou um, mude o outro); página `/ofertas`; cupom de campanha só aparece na loja com "Mostrar na loja" marcado no admin; "Salvar para depois" fica em `sacola_itens.salvo`; frete por CEP na sacola sem login; "Foi útil" com um voto por cliente (`OpiniaoService`). Estilos em `vitrine.css`.
 - **Pontuação ×100 (21/12/2026):** XP e pontos VIP na casa das dezenas de milhares; o menor ganho é 1.500 XP (favoritar) e cada nível pede 10.000 XP. A V56 multiplicou por 100 tudo o que estava gravado (saldos, histórico, temporadas, missões, eventos, níveis VIP, ajustes e configuração); o equilíbrio não mudou. Compra rende 10 XP por real (de 500 a 12.000 por pedido); evento, 10 XP por real × multiplicador. Na tela, XP e pontos sempre com `pontos()` de `common.js` ("15.000"); no servidor, `Pontos.formatar`. Quem lê o número de uma mensagem ("+1.500 XP") tira os pontos antes.
 - **Logo (21/12/2026):** hexágono com "LVL", o V em cima do primeiro L. Desenho único em `static/app/marca.svg` (também `favicon.svg`, ícone de todas as páginas); na loja vai embutido (`MARCA` em `experience.js`, cores `--lc-marca-*` em `level-brand.css`); admin, verificação, páginas legais e navbar usam o arquivo; e-mails usam `marca-email.png` (programas de e-mail não mostram SVG). Mudou o desenho: atualize os três.
+- **Raridade (21/12/2026):** só o lendário tem borda colorida e brilho no card; épico, raro e comum ficam neutros. A raridade aparece numa etiqueta brilhante em cima da arte (`EtiquetaRaridade` em `jogo.js`, estilos no fim de `jogo.css`): sempre nos prêmios físicos; nos digitais, só se o produto digital da opção tem raridade e "mostrar etiqueta" marcados no admin (`produtos.raridade` e `raridade_etiqueta`, V57). A raridade do produto digital vale no lugar da do prêmio (`TrilhaPasse.destaque(recompensa, escolhas)` e `etiqueta`).
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---

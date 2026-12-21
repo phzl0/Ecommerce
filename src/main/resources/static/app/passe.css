@@ -26,8 +26,6 @@
 /* Prêmio da trilha como mini cartão com a cor do destaque (sem imagem de fundo nem sombra com desfoque). */
 .lc-rail-reward { --tier: var(--lc-tier-comum); position: relative; display: grid; grid-template-rows: 48px auto auto 1fr auto; align-content: start; align-self: stretch; gap: 3px; margin: var(--lc-rail-margem); padding: 6px; height: auto; border: 2px solid color-mix(in srgb, var(--tier) 55%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--tier) 10%, var(--lc-surface)); text-align: left; }
 .lc-rail-reward[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); border-color: var(--tier); }
-.lc-rail-reward[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
-.lc-rail-reward[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
 .lc-rail-reward.empty { border: 1px dashed var(--lc-line); background: transparent; }
 .lc-rail-arte { display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--lc-frame); }
 .lc-rail-arte img { width: 80%; height: 42px; object-fit: contain; }
@@ -67,8 +65,6 @@
 .lc-pass-countdown.urgente strong { color: var(--lc-warning); }
 .lc-pass-next { --tier: var(--lc-tier-comum); display: flex; align-items: center; gap: 10px; max-width: 280px; padding: 4px 10px 4px 4px; border: 2px solid var(--tier); border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); text-decoration: none; }
 .lc-pass-next[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); }
-.lc-pass-next[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
-.lc-pass-next[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
 .lc-pass-next img { width: 40px; height: 40px; padding: 4px; border-radius: 8px; background: var(--lc-frame); object-fit: contain; }
 .lc-pass-next span { display: grid; min-width: 0; }
 .lc-pass-next small { color: var(--tier); font-size: 10px; font-weight: 800; text-transform: uppercase; }

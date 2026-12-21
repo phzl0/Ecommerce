@@ -33,8 +33,6 @@
 .lc-reward-card:hover { transform: translateY(-3px); }
 /* Brilho sem desfoque (box-shadow com blur pesa para desenhar em celular fraco): borda dupla na cor do destaque. */
 .lc-reward-card[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); outline: 2px solid color-mix(in srgb, var(--lc-tier-lendario) 35%, transparent); outline-offset: 2px; }
-.lc-reward-card[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
-.lc-reward-card[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
 /* Brilho de "janela limpa": só nos lendários, atravessa o cartão a cada 5 s (o resto do ciclo fica parado). */
 .lc-reward-card[data-destaque="lendario"]::after { position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 34%) 47%, rgb(255 255 255 / 12%) 53%, transparent 65%); content: ""; transform: translateX(-110%); pointer-events: none; animation: lc-carta-brilho 5s 400ms ease-out infinite; }
 @keyframes lc-carta-brilho { 0% { transform: translateX(-110%); } 26%, 100% { transform: translateX(110%); } }
@@ -93,3 +91,19 @@
   .lc-reward-card { transition: none; }
   .lc-reward-card:hover { transform: none; }
 }
+
+/* Etiqueta de raridade em cima da arte do card (etapa 3 do passe e marca): a cor diz a raridade; só o
+   lendário tem borda colorida no card. O brilho é uma faixa que atravessa a etiqueta (só transform). */
+.lc-reward-card-arte { position: relative; }
+.lc-raridade { --cor: var(--lc-tier-comum); position: absolute; top: 6px; left: 6px; z-index: 2; overflow: hidden; padding: 2px 8px;
+  border-radius: 4px; background: var(--cor); color: var(--lc-tier-fg); font-size: 10px; font-style: italic; font-weight: 900;
+  letter-spacing: .04em; line-height: 14px; text-transform: uppercase; pointer-events: none; }
+.lc-raridade[data-raridade="lendario"] { --cor: var(--lc-tier-lendario); }
+.lc-raridade[data-raridade="epico"] { --cor: var(--lc-tier-epico); }
+.lc-raridade[data-raridade="raro"] { --cor: var(--lc-tier-raro); }
+.lc-raridade > span { position: relative; }
+.lc-raridade::after { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 75%) 50%, transparent 70%);
+  transform: translateX(-120%); animation: lc-raridade-brilho 2.6s ease-in-out infinite; content: ""; }
+.lc-raridade[data-raridade="lendario"]::after { animation-duration: 1.8s; }
+@keyframes lc-raridade-brilho { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .lc-raridade::after { display: none; } }
