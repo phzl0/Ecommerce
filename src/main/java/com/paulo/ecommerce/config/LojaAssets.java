@@ -65,6 +65,7 @@ public class LojaAssets {
     ROTAS.put("/conta", "conta.js");
     ROTAS.put("/perfil", "perfil.js,conta.js,jogador.js,molduras.js");
     ROTAS.put("/confirmar-email", "conta.js");
+    ROTAS.put("/confirmar-troca-email", "conta.js");
   }
   private static final String INICIO = "passe-inicio.js";
   private final java.util.Map<String, String> paginas = new java.util.HashMap<>();

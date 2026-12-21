@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Pediram para este passar a ser o e-mail da sua conta na LEVEL.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Para concluir a troca, use o botão abaixo em até <strong th:text="${minutos + ' minutos'}">30 minutos</strong>. Depois, entre na loja com este e-mail.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Se não foi você, ignore este e-mail: nada muda.</p>
+</div>
+</body></html>

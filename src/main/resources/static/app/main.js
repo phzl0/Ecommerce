@@ -48,6 +48,7 @@ const AccountLayout = sobDemanda(() => import("./conta.js"), "AccountLayout");
 const AccountPage = sobDemanda(() => import("./conta.js"), "AccountPage");
 const AddressPage = sobDemanda(() => import("./conta.js"), "AddressPage");
 const ConfirmEmailPage = sobDemanda(() => import("./conta.js"), "ConfirmEmailPage");
+const ConfirmEmailChangePage = sobDemanda(() => import("./conta.js"), "ConfirmEmailChangePage");
 const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
@@ -68,7 +69,7 @@ const PAGE_TITLES = {
   "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio", "/comparar": "Comparar produtos",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
-  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail",
+  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
   "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
@@ -248,6 +249,7 @@ function App() {
     if (path === "/conta/privacidade") return html`<${PrivacyPage} auth=${auth} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
+    if (path === "/confirmar-troca-email") return html`<${ConfirmEmailChangePage} onConfirmed=${refreshAuth} />`;
     if (path === "/conta/endereco") {
       if (auth.ready && !auth.authenticated) return html`<main className="lc-page">
         <${AppLink} href=${buildLoginUrl(path)} className="lc-btn lc-btn-primary">Entrar para salvar endereço<//>

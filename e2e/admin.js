@@ -34,3 +34,25 @@ async function codigoDoEmail(page) {
   }, { timeout: 15_000 }).toBeTruthy();
   return codigo;
 }
+
+/**
+ * Cliente que entrou por um aparelho novo (etapa D2): confirma o código enviado ao e-mail. Lê na tela (local sem
+ * e-mail) ou no Mailpit. Sem a tela do código, não faz nada.
+ */
+export async function confirmarAparelho(page) {
+  if (new URL(page.url()).pathname !== "/verificar-acesso") return;
+  const local = page.getByText("Ambiente local sem e-mail").locator("strong");
+  let codigo = (await local.count()) ? await local.innerText() : null;
+  if (!codigo) {
+    const desde = Date.now() - 10 * 60_000;
+    await expect.poll(async () => {
+      const { messages } = await (await page.request.get(MAILPIT + "/api/v1/messages?limit=20")).json();
+      const m = messages.find((x) => x.Subject.startsWith("Código de acesso: ") && Date.parse(x.Created) >= desde);
+      codigo = m?.Subject.match(/(\d{6})$/)?.[1];
+      return codigo;
+    }, { timeout: 15_000 }).toBeTruthy();
+  }
+  await page.getByLabel("Código de acesso").fill(codigo);
+  await page.getByRole("button", { name: "Confirmar e entrar" }).click();
+  await expect(page).not.toHaveURL(/\/verificar-acesso/);
+}

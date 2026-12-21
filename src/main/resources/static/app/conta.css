@@ -147,3 +147,5 @@
 .lc-seguranca-lista small { color: var(--lc-muted); font-size: 12px; overflow-wrap: anywhere; }
 .lc-seguranca-lista em { color: var(--lc-green); font-size: 12px; font-style: normal; font-weight: 600; }
 .lc-seguranca-lista .lc-btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.lc-troca-email { display: grid; gap: 12px; max-width: 420px; margin-top: 12px; }
+.lc-troca-email-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
