@@ -12,11 +12,11 @@
 <form method="post" th:action="@{/admin/fidelidade/config}" class="lc-admin-event-form">
 <label>Preço da compra única do passe<input type="number" name="precoPasse" min="0.01" max="9999.99" step="0.01" required th:value="${config.precoPasse}"></label>
 <label>Dias de inatividade VIP<input type="number" name="diasInatividade" min="1" max="3650" step="1" required th:value="${config.diasInatividade}"></label>
-<label>Pontos VIP por real em produtos ou passe<input type="number" name="pontosPorReal" min="0" max="100" step="1" required th:value="${config.pontosPorReal}"></label>
-<label>Pontos VIP por missão concluída<input type="number" name="pontosMissao" min="0" max="1000" step="1" required th:value="${config.pontosMissao}"></label>
-<label>Pontos VIP por evento resgatado<input type="number" name="pontosEvento" min="0" max="10000" step="1" required th:value="${config.pontosEvento}"></label>
-<label>Bônus VIP do primeiro passe<input type="number" name="bonusPrimeiroPasse" min="0" max="10000" step="1" required th:value="${config.bonusPrimeiroPasse}"></label>
-<label>Bônus VIP por temporada adquirida<input type="number" name="bonusPasseTemporada" min="0" max="10000" step="1" required th:value="${config.bonusPasseTemporada}"></label>
+<label>Pontos VIP por real em produtos ou passe<input type="number" name="pontosPorReal" min="0" max="10000" step="1" required th:value="${config.pontosPorReal}"></label>
+<label>Pontos VIP por missão concluída<input type="number" name="pontosMissao" min="0" max="100000" step="1" required th:value="${config.pontosMissao}"></label>
+<label>Pontos VIP por evento resgatado<input type="number" name="pontosEvento" min="0" max="1000000" step="1" required th:value="${config.pontosEvento}"></label>
+<label>Bônus VIP do primeiro passe<input type="number" name="bonusPrimeiroPasse" min="0" max="1000000" step="1" required th:value="${config.bonusPrimeiroPasse}"></label>
+<label>Bônus VIP por temporada adquirida<input type="number" name="bonusPasseTemporada" min="0" max="1000000" step="1" required th:value="${config.bonusPasseTemporada}"></label>
 <button class="admin-button">Salvar configuração</button></form></section>
 <section id="niveis" class="form-card"><h2>Níveis VIP (0 a 15)</h2>
 <div class="alert"><strong>Como acrescentar ou mudar um nível VIP</strong>
@@ -31,7 +31,7 @@
 <form method="post" th:action="@{/admin/fidelidade/nivel}" class="lc-admin-event-form">
 <label>Número do VIP<input name="numero" type="number" min="1" max="15" required></label>
 <label>Nome<input name="nome" maxlength="80" required placeholder="Ex.: Diamante"></label>
-<label>Pontos necessários<input name="pontos" type="number" min="1" max="100000000" required></label>
+<label>Pontos necessários<input name="pontos" type="number" min="1" max="10000000000" required></label>
 <label>Nome do prêmio<input name="premio" maxlength="120" required></label>
 <div class="form-group"><label for="fidelidade-selo">Selo</label><select id="fidelidade-selo" name="selo"><option value="">Sem selo</option><option th:each="s : ${selos}" th:value="${s}" th:text="${#strings.capitalize(#strings.toLowerCase(s))}"></option></select></div>
 <div class="form-group"><label for="fidelidade-select-1">Produto físico</label><select id="fidelidade-select-1" name="produtoId"><option value="">Selo digital no Baú</option><option th:each="p : ${produtos}" th:value="${p.id}" th:text="${p.nome}"></option></select></div>
@@ -40,7 +40,7 @@
 <tr th:each="n : ${niveis}">
 <td th:text="${n.numero == null ? 'Sem número' : 'VIP ' + n.numero}"></td>
 <td><input th:form="${'nivel-' + n.id}" name="nome" maxlength="80" required th:value="${n.nome}" aria-label="Nome do nível"></td>
-<td><input th:form="${'nivel-' + n.id}" name="pontos" type="number" min="1" max="100000000" required th:value="${n.pontos}" aria-label="Pontos necessários"></td>
+<td><input th:form="${'nivel-' + n.id}" name="pontos" type="number" min="1" max="10000000000" required th:value="${n.pontos}" aria-label="Pontos necessários"></td>
 <td><input th:form="${'nivel-' + n.id}" name="premio" maxlength="120" required th:value="${n.premio}" aria-label="Nome do prêmio"><span class="table-subtext" th:text="${n.produto == null ? 'Selo digital no Baú' : 'Produto: ' + n.produto.nome}"></span></td>
 <td><select th:form="${'nivel-' + n.id}" name="selo" aria-label="Selo"><option value="">Sem selo</option><option th:each="s : ${selos}" th:value="${s}" th:selected="${s == n.selo}" th:text="${#strings.capitalize(#strings.toLowerCase(s))}"></option></select></td>
 <td th:text="${n.ativo ? 'Ativo' : 'Desativado'}"></td>
@@ -77,7 +77,7 @@
 <div class="form-group"><label for="fidelidade-select-4">Ação</label><select id="fidelidade-select-4" name="acao"><option value="CHECKIN">Check-in</option><option value="VIEW_PRODUCT">Ver produtos</option><option value="ADD_TO_CART">Adicionar ao carrinho</option></select></div>
 <div class="form-group"><label for="fidelidade-select-5">Período</label><select id="fidelidade-select-5" name="periodicidade"><option value="DIARIA">Diária</option><option value="SEMANAL">Semanal</option><option value="MENSAL">Mensal</option></select></div>
 <label>Meta<input name="meta" type="number" min="1" max="100" required value="1"></label>
-<label>XP<input name="xp" type="number" min="1" max="3000" required value="100"></label>
+<label>XP<input name="xp" type="number" min="1" max="300000" required value="10000"></label>
 <label class="admin-checkbox"><input type="checkbox" name="premium" value="true">Exclusiva Premium</label><button class="admin-button">Criar missão</button></form>
 <ul class="admin-record-list"><li th:each="m : ${missoes}" th:text="${m.titulo + ' · ' + m.xpRecompensa + ' XP · ' + (m.premium ? 'Premium' : 'Gratuita')}"></li></ul>
 </section>

@@ -1,7 +1,16 @@
 /** Passe e trilha de recompensas. Carregado só quando aberto (e na página inicial, pela trilha). As missões ficam em missoes.js. */
 import React, { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import {
-  AppLink, buildLoginUrl, currency, getJson, html, moveCarousel, postJson, requireLogin, trackPassAction,
+  AppLink,
+  buildLoginUrl,
+  currency,
+  getJson,
+  html,
+  moveCarousel,
+  postJson,
+  requireLogin,
+  trackPassAction,
+  pontos,
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
@@ -41,7 +50,7 @@ function NextReward({ pass }) {
   return html`<a href="#trilha-do-passe" className="lc-pass-next" data-destaque=${proximo.destaque || "comum"}>
     <img src=${proximo.imagemUrl || ARTE[proximo.categoria] || ARTE.digital} alt="" decoding="async" />
     <span><small>Próximo prêmio · nível ${proximo.nivel}</small><strong>${proximo.titulo}</strong>
-      <em>Faltam ${falta} XP</em></span>
+      <em>Faltam ${pontos(falta)} XP</em></span>
   </a>`;
 }
 
@@ -80,7 +89,7 @@ function PassInfo({ auth, pass }) {
     <details className="lc-pass-xp-history">
       <summary>Últimos ganhos de XP</summary>
       ${pass.historico.length ? pass.historico.map((item, index) => html`<div className="lc-summary-line" key=${index}>
-        <span>${item.descricao}</span><strong>${item.xpGanho > 0 ? "+" : ""}${item.xpGanho} XP</strong>
+        <span>${item.descricao}</span><strong>${item.xpGanho > 0 ? "+" : ""}${pontos(item.xpGanho)} XP</strong>
       </div>`) : html`<p>Nenhum ganho ainda nesta temporada.</p>`}
     </details>
   </section>`;
@@ -109,7 +118,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
     setTutorialEncerrado(true);
     if (!resultado?.creditado || !resultado.xp) return;
     const subiu = resultado.nivelAtual > resultado.nivelAnterior;
-    notifyGain("Bônus do tutorial", [`+${resultado.xp} XP`, subiu ? `Nível ${resultado.nivelAtual} alcançado` : null,
+    notifyGain("Bônus do tutorial", [`+${pontos(resultado.xp)} XP`, subiu ? `Nível ${resultado.nivelAtual} alcançado` : null,
       resultado.recompensaLiberada ? "Recompensa disponível" : null].filter(Boolean).join(" · "), "xp");
     overview.reload().catch(() => {});
   }
@@ -123,7 +132,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
       notify("Você tem prêmios para resgatar", "Veja os níveis liberados na trilha.");
     } else if (pass.xpParaProximoNivel > 0) {
       const xp = pass.xpParaProximoNivel;
-      notify(`${xp === 1 ? "Falta" : "Faltam"} ${xp} XP para o próximo nível`, "Veja as missões disponíveis.");
+      notify(`${xp === 1 ? "Falta" : "Faltam"} ${pontos(xp)} XP para o próximo nível`, "Veja as missões disponíveis.");
     } else {
       notify("Você alcançou o último nível", "Confira as recompensas da temporada.");
     }
@@ -138,9 +147,9 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
             : html`<p>Suba de nível com suas compras e missões e desbloqueie recompensas na temporada.</p>`}
           ${pass ? html`<${AppLink} href="/passe/missoes" className="lc-level-pass-progress">
             <div>
-              <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pass.xpTotal} XP</span></strong>
+              <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pontos(pass.xpTotal)} XP</span></strong>
               <${XpBar} atual=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)} total=${pass.xpPorNivel} grande />
-              <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
+              <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</small>
             </div>
             <span className="lc-level-pass-link">Ver missões →</span>
           <//>
@@ -238,7 +247,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
   const rewardCell = (reward, premium) => {
     if (!reward || reward.premium !== premium) return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} empty`} aria-hidden="true"></div>`;
     const available = reward.disponivelParaResgate && !reward.resgatado;
-    const blockedReason = premium && !pass?.premiumAtivo ? "Requer Premium" : `Requer ${reward.xpNecessario} XP`;
+    const blockedReason = premium && !pass?.premiumAtivo ? "Requer Premium" : `Requer ${pontos(reward.xpNecessario)} XP`;
     const estado = reward.resgatado ? "resgatado" : available ? "disponivel" : "bloqueado";
     return html`<div className=${`lc-rail-reward ${premium ? "premium" : "free"} ${available ? "available" : ""}`}
       data-destaque=${reward.destaque || "comum"} data-estado=${estado}>

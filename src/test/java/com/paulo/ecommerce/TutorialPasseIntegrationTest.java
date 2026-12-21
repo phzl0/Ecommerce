@@ -72,16 +72,16 @@ class TutorialPasseIntegrationTest {
     var antes = passe.carregarDashboard(u.getEmail());
     assertNotNull(antes.tutorial(), "Conta nova vê o tutorial");
     assertEquals(6, antes.tutorial().passos().size());
-    assertEquals(50, antes.tutorial().bonusXp());
+    assertEquals(5000, antes.tutorial().bonusXp());
     assertEquals("passe", antes.tutorial().passos().get(0).chave());
     int xpAntes = antes.xpTotal();
 
     var pulou = tutorial.encerrar(u.getEmail(), false, 2);
     assertTrue(pulou.creditado());
-    assertEquals(50, pulou.xp());
+    assertEquals(5000, pulou.xp());
     var depois = passe.carregarDashboard(u.getEmail());
     assertNull(depois.tutorial(), "Depois de pular, o tutorial não volta");
-    assertEquals(xpAntes + 50, depois.xpTotal());
+    assertEquals(xpAntes + 5000, depois.xpTotal());
     assertTrue(depois.historico().stream().anyMatch(h -> h.descricao().equals("Bônus do tutorial do passe")));
 
     var salvo = usuarios.findById(u.getId()).orElseThrow();
@@ -92,7 +92,7 @@ class TutorialPasseIntegrationTest {
     var deNovo = tutorial.encerrar(u.getEmail(), true, 6);
     assertFalse(deNovo.creditado(), "O bônus não se repete");
     assertEquals(0, deNovo.xp());
-    assertEquals(xpAntes + 50, xp(u));
+    assertEquals(xpAntes + 5000, xp(u));
     assertEquals("PULADO", usuarios.findById(u.getId()).orElseThrow().getTutorialPasseResultado());
   }
 
@@ -124,7 +124,7 @@ class TutorialPasseIntegrationTest {
     execucao.shutdown();
     assertEquals(1, creditados, "Só um dos cliques credita");
     assertEquals(1, bonusNoHistorico(u));
-    assertEquals(50, xp(u));
+    assertEquals(5000, xp(u));
   }
 
   @Test
@@ -140,7 +140,7 @@ class TutorialPasseIntegrationTest {
             .with(user(u.getEmail()).roles("CLIENTE")).with(csrf()))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.creditado").value(true))
-        .andExpect(jsonPath("$.xp").value(50));
-    assertEquals(50, xp(u));
+        .andExpect(jsonPath("$.xp").value(5000));
+    assertEquals(5000, xp(u));
   }
 }

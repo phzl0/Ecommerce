@@ -2,7 +2,7 @@
  *  No sino, "Tirar do sino" só esconde a mensagem dali; excluir de vez é só aqui, com confirmação. */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { AppLink, buildLoginUrl, currency, formatador, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson } from "./common.js";
+import { AppLink, buildLoginUrl, currency, formatador, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson, pontos } from "./common.js";
 import { confirmar } from "./confirmar.js";
 
 const TYPES = { PEDIDO: ["Pedidos", "box"], PASSE: ["XP e prêmios", "star"], ANUNCIO: ["Anúncios", "megaphone"], CONTA: ["Avisos", "bell"] };
@@ -113,7 +113,7 @@ function XpDetails({ text }) {
       ${extra.map(part => html`<div key=${part}><dt>Também</dt><dd>${part}</dd></div>`)}</dl>
     ${pass ? html`<label>Seu passe agora: nível ${pass.nivelAtual} de ${pass.totalNiveis}
       <progress max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
-      <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pass.xpParaProximoNivel} XP para o próximo nível`}</small></label>` : null}
+      <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</small></label>` : null}
   </section>`;
 }
 
@@ -122,7 +122,7 @@ const ACTIONS = [[/^\/pedidos\/\d+/, "Ver pedido"], [/^\/conta\/digitais/, "Ver 
 
 function Message({ item, heading, naoLer, excluir }) {
   const order = item.tipo === "PEDIDO" && item.destino.match(/^\/pedidos\/(\d+)/);
-  const xp = item.tipo === "PASSE" && /^\+\d+ XP · /.test(item.mensagem);
+  const xp = item.tipo === "PASSE" && /^\+[\d.]+ XP · /.test(item.mensagem);
   const label = ACTIONS.find(([pattern]) => pattern.test(item.destino))?.[1] || "Ver mais";
   return html`<article className="lc-mail-message">
     <header><span className="lc-mail-icon" data-tipo=${item.tipo}><${Icon} name=${TYPES[item.tipo][1]} /></span>

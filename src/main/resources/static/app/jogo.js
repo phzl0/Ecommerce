@@ -4,7 +4,7 @@
  * fora do que está na tela, e quem pede menos movimento no aparelho recebe tudo parado.
  */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { AppLink, getJson, html, navigate } from "./common.js";
+import { AppLink, getJson, html, navigate, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 
 export const calmo = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,7 +143,7 @@ export function HudNivel({ auth }) {
     ${marca}
     <${SeloNivel} nivel=${resumo.nivel} />
     <span className="lc-hud-info" aria-hidden="true">
-      <small>${ultimo ? "Nível máximo" : `${resumo.xpNoNivel}/${resumo.xpPorNivel} XP`}</small>
+      <small>${ultimo ? "Nível máximo" : `${pontos(resumo.xpNoNivel)}/${pontos(resumo.xpPorNivel)} XP`}</small>
       <${XpBar} atual=${resumo.xpNoNivel} total=${resumo.xpPorNivel} />
     </span>
     ${premios ? html`<strong className="lc-hud-premios" aria-hidden="true">${premios}</strong>` : null}

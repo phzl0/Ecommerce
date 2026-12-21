@@ -20,8 +20,8 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
 
   await page.goto("/passe");
   const convite = page.getByRole("dialog", { name: "Primeira vez no Passe?" });
-  await expect(convite).toContainText("+50 XP");
-  await expect(convite).toContainText("Se pular, você ganha os +50 XP do mesmo jeito.");
+  await expect(convite).toContainText("+5.000 XP");
+  await expect(convite).toContainText("Se pular, você ganha os +5.000 XP do mesmo jeito.");
   const xpAntes = (await (await page.request.get("/api/pass/current")).json()).xpTotal;
   await convite.getByRole("button", { name: "Começar tour" }).click();
   await expect(convite).toHaveCount(0);
@@ -75,10 +75,10 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   await expect(page).toHaveURL(/\/conta\/vip$/);
   await expect(page.getByRole("dialog", { name: "Suba também no VIP" })).toContainText("Passo 6 de 6");
   await page.screenshot({ path: "test-results/tutorial-desktop.png" });
-  await page.getByRole("button", { name: "Concluir e ganhar +50 XP" }).click();
+  await page.getByRole("button", { name: "Concluir e ganhar +5.000 XP" }).click();
   await expect(page.locator(".lc-tour")).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast, .lc-levelup").first()).toContainText(/Bônus do tutorial|Subiu de nível/);
-  await expect.poll(async () => (await (await page.request.get("/api/pass/current")).json()).xpTotal).toBe(xpAntes + 50);
+  await expect.poll(async () => (await (await page.request.get("/api/pass/current")).json()).xpTotal).toBe(xpAntes + 5000);
   // Fora do tour, a página volta ao normal: os links respondem.
   await page.getByRole("navigation", { name: "Navegação da loja" }).getByRole("link", { name: "Passe mensal" }).click();
   await expect(page).toHaveURL(/\/passe$/);
@@ -97,5 +97,5 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   const csrf = decodeURIComponent((await page.context().cookies()).find(c => c.name === "XSRF-TOKEN").value);
   const repetida = await page.request.post("/api/pass/tutorial", { headers: { "X-XSRF-TOKEN": csrf }, data: { concluido: true, passo: 6 } });
   expect((await repetida.json()).creditado).toBe(false);
-  expect((await (await page.request.get("/api/pass/current")).json()).xpTotal).toBe(xpAntes + 50);
+  expect((await (await page.request.get("/api/pass/current")).json()).xpTotal).toBe(xpAntes + 5000);
 });

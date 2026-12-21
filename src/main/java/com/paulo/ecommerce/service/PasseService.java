@@ -75,7 +75,7 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Value("${app.pass.total-levels:30}")
   private int niveisNovasTemporadas;
 
-  @org.springframework.beans.factory.annotation.Value("${app.pass.xp-per-level:100}")
+  @org.springframework.beans.factory.annotation.Value("${app.pass.xp-per-level:10000}")
   private int xpNivelNovasTemporadas;
 
   @org.springframework.beans.factory.annotation.Value("${app.pass.coupon-value:10.00}")
@@ -400,14 +400,15 @@ public class PasseService {
     }
 
     int xpCompra =
-        Math.max(5, Math.min(120, totalPedido.divideToIntegralValue(BigDecimal.TEN).intValue()));
+        // Escala ×100 (V56): 10 XP por real, de 500 a 12.000 por compra.
+        Math.max(500, Math.min(12_000, totalPedido.multiply(BigDecimal.TEN).intValue()));
     adicionarXp(
         usuario,
         temporada,
         Math.addExact(xpCompra,xpExtra),
         PasseOrigemXpTipo.PURCHASE,
         referencia,
-        "Compra aprovada do pedido #" + pedidoId + (xpExtra>0?" · inclui "+xpExtra+" XP extra":""));
+        "Compra aprovada do pedido #" + pedidoId + (xpExtra>0?" · inclui "+Pontos.formatar(xpExtra)+" XP extra":""));
 
     registrarAcao(emailUsuario, PasseAcaoTipo.PURCHASE_APPROVED, 1, referencia);
     registrarAcao(
@@ -973,7 +974,7 @@ public class PasseService {
     historico.setDescricao(descricao);
     xpHistoricoRepository.save(historico);
     if (xpCreditado > 0) {
-      String mensagem = "+" + xpCreditado + " XP · " + descricao;
+      String mensagem = "+" + Pontos.formatar(xpCreditado) + " XP · " + descricao;
       if (progressoUsuario.getNivelAtual() > nivelAnterior) {
         mensagem += " · Nível " + progressoUsuario.getNivelAtual() + " alcançado";
       }
@@ -1006,7 +1007,7 @@ public class PasseService {
     if (niveisNovasTemporadas < 1
         || niveisNovasTemporadas > 100
         || xpNivelNovasTemporadas < 1
-        || xpNivelNovasTemporadas > 10000)
+        || xpNivelNovasTemporadas > 1_000_000)
       throw new IllegalStateException("Configuração de níveis inválida.");
     temporada.setTotalNiveis(niveisNovasTemporadas);
     temporada.setXpPorNivel(xpNivelNovasTemporadas);
@@ -1039,13 +1040,13 @@ public class PasseService {
 
   private void criarMissoesPremium(PasseTemporada temporada) {
     criarMissao(temporada, "premium-checkin", "Presença Premium", "Entre na loja para ganhar XP.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.CHECKIN, 1, 250, 50);
+        PassePeriodicidade.DIARIA, PasseAcaoTipo.CHECKIN, 1, 25000, 50);
     criarMissao(temporada, "premium-explorar", "Descobertas Premium", "Veja dois produtos diferentes.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 2, 350, 51);
+        PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 2, 35000, 51);
     criarMissao(temporada, "premium-planejar", "Sua seleção Premium", "Adicione um produto ao carrinho, sem obrigação de compra.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.ADD_TO_CART, 1, 500, 52);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.ADD_TO_CART, 100, 500, 52);
     criarMissao(temporada, "premium-vitrine", "Explore a vitrine", "Veja três produtos diferentes.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 3, 500, 53);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 3, 50000, 53);
     for (var missao : missaoTemplateRepository
         .findByTemporadaIdAndAtivaTrueOrderByPeriodicidadeAscOrdemExibicaoAsc(temporada.getId())) {
       if (missao.getCodigo().startsWith("premium-")) missao.setPremium(true);
@@ -1061,7 +1062,7 @@ public class PasseService {
         PassePeriodicidade.DIARIA,
         PasseAcaoTipo.CHECKIN,
         1,
-        20,
+        2000,
         1);
     criarMissao(
         temporada,
@@ -1071,7 +1072,7 @@ public class PasseService {
         PassePeriodicidade.DIARIA,
         PasseAcaoTipo.VIEW_PRODUCT,
         3,
-        25,
+        2500,
         2);
     criarMissao(
         temporada,
@@ -1081,7 +1082,7 @@ public class PasseService {
         PassePeriodicidade.DIARIA,
         PasseAcaoTipo.ADD_TO_CART,
         1,
-        15,
+        1500,
         3);
 
     criarMissao(
@@ -1092,7 +1093,7 @@ public class PasseService {
         PassePeriodicidade.SEMANAL,
         PasseAcaoTipo.PURCHASE_APPROVED,
         1,
-        120,
+        12000,
         4);
 
     criarMissao(
@@ -1103,7 +1104,7 @@ public class PasseService {
         PassePeriodicidade.SEMANAL,
         PasseAcaoTipo.REVIEW_SUBMITTED,
         1,
-        90,
+        9000,
         6);
 
     criarMissao(
@@ -1114,44 +1115,44 @@ public class PasseService {
         PassePeriodicidade.MENSAL,
         PasseAcaoTipo.PURCHASE_APPROVED,
         3,
-        320,
+        32000,
         7);
 
     criarMissao(temporada, "daily-view-five", "Explorar 5 produtos",
         "Visite cinco páginas de produto diferentes hoje.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 5, 30, 4);
+        PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 5, 3000, 4);
     criarMissao(temporada, "weekly-view-ten", "Explorar 10 produtos",
         "Visite dez páginas de produto durante a semana.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 10, 70, 5);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 10, 7000, 5);
     criarMissao(temporada, "weekly-checkin-three", "Fazer 3 check-ins",
         "Visite a loja em três dias desta semana.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.CHECKIN, 3, 80, 9);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.CHECKIN, 3, 8000, 9);
     criarMissao(temporada, "monthly-checkin-ten", "Fazer 10 check-ins",
         "Visite a loja em dez dias desta temporada.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 10, 180, 8);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 10, 18000, 8);
     criarMissao(temporada, "monthly-view-twenty", "Explorar 20 produtos",
         "Visite vinte páginas de produto durante o mês.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 20, 160, 9);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 20, 16000, 9);
     criarMissao(temporada, "monthly-reviews-two", "Publicar 2 avaliações",
         "Avalie dois produtos comprados durante a temporada.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.REVIEW_SUBMITTED, 2, 160, 10);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.REVIEW_SUBMITTED, 2, 16000, 10);
 
     // Missões da etapa 3. Valores de XP são exemplos de demonstração (os oficiais serão decididos).
     criarMissao(temporada, "daily-favorite", "Favoritar um produto",
         "Guarde nos favoritos um produto que você quer acompanhar.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.FAVORITE_ADDED, 1, 15, 5);
+        PassePeriodicidade.DIARIA, PasseAcaoTipo.FAVORITE_ADDED, 1, 1500, 5);
     criarMissao(temporada, "weekly-streak-three", "Sequência de 3 dias",
         "Faça check-in três dias seguidos.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.STREAK_DAYS, 3, 60, 10);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.STREAK_DAYS, 3, 6000, 10);
     criarMissao(temporada, "monthly-streak-seven", "Sequência de 7 dias",
         "Faça check-in sete dias seguidos.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.STREAK_DAYS, 7, 150, 11);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.STREAK_DAYS, 7, 15000, 11);
     criarMissao(temporada, "special-profile", "Complete seu perfil",
         "Confirme seus dados de titular e salve um endereço de entrega. Vale uma vez por conta.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.PROFILE_COMPLETED, 1, 100, 12, true);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.PROFILE_COMPLETED, 1, 10000, 12, true);
     criarMissao(temporada, "special-email", "Confirme seu e-mail",
         "Clique no link que enviamos para o seu e-mail. Vale uma vez por conta.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.EMAIL_CONFIRMED, 1, 50, 13, true);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.EMAIL_CONFIRMED, 1, 5000, 13, true);
   }
 
 

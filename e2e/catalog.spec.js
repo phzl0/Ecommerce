@@ -8,7 +8,7 @@ test('catalog groups variants, selects SKU and previews extra XP before checkout
  await expect(page.getByLabel('Escolha uma opção')).toBeVisible();
  await expect(page.getByRole('button',{name:'Ver foto 2'})).toBeVisible();await page.getByRole('button',{name:'Ver foto 2'}).click();
  await expect(page.getByRole('button',{name:'Ver foto 2'})).toHaveAttribute('aria-pressed','true');
- await expect(page.getByText(/Ganhe \+50 XP extra/)).toBeVisible();
+ await expect(page.getByText(/Ganhe \+5\.000 XP extra/)).toBeVisible();
  const rootId=new URL(page.url()).pathname.split('/').pop();
  const variant=page.getByRole('list',{name:'Escolha uma opção'}).getByRole('button',{name:/^M · Verde/});
  await variant.click();await expect(page).not.toHaveURL(new RegExp('/produto/'+rootId+'$'));await expect(page.locator('.lc-detail-price')).toContainText('59,90');

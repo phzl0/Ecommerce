@@ -1,7 +1,13 @@
 /** Meus dados, segurança e progresso do perfil. Carregado só quando aberto. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import {
-  AppLink, getJson, html, parseRoute, putJson, requireLogin,
+  AppLink,
+  getJson,
+  html,
+  parseRoute,
+  putJson,
+  requireLogin,
+  pontos,
 } from "./common.js";
 import { PasswordStrength } from "./experience.js";
 import { CompleteRegistration } from "./compra.js";
@@ -42,7 +48,7 @@ function ProfileProgress() {
           <small className="lc-bau-rotulo">${dashboard.temporadaNome}</small>
           <h2 id="profile-hud-title">Seu progresso</h2>
           <${XpBar} atual=${Math.min(dashboard.xpNoNivelAtual, dashboard.xpPorNivel)} total=${dashboard.xpPorNivel} />
-          <p>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${dashboard.xpParaProximoNivel} XP para o próximo nível`} · ${dashboard.temporadaPeriodo}</p>
+          <p>${dashboard.nivelAtual >= dashboard.totalNiveis ? "Último nível alcançado" : `Faltam ${pontos(dashboard.xpParaProximoNivel)} XP para o próximo nível`} · ${dashboard.temporadaPeriodo}</p>
         </div>
       </div>
       <dl className="lc-profile-metrics">
@@ -63,7 +69,7 @@ function ProfileProgress() {
         : html`<ul>${history.map((entry, index) => html`<li key=${index}>
             <div><strong>${entry.descricao}</strong><small>${entry.criadoEm}</small></div>
             <div className="lc-profile-xp-track" aria-hidden="true"><span style=${{width: `${Math.abs(entry.xpGanho) / maxXp * 100}%`}}></span></div>
-            <strong>${entry.xpGanho > 0 ? "+" : ""}${entry.xpGanho} XP</strong>
+            <strong>${entry.xpGanho > 0 ? "+" : ""}${pontos(entry.xpGanho)} XP</strong>
           </li>`)}</ul>`}
     </section>
   </div>`;

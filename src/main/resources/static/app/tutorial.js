@@ -6,7 +6,7 @@
  * fixo (o servidor credita uma vez). Carregado só enquanto a conta não encerrou o tutorial.
  */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { html, navigate, postJson } from "./common.js";
+import { html, navigate, postJson, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { calmo } from "./jogo.js";
 
@@ -81,7 +81,7 @@ export function TutorialPasse({ tutorial, conta, aoTerminar }) {
     sessionStorage.setItem(CHAVE_TOUR, JSON.stringify({ conta, passo: 0, passos, bonusXp }));
     avisar({ estado: "inicio" });
   }
-  const bonus = `+${bonusXp} XP`;
+  const bonus = `+${pontos(bonusXp)} XP`;
   return html`<section className="lc-tutorial lc-tutorial-convite" role="dialog" aria-labelledby="lc-tutorial-titulo"
     aria-describedby="lc-tutorial-texto">
     <div className="lc-tutorial-topo"><span className="lc-tutorial-bonus">${bonus}</span><span>Tour guiado · 1 minuto</span></div>
@@ -117,7 +117,7 @@ export function TourGuiado({ tour, path, notifyGain }) {
   const ponte = path !== roteiro.rota;
   const ultimo = passo === passos.length - 1;
   const proxima = ultimo ? null : (ROTEIRO[passos[passo + 1].chave] || {}).rota;
-  const bonus = `+${bonusXp} XP`;
+  const bonus = `+${pontos(bonusXp)} XP`;
 
   useEffect(() => { sessionStorage.setItem(CHAVE_TOUR, JSON.stringify({ ...lerTour(), passo })); }, [passo]);
 
@@ -190,7 +190,7 @@ export function TourGuiado({ tour, path, notifyGain }) {
       sessionStorage.removeItem(CHAVE_TOUR);
       if (resultado?.creditado && resultado.xp) {
         const subiu = resultado.nivelAtual > resultado.nivelAnterior;
-        notifyGain("Bônus do tutorial", [`+${resultado.xp} XP`, subiu ? `Nível ${resultado.nivelAtual} alcançado` : null,
+        notifyGain("Bônus do tutorial", [`+${pontos(resultado.xp)} XP`, subiu ? `Nível ${resultado.nivelAtual} alcançado` : null,
           resultado.recompensaLiberada ? "Recompensa disponível" : null].filter(Boolean).join(" · "), "xp");
       }
       avisar({ estado: "fim" });

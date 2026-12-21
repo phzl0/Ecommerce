@@ -95,7 +95,7 @@
             <form th:if="${@acessoEquipe.ve('/admin/clientes/' + v.cliente.id + '/ajuste')}" method="post"
                   th:action="@{/admin/clientes/{id}/ajuste(id=${v.cliente.id})}" class="admin-filter">
                 <label>O que ajustar<select name="tipo" required><option value="XP">XP da temporada</option><option value="VIP">Pontos VIP</option></select></label>
-                <label>Quantidade<input name="quantidade" type="number" min="-100000" max="100000" step="1" required placeholder="Ex.: 50 ou -50"></label>
+                <label>Quantidade<input name="quantidade" type="number" min="-10000000" max="10000000" step="1" required placeholder="Ex.: 5000 ou -5000"></label>
                 <label class="admin-filter-grow">Motivo<input name="motivo" minlength="5" maxlength="300" required placeholder="Ex.: missão não contou por falha no app"></label>
                 <button type="submit" class="admin-button">Registrar ajuste</button>
             </form>

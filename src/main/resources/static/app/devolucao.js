@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { currency, dataBr, getJson, html, postJson } from "./common.js";
+import { currency, dataBr, getJson, html, postJson, pontos } from "./common.js";
 import { PhotoList, PhotoPicker } from "./fotos.js";
 
 /** {@code arrependimento}: só dentro dos 7 dias; os demais problemas aceitam troca até 90 dias. */
@@ -120,7 +120,7 @@ function ReturnForm({ data, items, url, notify, refresh, close }) {
         ${impact ? html`<div className="lc-impact-notice">
           ${solution === "TROCA" ? html`<p>A troca não gera novos XP, pontos VIP ou pontos de eventos. Se a solução mudar para reembolso, o progresso será recalculado:</p>` : null}
           <p>${impact.mensagem}</p>
-          ${impact.eventos.length ? html`<ul>${impact.eventos.map(e => html`<li key=${e.id}>${e.titulo}: ${e.antes} → ${e.depois} pontos</li>`)}</ul>` : null}
+          ${impact.eventos.length ? html`<ul>${impact.eventos.map(e => html`<li key=${e.id}>${e.titulo}: ${pontos(e.antes)} → ${pontos(e.depois)} pontos</li>`)}</ul>` : null}
         </div>` : !error ? html`<p role="status">Calculando valores…</p>` : null}
         <label className="lc-check"><input type="checkbox" checked=${agreed} disabled=${!impact} onChange=${e => setAgreed(e.target.checked)} />
           <span>Entendi como ficam o reembolso, a troca e o meu progresso.</span></label>`}

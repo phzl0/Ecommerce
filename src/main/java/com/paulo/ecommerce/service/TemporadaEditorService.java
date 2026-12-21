@@ -21,7 +21,7 @@ public class TemporadaEditorService {
   preencher(t,nome,inicio,fim,preco,xp,gratuitos,premium);return temporadas.save(t);
  }
  private void validar(String n,LocalDate a,LocalDate b,BigDecimal p,int xp,int g,int v){
-  if(n==null||n.isBlank()||n.length()>120||a==null||b==null||b.isBefore(a)||!YearMonth.from(a).equals(YearMonth.from(b))||p==null||p.signum()<=0||p.scale()>2||p.compareTo(new BigDecimal("9999.99"))>0||xp<1||xp>10000||g<0||v<1||g>100000||v>100000)throw new IllegalArgumentException("Confira nome, período dentro do mesmo mês, preço, XP e previsão (ao menos um Premium).");
+  if(n==null||n.isBlank()||n.length()>120||a==null||b==null||b.isBefore(a)||!YearMonth.from(a).equals(YearMonth.from(b))||p==null||p.signum()<=0||p.scale()>2||p.compareTo(new BigDecimal("9999.99"))>0||xp<1||xp>1000000||g<0||v<1||g>100000||v>100000)throw new IllegalArgumentException("Confira nome, período dentro do mesmo mês, preço, XP e previsão (ao menos um Premium).");
  }
  private void preencher(PasseTemporada t,String n,LocalDate a,LocalDate b,BigDecimal p,int xp,int g,int v){t.setNome(n.strip());t.setInicioEm(a);t.setFimEm(b);t.setPreco(p);t.setXpPorNivel(xp);t.setPrevisaoGratuitos(g);t.setPrevisaoPremium(v);}
  public PasseTemporada rascunho(Long id){var t=temporadas.bloquear(id).orElseThrow();if(!t.isGerenciada()||!"RASCUNHO".equals(t.getEstado()))throw new IllegalStateException("Somente rascunhos podem ser alterados. Temporadas publicadas preservam as regras oferecidas.");return t;}
@@ -58,7 +58,7 @@ public class TemporadaEditorService {
  }
  public void removerOpcao(Long id,Long opcao){rascunho(id);var o=opcoes.findById(opcao).orElseThrow();if(!o.recompensa.getTemporada().getId().equals(id))throw new IllegalArgumentException("Opção de outra temporada.");opcoes.delete(o);}
  public void missao(Long id,String titulo,PasseAcaoTipo acao,PassePeriodicidade periodo,int meta,int xp,boolean premium){
-  var t=rascunho(id);if(titulo==null||titulo.isBlank()||titulo.length()>120||acao==null||periodo==null||meta<1||meta>100||xp<1||xp>3000||premium&&!Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.VIEW_PRODUCT,PasseAcaoTipo.ADD_TO_CART).contains(acao))throw new IllegalArgumentException("Confira a missão. Premium exige ações simples, sem gasto.");
+  var t=rascunho(id);if(titulo==null||titulo.isBlank()||titulo.length()>120||acao==null||periodo==null||meta<1||meta>100||xp<1||xp>300000||premium&&!Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.VIEW_PRODUCT,PasseAcaoTipo.ADD_TO_CART).contains(acao))throw new IllegalArgumentException("Confira a missão. Premium exige ações simples, sem gasto.");
   var m=new PasseMissaoTemplate();m.setTemporada(t);m.setCodigo("editor-"+UUID.randomUUID());m.setTitulo(titulo.strip());m.setDescricao(titulo.strip());m.setAcaoTipo(acao);m.setPeriodicidade(periodo);m.setMetaValor(meta);m.setXpRecompensa(xp);m.setPremium(premium);m.setOrdemExibicao(100);missoes.save(m);
  }
  public void removerMissao(Long id,Long missao){rascunho(id);var m=missoes.findById(missao).orElseThrow();if(!m.getTemporada().getId().equals(id))throw new IllegalArgumentException("Missão de outra temporada.");missoes.delete(m);}

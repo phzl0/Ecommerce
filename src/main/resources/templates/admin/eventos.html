@@ -47,8 +47,8 @@
                 <label>Fim<input name="fim" type="datetime-local" required th:value="${rascunho.fim}"></label>
                 <label>Multiplicador<input name="multiplicador" type="number" min="1" max="5" required th:value="${rascunho.multiplicador}"></label>
                 <label>Valor mínimo em produtos (R$)<input name="minimo" type="number" min="0" max="999999.99" step="0.01" required th:value="${rascunho.minimo}"></label>
-                <label>Meta para resgate (XP)<input name="meta" type="number" min="1" max="100000" required th:value="${rascunho.meta}"></label>
-                <label>Limite por cliente (XP)<input name="limite" type="number" min="1" max="100000" required th:value="${rascunho.limite}"></label>
+                <label>Meta para resgate (XP)<input name="meta" type="number" min="1" max="10000000" required th:value="${rascunho.meta}"></label>
+                <label>Limite por cliente (XP)<input name="limite" type="number" min="1" max="10000000" required th:value="${rascunho.limite}"></label>
                 <div class="admin-actions lc-admin-full">
                     <button type="submit" name="acao" value="prever" class="admin-button secondary">Prévia</button>
                     <button type="submit" name="acao" value="publicar" class="admin-button">Publicar evento</button>

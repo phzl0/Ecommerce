@@ -12,8 +12,20 @@ import {
 import { Opinions } from "./opinioes.js";
 import { RecentlyViewed, rememberViewed } from "./vistos.js";
 import {
-  AppLink, BRAND, buildLoginUrl, dataBr, getJson, html, postJson, requireLogin, reviewMissionLabel, starsOf, takeReviewReminder,
-  trackPassAction, usePageTitle,
+  AppLink,
+  BRAND,
+  buildLoginUrl,
+  dataBr,
+  getJson,
+  html,
+  postJson,
+  requireLogin,
+  reviewMissionLabel,
+  starsOf,
+  takeReviewReminder,
+  trackPassAction,
+  usePageTitle,
+  pontos,
 } from "./common.js";
 
 /** Perguntas e respostas: respondidas são públicas e sem nome; as suas pendentes só você vê. */
@@ -102,7 +114,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
       if (!reviewRequested && missions.length === 0) {
         getJson(`/api/pass/missions/product/${productId}`).then(tasks => {
           if(active && !productInteraction.current && tasks.length && takeReviewReminder(auth.id,tasks)) {
-            const first=tasks[0];notify("Missão disponível", `${first.titulo} · ${first.progressoAtual}/${first.metaValor} · +${first.xpRecompensa} XP`,false,"mission",first.ctaHref || "/passe/missoes");
+            const first=tasks[0];notify("Missão disponível", `${first.titulo} · ${first.progressoAtual}/${first.metaValor} · +${pontos(first.xpRecompensa)} XP`,false,"mission",first.ctaHref || "/passe/missoes");
           }
         }).catch(()=>{});
       }
@@ -207,7 +219,7 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
                 onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}><${Icon} name="cart" />Adicionar ao carrinho</button>
             </div>
             <p className="lc-pdp-seller">Vendido e entregue por <strong>${BRAND}</strong></p>
-            ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${product.xpExtra} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}
+            ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${pontos(product.xpExtra)} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}
             <${Guarantees} product=${product} />
           </div>
           <${StoreCard} />

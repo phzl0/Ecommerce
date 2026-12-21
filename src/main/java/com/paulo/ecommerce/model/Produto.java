@@ -73,7 +73,7 @@ public class Produto extends BaseEntity{
     @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal comprimentoCm;
     @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal larguraCm;
     @DecimalMin("0.1") @DecimalMax("1000") @Column(precision=10,scale=2) private BigDecimal alturaCm;
-    @Min(0) @Max(10000) @Column(nullable=false) private int xpExtra;
+    @Min(0) @Max(1000000) @Column(nullable=false) private int xpExtra;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraInicio;
     @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm") private java.time.LocalDateTime xpExtraFim;
     /** Uma característica por linha, no formato "Nome: valor". */

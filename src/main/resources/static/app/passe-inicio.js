@@ -1,7 +1,7 @@
 /** Passe na página inicial (etapa B): só o resumo, sem a trilha. Nível e XP, prêmios prontos para receber (com o botão),
  * o próximo prêmio e o tempo da temporada. A trilha inteira fica em /passe (passe.js). */
 import { useState } from "./vendor/react-bundle.js";
-import { AppLink, SectionHeader, buildLoginUrl, html, requireLogin } from "./common.js";
+import { AppLink, SectionHeader, buildLoginUrl, html, requireLogin, pontos } from "./common.js";
 import { ARTE, SeloNivel, XpBar } from "./jogo.js";
 import { claimPassReward, tempoRestante, usePassOverview } from "./passe-dados.js";
 
@@ -69,9 +69,9 @@ export function PasseInicio({ auth, notifyGain }) {
       <div className="lc-passe-inicio-nivel">
         <${SeloNivel} nivel=${pass.nivelAtual} />
         <div>
-          <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pass.xpTotal} XP</span></strong>
+          <strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pontos(pass.xpTotal)} XP</span></strong>
           <${XpBar} atual=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)} total=${pass.xpPorNivel} />
-          <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pass.xpParaProximoNivel} XP para o próximo nível`}</small>
+          <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</small>
           ${fim ? html`<small className=${fim.urgente ? "urgente" : ""}>${pass.temporadaNome} termina em ${fim.texto}</small>` : null}
         </div>
       </div>
@@ -90,7 +90,7 @@ export function PasseInicio({ auth, notifyGain }) {
       <div className="lc-passe-inicio-coluna">
         <h3>${proximo ? "Próximo prêmio" : "Trilha completa"}</h3>
         ${proximo ? html`<ul><${Premio} r=${proximo}>
-            <em>Faltam ${Math.max(0, proximo.xpNecessario - pass.xpTotal)} XP</em><//></ul>`
+            <em>Faltam ${pontos(Math.max(0, proximo.xpNecessario - pass.xpTotal))} XP</em><//></ul>`
           : html`<p>Todos os prêmios da temporada foram liberados.</p>`}
       </div>
     </div>

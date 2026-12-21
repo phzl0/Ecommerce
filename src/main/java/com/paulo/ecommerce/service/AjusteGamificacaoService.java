@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class AjusteGamificacaoService {
-  static final int LIMITE = 100_000;
+  static final int LIMITE = 10_000_000;
 
   private final GamificacaoAjusteRepository ajustes;
   private final UsuarioRepository usuarios;
