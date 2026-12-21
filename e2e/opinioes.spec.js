@@ -47,4 +47,11 @@ test("account lists questions, lets the customer delete a pending one and choose
   await expect(lembrete).not.toBeChecked();
   await page.reload();
   await expect(page.getByRole("switch", { name: "Pedidos de avaliação" })).not.toBeChecked();
+
+  // Reclamações (etapa D5): vazio, e "Tive um problema" pede a compra.
+  await page.getByRole("link", { name: "Reclamações" }).first().click();
+  await expect(page.getByRole("heading", { name: "Reclamações", level: 1 })).toBeVisible();
+  await expect(page.getByText("Nenhuma reclamação em andamento.")).toBeVisible();
+  await page.getByRole("button", { name: "Tive um problema com uma compra" }).click();
+  await expect(page.getByText("Você ainda não tem compras pagas.")).toBeVisible();
 });

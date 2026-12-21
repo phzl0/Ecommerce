@@ -12,16 +12,25 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-/** Opiniões, perguntas e comunicações da conta (etapa D3). Tudo preso à conta da sessão. */
+/** Opiniões, perguntas e comunicações (etapa D3) e reclamações (etapa D5) da conta. Tudo preso à conta da sessão. */
 @RestController
 @RequestMapping("/api/account")
 public class ContaOpinioesApiController {
   private final MinhasOpinioesService opinioes;
   private final ComunicacoesService comunicacoes;
+  private final com.paulo.ecommerce.service.MinhasReclamacoesService reclamacoes;
 
-  public ContaOpinioesApiController(MinhasOpinioesService opinioes, ComunicacoesService comunicacoes) {
+  public ContaOpinioesApiController(MinhasOpinioesService opinioes, ComunicacoesService comunicacoes,
+      com.paulo.ecommerce.service.MinhasReclamacoesService reclamacoes) {
     this.opinioes = opinioes;
     this.comunicacoes = comunicacoes;
+    this.reclamacoes = reclamacoes;
+  }
+
+  /** Reclamações, trocas e devoluções de todos os pedidos da conta (etapa D5). */
+  @GetMapping("/claims")
+  public com.paulo.ecommerce.service.MinhasReclamacoesService.Painel reclamacoes(@AuthenticationPrincipal UserDetails conta) {
+    return reclamacoes.painel(conta.getUsername());
   }
 
   @GetMapping("/reviews")

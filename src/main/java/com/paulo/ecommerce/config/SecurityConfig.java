@@ -112,7 +112,7 @@ public class SecurityConfig {
                         "/sacola",
                         "/conta",
                         "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega",
-                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/ajuda", "/confirmar-email", "/confirmar-troca-email",
+                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/conta/reclamacoes", "/ajuda", "/confirmar-email", "/confirmar-troca-email",
                         "/checkout",
                         "/login",
                         "/cadastro",
