@@ -65,6 +65,8 @@
   --lc-cabecalho-suave: rgb(0 0 0 / 55%);
   --lc-cabecalho-linha: rgb(0 0 0 / 10%);
   --lc-cabecalho-tinta: #0a0d0a; /* selo PassLevel e marca */
+  --lc-marca-neon: #7cf03a; /* logo LVL */
+  --lc-marca-fundo: #0a0d0a;
   --lc-cabecalho-neon: #7cf03a;
   --lc-cabecalho-brilho: rgb(255 255 255 / 45%);
   --lc-cabecalho-claro: #fff;

@@ -119,6 +119,7 @@ a:hover { text-decoration: underline; }
     border-bottom: 1px solid var(--lc-line); position: sticky; top: 0; z-index: 100;
 }
 .nav-brand a { font-size: 1.3rem; font-weight: 700; color: var(--lc-green); text-decoration: none; }
+.nav-marca { vertical-align: middle; margin-right: 6px; }
 .nav-search { flex: 1; display: flex; gap: 6px; }
 .search-input {
     flex: 1; padding: 8px 12px;

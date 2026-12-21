@@ -88,8 +88,11 @@ export function Icon({ name }) {
     aria-hidden="true"><path d=${paths[name]} /></svg>`;
 }
 
+/** Logo: hexágono com "LVL", o V em cima do primeiro L (mesmo desenho de /app/marca.svg). */
+export const MARCA = html`<svg className="lc-marca" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path className="lc-marca-borda" d="M20 1 37 10.5v19L20 39 3 29.5v-19z" /><path className="lc-marca-miolo" d="M20 4.6 33.8 12.3v15.4L20 35.4 6.2 27.7V12.3z" /><g className="lc-marca-letras" transform="translate(5.4 2.2) skewX(-9) scale(.9)"><path d="M10 9.5h3.1l1.6 4.4 1.6-4.4h3.1l-3.2 7.4h-3z" /><path d="M10 18.6h3.2v7.6h6V29H10z" /><path d="M21 9.5h3.3v16.7h6.3V29H21z" /></g></svg>`;
+
 export function Brand() {
-  return html`<a href="/" className="lc-brand" aria-label="LEVEL COMMERCE, início"><span className="lc-brand-badge" aria-hidden="true">L<span>.</span></span>
+  return html`<a href="/" className="lc-brand" aria-label="LEVEL COMMERCE, início"><span className="lc-marca-caixa">${MARCA}</span>
     <strong>LEVEL<span> COMMERCE</span></strong></a>`;
 }
 
