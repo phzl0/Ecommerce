@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
 import { PaymentLogos } from "./pagamento.js";
+import { JanelaVisualizador } from "./ver-de-perto.js";
 import { rememberPlace, rememberedPlace } from "./sacola-blocos.js";
 import { AppLink, BRAND, currency, getJson, html, navigate } from "./common.js";
 
 const NO_PHOTO = "/images/sem-foto.png";
 const fallback = event => { if (!event.currentTarget.src.endsWith(NO_PHOTO)) event.currentTarget.src = NO_PHOTO; };
 
-/** Miniaturas na vertical e foto grande; passar o mouse ou clicar troca a foto. */
+/** Miniaturas na vertical e foto grande; passar o mouse ou clicar troca a foto. Clicar na foto abre o visualizador
+ * (zoom e inclinação); com o visualizador 3D ligado no admin, o botão "Ver em 3D" gira o produto pelos ângulos. */
 export function Gallery({ product }) {
   const [index, setIndex] = useState(0);
-  const zoom = useRef(null);
+  const [aberto, setAberto] = useState(null);
   const photos = product.imagens?.length ? product.imagens : [product.imagemUrl || NO_PHOTO];
   const photo = photos[index] || photos[0];
+  const tem3d = product.visualizador && Object.keys(product.visualizador).length > 0;
   return html`<div className="lc-pdp-gallery">
     ${photos.length > 1 ? html`<div className="lc-pdp-thumbs">${photos.map((item, i) => html`<button key=${item} type="button"
       aria-label=${`Ver foto ${i + 1}`} aria-pressed=${index === i} onMouseEnter=${() => setIndex(i)} onClick=${() => setIndex(i)}><img src=${item} alt="" loading="lazy" decoding="async" /></button>`)}</div>` : null}
-    <button type="button" className="lc-pdp-photo" aria-label="Ampliar foto" onClick=${() => zoom.current.showModal()}>
-      <img src=${photo} alt=${product.nome} onError=${fallback} />
-    </button>
-    <dialog className="lc-zoom" ref=${zoom} aria-label=${`Foto ampliada de ${product.nome}`}
-      onClick=${event => { if (event.target === zoom.current) zoom.current.close(); }}>
-      <button type="button" className="lc-btn lc-btn-ghost" autoFocus onClick=${() => zoom.current.close()}>Fechar ×</button>
-      <img src=${photo} alt=${product.nome} />
-    </dialog>
+    <div className="lc-pdp-photo-area">
+      <button type="button" className="lc-pdp-photo" aria-label="Ampliar foto" onClick=${() => setAberto({ titulo: product.nome, fotos: photos, inicio: index })}>
+        <img src=${photo} alt=${product.nome} onError=${fallback} />
+      </button>
+      ${tem3d ? html`<button type="button" className="lc-pdp-3d" onClick=${() => setAberto({ titulo: product.nome, angulos: product.visualizador })}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12l-8-4.5" /></svg>
+        Ver em 3D</button>` : null}
+    </div>
+    <${JanelaVisualizador} dados=${aberto} aoFechar=${() => setAberto(null)} />
   </div>`;
 }
 

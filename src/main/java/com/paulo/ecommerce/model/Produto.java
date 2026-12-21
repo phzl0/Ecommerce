@@ -80,6 +80,13 @@ public class Produto extends BaseEntity{
     @Column(columnDefinition="TEXT") private String fichaTecnica;
     /** Garantia do fabricante em meses; vazio = só a garantia legal. Variação sem valor usa a do produto principal. */
     @Min(0) @Max(120) @Column(name="garantia_meses") private Integer garantiaMeses;
+    /** Visualizador 3D (V51): fotos por ângulo, sem a traseira. Sem setter de propósito: só o admin, por {@link #definirAngulo}. */
+    @Column(nullable=false) private boolean visualizavel;
+    @Column(name="foto_frente") private String fotoFrente;
+    @Column(name="foto_esquerda") private String fotoEsquerda;
+    @Column(name="foto_direita") private String fotoDireita;
+    @Column(name="foto_cima") private String fotoCima;
+    @Column(name="foto_baixo") private String fotoBaixo;
     /** Compre junto: até dois produtos principais sugeridos e o desconto (%) sobre eles quando comprados com este. */
     @Column(name="compre_junto_1_id") private Long compreJunto1Id;
     @Column(name="compre_junto_2_id") private Long compreJunto2Id;
@@ -124,6 +131,23 @@ public class Produto extends BaseEntity{
     public String opcao(){return java.util.stream.Stream.of(tamanho,cor,modelo).filter(v->v!=null&&!v.isBlank()).collect(java.util.stream.Collectors.joining(" · "));}
     public String nomeCompra(){return nome+(opcao().isBlank()?"":" · "+opcao());}
     public java.util.List<String> imagens(){var imagens=new java.util.LinkedHashSet<String>();if(imagemUrl!=null&&!imagemUrl.isBlank())imagens.add(imagemUrl);if(galeria!=null)galeria.lines().filter(v->!v.isBlank()).forEach(imagens::add);return java.util.List.copyOf(imagens);}
+
+    /** Ângulos aceitos pelo visualizador, na ordem em que aparecem. */
+    public static final java.util.List<String> ANGULOS=java.util.List.of("frente","esquerda","direita","cima","baixo");
+    /** Fotos de ângulo já enviadas (só as que existem), na ordem de {@link #ANGULOS}. */
+    public java.util.Map<String,String> angulos(){var m=new java.util.LinkedHashMap<String,String>();
+      for(var a:ANGULOS){var u=angulo(a);if(u!=null&&!u.isBlank())m.put(a,u);}return m;}
+    public String angulo(String a){return switch(a){case "frente"->fotoFrente;case "esquerda"->fotoEsquerda;case "direita"->fotoDireita;
+      case "cima"->fotoCima;case "baixo"->fotoBaixo;default->throw new IllegalArgumentException("Ângulo inválido.");};}
+    public void definirAngulo(String a,String url){switch(a){case "frente"->fotoFrente=url;case "esquerda"->fotoEsquerda=url;
+      case "direita"->fotoDireita=url;case "cima"->fotoCima=url;case "baixo"->fotoBaixo=url;default->throw new IllegalArgumentException("Ângulo inválido.");}
+      if(fotoFrente==null)visualizavel=false;}
+    public boolean isVisualizavel(){return visualizavel;}
+    /** Liga o visualizador; exige a foto de frente. */
+    public void ligarVisualizador(boolean ligar){if(ligar&&(fotoFrente==null||fotoFrente.isBlank()))
+      throw new IllegalArgumentException("Envie ao menos a foto de frente antes de ligar o visualizador.");visualizavel=ligar;}
+    /** Fotos que a loja usa no visualizador; vazio quando ele está desligado. */
+    public java.util.Map<String,String> visualizador(){return visualizavel?angulos():java.util.Map.of();}
 
     // Getters e Setters
     public Long getId() { return id; }

@@ -164,6 +164,43 @@
           <form method="post" th:action="@{/admin/produtos/{id}/galeria(id=${produto.id})}"><input type="hidden" name="indice" th:value="${st.index}"><button class="admin-button secondary" name="acao" value="capa" th:disabled="${st.first}">Capa</button><button class="admin-button secondary" name="acao" value="subir" th:disabled="${st.first}" aria-label="Mover foto para antes">←</button><button class="admin-button secondary" name="acao" value="descer" th:disabled="${st.last}" aria-label="Mover foto para depois">→</button><button class="admin-button secondary" name="acao" value="remover">Remover</button></form></div></div>
           <form method="post" enctype="multipart/form-data" th:action="@{/admin/produtos/{id}/galeria(id=${produto.id})}"><div class="form-group"><label for="imagens">Adicionar fotos</label><input id="imagens" name="imagens" type="file" accept="image/jpeg,image/png" multiple required></div><button class="admin-button">Enviar fotos</button></form>
         </section>
+        <section id="visualizador" class="form-card" th:if="${produto.id != null}">
+          <h2>Visualizador 3D</h2>
+          <p class="table-subtext">Na loja, o cliente arrasta a foto para girar o produto entre os ângulos, inclina em 3D e dá zoom. Vale também quando o produto é prêmio físico do passe ou do Baú.</p>
+          <div class="admin-visualizador-guia">
+            <strong>Como fotografar (siga para o giro ficar contínuo):</strong>
+            <ol>
+              <li><b>Ângulos:</b> frente, lado esquerdo, lado direito, de cima e de baixo. <b>Não fotografe a traseira</b>: ela não é usada.</li>
+              <li><b>Lados:</b> o lado esquerdo é o que aparece quando o produto gira para a direita (a lateral esquerda do produto, vista de frente para ele).</li>
+              <li><b>Mesma distância, mesma luz e mesmo fundo</b> em todas as fotos; fundo branco ou cinza claro, sem sombra forte.</li>
+              <li><b>Produto centralizado</b> e ocupando cerca de 80% da foto, sem cortar as bordas.</li>
+              <li><b>Foto quadrada</b> (1:1), de 1000 a 1600 px, JPG ou PNG de até 5 MB. Fotos maiores são reduzidas para 1600 px.</li>
+              <li><b>Obrigatória:</b> a de frente. As outras são opcionais; o giro só vai até os ângulos enviados.</li>
+              <li>Produto digital não precisa de fotos: a loja mostra a arte (SVG) no visualizador.</li>
+            </ol>
+          </div>
+          <div class="admin-visualizador-angulos">
+            <div th:each="angulo : ${T(com.paulo.ecommerce.model.Produto).ANGULOS}" class="admin-visualizador-angulo">
+              <strong th:text="${angulo == 'frente' ? 'Frente (obrigatória)' : angulo == 'esquerda' ? 'Lado esquerdo' : angulo == 'direita' ? 'Lado direito' : angulo == 'cima' ? 'De cima' : 'De baixo'}">Frente</strong>
+              <img th:if="${produto.angulo(angulo) != null}" th:src="${produto.angulo(angulo)}" th:alt="${'Foto do ângulo ' + angulo}" width="120" height="120">
+              <span th:unless="${produto.angulo(angulo) != null}" class="admin-visualizador-vazio">Sem foto</span>
+              <form method="post" enctype="multipart/form-data" th:action="@{/admin/produtos/{id}/visualizador/angulo(id=${produto.id})}">
+                <input type="hidden" name="angulo" th:value="${angulo}">
+                <input th:id="${'foto-' + angulo}" th:aria-label="${'Foto do ângulo ' + angulo}" name="foto" type="file" accept="image/jpeg,image/png" required>
+                <button class="admin-button secondary" th:text="${produto.angulo(angulo) != null ? 'Trocar' : 'Enviar'}">Enviar</button>
+              </form>
+              <form th:if="${produto.angulo(angulo) != null}" method="post" th:action="@{/admin/produtos/{id}/visualizador/angulo(id=${produto.id})}">
+                <input type="hidden" name="angulo" th:value="${angulo}"><button class="admin-button secondary" name="remover" value="1">Remover</button>
+              </form>
+            </div>
+          </div>
+          <form method="post" th:action="@{/admin/produtos/{id}/visualizador(id=${produto.id})}" class="admin-visualizador-chave">
+            <p th:text="${produto.visualizavel ? 'Situação: visualizador ligado na loja.' : 'Situação: visualizador desligado. A loja mostra só a galeria com zoom.'}">Situação</p>
+            <input type="hidden" name="ligar" th:value="${!produto.visualizavel}">
+            <button class="admin-button" th:disabled="${!produto.visualizavel and produto.angulo('frente') == null}"
+              th:text="${produto.visualizavel ? 'Desligar visualizador' : 'Ligar visualizador (visualizável)'}">Ligar</button>
+          </form>
+        </section>
     </main>
 </div>
 </body>

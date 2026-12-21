@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V51`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V52`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -330,6 +330,12 @@ Fechamento do e-commerce, decididas em 15/12/2026:
     - Passa pelas páginas reais: passe → missões → barra de XP do cabeçalho → trilha → Baú → VIP (`ROTEIRO` em `tutorial.js`: página, alvo e o link que leva até ela). Balão claro com seta e contorno verde no alvo, com véu em volta (sombra sem desfoque).
     - Só o alvo e o balão aceitam clique (o resto é barrado e o balão balança). No alvo, o link para a página do passo seguinte navega e avança; botões funcionam; o resto vale como "Próximo". Passo em outra página: o balão aponta o link até ela ou oferece "Ir".
     - "Sair do tour" ou Esc encerra (mesmo bônus de quem pula) e a página volta ao normal. Textos dos passos continuam editáveis em `/admin/tutorial`; selecionar alvo novo é no `ROTEIRO`.
+  - **Etapa 8 (visualizador com zoom e 3D):**
+    - Fotos por ângulo no produto (V51: `foto_frente`, `foto_esquerda`, `foto_direita`, `foto_cima`, `foto_baixo`; sem traseira) e a chave `visualizavel`, que só liga com a frente. Admin → produto → Visualizador 3D (`AdminVisualizadorController`), com as instruções de como fotografar na própria tela. Sem setter público: o formulário do produto não grava esses campos.
+    - A loja recebe `visualizador` no detalhe do produto (variação sem fotos usa as do principal) e `angulos` nos prêmios da trilha e do Baú (produto da opção com o visualizador ligado; a foto do cartão acompanha essa opção).
+    - `visualizador.js` (sob demanda, aberto por `ver-de-perto.js`, sempre fora do cartão via portal e em fundo claro): arrastar gira entre os ângulos (para a direita mostra o lado esquerdo; para baixo, o de cima), o cursor inclina em 3D, zoom por roda, pinça, duplo clique e botões; setas e +/− no teclado. Sem ângulos, mostra a galeria ou a arte SVG do prêmio digital com inclinação e zoom. Só transform/opacity; com movimento reduzido não inclina. Estilos em `visualizador.css`.
+    - Clicar na foto do produto abre o visualizador; "Ver em 3D" aparece só com ele ligado. Na trilha, um ícone no canto da arte; no Baú, o mesmo botão.
+    - Demonstração: as mochilas (`COMMUTE-PACK`, `DEMO-MOCHILA`) ganham vistas SVG (`demo/produto-mochila-*.svg`) e o visualizador ligado, só se não houver foto de ângulo enviada (`ImagensDemo`).
 - **Cabeçalho e celular (16/12/2026):** cabeçalho escuro com linha em degradê da marca. No celular: cabeçalho de uma linha, menu em tela cheia e produtos em linha (`visual.css`).
 - **Página de produto (16/12/2026):** cópia da estrutura e dos espaçamentos do Mercado Livre, medidos no site (`produto.css`, `produto-blocos.js`). Com desconto no Pix, o preço do Pix é o destaque e o do cartão vem logo abaixo.
 - **Área da conta (16/12/2026):** menu lateral fixo em `/conta`, `/perfil` e `/pedidos`, cartões e lista de compras medidos no Mercado Livre (`conta.css`, `AccountLayout` em `conta.js`). Dados e senha ficam em telas separadas (`/perfil` e `/perfil?aba=seguranca`).

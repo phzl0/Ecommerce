@@ -4,6 +4,7 @@ import {
   AppLink, buildLoginUrl, currency, dataBr, getJson, html, orderStatusLabel, postJson,
 } from "./common.js";
 import { ARTE, DESTAQUES } from "./jogo.js";
+import { BotaoVerDePerto } from "./ver-de-perto.js";
 
 const VISUAIS = ["Tema", "Avatar", "Badge"];
 const FILTROS = [
@@ -24,7 +25,7 @@ function origemDoBau(origem) {
 /** Junta os itens do Baú (físicos e selos VIP) e os benefícios do passe numa lista só. */
 function montarInventario(bau, colecao) {
   const fisicos = bau.map(i => ({
-    chave: `bau-${i.id}`, titulo: i.titulo, imagem: i.imagem, item: i,
+    chave: `bau-${i.id}`, titulo: i.titulo, imagem: i.imagem, angulos: i.angulos, item: i,
     categoria: i.fisico ? "fisico" : "visual", tipo: i.fisico ? "Produto físico" : "Selo",
     destaque: i.fisico ? "lendario" : i.origem.startsWith("VIP-") ? "epico" : "comum",
     origem: origemDoBau(i.origem),
@@ -91,7 +92,8 @@ function Espaco({ i, ocupado, equipar, copiar, escolher }) {
     <header className="lc-slot-topo"><span className="lc-slot-raridade">${DESTAQUES[i.destaque] || "Comum"}</span>
       <small>${i.origem}</small></header>
     <span className="lc-slot-arte"><img src=${i.imagem || ARTE[i.categoria] || ARTE.digital} alt="" loading="lazy" decoding="async"
-      onError=${event => { event.currentTarget.src = ARTE.digital; }} /></span>
+      onError=${event => { event.currentTarget.src = ARTE.digital; }} />
+      <${BotaoVerDePerto} titulo=${i.titulo} angulos=${i.angulos} arte=${i.imagem || ARTE[i.categoria] || ARTE.digital} /></span>
     <span className="lc-slot-tipo">${i.tipo}</span>
     <h2>${i.titulo}</h2>
     <p>${detalhe(i)}</p>

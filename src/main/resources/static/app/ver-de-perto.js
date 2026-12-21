@@ -1,0 +1,27 @@
+import React, { useState } from "./vendor/react-bundle.js";
+import { html } from "./common.js";
+
+/** O visualizador (zoom e 3D) só baixa quando alguém abre. */
+const Visualizador = React.lazy(() => import("./visualizador.js").then(m => ({ default: m.Visualizador })));
+
+/** Monta o visualizador por cima da página; `dados` null = fechado. */
+export function JanelaVisualizador({ dados, aoFechar }) {
+  if (!dados) return null;
+  // Fora do cartão de onde abriu, para não herdar cores, filtros nem cortes dele.
+  return React.createPortal(html`<${React.Suspense} fallback=${null}><${Visualizador} ...${dados} aoFechar=${aoFechar} /><//>`,
+    document.body);
+}
+
+/** Botão pequeno "Ver em 3D"/"Ver de perto" que abre o visualizador com os dados do prêmio ou produto. */
+export function BotaoVerDePerto({ titulo, angulos, fotos, arte, compacto = false }) {
+  const [aberto, setAberto] = useState(false);
+  const tem3d = angulos && Object.keys(angulos).length > 0;
+  return html`<button type="button" className=${`lc-ver-perto lc-claro${compacto ? " lc-ver-perto-compacto" : ""}`} data-3d=${tem3d ? "sim" : "nao"}
+    aria-label=${`${tem3d ? "Ver em 3D" : "Ver de perto"}: ${titulo}`} onClick=${event => { event.preventDefault(); event.stopPropagation(); setAberto(true); }}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">${tem3d
+      ? html`<path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12l-8-4.5" />`
+      : html`<circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" />`}</svg>
+    <span>${tem3d ? "3D" : "Zoom"}</span>
+  </button>
+  ${aberto ? html`<${JanelaVisualizador} dados=${{ titulo, angulos, fotos, arte }} aoFechar=${() => setAberto(false)} />` : null}`;
+}

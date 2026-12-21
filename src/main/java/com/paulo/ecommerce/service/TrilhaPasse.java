@@ -49,7 +49,10 @@ class TrilhaPasse {
             .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
             .toList(),
         categoria(recompensa.getTipoDigital()), destaque(recompensa),
-        escolhas.stream().map(o -> o.produto.getImagemUrl()).filter(u -> u != null && !u.isBlank()).findFirst().orElse(null));
+        // A foto do cartão acompanha a opção do visualizador 3D, quando houver; senão, a primeira com foto.
+        java.util.stream.Stream.concat(escolhas.stream().filter(o -> o.produto.isVisualizavel()), escolhas.stream())
+            .map(o -> o.produto.getImagemUrl()).filter(u -> u != null && !u.isBlank()).findFirst().orElse(null),
+        escolhas.stream().map(o -> o.produto.visualizador()).filter(m -> !m.isEmpty()).findFirst().orElse(java.util.Map.of()));
   }
 
   static String categoria(String tipo) {

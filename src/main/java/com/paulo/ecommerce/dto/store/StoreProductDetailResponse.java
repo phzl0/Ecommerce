@@ -24,7 +24,9 @@ public record StoreProductDetailResponse(
         int xpExtra, java.time.LocalDateTime xpExtraFim,
         BigDecimal precoPix, java.time.LocalDateTime promocaoFim,
         List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela, Integer garantiaMeses,
-        CompreJunto compreJunto
+        CompreJunto compreJunto,
+        /** Fotos por ângulo (frente, esquerda, direita, cima, baixo) do visualizador 3D; vazio se desligado. */
+        java.util.Map<String, String> visualizador
 ) {
  /** Sugestões do compre junto com o preço que valem quando levadas com este produto; null se não houver. */
  public record CompreJunto(int desconto, List<ItemCombo> itens) {}
