@@ -15,6 +15,8 @@ public interface PasseXpHistoricoRepository extends JpaRepository<PasseXpHistori
   Optional<PasseXpHistorico> findByUsuarioIdAndTemporadaIdAndOrigemTipoAndReferencia(
       Long usuarioId, Long temporadaId, PasseOrigemXpTipo origemTipo, String referencia);
 
+  List<PasseXpHistorico> findTop300ByUsuarioIdAndCriadoEmBetweenOrderByCriadoEmDesc(
+      Long usuarioId, java.time.LocalDateTime de, java.time.LocalDateTime ate);
   List<PasseXpHistorico> findTop10ByUsuarioIdAndTemporadaIdOrderByCriadoEmDesc(
       Long usuarioId, Long temporadaId);
 

@@ -27,7 +27,7 @@ export function PublicProfilePage({ route }) {
   }, [codigo]);
 
   if (erro) return html`<main className="lc-page lc-jogador"><section className="lc-jogo-painel lc-jogador-vazio">
-    <h1>Perfil não encontrado</h1><p>${erro}</p><${AppLink} href="/passe" className="lc-btn lc-btn-primary">Conhecer o Passe LEVEL<//></section></main>`;
+    <h1>Perfil não encontrado</h1><p>${erro}</p><${AppLink} href="/passe" className="lc-btn lc-btn-primary">Conhecer o PassLevel<//></section></main>`;
   if (!jogador) return html`<main className="lc-page lc-jogador"><p role="status">Carregando perfil…</p></main>`;
 
   const molduraAtual = MOLDURAS.find(m => m[0] === jogador.moldura) || MOLDURAS[0];
@@ -103,7 +103,7 @@ export function PerfilJogador({ notify }) {
   async function compartilhar() {
     const url = `${location.origin}/jogador/${meu.codigo}`;
     try {
-      if (navigator.share) await navigator.share({ title: "Meu perfil no Passe LEVEL", url });
+      if (navigator.share) await navigator.share({ title: "Meu perfil no PassLevel", url });
       else { await navigator.clipboard.writeText(url); notify("Link do perfil copiado"); }
     } catch { /* o cliente fechou o compartilhamento */ }
   }

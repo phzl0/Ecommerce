@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface GamificacaoAjusteRepository extends JpaRepository<GamificacaoAjuste, Long> {
   List<GamificacaoAjuste> findTop20ByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
 
+  List<GamificacaoAjuste> findTop300ByUsuarioIdAndTipoAndCriadoEmBetweenOrderByCriadoEmDesc(
+      Long usuarioId, GamificacaoAjuste.Tipo tipo, java.time.LocalDateTime de, java.time.LocalDateTime ate);
   List<GamificacaoAjuste> findTop10ByUsuarioIdAndTemporadaIdAndTipoOrderByCriadoEmDesc(
       Long usuarioId, Long temporadaId, GamificacaoAjuste.Tipo tipo);
 

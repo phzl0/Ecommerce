@@ -89,7 +89,7 @@ test("pass tutorial walks through the steps, credits the bonus once and never re
   page.on("request", request => { if (request.url().includes("tutorial.js")) modulos.push(request.url()); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Passe LEVEL", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "PassLevel", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await expect(page.locator(".lc-tutorial")).toHaveCount(0);
   expect(modulos).toEqual([]);

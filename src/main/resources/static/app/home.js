@@ -76,7 +76,7 @@ function Shortcuts({ auth, address }) {
       "/conta/endereco", address ? "Alterar local" : "Informar local"],
     ["card", "Meios de pagamento", "Pix ou cartão em até 12x, com juros.", "/catalogo", "Ver produtos"],
     ["refresh", "Devolução grátis", "Até 7 dias depois de receber, por arrependimento.", "/termos", "Ver as regras"],
-    ["star", "Passe LEVEL", "Compre, cumpra missões e suba de nível.", "/passe", "Conhecer o passe"],
+    ["star", "PassLevel", "Compre, cumpra missões e suba de nível.", "/passe", "Conhecer o passe"],
   ];
   return html`<section className="lc-shortcuts" aria-label="Atalhos da loja">
     ${cards.map(([icon, title, text, href, action]) => html`<${href === "/termos" ? "a" : AppLink} key=${title} href=${href} className="lc-shortcut">

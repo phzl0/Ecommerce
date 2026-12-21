@@ -64,3 +64,37 @@ export function BannerPasseArte() {
     </svg>
   </div>`;
 }
+
+/** Baú da trilha gratuita (etapa 5 do passe e marca): madeira marrom simples, fechado. */
+export function BauMadeira() {
+  return html`<svg className="lc-bau-madeira" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+    <path className="lc-mad-tampa" d="M14 46V34Q14 18 30 18H90Q106 18 106 34V46Z" />
+    <rect className="lc-mad-corpo" x="14" y="44" width="92" height="46" rx="4" />
+    <path className="lc-mad-tabua" d="M14 60H106M14 75H106M14 31H106" />
+    <rect className="lc-mad-ferro" x="26" y="18" width="7" height="72" />
+    <rect className="lc-mad-ferro" x="87" y="18" width="7" height="72" />
+    <rect className="lc-mad-ferro" x="14" y="43" width="92" height="5" />
+    <rect className="lc-mad-tranca" x="52" y="38" width="16" height="18" rx="3" />
+    <circle className="lc-mad-furo" cx="60" cy="47" r="2.6" />
+  </svg>`;
+}
+
+/** Baú da trilha Premium: dourado, aberto, com luz saindo e até 3 miniaturas dos melhores prêmios. */
+export function BauDourado({ minis = [] }) {
+  return html`<span className="lc-bau-dourado">
+    <svg viewBox="0 0 120 110" aria-hidden="true" focusable="false">
+      <g className="lc-bau-raios">
+        <path d="M60 62 14 0h18z" /><path d="M60 62 50 0h20z" /><path d="M60 62 88 0h18z" />
+        <path d="M60 62 0 16v16z" /><path d="M60 62 120 16v16z" />
+      </g>
+      <ellipse className="lc-bau-luz" cx="60" cy="60" rx="38" ry="12" />
+      <path className="lc-our-tampa" d="M18 58 27 26Q29 20 35 20H85Q91 20 93 26L102 58Z" />
+      <path className="lc-our-dentro" d="M18 58H102L98 66H22Z" />
+      <rect className="lc-our-corpo" x="16" y="62" width="88" height="40" rx="5" />
+      <rect className="lc-our-faixa" x="28" y="62" width="7" height="40" />
+      <rect className="lc-our-faixa" x="85" y="62" width="7" height="40" />
+      <rect className="lc-our-tranca" x="52" y="66" width="16" height="16" rx="3" />
+    </svg>
+    ${minis.length ? html`<span className="lc-bau-minis">${minis.slice(0, 3).map((src, i) => html`<img key=${i} src=${src} alt="" decoding="async" />`)}</span>` : null}
+  </span>`;
+}

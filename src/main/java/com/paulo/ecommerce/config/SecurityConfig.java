@@ -122,6 +122,7 @@ public class SecurityConfig {
                         "/pagamento/retorno",
                         "/passe",
                         "/passe/missoes",
+                        "/passe/historico",
                         "/jogador/*",
                         "/termos",
                         "/privacidade",

@@ -37,10 +37,10 @@ test("catalog, private pass, checkout without live charges and profile", async (
   });
   await page.goto("/passe");
   await expect(
-    page.getByRole("heading", { name: "Passe LEVEL", exact: true }),
+    page.getByRole("heading", { name: "PassLevel", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Liberar Premium" }),
+    page.locator(".lc-premium-overlay").getByRole("button", { name: "Liberar Premium" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Minha coleção" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
@@ -62,11 +62,15 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(showcase.getByRole("button")).toHaveCount(0);
   expect(await showcase.evaluate(element => !element.closest("header")
     && Boolean(document.getElementById("trilha-do-passe").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
-  // Banner na altura padrão, com a arte animada de exemplo; baús desenhados no lugar das fotos das trilhas.
-  await expect(page.locator(".lc-level-pass-header .lc-pass-arte > svg")).toBeVisible();
+  // Banner na altura padrão, com o card do Premium (lendário físico garantido); baús desenhados nas trilhas.
+  const cardPremium = page.locator(".lc-level-pass-header .lc-pl-banner-card");
+  await expect(cardPremium).toContainText("Lendário");
+  await expect(cardPremium.getByRole("button", { name: /^Liberar Premium/ })).toBeVisible();
   expect((await page.locator(".lc-level-pass-header").boundingBox()).height).toBeLessThan(360);
-  await expect(page.locator(".lc-rail-labels .lc-emblema-ouro")).toHaveCount(1);
-  await expect(page.locator(".lc-rail-labels .lc-emblema-prata")).toHaveCount(1);
+  await expect(page.locator(".lc-rail-labels .lc-bau-dourado")).toHaveCount(1);
+  await expect(page.locator(".lc-rail-labels .lc-bau-madeira")).toHaveCount(1);
+  // "Requer X XP" só no próximo nível a liberar.
+  await expect(page.locator(".lc-rail-requer")).toHaveCount(1);
   // Eventos têm página própria: o passe não lista eventos.
   await expect(page.locator("#eventos")).toHaveCount(0);
   const overlay = page.locator(".lc-rail > .lc-premium-overlay");
@@ -89,7 +93,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.locator(".lc-rail-labels .premium")).toHaveCSS("background-image", "none");
   await expect(page.locator(".lc-rail-reward").first()).toHaveCSS("background-image", "none");
   await page.reload();
-  await expect(page.getByRole("button", { name: "Liberar Premium" })).toBeVisible();
+  await expect(page.locator(".lc-premium-overlay").getByRole("button", { name: "Liberar Premium" })).toBeVisible();
   await expect(page.locator(".lc-toast-region .lc-toast")).toHaveCount(0);
   await expect(page.locator(".lc-tutorial")).toHaveCount(0);
   const account = await (await page.request.get("/api/auth/me")).json();
@@ -276,7 +280,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/passe");
   await expect(
-    page.getByRole("heading", { name: "Passe LEVEL", exact: true }),
+    page.getByRole("heading", { name: "PassLevel", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Níveis e recompensas do passe" })).toBeVisible();
   await page.getByRole("button", { name: "Abrir menu da loja" }).click();
