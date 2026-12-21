@@ -182,6 +182,12 @@ export function voarXp(origem, texto) {
 
 export const CATEGORIAS = { fisico: "Físico", digital: "Digital", cupom: "Cupom", visual: "Visual" };
 export const DESTAQUES = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
+
+/** Etiqueta brilhante da raridade em cima do card: sempre nos prêmios físicos; nos digitais, se o admin marcou. */
+export function EtiquetaRaridade({ destaque }) {
+  const d = DESTAQUES[destaque] ? destaque : "comum";
+  return html`<span className="lc-raridade" data-raridade=${d}><span>${DESTAQUES[d]}</span></span>`;
+}
 /** Arte de exemplo do prêmio sem imagem própria, por categoria (SVG em /app/demo). */
 export const ARTE = { fisico: "/app/demo/premio-fisico.svg", digital: "/app/demo/premio-digital.svg", cupom: "/app/demo/premio-cupom.svg", visual: "/app/demo/premio-visual.svg" };
 
@@ -199,11 +205,12 @@ export function RewardCard({ recompensa, href, onClick, acao }) {
       ${r.premium ? html`<span className="lc-reward-card-premium">Premium</span>` : null}
     </span>
     <span className="lc-reward-card-arte">
+      ${r.etiqueta ? html`<${EtiquetaRaridade} destaque=${destaque} />` : null}
       <img src=${r.imagemUrl || ARTE[r.categoria] || ARTE.digital} alt="" loading="lazy" decoding="async"
         onError=${event => { event.currentTarget.src = ARTE.digital; }} />
     </span>
     <span className="lc-reward-card-texto">
-      <small>${DESTAQUES[destaque]} · ${CATEGORIAS[r.categoria] || "Recompensa"}</small>
+      <small>${CATEGORIAS[r.categoria] || "Recompensa"}</small>
       <strong>${r.titulo}</strong>
     </span>
     <span className="lc-reward-card-estado">${estado === "resgatado" ? "Resgatado ✓" : estado === "disponivel" ? (acao || "Pegar agora")

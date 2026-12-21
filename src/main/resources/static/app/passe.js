@@ -14,7 +14,7 @@ import {
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
-import { ARTE, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
+import { ARTE, EtiquetaRaridade, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 import { BannerPasseArte, EmblemaTrilha } from "./passe-arte.js";
 import { BotaoVerDePerto } from "./ver-de-perto.js";
 import { claimPassReward, tempoRestante, usePassOverview } from "./passe-dados.js";
@@ -186,7 +186,6 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
   </main>`;
 }
 
-const DESTAQUE_NOME = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
 
 function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
   const [choices, setChoices] = useState({});
@@ -253,11 +252,11 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
       data-destaque=${reward.destaque || "comum"} data-estado=${estado}>
       ${justClaimed === reward.recompensaId && !calmo() ? html`<span className="lc-explosao" aria-hidden="true">
         ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => html`<i key=${i} style=${{ "--r": `${i * 36}deg` }}></i>`)}</span>` : null}
-      <span className="lc-rail-arte"><img src=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital}
+      <span className="lc-rail-arte">${reward.etiqueta ? html`<${EtiquetaRaridade} destaque=${reward.destaque} />` : null}<img src=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital}
         alt="" loading="lazy" decoding="async" />
         <${BotaoVerDePerto} compacto titulo=${reward.titulo} angulos=${reward.angulos}
           arte=${reward.imagemUrl || ARTE[reward.categoria] || ARTE.digital} /></span>
-      <span className="lc-rail-tipo">${DESTAQUE_NOME[reward.destaque] || ""}${reward.tipoDigital ? ` · ${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital}` : ""}</span>
+      <span className="lc-rail-tipo">${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital || "Recompensa"}</span>
       <strong title=${reward.descricao}>${reward.titulo}</strong>
       ${reward.opcoes?.length && !reward.resgatado ? html`<select aria-label=${`Escolher prêmio do nível ${reward.nivel}`}
         value=${choices[reward.recompensaId] || (reward.opcoes.length === 1 ? reward.opcoes[0].produtoId : "")}

@@ -39,6 +39,12 @@
                 <div class="form-group"><label for="publicacao">Publicação</label><select th:field="*{publicacao}"><option value="RASCUNHO">Rascunho</option><option value="PUBLICADO">Publicado na loja</option><option value="DESATIVADO">Desativado</option></select></div>
 <div class="form-group"><label for="tipo">Tipo de produto</label><select th:field="*{tipo}"><option value="FISICO">Físico</option><option value="DIGITAL">Digital</option></select></div>
                 <div class="form-row">
+                    <div class="form-group"><label for="raridade">Raridade no passe (produto digital)</label>
+                        <select th:field="*{raridade}" aria-describedby="raridade-ajuda"><option value="">Automática pelo tipo do prêmio</option><option value="lendario">Lendário</option><option value="epico">Épico</option><option value="raro">Raro</option><option value="comum">Comum</option></select>
+                        <small id="raridade-ajuda" class="table-subtext">Vale quando o produto digital é prêmio do passe. Produto físico é sempre lendário, com etiqueta.</small></div>
+                    <div class="form-group checkbox-inline"><label><input type="checkbox" th:field="*{raridadeEtiqueta}"> Mostrar a etiqueta de raridade em cima do card, com brilho</label></div>
+                </div>
+                <div class="form-row">
                     <div class="form-group">
                         <label for="nome">Nome *</label>
                         <input type="text" th:field="*{nome}" placeholder="Nome do produto">

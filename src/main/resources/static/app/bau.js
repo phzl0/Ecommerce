@@ -3,7 +3,7 @@ import { useEffect, useState } from "./vendor/react-bundle.js";
 import {
   AppLink, buildLoginUrl, currency, dataBr, getJson, html, orderStatusLabel, postJson,
 } from "./common.js";
-import { ARTE, DESTAQUES } from "./jogo.js";
+import { ARTE, EtiquetaRaridade } from "./jogo.js";
 import { BotaoVerDePerto } from "./ver-de-perto.js";
 
 const VISUAIS = ["Tema", "Avatar", "Badge"];
@@ -27,13 +27,13 @@ function montarInventario(bau, colecao) {
   const fisicos = bau.map(i => ({
     chave: `bau-${i.id}`, titulo: i.titulo, imagem: i.imagem, angulos: i.angulos, item: i,
     categoria: i.fisico ? "fisico" : "visual", tipo: i.fisico ? "Produto físico" : "Selo",
-    destaque: i.fisico ? "lendario" : i.origem.startsWith("VIP-") ? "epico" : "comum",
+    destaque: i.fisico ? "lendario" : i.origem.startsWith("VIP-") ? "epico" : "comum", etiqueta: i.fisico,
     origem: origemDoBau(i.origem),
     acao: i.estado === "ESCOLHER" ? "escolher" : i.podeSolicitar ? "entregar" : i.pedidoId ? "acompanhar" : "colecao",
   }));
   const beneficios = colecao.filter(r => r.tipo !== "Fisico").map(r => ({
     chave: `passe-${r.id}`, titulo: r.titulo, imagem: null, item: r,
-    categoria: r.categoria || "digital", destaque: r.destaque || "comum", tipo: TIPOS[r.tipo] || "Conteúdo digital",
+    categoria: r.categoria || "digital", destaque: r.destaque || "comum", etiqueta: !!r.etiqueta, tipo: TIPOS[r.tipo] || "Conteúdo digital",
     origem: r.automatico ? "Fim da temporada" : r.nivel ? `Passe · nível ${r.nivel}` : "Passe",
     acao: !r.ativo ? "inativo" : r.tipo === "Cupom" ? (r.usado ? "usado" : "cupom")
       : VISUAIS.includes(r.tipo) ? "equipar" : "baixar",
@@ -89,9 +89,8 @@ function Espaco({ i, ocupado, equipar, copiar, escolher }) {
     baixar: () => html`<a className="lc-btn lc-btn-soft" href=${`/api/pass/rewards/${r.id}/download`}>Baixar</a>`,
   }[i.acao];
   return html`<article className="lc-slot" data-destaque=${i.destaque} data-acao=${i.acao}>
-    <header className="lc-slot-topo"><span className="lc-slot-raridade">${DESTAQUES[i.destaque] || "Comum"}</span>
-      <small>${i.origem}</small></header>
-    <span className="lc-slot-arte"><img src=${i.imagem || ARTE[i.categoria] || ARTE.digital} alt="" loading="lazy" decoding="async"
+    <header className="lc-slot-topo"><small>${i.origem}</small></header>
+    <span className="lc-slot-arte">${i.etiqueta ? html`<${EtiquetaRaridade} destaque=${i.destaque} />` : null}<img src=${i.imagem || ARTE[i.categoria] || ARTE.digital} alt="" loading="lazy" decoding="async"
       onError=${event => { event.currentTarget.src = ARTE.digital; }} />
       <${BotaoVerDePerto} titulo=${i.titulo} angulos=${i.angulos} arte=${i.imagem || ARTE[i.categoria] || ARTE.digital} /></span>
     <span className="lc-slot-tipo">${i.tipo}</span>

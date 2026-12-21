@@ -28,10 +28,7 @@
 .lc-bau-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 12px; }
 .lc-slot { --tier: var(--lc-tier-comum); position: relative; display: grid; min-width: 0; grid-template-rows: auto auto auto auto 1fr auto; gap: 6px; min-height: 300px; padding: 10px; border: 2px solid var(--tier); border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--tier) 18%, var(--lc-surface)), var(--lc-surface) 55%); }
 .lc-slot[data-destaque="lendario"] { --tier: var(--lc-tier-lendario); outline: 2px solid color-mix(in srgb, var(--lc-tier-lendario) 35%, transparent); outline-offset: 2px; }
-.lc-slot[data-destaque="epico"] { --tier: var(--lc-tier-epico); }
-.lc-slot[data-destaque="raro"] { --tier: var(--lc-tier-raro); }
 .lc-slot-topo { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; font-size: 10px; font-weight: 800; line-height: 1.6; text-transform: uppercase; }
-.lc-slot-raridade { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--tier); color: var(--lc-tier-fg); }
 .lc-slot-topo small { overflow: hidden; color: var(--lc-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .lc-slot-arte { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: var(--lc-frame); }
 .lc-slot-arte img { width: 80%; height: 80%; object-fit: contain; }

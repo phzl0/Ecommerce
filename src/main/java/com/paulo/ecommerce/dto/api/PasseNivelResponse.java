@@ -21,6 +21,8 @@ public record PasseNivelResponse(
     /** Foto da primeira opção de produto, quando houver. */
     String imagemUrl,
     /** Fotos por ângulo do visualizador 3D (produto da primeira opção, se visualizável); vazio sem elas. */
-    java.util.Map<String, String> angulos) {
+    java.util.Map<String, String> angulos,
+    /** Mostra a etiqueta de raridade em cima do card (físico sempre; digital, se o admin marcou no produto). */
+    boolean etiqueta) {
   public record Opcao(Long produtoId, String nome, boolean disponivel) {}
 }
