@@ -178,21 +178,11 @@
 @keyframes lc-emb-faisca { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
 
 /* Melhores recompensas embaixo da trilha, menores (6 por linha). */
-.lc-level-pass > :is(.lc-best-rewards, .lc-pass-info) { width: 100%; padding-block: 0; }
-.lc-level-pass > .lc-best-rewards { gap: 8px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card-arte { aspect-ratio: auto; height: 84px; }
-.lc-level-pass .lc-best-rewards h2 { font-size: .9rem; }
-.lc-level-pass .lc-best-rewards-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card { gap: 6px; padding: 7px; border-radius: 10px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card-topo { font-size: 9px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card-texto strong { font-size: 12px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card-texto small { font-size: 10px; }
-.lc-level-pass .lc-best-rewards .lc-reward-card-estado { padding: 4px; font-size: 11px; }
+.lc-level-pass > :is(.lc-mapa, .lc-pass-info) { width: 100%; padding-block: 0; }
 
 @media (max-width: 760px) {
   .lc-level-pass-header .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); }
   .lc-pass-arte { display: none; }
-  .lc-level-pass .lc-best-rewards-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 38%; }
 }
 @media (max-width: 600px) {
   .lc-rail-labels { width: 74px; }
@@ -290,3 +280,4 @@
 .lc-pl-banner-card { width: 100%; min-width: 0; }
 .lc-pl-banner-texto .lc-btn { white-space: normal; }
 @media (max-width: 760px) { .lc-level-pass-header .lc-rewards-banner-content.com-card { grid-template-columns: minmax(0, 1fr); } }
+

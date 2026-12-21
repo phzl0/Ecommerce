@@ -14,9 +14,10 @@ import {
 } from "./common.js";
 import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
-import { ARTE, EtiquetaRaridade, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
+import { ARTE, EtiquetaRaridade, XpBar, calmo } from "./jogo.js";
 import { BannerPasseArte, BauDourado, BauMadeira } from "./passe-arte.js";
 import { BotaoVerDePerto } from "./ver-de-perto.js";
+import { MapaTesouro } from "./passe-mapa.js";
 import { claimPassReward, comprarPremium, lendarioPremium, tempoRestante, usePassOverview } from "./passe-dados.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
@@ -54,27 +55,7 @@ function NextReward({ pass }) {
   </a>`;
 }
 
-const ORDEM_DESTAQUE = { lendario: 0, epico: 1, raro: 2, comum: 3 };
-
 /** As melhores recompensas da temporada primeiro: prêmios físicos, depois digitais e cupons (embaixo da trilha). */
-function BestRewards({ levels }) {
-  // Sem dados ainda: cartões vazios do mesmo tamanho, para a página não pular quando chegarem.
-  if (!levels) return html`<section className="lc-page lc-best-rewards" aria-label="Melhores recompensas da temporada" aria-busy="true">
-    <h2>Melhores recompensas da temporada</h2>
-    <div className="lc-best-rewards-grid">${[0, 1, 2, 3, 4, 5].map(i => html`<${RewardCardVazio} key=${i} />`)}</div>
-  </section>`;
-  const melhores = [...levels]
-    .sort((a, b) => (ORDEM_DESTAQUE[a.destaque] ?? 9) - (ORDEM_DESTAQUE[b.destaque] ?? 9) || b.nivel - a.nivel)
-    .slice(0, 6);
-  if (!melhores.length) return null;
-  return html`<section className="lc-page lc-best-rewards" aria-labelledby="melhores-recompensas">
-    <h2 id="melhores-recompensas">Melhores recompensas da temporada</h2>
-    <div className="lc-best-rewards-grid">
-      ${melhores.map(recompensa => html`<${RewardCard} key=${recompensa.recompensaId} recompensa=${recompensa} href="#trilha-do-passe" />`)}
-    </div>
-  </section>`;
-}
-
 /** Card do banner: o prêmio físico lendário que o Premium garante, com o botão de compra (sem Premium). */
 function CardPremiumBanner({ auth, pass, levels }) {
   const [comprando, setComprando] = useState(false);
@@ -212,7 +193,7 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
       <${TutorialPasse} tutorial=${tutorial} conta=${auth.id} aoTerminar=${terminarTutorial} />
     <//>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} standalone />
-    <${BestRewards} levels=${levels} />
+    <${MapaTesouro} auth=${auth} pass=${pass} levels=${levels} />
     <${PassInfo} auth=${auth} pass=${pass} />
     ${products.length ? html`<div className="lc-page lc-pass-products">
       <${ProductShelf} title="Produtos da loja" products=${products} />
