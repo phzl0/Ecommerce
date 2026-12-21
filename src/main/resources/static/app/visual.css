@@ -95,7 +95,7 @@ html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
   .lc-shortcut { gap: 8px; min-height: 206px; padding: 12px 8px; font-size: 12px; line-height: 15px; }
   .lc-shortcut strong { justify-self: center; font-size: 12px; font-weight: 600; text-align: center; }
   /* 30% menores que antes (28 → 20 px; 48 → 34 px), a pedido de 20/12/2026. */
-  .lc-shortcut-action { width: 70%; padding: 3px 4px; border-radius: 4px; background: var(--lc-green); color: var(--lc-primary-fg); line-height: 14px; }
+  .lc-shortcut-action { width: auto; min-width: 70%; padding: 3px 8px; white-space: nowrap; border-radius: 4px; background: var(--lc-green); color: var(--lc-primary-fg); line-height: 14px; }
   .lc-home-signup { display: grid; gap: 14px; padding: 16px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
   .lc-home-signup strong { font-size: 18px; font-weight: 600; line-height: 22px; }
   .lc-home-signup .lc-btn { justify-self: center; width: 70%; min-height: 34px; font-size: 13px; }

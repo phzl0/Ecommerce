@@ -211,10 +211,14 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     expect(await (await page.request.get(reviewEndpoint)).json()).toEqual([]);
 
     await page.goto("/");
-    const claim = page.getByRole("button", { name: /^Receber · nível 1 ·/ });
-    await expect(claim).toBeEnabled();
-    await claim.click();
-    await expect(page.getByRole("button", { name: /^Recebido · nível 1 ·/ })).toBeDisabled();
+    // Na página inicial, o resumo do passe recebe o prêmio pronto (o primeiro é o do nível 1).
+    const homePass = page.getByRole("region", { name: "Passe LEVEL" });
+    const prontos = homePass.getByRole("button", { name: /^Receber / });
+    await expect(prontos.first()).toBeEnabled();
+    const antes = await prontos.count();
+    await expect(homePass.locator(".lc-passe-inicio-premio").first()).toContainText("Nível 1");
+    await prontos.first().click();
+    await expect(prontos).toHaveCount(antes - 1);
     await expect(gains.getByText("Recompensa recebida", { exact: true })).toBeVisible();
     const rewards = await (await page.request.get("/api/pass/rewards")).json();
     const coupon = rewards.find(item => item.tipo === "Cupom");

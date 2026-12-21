@@ -8,6 +8,7 @@ import { Icon } from "./experience.js";
 import { ARTE, RewardCard, RewardCardVazio, XpBar, calmo } from "./jogo.js";
 import { BannerPasseArte, EmblemaTrilha } from "./passe-arte.js";
 import { BotaoVerDePerto } from "./ver-de-perto.js";
+import { claimPassReward, tempoRestante, usePassOverview } from "./passe-dados.js";
 
 const PASS_GUIDE_INTERVAL = 5 * 60 * 1000;
 const passGuideSeenAt = new Map();
@@ -24,51 +25,8 @@ function shouldShowPassGuide(accountId) {
   return true;
 }
 
-function claimPassReward(rewardId, produtoId) {
-  return postJson(`/api/pass/rewards/${rewardId}/claim`, { produtoId });
-}
-
-function usePassOverview(auth) {
-  const [state, setState] = useState(null);
-  const account = auth.authenticated ? auth.id : "visitor";
-
-  useEffect(() => {
-    if (!auth.ready) return;
-    let active = true;
-    const request = auth.authenticated
-      ? trackPassAction("CHECKIN").then(() => getJson("/api/pass/current"))
-      : getJson("/api/pass/preview");
-    request.then(data => {
-      if (active) setState({ account, data, error: "" });
-    }).catch(() => {
-      if (active) setState({ account, data: null, error: "Não foi possível carregar o passe." });
-    });
-    return () => { active = false; };
-  }, [auth.ready, auth.authenticated, account]);
-
-  const data = state?.account === account ? state.data : null;
-  return {
-    pass: auth.authenticated ? data : null,
-    levels: auth.authenticated ? data?.niveis : data,
-    error: state?.account === account ? state.error : "",
-    updatePass: update => setState(current => ({ ...current, data: update(current.data) })),
-    // Depois de um ganho fora da trilha (bônus do tutorial): lê o passe de novo, sem check-in.
-    reload: () => getJson("/api/pass/current").then(fresh => setState(current => ({ ...current, data: fresh }))),
-  };
-}
-
 // Tutorial só na primeira entrada (a conta guarda que já viu); quem já viu nunca baixa o módulo.
 const TutorialPasse = React.lazy(() => import("./tutorial.js").then(modulo => ({ default: modulo.TutorialPasse })));
-
-/** "13 dias e 4 h" até o fim do último dia da temporada; null se já acabou. Sem relógio correndo (leveza). */
-function tempoRestante(fim) {
-  if (!fim) return null;
-  const ms = new Date(`${fim}T23:59:59`) - Date.now();
-  if (ms <= 0) return null;
-  const dias = Math.floor(ms / 864e5);
-  const horas = Math.floor((ms % 864e5) / 36e5);
-  return { texto: dias ? `${dias} ${dias === 1 ? "dia" : "dias"} e ${horas} h` : `${horas} h`, urgente: dias < 3 };
-}
 
 /** Próxima recompensa que a pessoa pode liberar, com o XP que falta. */
 function NextReward({ pass }) {
@@ -367,8 +325,5 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
   </section>`;
 }
 
-export function HomeTrail({ auth, notifyGain }) {
-  return html`<${RewardTrail} auth=${auth} overview=${usePassOverview(auth)} notifyGain=${notifyGain} />`;
-}
 
 /** Páginas com produtos e a conta: fundo claro (claro.css). */

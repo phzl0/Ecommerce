@@ -126,6 +126,7 @@ export function HomePage({ data, auth, address, trail }) {
       <div className="lc-page lc-home-content">
         <${QuickAccess} />
         <${Shortcuts} auth=${auth} address=${address} />
+        ${trail}
         ${auth.ready && !auth.authenticated ? html`<div className="lc-home-signup"><strong>Crie uma conta para ganhar XP nas suas compras</strong>
           <a href="/cadastro" className="lc-btn lc-btn-primary">Criar conta</a>
           <p>Já tem uma conta? <a href="/login">Entrar</a></p></div>` : null}
@@ -151,7 +152,6 @@ export function HomePage({ data, auth, address, trail }) {
           </a>
         </section>
         <${ProductShelf} title="Novidades" products=${data.novidades} />
-        ${trail}
         <${AppLink} id="campanha-parceria" href=${entertainmentHref} className="lc-hero-full lc-parceria-banner" aria-labelledby="parceria-heading">
           <div className="lc-hero-inner">
             <span className="lc-eyebrow">PARCERIA FICTÍCIA · EXEMPLO</span>
