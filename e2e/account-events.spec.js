@@ -91,7 +91,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await faixa.getByRole("button", { name: "Fechar aviso do evento" }).click();
     await expect(faixa).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Passe LEVEL" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "PassLevel" })).toBeVisible();
     await expect(faixa).toHaveCount(0);
     await page.goto("/eventos");
     await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
@@ -279,7 +279,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
 
     await page.goto("/passe");
     await expect(page.getByText(/R\$\s?79,00 nesta temporada/)).toBeVisible();
-    await page.getByRole("button", { name: "Liberar Premium" }).click();
+    await page.locator(".lc-premium-overlay").getByRole("button", { name: "Liberar Premium" }).click();
     await expect(page).toHaveURL(/\/pedidos\/\d+/);
     const premiumId = new URL(page.url()).pathname.split("/").pop();
     const subscription = await (await page.request.get("/api/account/orders/" + premiumId)).json();

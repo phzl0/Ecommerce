@@ -136,7 +136,7 @@ function ProgressoJogo({ pass, vip }) {
   return html`<section className="lc-jogo-painel lc-account-jogo" aria-label="Seu progresso" aria-busy=${!pass && !vip}>
     ${pass ? html`<${AppLink} key="passe" href="/passe" className="lc-account-jogo-passe">
       <span className="lc-selo-nivel" aria-hidden="true">${pass.nivelAtual}</span>
-      <span><small>Passe LEVEL</small><strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis}</strong>
+      <span><small>PassLevel</small><strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis}</strong>
         <progress aria-label="Progresso para o próximo nível" max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
         <em>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</em></span><//>` : vazio("passe", "lc-account-jogo-passe")}
     ${vip ? html`<${AppLink} key="vip" href="/conta/vip"><small>VIP</small><strong>${vip.nivel}</strong>

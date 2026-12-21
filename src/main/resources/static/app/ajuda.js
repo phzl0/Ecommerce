@@ -22,8 +22,8 @@ const topics = [
     ["Dá para parcelar?", "Sim, em até 12x no cartão, com juros. O valor de cada parcela aparece no Mercado Pago antes de confirmar."],
     ["Paguei e o pedido ainda está pendente.", "O Pix costuma ser confirmado em poucos minutos; o cartão pode passar por análise. Você recebe um aviso assim que o pagamento for aprovado."],
   ]],
-  ["gift", "Passe LEVEL, XP e recompensas", [
-    ["O que é o Passe LEVEL?", "É um programa gratuito que muda a cada mês. Você ganha XP comprando e cumprindo missões, sobe de nível e resgata recompensas. Todas têm regra clara: nada é sorteado."],
+  ["gift", "PassLevel, XP e recompensas", [
+    ["O que é o PassLevel?", "É um programa gratuito que muda a cada mês. Você ganha XP comprando e cumprindo missões, sobe de nível e resgata recompensas. Todas têm regra clara: nada é sorteado."],
     ["Quando recebo o XP de uma compra?", "Depois que o pagamento é aprovado, na temporada do mês da aprovação."],
     ["O que acontece com meu XP se eu devolver?", "O XP, as missões, os eventos e os pontos VIP da compra são recalculados na mesma proporção do valor reembolsado. Você vê o impacto antes de confirmar o pedido de devolução."],
     ["Como uso um cupom que ganhei?", "Ele fica no seu Baú. É pessoal, vale uma vez e é aplicado no carrinho ou na finalização da compra."],

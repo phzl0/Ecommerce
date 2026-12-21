@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -50,6 +51,13 @@ public class PasseApiController {
   @GetMapping("/resumo")
   public com.paulo.ecommerce.service.PasseResumoService.Resumo resumo(@AuthenticationPrincipal UserDetails userDetails) {
     return resumo.resumo(userDetails.getUsername());
+  }
+
+  @GetMapping("/history")
+  public java.util.List<com.paulo.ecommerce.dto.api.PasseHistoricoXpResponse> historico(@AuthenticationPrincipal UserDetails user,
+      @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
+      @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate) {
+    return passeService.historicoXp(user.getUsername(), de, ate);
   }
 
   @GetMapping("/current")

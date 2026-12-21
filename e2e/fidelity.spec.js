@@ -40,7 +40,7 @@ test("premium reward enters the chest and ships as a normal free order", async (
     await expect(page.getByText("🔒 Requer Premium").first()).toBeVisible();
 
     await page.goto("/passe");
-    await page.getByRole("button", { name: "Liberar Premium" }).click();
+    await page.locator(".lc-premium-overlay").getByRole("button", { name: "Liberar Premium" }).click();
     await expect(page).toHaveURL(/\/pedidos\/\d+/);
     const paymentOrder = new URL(page.url()).pathname.split("/").pop();
     await admin.goto("/admin/pedidos/" + paymentOrder);
