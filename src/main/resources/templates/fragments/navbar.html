@@ -4,12 +4,13 @@
 <body>
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <nav th:fragment="navbar" class="navbar">
     <div class="nav-brand">
-        <a th:href="@{/}">LEVEL COMMERCE</a>
+        <a th:href="@{/}"><img src="/app/marca.svg" alt="" width="28" height="28" class="nav-marca"> LEVEL COMMERCE</a>
     </div>
     <div class="nav-search">
         <form th:action="@{/produtos}" method="get">

@@ -19,7 +19,7 @@
 .sidebar-brand strong{font-size:12px;letter-spacing:.02em}
 .sidebar-brand small{font-size:12px;color:var(--admin-muted)}
 
-.sidebar-logo{display:grid;place-items:center;background:var(--lc-brand);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);font-style:italic;color:#0a0d0a;width:32px;height:32px;font-weight:900;font-size:20px}
+.sidebar-logo{display:block;flex:none;width:32px;height:32px}
 
 .sidebar-group{display:grid;gap:4px;padding:16px 0 0}
 .sidebar-group>span{padding:0 12px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-muted)}

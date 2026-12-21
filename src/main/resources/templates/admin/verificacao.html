@@ -2,6 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Código de acesso — Admin</title>
@@ -11,7 +12,7 @@
 <body class="admin-body">
 <main class="admin-verificacao">
     <section class="form-card" aria-labelledby="titulo-codigo">
-        <p class="sidebar-brand"><span class="sidebar-logo" aria-hidden="true">L.</span>
+        <p class="sidebar-brand"><img class="sidebar-logo" src="/app/marca.svg" alt="" width="32" height="32">
             <span><strong>LEVEL COMMERCE</strong><small>Administração</small></span></p>
         <h1 id="titulo-codigo">Confirme que é você</h1>
         <p>Enviamos um código de 6 dígitos para <strong th:text="${email}"></strong>. Ele vale por 10 minutos.</p>

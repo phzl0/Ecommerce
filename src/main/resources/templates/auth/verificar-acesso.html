@@ -2,6 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Confirme que é você · LEVEL</title>
@@ -14,7 +15,7 @@
         .lc-verificar section { width: min(420px, 100%); padding: 32px; border-radius: 6px; background: var(--lc-cabecalho-claro); color: var(--lc-cabecalho-tinta); box-sizing: border-box; }
         .lc-verificar h1 { margin: 16px 0 8px; font-size: 24px; line-height: 30px; }
         .lc-verificar p { margin: 0 0 16px; font-size: 14px; line-height: 20px; }
-        .lc-verificar .marca { margin: 0; font-style: italic; font-weight: 900; letter-spacing: .02em; }
+        .lc-verificar .marca { display: flex; align-items: center; gap: 10px; margin: 0; font-style: italic; font-weight: 900; letter-spacing: .02em; }
         .lc-verificar label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
         .lc-verificar input { padding: 12px; border: 1px solid var(--lc-cabecalho-linha); border-radius: 6px; font-size: 24px; letter-spacing: 6px; text-align: center; }
         .lc-verificar button.principal { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 6px; background: var(--lc-cabecalho-tinta); color: var(--lc-cabecalho-neon); font-size: 16px; font-weight: 700; cursor: pointer; }
@@ -27,7 +28,7 @@
 <body>
 <main class="lc-verificar">
     <section aria-labelledby="titulo-codigo">
-        <p class="marca">LEVEL COMMERCE</p>
+        <p class="marca"><img src="/app/marca.svg" alt="" width="36" height="36"> LEVEL COMMERCE</p>
         <h1 id="titulo-codigo">Confirme que é você</h1>
         <p>Você está entrando por um aparelho novo (<strong th:text="${aparelho}"></strong>). Enviamos um código de 6 dígitos para
             <strong th:text="${email}"></strong>. Ele vale por 10 minutos.</p>
