@@ -7,6 +7,7 @@ public interface PedidoDevolucaoRepository extends JpaRepository<PedidoDevolucao
  @org.springframework.data.jpa.repository.Query("select distinct d.pedidoId from PedidoDevolucao d where d.pedidoId in :ids and d.estado<>'RECUSADA'")
  java.util.List<Long> pedidosComDevolucao(java.util.Collection<Long> ids);
  long countByEstado(String estado);
+ java.util.List<PedidoDevolucao> findByPedidoIdInOrderByIdDesc(java.util.Collection<Long> pedidos);
  java.util.Optional<PedidoDevolucao> findByPedidoIdAndChave(Long pedidoId,String chave);
  java.util.List<PedidoDevolucao> findByPedidoIdOrderByIdDesc(Long pedidoId);
  @org.springframework.data.jpa.repository.Query("select coalesce(sum(d.quantidade),0) from PedidoDevolucao d where d.itemId=:itemId and d.estado<>'RECUSADA'")

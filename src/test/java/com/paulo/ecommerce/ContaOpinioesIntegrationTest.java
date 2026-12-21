@@ -38,6 +38,8 @@ class ContaOpinioesIntegrationTest {
   @Autowired PasseMissaoAcaoRepository recibos;
   @Autowired PerguntaService perguntas;
   @Autowired ComunicacoesService comunicacoes;
+  @Autowired PedidoReclamacaoRepository reclamacoes;
+  @Autowired PedidoDevolucaoRepository devolucoes;
   @Autowired MockMvc mvc;
   @Autowired ObjectMapper json;
 
@@ -146,5 +148,38 @@ class ContaOpinioesIntegrationTest {
     assertFalse(comunicacoes.desligado(EmailTipo.LEMBRETE_AVALIACAO, ana.getEmail()));
     mvc.perform(como(ana, put("/api/account/communications")).content("{\"chave\":\"favoritos\",\"ligado\":true}"))
         .andExpect(status().isOk()).andExpect(jsonPath("$[5].ligado").value(true));
+  }
+
+  @Test
+  void claimsAndReturnsOfAllOrdersAreListedOnlyForTheOwnerOpenFirst() throws Exception {
+    var ana = usuario("Ana Reclama");
+    var bia = usuario("Bia Vizinha");
+    var fone = produto("Fone D5");
+    var pedido = entregue(ana, fone);
+
+    var encerrada = new PedidoReclamacao();
+    encerrada.pedidoId = pedido.getId(); encerrada.relato = "Não chegou."; encerrada.chave = UUID.randomUUID().toString();
+    encerrada.responderAte = java.time.LocalDateTime.now().minusDays(3); encerrada.estado = "RESOLVIDA"; encerrada.resolucao = "REENVIO";
+    encerrada.resposta = "Reenviamos hoje."; encerrada.abertaEm = java.time.LocalDateTime.now().minusDays(5);
+    reclamacoes.saveAndFlush(encerrada);
+    var troca = new PedidoDevolucao();
+    troca.pedidoId = pedido.getId(); troca.itemId = pedido.getItens().get(0).getId(); troca.quantidade = 1; troca.tipo = "TROCA";
+    troca.motivo = "Veio com defeito."; troca.chave = UUID.randomUUID().toString();
+    devolucoes.saveAndFlush(troca);
+
+    var painel = ler(ana, "/api/account/claims");
+    var casos = painel.get("casos");
+    assertEquals(2, casos.size());
+    assertEquals("TROCA", casos.get(0).get("tipo").asText()); // em andamento vem antes
+    assertTrue(casos.get(0).get("aberto").asBoolean());
+    assertEquals("Fone D5", casos.get(0).get("produto").asText());
+    assertEquals("NAO_RECEBIDO", casos.get(1).get("tipo").asText());
+    assertFalse(casos.get(1).get("aberto").asBoolean());
+    assertEquals("Reenviamos o pedido", casos.get(1).get("resolucao").asText());
+    assertEquals(pedido.getId().longValue(), painel.get("pedidos").get(0).get("id").asLong());
+
+    var vizinha = ler(bia, "/api/account/claims");
+    assertEquals(0, vizinha.get("casos").size());
+    assertEquals(0, vizinha.get("pedidos").size());
   }
 }

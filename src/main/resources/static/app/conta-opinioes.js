@@ -109,3 +109,46 @@ export function ComunicacoesPage({ notify }) {
     </section>
   </main>`;
 }
+
+// Etapa D5: Reclamações, trocas e devoluções de todos os pedidos, num lugar só. Abrir e acompanhar ficam no pedido.
+const TIPO_CASO = { NAO_RECEBIDO: "Não recebi o pedido", TROCA: "Troca", DEVOLUCAO: "Devolução" };
+const SITUACAO_CASO = { ABERTA: "Aguardando a loja", RESOLVIDA: "Encerrada", SOLICITADA: "Em análise", AUTORIZADA: "Aprovada: envie o produto",
+  RECEBIDA: "Produto recebido pela loja", CONCLUIDA: "Concluída", RECUSADA: "Não aprovada" };
+
+export function ReclamacoesPage() {
+  const [{ dados, erro }] = useConta("/api/account/claims", "/conta/reclamacoes");
+  const [aba, setAba] = useState("abertas");
+  const [escolher, setEscolher] = useState(false);
+  const casos = dados?.casos || [];
+  const abertas = casos.filter(c => c.aberto), encerradas = casos.filter(c => !c.aberto);
+  const lista = aba === "abertas" ? abertas : encerradas;
+  return html`<main className="lc-page lc-account-page lc-opinioes">
+    <header className="lc-store-heading lc-historico-topo"><span><h1>Reclamações</h1>
+      <p>Pedidos não recebidos, trocas e devoluções. A conversa com a loja continua na página de cada pedido.</p></span>
+      <button type="button" className="lc-btn lc-btn-primary" aria-expanded=${escolher} onClick=${() => setEscolher(!escolher)}>Tive um problema com uma compra</button></header>
+    ${escolher ? html`<section className="lc-account-panel lc-opinioes-painel" aria-labelledby="escolher-compra">
+      <h2 id="escolher-compra" className="lc-reclamacoes-titulo">Com qual compra?</h2>
+      ${!dados ? null : dados.pedidos.length ? html`<ul className="lc-opinioes-lista">${dados.pedidos.map(p => html`<li key=${p.id}>
+          <${Foto} src=${p.imagem} />
+          <span><strong>${p.produto}${p.itens > 1 ? ` e mais ${p.itens - 1}` : ""}</strong><small>Pedido ${p.numero} · ${dataBr(p.data)}</small></span>
+          <${AppLink} href=${`/pedidos/${p.id}`} className="lc-btn lc-btn-soft">Escolher<//></li>`)}</ul>`
+        : html`<p className="lc-seguranca-nota">Você ainda não tem compras pagas. Para outras dúvidas, veja a <${AppLink} href="/ajuda">Central de ajuda<//>.</p>`}
+      <p className="lc-seguranca-nota">No pedido você pode dizer que não recebeu, pedir troca ou devolução e falar com o atendimento.</p>
+    </section>` : null}
+    <div className="lc-opinioes-abas" role="tablist">
+      ${[["abertas", `Em andamento (${abertas.length})`], ["encerradas", `Encerradas (${encerradas.length})`]].map(([chave, nome]) =>
+        html`<button key=${chave} type="button" role="tab" aria-selected=${aba === chave} onClick=${() => setAba(chave)}>${nome}</button>`)}
+    </div>
+    <section className="lc-account-panel lc-opinioes-painel" role="tabpanel">
+      ${!dados ? html`<${Carregando} erro=${erro} />` : lista.length
+        ? html`<ul className="lc-opinioes-lista">${lista.map(c => html`<li key=${c.tipo + c.id} data-estado=${c.aberto ? "PENDENTE" : "RESPONDIDA"}>
+            <${Foto} src=${c.imagem} />
+            <span><small>${TIPO_CASO[c.tipo] || c.tipo} nº ${c.id} · Pedido ${c.numero}</small>
+              <strong>${c.produto}</strong>
+              ${c.resposta ? html`<q>${c.resposta}</q>` : null}
+              <small>Aberta em ${dataBr(c.abertaEm)} · <b>${c.resolucao || SITUACAO_CASO[c.estado] || c.estado}</b>${c.responderAte ? ` · a loja responde até ${dataBr(c.responderAte)}` : ""}</small></span>
+            <${AppLink} href=${`/pedidos/${c.pedidoId}${c.tipo === "NAO_RECEBIDO" ? "" : "#devolucao"}`} className="lc-btn lc-btn-soft">Ver<//></li>`)}</ul>`
+        : html`<p className="lc-seguranca-nota">${aba === "abertas" ? "Nenhuma reclamação em andamento." : "Nenhuma reclamação encerrada."}</p>`}
+    </section>
+  </main>`;
+}

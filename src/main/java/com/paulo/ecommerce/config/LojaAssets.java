@@ -61,6 +61,7 @@ public class LojaAssets {
     ROTAS.put("/conta/opinioes", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/perguntas", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/comunicacoes", "conta-opinioes.js,conta.js");
+    ROTAS.put("/conta/reclamacoes", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/cupons", "conta-cupons.js,conta.js");
     ROTAS.put("/conta/historico", "conta-cupons.js,conta.js");
     ROTAS.put("/conta/vip", "vip.js,conta.js");
