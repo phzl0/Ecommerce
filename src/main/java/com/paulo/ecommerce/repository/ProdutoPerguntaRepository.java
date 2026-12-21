@@ -11,6 +11,7 @@ public interface ProdutoPerguntaRepository extends JpaRepository<ProdutoPergunta
   List<ProdutoPergunta> findTop20ByProdutoIdAndUsuarioIdAndEstadoOrderByIdDesc(Long produtoId, Long usuarioId, String estado);
   long countByUsuarioIdAndEstado(Long usuarioId, String estado);
   long countByEstado(String estado);
+  List<ProdutoPergunta> findTop100ByUsuarioIdOrderByIdDesc(Long usuarioId);
   List<ProdutoPergunta> findTop100ByEstadoOrderByCriadaEmAsc(String estado);
   List<ProdutoPergunta> findTop50ByEstadoOrderByRespondidaEmDesc(String estado);
 }

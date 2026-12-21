@@ -23,8 +23,12 @@ import { FaixaEvento } from "./jogo.js";
  * Páginas carregadas só quando abertas: a primeira tela baixa e executa menos JavaScript, o que pesa
  * muito em celular fraco. O servidor pré-carrega só os módulos importados acima (LojaAssets).
  */
-const sobDemanda = (carregar, nome) => React.lazy(() => carregar().then(modulo => ({ default: modulo[nome] }), erro => {
-  // A loja foi atualizada com a página aberta: a versão antiga dos arquivos saiu do ar. Recarrega uma vez.
+const sobDemanda = (carregar, nome) => React.lazy(() => carregar().then(modulo => {
+  sessionStorage.removeItem("level-recarregou"); // só um módulo que carregou libera a próxima recarga
+  return { default: modulo[nome] };
+}, erro => {
+  // A loja foi atualizada com a página aberta: a versão antiga dos arquivos saiu do ar. Recarrega uma vez;
+  // se falhar de novo, mostra o erro em vez de recarregar sem parar.
   if (!sessionStorage.getItem("level-recarregou")) {
     sessionStorage.setItem("level-recarregou", "1");
     window.location.reload();
@@ -32,12 +36,14 @@ const sobDemanda = (carregar, nome) => React.lazy(() => carregar().then(modulo =
   }
   throw erro;
 }));
-sessionStorage.removeItem("level-recarregou");
 const CatalogPage = sobDemanda(() => import("./catalog.js"), "CatalogPage");
 const ProductDetailPage = sobDemanda(() => import("./product.js"), "ProductDetailPage");
 const OffersPage = sobDemanda(() => import("./ofertas.js"), "OffersPage");
 const HelpPage = sobDemanda(() => import("./ajuda.js"), "HelpPage");
 const PrivacyPage = sobDemanda(() => import("./privacidade.js"), "PrivacyPage");
+const OpinioesPage = sobDemanda(() => import("./conta-opinioes.js"), "OpinioesPage");
+const PerguntasPage = sobDemanda(() => import("./conta-opinioes.js"), "PerguntasPage");
+const ComunicacoesPage = sobDemanda(() => import("./conta-opinioes.js"), "ComunicacoesPage");
 const CartPage = sobDemanda(() => import("./compra.js"), "CartPage");
 const CompleteRegistration = sobDemanda(() => import("./compra.js"), "CompleteRegistration");
 const CheckoutPage = sobDemanda(() => import("./checkout.js"), "CheckoutPage");
@@ -69,7 +75,7 @@ const PAGE_TITLES = {
   "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio", "/comparar": "Comparar produtos",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
-  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
+  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
   "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
@@ -247,6 +253,9 @@ function App() {
     if (path === "/conta/correio") return html`<${MailPage} auth=${auth} route=${route} box=${notificationBox}
       refresh=${refreshNotifications} readAll=${readNotifications} />`;
     if (path === "/conta/privacidade") return html`<${PrivacyPage} auth=${auth} />`;
+    if (path === "/conta/opinioes") return html`<${OpinioesPage} notify=${notify} />`;
+    if (path === "/conta/perguntas") return html`<${PerguntasPage} notify=${notify} />`;
+    if (path === "/conta/comunicacoes") return html`<${ComunicacoesPage} notify=${notify} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
     if (path === "/confirmar-troca-email") return html`<${ConfirmEmailChangePage} onConfirmed=${refreshAuth} />`;

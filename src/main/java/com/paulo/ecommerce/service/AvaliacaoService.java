@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AvaliacaoService {
 
   @org.springframework.beans.factory.annotation.Autowired private PedidoRepository pedidos;
+  @org.springframework.beans.factory.annotation.Autowired private PasseMissaoAcaoRepository recibos;
   private final AvaliacaoRepository avaliacaoRepository;
   private final ProdutoRepository produtoRepository;
   private final UsuarioRepository usuarioRepository;
@@ -64,8 +65,10 @@ public class AvaliacaoService {
     if (!comprado)
       throw new IllegalArgumentException(
           "Avaliações são permitidas para produtos de compras aprovadas desta conta.");
+    // XP só na primeira avaliação do produto, mesmo que o cliente exclua e avalie de novo (etapa D3).
     boolean primeira =
-        !avaliacaoRepository.existsByUsuarioIdAndProdutoId(usuario.getId(), produtoId);
+        !avaliacaoRepository.existsByUsuarioIdAndProdutoId(usuario.getId(), produtoId)
+            && !recibos.existsByUsuarioIdAndReferencia(usuario.getId(), "review-" + produtoId);
     // Atualiza se já avaliou, cria se não
     Avaliacao avaliacao =
         avaliacaoRepository

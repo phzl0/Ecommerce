@@ -21,6 +21,9 @@ public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
 
     boolean existsByUsuarioIdAndProdutoId(Long usuarioId, Long produtoId);
 
+    @Query("select a from Avaliacao a join fetch a.produto where a.usuario.id = :usuarioId order by a.criadoEm desc, a.id desc")
+    List<Avaliacao> minhas(Long usuarioId);
+
     @Query("SELECT AVG(a.nota) FROM Avaliacao a WHERE a.produto.id = :produtoId")
     Double mediaNotasPorProduto(Long produtoId);
 

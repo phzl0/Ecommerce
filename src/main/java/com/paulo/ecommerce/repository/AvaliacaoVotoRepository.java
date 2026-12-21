@@ -13,6 +13,10 @@ public interface AvaliacaoVotoRepository extends JpaRepository<AvaliacaoVoto, Lo
 
   long countByAvaliacaoId(Long avaliacaoId);
 
+  @org.springframework.data.jpa.repository.Modifying
+  @Query("delete from AvaliacaoVoto v where v.avaliacaoId = :avaliacaoId")
+  void apagarDaAvaliacao(Long avaliacaoId);
+
   /** [avaliação, votos]. Sem voto = ausente. */
   @Query("select v.avaliacaoId, count(v) from AvaliacaoVoto v where v.avaliacaoId in :avaliacoes group by v.avaliacaoId")
   List<Object[]> contar(Collection<Long> avaliacoes);

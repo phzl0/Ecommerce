@@ -149,3 +149,43 @@
 .lc-seguranca-lista .lc-btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
 .lc-troca-email { display: grid; gap: 12px; max-width: 420px; margin-top: 12px; }
 .lc-troca-email-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+
+/* Opiniões, Perguntas e Comunicações (etapa D3), no padrão de lista do Mercado Livre. */
+.lc-opinioes .lc-account-panel { max-width: none; }
+.lc-opinioes-abas { display: flex; gap: 24px; margin: 0 0 16px; border-bottom: 1px solid var(--lc-line); }
+.lc-opinioes-abas button { padding: 0 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--lc-muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.lc-opinioes-abas button[aria-selected="true"] { border-bottom-color: var(--lc-green-dark); color: var(--lc-text); }
+.lc-opinioes-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.lc-opinioes-lista > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--lc-line); }
+.lc-opinioes-lista > li:first-child { border-top: 0; padding-top: 0; }
+.lc-opinioes-lista > li > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; }
+.lc-opinioes-lista strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.lc-opinioes-lista small { color: var(--lc-muted); font-size: 12px; }
+.lc-opinioes-lista small b { color: var(--lc-text); font-weight: 600; }
+.lc-opinioes-lista li[data-estado="RESPONDIDA"] small b { color: var(--lc-green-dark); }
+.lc-opinioes-lista q { color: var(--lc-text); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.lc-opinioes-lista q::before, .lc-opinioes-lista q::after { content: ""; }
+.lc-opinioes-lista li[data-estado] q { padding-left: 12px; border-left: 2px solid var(--lc-line); color: var(--lc-muted); }
+.lc-opiniao-foto { display: block; width: 64px; height: 64px; overflow: hidden; border-radius: 6px; background: var(--lc-frame); }
+.lc-opiniao-foto img { width: 100%; height: 100%; object-fit: contain; }
+.lc-opiniao-nota { color: var(--lc-green-dark); font-size: 14px; font-style: normal; letter-spacing: 1px; }
+.lc-opinioes-produto { color: var(--lc-muted); font-size: 12px; text-decoration: none; }
+.lc-opinioes-acoes { display: flex; align-items: center; gap: 16px; }
+.lc-opinioes-lista .lc-btn { min-height: 32px; padding: 0 16px; font-size: 13px; white-space: nowrap; }
+.lc-comunicacoes > li { grid-template-columns: minmax(0, 1fr) auto; }
+.lc-comunicacoes > li > span:first-child { display: grid; gap: 4px; min-width: 0; }
+.lc-comunicacoes em { color: var(--lc-muted); font-size: 12px; font-style: normal; white-space: nowrap; }
+.lc-chave { position: relative; display: inline-block; width: 40px; height: 24px; cursor: pointer; }
+.lc-chave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lc-chave i { position: absolute; inset: 0; border-radius: 12px; background: var(--lc-line); pointer-events: none; }
+.lc-chave i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--lc-surface); transition: transform .15s ease; }
+.lc-chave input:checked + i { background: var(--lc-green-dark); }
+.lc-chave input:checked + i::after { transform: translateX(16px); }
+.lc-chave input:focus-visible + i { outline: 2px solid var(--lc-green-dark); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lc-chave i::after { transition: none; } }
+@media (max-width: 600px) {
+  .lc-opinioes-lista > li { grid-template-columns: 56px minmax(0, 1fr); }
+  .lc-opiniao-foto { width: 56px; height: 56px; }
+  .lc-opinioes-lista > li > :last-child { grid-column: 2; justify-self: start; }
+  .lc-comunicacoes > li > :last-child { grid-column: auto; }
+}
