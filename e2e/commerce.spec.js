@@ -53,14 +53,13 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
-  // As melhores recompensas da temporada ficam embaixo da trilha, prêmio físico (lendário) primeiro.
-  const showcase = page.getByRole("region", { name: "Melhores recompensas da temporada" });
-  const cards = showcase.locator(".lc-reward-card");
-  await expect(cards).toHaveCount(6);
-  await expect(cards.first()).toHaveAttribute("data-destaque", "lendario");
-  await expect(cards.first()).toHaveAttribute("href", "#trilha-do-passe");
-  await expect(showcase.getByRole("button")).toHaveCount(0);
-  expect(await showcase.evaluate(element => !element.closest("header")
+  // Mapa do tesouro embaixo da trilha: os 30 níveis, os lendários nos níveis 1, 15 e 30 e a foto do jogador no nível atual.
+  const mapa = page.getByRole("region", { name: "Mapa do tesouro" });
+  await expect(mapa.locator(".lc-mapa-no")).toHaveCount(30);
+  await expect(mapa.locator(".lc-mapa-tesouro")).toHaveCount(3);
+  await expect(mapa.getByRole("link", { name: /^Nível 15: .*lendário/ })).toHaveAttribute("href", "#trilha-do-passe");
+  await expect(mapa.locator(".lc-mapa-voce")).toHaveCount(1);
+  expect(await mapa.evaluate(element => !element.closest("header")
     && Boolean(document.getElementById("trilha-do-passe").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
   // Banner na altura padrão, com o card do Premium (lendário físico garantido); baús desenhados nas trilhas.
   const cardPremium = page.locator(".lc-level-pass-header .lc-pl-banner-card");
@@ -82,9 +81,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
     return layer.top === premium.top && layer.bottom === premium.bottom && layer.bottom < free.top;
   })).toBeTruthy();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Com "reduzir movimento", os cartões ficam parados.
-  await expect(cards.first()).toHaveCSS("transition-duration", "0s");
-  await cards.first().click();
+  // Com "reduzir movimento", o mapa fica parado.
+  await expect(mapa.locator(".lc-mapa-voce-pino")).toHaveCSS("animation-name", "none");
+  await mapa.locator(".lc-mapa-tesouro").first().click();
   await expect(page).toHaveURL(/#trilha-do-passe$/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("navigation", { name: "Navegação da loja" })
