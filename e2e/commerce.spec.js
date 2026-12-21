@@ -49,7 +49,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.getByRole("button", { name: /^Bloqueado · nível 1 ·/ }).first()).toBeDisabled();
   // Primeira entrada: convite do tutorial. Pular também dá o bônus, e ele não volta.
   const tutorial = page.getByRole("dialog", { name: "Primeira vez no Passe?" });
-  await expect(tutorial).toContainText("+50 XP");
+  await expect(tutorial).toContainText("+5.000 XP");
   await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
@@ -97,7 +97,7 @@ test("catalog, private pass, checkout without live charges and profile", async (
     localStorage.setItem(`level-commerce-pass-guide-${id}`, String(Date.now() - 301_000));
   }, account.id);
   await page.reload();
-  await expect(page.getByText(/Faltam \d+ XP para o próximo nível/)).toBeVisible();
+  await expect(page.getByText(/Faltam [\d.]+ XP para o próximo nível/)).toBeVisible();
   await page.screenshot({
     path: "test-results/pass-desktop.png",
     fullPage: true,

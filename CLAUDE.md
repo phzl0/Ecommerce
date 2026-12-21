@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V56`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V57`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -211,7 +211,7 @@ Decididas em 14/12/2026 (não mudar sem perguntar):
 
 - **Nicho de lançamento:** começar com periféricos gamer e códigos digitais com estoque de chaves (já suportados). Recarga por ID do jogador fica para quando houver fornecedor com API fechado.
 - **Dropship:** manter estoque próprio até haver fornecedor definido.
-- **Passe Premium pago:** fora do primeiro teste com clientes (só o passe gratuito). Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
+- **Passe Premium pago:** ~~fora do primeiro teste~~ **reativado em 21/12/2026**: a venda volta, com um card de compra no banner do passe e no passe da página inicial, destacando um prêmio lendário físico garantido. Se entrar depois, preço bem menor que os R$ 79 demonstrativos (faixa R$ 9,90–19,90).
 - **Ranking:** fora do MVP. Se entrar, apenas reconhecimento, sem prêmio exclusivo para posições.
 - **E-mail transacional:** Amazon SES (AWS), configurado na Fase C (`⏳ SERVIDOR`: verificar domínio com SPF/DKIM/DMARC, sair do sandbox do SES, credenciais SMTP só em variável de ambiente). Login com Google depois do lançamento.
 - **Canal de atendimento:** um e-mail de atendimento agora (termos e rodapé, `app.empresa.email`). WhatsApp depois.
@@ -348,6 +348,7 @@ Fechamento do e-commerce, decididas em 15/12/2026:
 - **Compra sem atrito (16/12/2026):** o CEP preenche o endereço, que fica salvo na conta (o cliente pode desmarcar); pedido só digital não pede endereço; a conta nova já entra; a sacola se ajusta ao estoque. Sinônimos da busca ficam em `SinonimosBusca.java`.
 - **Depois da compra (16/12/2026):** checkout em etapas (`checkout.js`); a chegada aparece em datas (`EstimativaEntrega`) e a frase principal do pedido vem de `SituacaoPedido`; o número é curto (`LC-` + 8). Pix e cartão podem ser trocados até o pagamento, com os preços guardados na compra (`FormaPagamentoService`). Devolução guiada em `devolucao.js`: arrependimento e "não serviu" até 7 dias; os outros motivos aceitam troca até 90.
 - **Vitrine e sacola (16/12/2026):** filtros de um toque com contagem (`FacetasService`, mesmas condições de `ProdutoRepository.FILTRO`: mudou um, mude o outro); página `/ofertas`; cupom de campanha só aparece na loja com "Mostrar na loja" marcado no admin; "Salvar para depois" fica em `sacola_itens.salvo`; frete por CEP na sacola sem login; "Foi útil" com um voto por cliente (`OpiniaoService`). Estilos em `vitrine.css`.
+- **Pontuação ×100 (21/12/2026):** XP e pontos VIP na casa das dezenas de milhares; o menor ganho é 1.500 XP (favoritar) e cada nível pede 10.000 XP. A V56 multiplicou por 100 tudo o que estava gravado (saldos, histórico, temporadas, missões, eventos, níveis VIP, ajustes e configuração); o equilíbrio não mudou. Compra rende 10 XP por real (de 500 a 12.000 por pedido); evento, 10 XP por real × multiplicador. Na tela, XP e pontos sempre com `pontos()` de `common.js` ("15.000"); no servidor, `Pontos.formatar`. Quem lê o número de uma mensagem ("+1.500 XP") tira os pontos antes.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---

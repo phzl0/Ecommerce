@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { AppLink, currency, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson, requireLogin } from "./common.js";
+import { AppLink, currency, getJson, html, navigate, parseRoute, paymentStatusLabel, postJson, requireLogin, pontos } from "./common.js";
 import { EmailNotice } from "./conta.js";
 import { OrderOperation } from "./pedido-acompanhar.js";
 import { PaymentOptions } from "./pagamento.js";
@@ -213,7 +213,7 @@ export function OrderDetailPage({ orderId, route, notify, addToCart }) {
         ${physical ? html`<div className="lc-summary-line"><span>Frete</span><strong>${Number(order.frete) === 0 ? "Grátis" : currency(order.frete)}</strong></div>` : null}
         ${order.desconto > 0 ? html`<div className="lc-summary-line lc-summary-discount"><span>Cupom</span><strong>− ${currency(order.desconto)}</strong></div>` : null}
         <div className="lc-summary-line lc-summary-total"><span>Total</span><strong>${currency(order.total)}</strong></div>
-        ${order.xpGanho ? html`<p className="lc-checkout-note">Esta compra rendeu <strong>+${order.xpGanho} XP</strong> no passe.</p>` : null}
+        ${order.xpGanho ? html`<p className="lc-checkout-note">Esta compra rendeu <strong>+${pontos(order.xpGanho)} XP</strong> no passe.</p>` : null}
         ${pending ? html`<button type="button" className="lc-btn lc-btn-ghost" onClick=${cancelOrder} disabled=${canceling}>
           ${canceling ? "Cancelando…" : "Cancelar pedido"}</button>` : null}
         <${BuyAgain} order=${order} addToCart=${addToCart} notify=${notify} />
@@ -288,7 +288,7 @@ export function PaymentResultPage({ route }) {
         <div className="lc-summary-line"><span>Pedido</span><strong>${order.numero}</strong></div>
         <div className="lc-summary-line"><span>Total</span><strong>${currency(order.total)}</strong></div>
         ${approved && order.metodoPagamento ? html`<div className="lc-summary-line"><span>Pagamento</span><strong>${paymentMethodLabel(order.metodoPagamento)}</strong></div>` : null}
-        ${approved && order.xpGanho ? html`<div className="lc-summary-line lc-summary-discount"><span>Você ganhou</span><strong>+${order.xpGanho} XP</strong></div>` : null}
+        ${approved && order.xpGanho ? html`<div className="lc-summary-line lc-summary-discount"><span>Você ganhou</span><strong>+${pontos(order.xpGanho)} XP</strong></div>` : null}
       </div>` : null}
       <div className="lc-inline-actions">
         ${!approved && !declined && stopped && id ? html`<button type="button" className="lc-btn lc-btn-primary" onClick=${() => setRound(value => value + 1)}>Verificar de novo</button>` : null}

@@ -41,7 +41,7 @@ public class FidelidadeDemoService {
       var principal = produto("DEMO-CATALOGO-P", "Camiseta LEVEL Essential · demo", Produto.Tipo.FISICO, "Moda LEVEL");
       principal.setTamanho("P"); principal.setCor("Preto"); principal.setPesoKg(new BigDecimal("0.250"));
       principal.setImagemUrl("/app/demo/produto-camiseta.svg"); principal.setGaleria("/app/demo/produto-camiseta-verde.svg");
-      principal.setXpExtra(50); principal.setXpExtraInicio(java.time.LocalDateTime.now().minusDays(1)); principal.setXpExtraFim(java.time.LocalDateTime.now().plusDays(30));
+      principal.setXpExtra(5000); principal.setXpExtraInicio(java.time.LocalDateTime.now().minusDays(1)); principal.setXpExtraFim(java.time.LocalDateTime.now().plusDays(30));
       produtos.saveAndFlush(principal);
       var variacao = produto("DEMO-CATALOGO-M", principal.getNome(), Produto.Tipo.FISICO, "Moda LEVEL");
       variacao.setProdutoPrincipalId(principal.getId()); variacao.setTamanho("M"); variacao.setCor("Verde"); variacao.setPreco(new BigDecimal("59.90"));
@@ -87,14 +87,14 @@ public class FidelidadeDemoService {
 
   /** VIP 1 a 15 de exemplo (valores de demonstração): completa os números que faltam e põe os selos combinados. */
   private static final Object[][] ESCADA = {
-      {1, "Bronze", 100L, "Selo Bronze LEVEL", null}, {2, "Prata", 500L, "Selo Prata LEVEL", null},
-      {3, "Ouro", 1500L, "Camisa LEVEL · demonstração", "OURO"}, {4, "Platina", 2500L, "Emblema Platina", null},
-      {5, "Cobalto", 4000L, "Emblema Cobalto", null}, {6, "Titânio", 6000L, "Emblema Titânio", null},
-      {7, "Diamante", 8500L, "Selo Diamante", "DIAMANTE"}, {8, "Safira", 11000L, "Emblema Safira", null},
-      {9, "Ônix", 14000L, "Emblema Ônix", null}, {10, "Esmeralda", 18000L, "Mochila LEVEL · demonstração", "ESMERALDA"},
-      {11, "Âmbar", 23000L, "Emblema Âmbar", null}, {12, "Obsidiana", 29000L, "Emblema Obsidiana", null},
-      {13, "Quasar", 36000L, "Emblema Quasar", null}, {14, "Nebulosa", 45000L, "Emblema Nebulosa", null},
-      {15, "Rubi", 60000L, "Selo Rubi", "RUBI"}};
+      {1, "Bronze", 10_000L, "Selo Bronze LEVEL", null}, {2, "Prata", 50_000L, "Selo Prata LEVEL", null},
+      {3, "Ouro", 150_000L, "Camisa LEVEL · demonstração", "OURO"}, {4, "Platina", 250_000L, "Emblema Platina", null},
+      {5, "Cobalto", 400_000L, "Emblema Cobalto", null}, {6, "Titânio", 600_000L, "Emblema Titânio", null},
+      {7, "Diamante", 850_000L, "Selo Diamante", "DIAMANTE"}, {8, "Safira", 1_100_000L, "Emblema Safira", null},
+      {9, "Ônix", 1_400_000L, "Emblema Ônix", null}, {10, "Esmeralda", 1_800_000L, "Mochila LEVEL · demonstração", "ESMERALDA"},
+      {11, "Âmbar", 2_300_000L, "Emblema Âmbar", null}, {12, "Obsidiana", 2_900_000L, "Emblema Obsidiana", null},
+      {13, "Quasar", 3_600_000L, "Emblema Quasar", null}, {14, "Nebulosa", 4_500_000L, "Emblema Nebulosa", null},
+      {15, "Rubi", 6_000_000L, "Selo Rubi", "RUBI"}};
 
   private void escadaDemo(Produto camisa, Produto mochila) {
     var existentes = niveis.findAll();

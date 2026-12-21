@@ -166,8 +166,8 @@ function App() {
 
   const notifyGain = (title, text, kind) => {
     const item = { id: `gain-${++gainSerial.current}`, title, text, kind };
-    const xp = kind === "xp" && String(text).match(/^\+(\d+) XP/);
-    if (xp) gainsDiretos.current.push({ xp: xp[1], em: Date.now() });
+    const xp = kind === "xp" && String(text).match(/^\+([\d.]+) XP/);
+    if (xp) gainsDiretos.current.push({ xp: xp[1].replace(/\./g, ""), em: Date.now() });
     setGains(items => [...items, item]);
     refreshNotifications();
   };
@@ -184,7 +184,7 @@ function App() {
       .filter(item => item.id > previous && !item.lida && item.titulo === "XP recebido")
       .reverse()
       .filter(item => {
-        const xp = String(item.mensagem).match(/^\+(\d+) XP/)?.[1];
+        const xp = String(item.mensagem).match(/^\+([\d.]+) XP/)?.[1]?.replace(/\./g, "");
         gainsDiretos.current = gainsDiretos.current.filter(g => Date.now() - g.em < 20000);
         const repetido = gainsDiretos.current.findIndex(g => g.xp === xp);
         if (repetido < 0) return true;

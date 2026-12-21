@@ -1,7 +1,15 @@
 /** Missões do passe como cartões de jogo. Carregado só quando a página de missões é aberta. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import {
-  AppLink, ProductCard, buildLoginUrl, getJson, html, requireLogin, reviewMissionLabel, trackPassAction,
+  AppLink,
+  ProductCard,
+  buildLoginUrl,
+  getJson,
+  html,
+  requireLogin,
+  reviewMissionLabel,
+  trackPassAction,
+  pontos,
 } from "./common.js";
 import { Icon } from "./experience.js";
 
@@ -47,7 +55,7 @@ function MissionCard({ mission, bloqueada }) {
       <small>${mission.especial ? "Termina" : "Renova"} em ${mission.resetaEm}</small>
     </div>
     <div className="lc-mission-premio">
-      <strong className="lc-mission-xp">+${mission.xpRecompensa} XP</strong>
+      <strong className="lc-mission-xp">+${pontos(mission.xpRecompensa)} XP</strong>
       ${mission.concluida ? html`<span className="lc-mission-ok"><${Icon} name="check" /> XP recebido</span>`
         : bloqueada ? html`<span>🔒 Requer Premium</span>`
         : mission.ctaHref ? html`<${AppLink} href=${mission.ctaHref} className="lc-btn lc-btn-primary lc-mission-cta">${mission.ctaLabel}<//>`
@@ -89,7 +97,7 @@ function MissionSummary({ dashboard }) {
     </div>
     <div className="lc-mission-chip">
       <${Icon} name="star" />
-      <span>${faltam.length ? html`<strong>+${xpHoje} XP</strong> esperando hoje` : html`<strong>Diárias completas!</strong> Volte amanhã`}</span>
+      <span>${faltam.length ? html`<strong>+${pontos(xpHoje)} XP</strong> esperando hoje` : html`<strong>Diárias completas!</strong> Volte amanhã`}</span>
     </div>
     <${AppLink} href="/catalogo" className="lc-mission-chip lc-mission-dica">
       <${Icon} name="box" />

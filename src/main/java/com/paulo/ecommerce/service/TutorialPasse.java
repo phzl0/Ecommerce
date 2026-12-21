@@ -43,7 +43,7 @@ public class TutorialPasse {
       new Passo("vip", "Suba também no VIP",
           "Compras e missões dão pontos VIP, que valem a temporada inteira e liberam benefícios.", ""));
 
-  @Value("${app.pass.tutorial-xp:50}")
+  @Value("${app.pass.tutorial-xp:5000}")
   private int bonusXp;
 
   private final TutorialPassoRepository repositorio;

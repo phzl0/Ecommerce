@@ -72,7 +72,7 @@ public class EventoSemanalService {
     if (inicio.isBefore(agora.minusMinutes(15)) || !fim.isAfter(agora)
         || !fim.isAfter(inicio) || fim.isAfter(inicio.plusDays(7)))
       throw new IllegalArgumentException("Defina um período futuro ou com início agora, de até sete dias.");
-    if (multiplicador < 1 || multiplicador > 5 || meta < 1 || limite < meta || limite > 100_000
+    if (multiplicador < 1 || multiplicador > 5 || meta < 1 || limite < meta || limite > 10_000_000
         || minimo.signum() < 0 || minimo.compareTo(new BigDecimal("999999.99")) > 0
         || minimo.stripTrailingZeros().scale() > 2)
       throw new IllegalArgumentException("Confira o multiplicador, a meta, o limite de XP e o valor mínimo.");
@@ -166,6 +166,6 @@ public class EventoSemanalService {
   }
 
   private long pontos(EventoSemanal evento, BigDecimal valor) {
-    return valor.divideToIntegralValue(BigDecimal.TEN).longValue() * evento.multiplicador;
+    return valor.multiply(BigDecimal.TEN).longValue() * evento.multiplicador; // 10 XP por real (escala ×100, V56)
   }
 }

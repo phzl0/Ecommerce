@@ -1,12 +1,12 @@
 /** Meu VIP (redesenho, etapa 5): VIP 0 a 15 numa escada horizontal, selos Ouro, Diamante, Esmeralda e Rubi,
  *  e a tabela de benefícios de 0 a 15. A compra segue em destaque como o que mais rende. Carregado só quando aberto. */
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { AppLink, buildLoginUrl, dataBr, getJson, html, postJson } from "./common.js";
+import { AppLink, buildLoginUrl, dataBr, getJson, html, postJson, pontos } from "./common.js";
 import { XpBar } from "./jogo.js";
 import { MoedaVip, SELOS, SeloGema, faixaDe } from "./vip-arte.js";
 
 const NUMEROS = Array.from({ length: 16 }, (_, i) => i);
-const pts = valor => valor.toLocaleString("pt-BR");
+const pts = pontos;
 
 function origemDoPonto(origem) {
   if (origem.startsWith("COMPRA")) return ["Compra aprovada", "compra"];
@@ -24,7 +24,7 @@ function Ganhos({ ganhos }) {
     <ul>
       <li className="destaque"><span className="lc-vip-ganho-rotulo">Mais rápido</span><strong>Comprar</strong>
         <b>${ganhos.porReal} ${ganhos.porReal === 1 ? "ponto" : "pontos"} por R$ 1</b>
-        <span>Uma compra de R$ ${exemplo} rende ${exemplo * ganhos.porReal} pontos, além do XP do passe.</span>
+        <span>Uma compra de R$ ${exemplo} rende ${pontos(exemplo * ganhos.porReal)} pontos, além do XP do passe.</span>
         <${AppLink} href="/catalogo" className="lc-btn lc-btn-primary">Ver produtos<//></li>
       <li><strong>Missões</strong><b>+${ganhos.missao} por missão</b><span>Missões diárias, semanais e especiais.</span>
         <${AppLink} href="/passe/missoes">Ver missões →<//></li>

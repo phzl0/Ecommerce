@@ -55,7 +55,7 @@ public class AdminGamificacaoController {
           : "XP".equals(tipo) ? GamificacaoAjuste.Tipo.XP : null;
       var feito = ajustes.ajustar(id, escolhido, quantidade, motivo, admin.getName());
       String unidade = feito.tipo == GamificacaoAjuste.Tipo.XP ? " XP" : " pontos VIP";
-      flash.addFlashAttribute("msg", "Ajuste registrado: " + (feito.quantidade > 0 ? "+" : "") + feito.quantidade + unidade
+      flash.addFlashAttribute("msg", "Ajuste registrado: " + (feito.quantidade > 0 ? "+" : "") + com.paulo.ecommerce.service.Pontos.formatar(feito.quantidade) + unidade
           + (feito.quantidade != quantidade ? " (limitado ao que a conta permite)." : "."));
     } catch (IllegalArgumentException | IllegalStateException e) {
       flash.addFlashAttribute("erro", e.getMessage());

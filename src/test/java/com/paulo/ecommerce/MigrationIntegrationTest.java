@@ -42,7 +42,22 @@ class MigrationIntegrationTest {
       sql.execute("insert into bau_itens(usuario_id,origem,titulo,produto_id,criado_em) select id,'TESTE','Premio',90001,current_timestamp from usuarios where email='preserved@example.test'");
       migrations.target("9").load().migrate();
       sql.execute("update pedidos set status='ENVIADO' where id=90001");
+      migrations.target("55").load().migrate();
+      sql.execute("update produtos set xp_extra=50 where id=90001");
+      long porReal;
+      try (var row = sql.executeQuery("select pontos_por_real from fidelidade_config where id=1")) {
+        assertTrue(row.next()); porReal = row.getLong(1);
+      }
       migrations.target(MigrationVersion.LATEST).load().migrate();
+      // V56: pontuação ×100, nos dados que já existiam, e a nova regra de XP extra (até 1.000.000).
+      try (var row = sql.executeQuery("select xp_extra from produtos where id=90001")) {
+        assertTrue(row.next()); assertEquals(5000, row.getInt(1));
+      }
+      try (var row = sql.executeQuery("select pontos_por_real from fidelidade_config where id=1")) {
+        assertTrue(row.next()); assertEquals(porReal * 100, row.getLong(1));
+      }
+      sql.execute("update produtos set xp_extra=1000000 where id=90001");
+      assertThrows(java.sql.SQLException.class, () -> sql.execute("update produtos set xp_extra=1000001 where id=90001"));
       try(var row=sql.executeQuery("select etapa,codigo,enviado_em from pedido_expedicoes where pedido_id=90001")) {
         assertTrue(row.next());assertEquals("ENVIADO",row.getString(1));
         assertNull(row.getString(2));assertNull(row.getTimestamp(3));

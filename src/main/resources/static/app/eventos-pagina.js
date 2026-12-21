@@ -1,7 +1,7 @@
 /** Página /eventos: banner com arte animada, evento ao vivo em destaque com relógio, próximos, encerrados que ainda
  *  podem ser resgatados, selos e "como funciona". Carregado sob demanda (main.js). Estilos no fim de eventos.css. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
-import { AppLink, currency, html } from "./common.js";
+import { AppLink, currency, html, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar, tempoAte } from "./jogo.js";
 import { GradeSelos, SeloEvento, destaqueDoEvento, dia, estadoDoSelo, resgatar, useEventos } from "./eventos.js";
@@ -92,7 +92,7 @@ function ProgressoSelo({ evento, auth, ocupado, onResgatar }) {
     <span className="lc-evento-selo-nome"><small>Selo do evento</small><strong>${evento.selo}</strong></span>
     ${!auth.authenticated ? html`<a href="/login?returnUrl=%2Feventos">Entre para acompanhar seu XP →</a>`
       : html`<div className="lc-evento-meta">
-          <span>${xp} de ${evento.metaXp} XP para o selo</span>
+          <span>${pontos(xp)} de ${pontos(evento.metaXp)} XP para o selo</span>
           <${XpBar} atual=${xp} total=${evento.metaXp} rotulo="Progresso para o selo do evento" />
         </div>
         ${estado === "agendado" ? html`<p className="lc-evento-fim">O selo abre quando o evento começar.</p>`
@@ -106,7 +106,7 @@ function Regras({ evento }) {
   return html`<dl className="lc-evento-regras">
     <div><dt>Período</dt><dd>${hora(evento.inicio)} – ${hora(evento.fim)}</dd></div>
     <div><dt>Compra mínima</dt><dd>${currency(evento.minimoCompra)} em produtos</dd></div>
-    <div><dt>Limite por cliente</dt><dd>${evento.limiteXp} XP</dd></div>
+    <div><dt>Limite por cliente</dt><dd>${pontos(evento.limiteXp)} XP</dd></div>
   </dl>`;
 }
 
@@ -153,7 +153,7 @@ function CartaoMini({ evento, auth, ocupado, onResgatar }) {
     <p className="lc-evento-mini-tempo"><${Icon} name="clock" />
       ${tempo ? html`${situacao === "ao-vivo" ? "Termina em" : "Começa em"} <strong>${tempo.texto}</strong>`
         : html`Resgate até <strong>${dia(new Date(evento.fim).getTime() + RESGATE_MS)}</strong>`}</p>
-    <p className="lc-evento-mini-selo">Selo: <strong>${evento.selo}</strong> · meta ${evento.metaXp} XP</p>
+    <p className="lc-evento-mini-selo">Selo: <strong>${evento.selo}</strong> · meta ${pontos(evento.metaXp)} XP</p>
     <small>${hora(evento.inicio)} – ${hora(evento.fim)} · mínimo ${currency(evento.minimoCompra)}</small>
     ${auth.authenticated && evento.podeResgatar ? html`<button className="lc-btn lc-btn-primary" type="button"
         disabled=${ocupado !== null} onClick=${onResgatar}>${ocupado === evento.id ? "Resgatando…" : "Resgatar selo"}</button>`

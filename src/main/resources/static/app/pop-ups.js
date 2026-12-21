@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { LevelUp, voarXp } from "./jogo.js";
 import { Icon } from "./experience.js";
-import { AppLink, html, navigate } from "./common.js";
+import { AppLink, html, navigate, pontos } from "./common.js";
 
 const SPARKS = Array.from({ length: 14 }, (_, i) => i);
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Conta de 0 até o ganho. O leitor de tela recebe só o valor final. */
 function CountUp({ text }) {
-  const target = Number(text.match(/\d+/)?.[0] || 0);
+  const target = Number((text.match(/\d[\d.]*/)?.[0] || "0").replace(/\./g, ""));
   const [value, setValue] = useState(() => calm() ? target : 0);
   useEffect(() => {
     if (calm()) return;
@@ -20,7 +20,7 @@ function CountUp({ text }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [target]);
-  return html`<strong className="lc-gain-value"><span aria-hidden="true">+${value} XP</span><span className="lc-sr-only">${text}</span></strong>`;
+  return html`<strong className="lc-gain-value"><span aria-hidden="true">+${pontos(value)} XP</span><span className="lc-sr-only">${text}</span></strong>`;
 }
 
 /** Ganho de XP ou prêmio: aparece no topo com brilho; subir de nível ganha destaque maior. */

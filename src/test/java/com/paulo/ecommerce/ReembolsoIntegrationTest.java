@@ -60,10 +60,10 @@ class ReembolsoIntegrationTest {
   reembolso.cancelar(p.getId(),second,"admin");assertEquals("CANCELADO",refunds.findById(second).orElseThrow().estado);
  }
  @Test void eventThresholdAndClaimedVipBonusAreIncludedInPreview(){
-  var e=new EventoSemanal();e.titulo="Evento teste";e.descricao="Evento";e.inicio=LocalDateTime.now().minusHours(1);e.fim=LocalDateTime.now().plusDays(1);e.multiplicador=2;e.limiteXp=100;e.metaXp=30;e.minimoCompra=new BigDecimal("150");e.selo="Selo teste";eventosRepo.saveAndFlush(e);
+  var e=new EventoSemanal();e.titulo="Evento teste";e.descricao="Evento";e.inicio=LocalDateTime.now().minusHours(1);e.fim=LocalDateTime.now().plusDays(1);e.multiplicador=2;e.limiteXp=10000;e.metaXp=3000;e.minimoCompra=new BigDecimal("150");e.selo="Selo teste";eventosRepo.saveAndFlush(e);
   var p=compra();eventos.resgatar(e.id,p.getUsuario().getEmail());
   var metade=p.getTotal().divide(BigDecimal.valueOf(2));var a=impactos.prever(p,metade);
-  assertEquals(40,a.eventos().get(0).antes());assertEquals(0,a.eventos().get(0).depois());assertTrue(a.analisarBeneficios());
+  assertEquals(4000,a.eventos().get(0).antes());assertEquals(0,a.eventos().get(0).depois());assertTrue(a.analisarBeneficios());
   confirmar(p,solicitar(p,metade));assertTrue(movimentos.findByUsuarioIdAndReferencia(p.getUsuario().getId(),"EVENTO-"+e.id).orElseThrow().estornado);
   assertTrue(eventos.selos(p.getUsuario().getId()).isEmpty());assertTrue(refunds.findByPedidoIdOrderByIdDesc(p.getId()).get(0).analiseBeneficios);
  }

@@ -156,7 +156,7 @@ class CommerceIntegrationTest {
             .filter(p -> p.getUsuario().getId().equals(u.getId()))
             .findFirst()
             .orElseThrow();
-    state.setXpTotal(100);
+    state.setXpTotal(10000);
     progress.saveAndFlush(state);
     var reward =
         season.niveis().stream()

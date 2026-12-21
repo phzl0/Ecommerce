@@ -177,7 +177,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(admin.getByRole("row").filter({ hasText: "Cliente Evento" })).toContainText("Enviado");
 
     await page.goto("/passe/missoes");
-    await expect(page.getByRole("link", { name: /Avalie e ganhe 90 XP/ }))
+    await expect(page.getByRole("link", { name: /Avalie e ganhe 9.000 XP/ }))
       .toHaveAttribute("href", productPath + "?avaliar=1");
     await expect(page.getByText("XP extra · exemplo").first()).toBeVisible();
 
@@ -188,7 +188,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
       const response = page.waitForResponse(value => value.url().endsWith(reviewEndpoint));
       await page.goto(productPath);
       expect((await response).ok()).toBeTruthy();
-      await expect(page.locator(".lc-review-form").getByText("Avalie e ganhe 90 XP")).toBeVisible();
+      await expect(page.locator(".lc-review-form").getByText("Avalie e ganhe 9.000 XP")).toBeVisible();
     };
     const reminder = page.locator(".lc-toast-region").getByText("Missão de avaliação", { exact: true });
     await openProduct(0);
@@ -209,7 +209,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(page.locator(".lc-review-form")).toBeFocused();
     await page.getByRole("button", { name: "Enviar avaliação" }).click();
     const gains = page.locator(".lc-gain-region");
-    await expect(gains.getByText(/\+90 XP/)).toBeVisible();
+    await expect(gains.getByText(/\+9\.000 XP/)).toBeVisible();
     expect(await (await page.request.get(reviewEndpoint)).json()).toEqual([]);
 
     await page.goto("/");

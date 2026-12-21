@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { Icon } from "./experience.js";
-import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, paymentStatusLabel, postJson, putJson, requireLogin } from "./common.js";
+import { AppLink, deleteJson, formatCep, getCsrfToken, getJson, html, paymentStatusLabel, postJson, putJson, requireLogin, pontos } from "./common.js";
 import { AddressFields, addressErrors, focusFirstError } from "./endereco.js";
 
 const menu = [
@@ -138,9 +138,9 @@ function ProgressoJogo({ pass, vip }) {
       <span className="lc-selo-nivel" aria-hidden="true">${pass.nivelAtual}</span>
       <span><small>Passe LEVEL</small><strong>Nível ${pass.nivelAtual} de ${pass.totalNiveis}</strong>
         <progress aria-label="Progresso para o próximo nível" max=${pass.xpPorNivel} value=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)}></progress>
-        <em>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pass.xpParaProximoNivel} XP para o próximo nível`}</em></span><//>` : vazio("passe", "lc-account-jogo-passe")}
+        <em>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `Faltam ${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</em></span><//>` : vazio("passe", "lc-account-jogo-passe")}
     ${vip ? html`<${AppLink} key="vip" href="/conta/vip"><small>VIP</small><strong>${vip.nivel}</strong>
-      <em>${proximoVip ? `Faltam ${proximoVip.pontos - vip.pontos} pontos para ${proximoVip.nome}` : `${vip.pontos} pontos`}</em><//>` : vazio("vip")}
+      <em>${proximoVip ? `Faltam ${pontos(proximoVip.pontos - vip.pontos)} pontos para ${proximoVip.nome}` : `${pontos(vip.pontos)} pontos`}</em><//>` : vazio("vip")}
     <${AppLink} key="bau" href="/conta/beneficios" data-alerta=${premios > 0}><small>Meu Baú</small>
       <strong>${premios ? `${premios} ${premios === 1 ? "prêmio" : "prêmios"} para pegar` : "Abrir o Baú"}</strong>
       <em>Cupons, prêmios e itens</em><//>

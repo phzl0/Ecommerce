@@ -20,7 +20,7 @@ test("premium reward enters the chest and ships as a normal free order", async (
     const missionForm = admin.locator('form[action="/admin/fidelidade/missao"]');
     await missionForm.getByLabel("Título", { exact: true }).fill("Exploração de teste");
     await missionForm.getByLabel("Ação", { exact: true }).selectOption("VIEW_PRODUCT");
-    await missionForm.getByLabel("XP", { exact: true }).fill("3000");
+    await missionForm.getByLabel("XP", { exact: true }).fill("300000");
     await missionForm.getByLabel("Exclusiva Premium").check();
     await missionForm.getByRole("button", { name: "Criar missão" }).click();
 

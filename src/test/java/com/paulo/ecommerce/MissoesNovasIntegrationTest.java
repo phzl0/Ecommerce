@@ -65,7 +65,7 @@ class MissoesNovasIntegrationTest {
 
     var missao = missao(u, "Favoritar um produto");
     assertTrue(missao.concluida());
-    assertEquals(15, passe.carregarDashboard(u.getEmail()).xpTotal());
+    assertEquals(1500, passe.carregarDashboard(u.getEmail()).xpTotal());
   }
 
   @Test
@@ -106,7 +106,7 @@ class MissoesNovasIntegrationTest {
 
     assertTrue(missao(u, "Confirme seu e-mail").concluida());
     assertTrue(missao(u, "Complete seu perfil").concluida());
-    assertEquals(150, passe.carregarDashboard(u.getEmail()).xpTotal());
+    assertEquals(15000, passe.carregarDashboard(u.getEmail()).xpTotal());
     assertTrue(eventos.existsByUsuarioIdAndAcao(u.getId(), PasseAcaoTipo.EMAIL_CONFIRMED));
     assertTrue(eventos.existsByUsuarioIdAndAcao(u.getId(), PasseAcaoTipo.PROFILE_COMPLETED));
   }

@@ -52,7 +52,7 @@ public class CalendarioGamificacaoService {
         LocalDate inicio = m.getInicioEm() != null ? m.getInicioEm() : t.getInicioEm();
         LocalDate fim = m.getFimEm() != null ? m.getFimEm() : t.getFimEm();
         if (inicio.isAfter(ultimo) || fim.isBefore(primeiro)) continue;
-        itens.add(new Item("missao", m.getTitulo(), inicio, fim, "+" + m.getXpRecompensa() + " XP",
+        itens.add(new Item("missao", m.getTitulo(), inicio, fim, "+" + Pontos.formatar(m.getXpRecompensa()) + " XP",
             m.getInicioEm() != null || m.getFimEm() != null));
       }
     }

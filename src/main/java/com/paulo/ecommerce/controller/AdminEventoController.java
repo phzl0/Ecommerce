@@ -30,7 +30,7 @@ public class AdminEventoController {
     var inicio = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
     model.addAttribute("rascunho", new Rascunho("Semana XP em Dobro",
         "Ganhe XP em dobro em compras aprovadas durante a campanha.",
-        inicio, inicio.plusDays(7), 2, 200, 10, BigDecimal.ZERO, "Veterano da Semana LEVEL"));
+        inicio, inicio.plusDays(7), 2, 20000, 1000, BigDecimal.ZERO, "Veterano da Semana LEVEL"));
     return pagina(model, ativos);
   }
 

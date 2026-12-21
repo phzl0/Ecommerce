@@ -61,9 +61,9 @@ public class AdminFidelidadeController {
       @RequestParam int bonusPrimeiroPasse, @RequestParam int bonusPasseTemporada, RedirectAttributes flash) {
     if (precoPasse.signum() <= 0 || precoPasse.compareTo(new BigDecimal("9999.99")) > 0
         || precoPasse.scale() > 2 || diasInatividade < 1 || diasInatividade > 3650
-        || pontosPorReal < 0 || pontosPorReal > 100 || pontosMissao < 0 || pontosMissao > 1000
-        || pontosEvento < 0 || pontosEvento > 10000 || bonusPrimeiroPasse < 0 || bonusPrimeiroPasse > 10000
-        || bonusPasseTemporada < 0 || bonusPasseTemporada > 10000) {
+        || pontosPorReal < 0 || pontosPorReal > 10_000 || pontosMissao < 0 || pontosMissao > 100_000
+        || pontosEvento < 0 || pontosEvento > 1_000_000 || bonusPrimeiroPasse < 0 || bonusPrimeiroPasse > 1_000_000
+        || bonusPasseTemporada < 0 || bonusPasseTemporada > 1_000_000) {
       flash.addFlashAttribute("erro", "Confira os limites dos valores informados.");
       return "redirect:/admin/fidelidade";
     }
@@ -117,7 +117,7 @@ public class AdminFidelidadeController {
     if (nome == null || nome.isBlank() || nome.length() > 80 || premio == null || premio.isBlank() || premio.length() > 120)
       return "Preencha o nome (até 80 letras) e o prêmio (até 120).";
     if (numero < 1 || numero > 15) return "O número do VIP vai de 1 a 15 (o VIP 0 é o começo de todo cliente).";
-    if (pontos < 1 || pontos > 100000000) return "Os pontos vão de 1 a 100.000.000.";
+    if (pontos < 1 || pontos > 10_000_000_000L) return "Os pontos vão de 1 a 10.000.000.000.";
     if (selo != null && !selo.isBlank() && !VipNivel.SELOS.contains(selo)) return "Selo inválido.";
     for (var outro : niveis.findAll()) {
       if (outro.numero == null || outro.id.equals(id)) continue;
@@ -182,7 +182,7 @@ public class AdminFidelidadeController {
   public String missao(@RequestParam String titulo, @RequestParam PasseAcaoTipo acao,
       @RequestParam PassePeriodicidade periodicidade, @RequestParam int meta, @RequestParam int xp,
       @RequestParam(defaultValue="false") boolean premium, RedirectAttributes flash) {
-    if (titulo.isBlank() || titulo.length() > 120 || meta < 1 || meta > 100 || xp < 1 || xp > 3000
+    if (titulo.isBlank() || titulo.length() > 120 || meta < 1 || meta > 100 || xp < 1 || xp > 300_000
         || (premium && acao != PasseAcaoTipo.CHECKIN && acao != PasseAcaoTipo.VIEW_PRODUCT
             && acao != PasseAcaoTipo.ADD_TO_CART)) {
       flash.addFlashAttribute("erro", "Missões Premium devem usar ações simples, sem compra ou avaliação obrigatória.");

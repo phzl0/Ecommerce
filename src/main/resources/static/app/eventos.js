@@ -1,6 +1,6 @@
 /** Peças dos eventos: selo, situação, resgate e coleção de selos (perfil e página /eventos, em eventos-pagina.js). */
 import { useEffect, useState } from "./vendor/react-bundle.js";
-import { AppLink, getJson, html, postJson } from "./common.js";
+import { AppLink, getJson, html, postJson, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar } from "./jogo.js";
 
@@ -55,7 +55,7 @@ export async function resgatar(evento, { carregar, setErro, setOcupado, avisar }
 
 const TEXTO = {
   pronto: () => "Pronto para resgatar",
-  andamento: e => `${Math.min(e.xp, e.metaXp)}/${e.metaXp} XP · até ${dia(e.fim)}`,
+  andamento: e => `${pontos(Math.min(e.xp, e.metaXp))}/${pontos(e.metaXp)} XP · até ${dia(e.fim)}`,
   conquistado: e => `Conquistado em ${dia(e.resgatadoEm)}`,
   agendado: e => `Começa em ${dia(e.inicio)}`,
   ajustado: () => "Removido após ajuste de XP",

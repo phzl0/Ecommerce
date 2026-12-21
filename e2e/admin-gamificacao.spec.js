@@ -35,17 +35,17 @@ test("owner sees the game as the customer, adjusts XP with a reason, edits the t
 
     const ajuste = admin.locator("#ajuste");
     await ajuste.getByLabel("O que ajustar").selectOption("XP");
-    await ajuste.getByLabel("Quantidade").fill("40");
+    await ajuste.getByLabel("Quantidade").fill("4000");
     await ajuste.getByLabel("Motivo").fill("Compensação: check-in não contou");
     await ajuste.getByRole("button", { name: "Registrar ajuste" }).click();
-    await expect(admin.getByRole("status")).toContainText("Ajuste registrado: +40 XP.");
+    await expect(admin.getByRole("status")).toContainText("Ajuste registrado: +4.000 XP.");
     await expect(admin.getByRole("region", { name: "Ajustes da conta" })).toContainText("Compensação: check-in não contou");
     await expect(admin.getByRole("region", { name: "Ajustes da conta" })).toContainText("admin@level.local");
 
     // O cliente vê o XP novo e "Ajuste da loja", sem o motivo.
     const passe = await (await page.request.get("/api/pass/current")).json();
-    expect(passe.xpTotal).toBe(xpAntes + 40);
-    expect(passe.historico.some(h => h.descricao === "Ajuste da loja" && h.xpGanho === 40)).toBeTruthy();
+    expect(passe.xpTotal).toBe(xpAntes + 4000);
+    expect(passe.historico.some(h => h.descricao === "Ajuste da loja" && h.xpGanho === 4000)).toBeTruthy();
     expect(JSON.stringify(passe)).not.toContain("check-in não contou");
 
     // Texto do tutorial editado no admin aparece para quem ainda não o viu.

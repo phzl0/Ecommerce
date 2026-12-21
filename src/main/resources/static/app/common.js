@@ -135,6 +135,13 @@ export function formatador(tipo, opcoes) {
  * Real em texto, igual ao Intl ("R$ 1.234,56", com espaço não separável), sem criar o formatador:
  * o de moeda levava ~220 ms para nascer num celular fraco, em toda página com preço.
  */
+/** Inteiro com ponto nos milhares ("15.000"), escrito à mão como o currency(): XP e pontos VIP. */
+export function pontos(valor) {
+  const n = Math.round(Number(valor) || 0);
+  const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return n < 0 ? `-${s}` : s;
+}
+
 export function currency(value) {
   const numero = Number(value || 0);
   const valor = Number.isFinite(numero) ? numero : 0;
@@ -195,7 +202,7 @@ export function takeReviewReminder(accountId, missions, now = Date.now()) {
 export function reviewMissionLabel(missions) {
   const xp = missions.filter(mission => mission.progressoAtual + 1 >= mission.metaValor)
     .reduce((total, mission) => total + mission.xpRecompensa, 0);
-  return xp ? `Avalie e ganhe ${xp} XP` : "Avalie e avance na missão";
+  return xp ? `Avalie e ganhe ${pontos(xp)} XP` : "Avalie e avance na missão";
 }
 
 export function AppLink({ href, className = "", current, children, ...rest }) {
@@ -258,7 +265,7 @@ export function ProductCard({ product, href = `/produto/${product.id}`, badge })
         ${badge ? html`<span className="lc-mission-product-tag">${badge}</span>` : null}
         <h3>${product.nome}</h3>
         <p>${product.descricaoCurta?.trim() || "Veja os detalhes do produto."}</p>
-        ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${product.xpExtra} XP extra</span>` : null}
+        ${product.xpExtra > 0 ? html`<span className="lc-mission-product-tag">${product.temVariacoes ? "Até " : "+"}${pontos(product.xpExtra)} XP extra</span>` : null}
         <span className="lc-card-rating" role="img" data-vazia=${!product.totalAvaliacoes} aria-label=${product.totalAvaliacoes ? `Nota ${product.mediaAvaliacoes.toLocaleString("pt-BR")} de 5, ${product.totalAvaliacoes} ${product.totalAvaliacoes === 1 ? "avaliação" : "avaliações"}` : "Sem avaliações"}>${starsOf(product.mediaAvaliacoes)} <small>(${product.totalAvaliacoes || 0})</small></span>
         <div className="lc-card-offer"><${Price} product=${product} className="lc-card-price" />
           ${product.estoque <= 0 ? html`<span className="lc-card-soldout">Esgotado</span>`
