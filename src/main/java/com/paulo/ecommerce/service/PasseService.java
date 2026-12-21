@@ -215,7 +215,9 @@ public class PasseService {
   /** Histórico completo de XP da conta entre dois dias (página /passe/historico). */
   @Transactional(readOnly = true)
   public List<PasseHistoricoXpResponse> historicoXp(String email, java.time.LocalDate de, java.time.LocalDate ate) {
-    return historicoXp.periodo(buscarUsuario(email).getId(), de, ate);
+    // Só leitura: sem travar a conta (a trava pede uma transação que escreve).
+    var usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new RecursoNaoEncontradoException("Usuario", 0L));
+    return historicoXp.periodo(usuario.getId(), de, ate);
   }
 
   @Transactional
