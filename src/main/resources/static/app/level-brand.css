@@ -58,9 +58,20 @@
 /* Fundo da página abaixo dos banners, para onde desce o degradê. Fora da lista escura acima de propósito:
    um banner escuro dentro de página clara herda o fundo claro da página. */
 :root { --lc-fundo-pagina: #0a0d0a; }
+/* Cabeçalho claro no padrão Mercado Livre (20/12/2026): o verde da marca no lugar do amarelo deles. */
+:root {
+  --lc-cabecalho-fundo: linear-gradient(100deg, #58f808, #c8f51e);
+  --lc-cabecalho-texto: rgb(0 0 0 / 90%);
+  --lc-cabecalho-suave: rgb(0 0 0 / 55%);
+  --lc-cabecalho-linha: rgb(0 0 0 / 10%);
+  --lc-cabecalho-tinta: #0a0d0a; /* selo PassLevel e marca */
+  --lc-cabecalho-neon: #7cf03a;
+  --lc-cabecalho-brilho: rgb(255 255 255 / 45%);
+  --lc-cabecalho-claro: #fff;
+}
 /* Fundo claro: páginas com produtos, conta (claro.css), pop-ups e o modo claro do admin */
 .lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro, :root[data-admin-tema="claro"],
-.lc-popover-panel, .lc-mobile-drawer, .lc-toast, .lc-dialog, .lc-levelup-caixa, .lc-footer, .lc-mission-card {
+.lc-popover-panel, .lc-mobile-drawer, .lc-toast, .lc-dialog, .lc-levelup-caixa, .lc-footer, .lc-mission-card, .lc-nav-shell {
   color-scheme: light;
   --lc-canvas: #ebedea; /* branco mais escuro; os cartões são brancos */
   --lc-fundo-pagina: #ebedea; /* para onde o degradê dos banners desce */

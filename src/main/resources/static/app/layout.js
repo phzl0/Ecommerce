@@ -4,32 +4,29 @@ import { SearchBox } from "./busca.js";
 import { Brand, Icon } from "./experience.js";
 import { NotificationMenu } from "./correio.js";
 import { PaymentLogos } from "./pagamento.js";
+import { FavoritesMenu } from "./favoritos.js";
+import { FaixaPassLevel, MenuPerfil, primeiroNome } from "./cabecalho.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 
 export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, address }) {
   const { path } = parseRoute(route);
-  const account = useRef(null);
   const drawer = useRef(null);
-  const closeAccount = () => { if (account.current) account.current.open = false; };
   const closeDrawer = () => { if (drawer.current?.open) drawer.current.close(); };
-  useEffect(() => { closeAccount(); closeDrawer(); }, [route]);
+  useEffect(() => { closeDrawer(); }, [route]);
   useEffect(() => {
     const mobile = matchMedia("(max-width: 800px)");
     const onResize = () => { if (!mobile.matches) closeDrawer(); };
-    const onOutside = event => { if (!account.current?.contains(event.target)) closeAccount(); };
     mobile.addEventListener("change", onResize);
-    document.addEventListener("pointerdown", onOutside);
-    return () => {
-      mobile.removeEventListener("change", onResize);
-      document.removeEventListener("pointerdown", onOutside);
-    };
+    return () => mobile.removeEventListener("change", onResize);
   }, []);
   const addressLink = html`<${AppLink} href=${auth.authenticated ? "/conta/endereco" : buildLoginUrl("/conta/endereco")} className="lc-nav-address">
     <${Icon} name="pin" />
-    <span><small>Entregar em</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
+    <span><small>Enviar para</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
   const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"], ["/eventos", "Eventos"]];
-  const adminLink = ["ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"].includes(auth.role) || (!auth.authenticated && auth.ambienteLocal)
+  const staff = ["ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"].includes(auth.role);
+  // Para a equipe, "Administração" fica no menu do perfil (como o "Vender" do Mercado Livre); sem conta, só na demonstração local.
+  const adminLink = staff || (!auth.authenticated && auth.ambienteLocal)
     ? html`<a className="lc-admin-link" href=${auth.authenticated ? "/admin" : buildLoginUrl("/admin")}>Administração</a>` : null;
 
   return html`
@@ -40,31 +37,15 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         </div>
         <${SearchBox} onSearch=${onSearch} route=${route} />
         <nav className="lc-nav-tools" aria-label="Sua conta e compras">
-          ${auth.authenticated ? html`<${HudNivel} auth=${auth} />` : null}
-          <details className="lc-nav-popover lc-account-popover" ref=${account} onKeyDown=${event => {
-            if (event.key !== "Escape" || !account.current.open) return;
-            closeAccount();
-            account.current.querySelector("summary").focus();
-          }}>
-            <summary aria-label="Minha conta"><${Icon} name="user" /><span>${auth.authenticated ? "Minha conta" : "Entrar"}</span></summary>
-            <nav className="lc-popover-panel" aria-label="Menu da conta" onClick=${event => {
-              if (event.target.closest("a")) closeAccount();
-            }}>
-              ${auth.authenticated ? html`
-                <${AppLink} href="/perfil">Meu perfil<//><${AppLink} href="/conta/vip">Meu VIP<//><${AppLink} href="/conta/digitais">Meus produtos digitais<//>
-                <${AppLink} href="/pedidos">Meus pedidos<//>
-                <${AppLink} href="/conta/favoritos">Meus favoritos<//>
-                <${AppLink} href="/conta/beneficios">Meu Baú<//>
-                <${AppLink} href="/conta">Gerenciar conta<//>
-                <form action="/auth/logout" method="post">
-                  <input type="hidden" name="_csrf" value=${getCsrfToken()} />
-                  <button type="submit">Sair</button>
-                </form>` : html`<${AppLink} href="/login">Entrar<//><${AppLink} href="/cadastro">Criar conta<//>`}
-            </nav>
-          </details>
-          ${auth.authenticated ? html`<${AppLink} href="/pedidos" className="lc-nav-tool lc-nav-orders"><span>Compras</span><//>` : null}
-          <${AppLink} href="/conta/favoritos" className="lc-nav-tool lc-nav-favorites"><${Icon} name="heart" /><span>Favoritos</span><//>
-          ${auth.authenticated ? html`<${NotificationMenu} ...${notificationProps} />` : null}
+          <${HudNivel} auth=${auth} />
+          ${auth.authenticated ? html`
+            <${MenuPerfil} auth=${auth} route=${route} admin=${staff} />
+            <${AppLink} href="/pedidos" className="lc-nav-tool lc-nav-orders"><span>Compras</span><//>
+            <${FavoritesMenu} route=${route} />
+            <${NotificationMenu} ...${notificationProps} />` : html`
+            <${AppLink} href="/cadastro" className="lc-nav-tool lc-nav-texto">Crie a sua conta<//>
+            <${AppLink} href="/login" className="lc-nav-tool lc-nav-texto">Entre<//>
+            <${AppLink} href=${buildLoginUrl("/pedidos")} className="lc-nav-tool lc-nav-texto">Compras<//>`}
           <button type="button" className="lc-menu-toggle" aria-label="Abrir menu da loja" aria-haspopup="dialog"
             onClick=${() => { if (!drawer.current.open) drawer.current.showModal(); }}><${Icon} name="menu" /></button>
           <${AppLink} href="/sacola" className="lc-nav-tool lc-nav-bag">
@@ -76,7 +57,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         ${addressLink}
         <${AppLink} href="/" current=${path === "/"}>Início<//>
         <details className="lc-nav-popover lc-categories-menu">
-          <summary><${Icon} name="menu" /> Categorias</summary>
+          <summary>Categorias <${Icon} name="down" /></summary>
           <div className="lc-popover-panel">
             <a href="/catalogo">Ver todos os produtos</a>
             ${categories.map(category => html`<a key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}</a>`)}
@@ -84,7 +65,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
         </details>
         ${links.slice(1).map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
         <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
-        ${adminLink}
+        ${auth.authenticated ? null : adminLink}
       </nav>
       ${path === "/" ? null : html`<nav className="lc-mobile-address" aria-label="Navegação da loja">${addressLink}</nav>`}
       <${MobileMenu} drawer=${drawer} close=${closeDrawer} auth=${auth} path=${path} categories=${categories}
@@ -100,12 +81,13 @@ function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
     <header>
       <span className="lc-drawer-avatar" aria-hidden="true">${auth.authenticated ? (auth.nome || "?").trim().charAt(0).toUpperCase() : html`<${Icon} name="user" />`}</span>
       <div onClick=${event => { if (event.target.closest("a")) close(); }}>
-        <strong>${auth.authenticated ? `Olá, ${(auth.nome || "").trim().split(" ")[0]}` : "Boas-vindas"}</strong>
+        <strong>${auth.authenticated ? `Olá, ${primeiroNome(auth.nome)}` : "Boas-vindas"}</strong>
         ${auth.authenticated ? html`<${AppLink} href="/conta">Minha conta ›<//>`
           : html`<span><a href="/login">Entrar</a> ou <a href="/cadastro">criar conta</a></span>`}
       </div>
       <button type="button" autoFocus aria-label="Fechar menu" onClick=${close}>×</button>
     </header>
+    ${auth.authenticated ? html`<div className="lc-drawer-passlevel" onClick=${event => { if (event.target.closest("a")) close(); }}><${FaixaPassLevel} auth=${auth} /></div>` : null}
     <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) close(); }}>
       ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"], ["/ofertas", "Ofertas", "tag"]].map(item)}
       ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>

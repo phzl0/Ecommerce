@@ -14,21 +14,40 @@ export const avisarXp = () => window.dispatchEvent(new Event("level-xp"));
 
 /** Resumo leve do passe (nível, XP e prêmios para pegar). Atualiza quando o XP muda. */
 export function useResumoPasse(auth) {
-  const [resumo, setResumo] = useState(null);
+  const [estado, setEstado] = useState(resumoAtual);
   useEffect(() => {
-    if (!auth.authenticated) { setResumo(null); return; }
-    let ativo = true;
-    const carregar = () => getJson("/api/pass/resumo").then(dados => { if (ativo) setResumo(dados); }).catch(() => {});
-    carregar();
+    if (!auth.authenticated) return;
+    ouvintesResumo.add(setEstado);
+    setEstado(resumoAtual);
+    const carregar = () => buscarResumo(auth.id);
+    if (resumoAtual.conta !== auth.id) carregar();
     window.addEventListener("level-xp", carregar);
     window.addEventListener("level-pass-action", carregar);
     return () => {
-      ativo = false;
+      ouvintesResumo.delete(setEstado);
       window.removeEventListener("level-xp", carregar);
       window.removeEventListener("level-pass-action", carregar);
     };
   }, [auth.authenticated, auth.id]);
-  return resumo?.ativo ? resumo : null;
+  return auth.authenticated && estado.conta === auth.id && estado.dados?.ativo ? estado.dados : null;
+}
+
+// Um resumo só para a página toda (selo do cabeçalho, faixa do menu do perfil): um pedido por vez.
+let resumoAtual = { conta: null, dados: null };
+let pedindoResumo = false;
+let pedirDeNovo = false;
+const ouvintesResumo = new Set();
+function buscarResumo(conta) {
+  // Já pedindo: pede mais uma vez no fim (o XP pode ter mudado depois que o pedido saiu).
+  if (pedindoResumo) { pedirDeNovo = true; return; }
+  pedindoResumo = true;
+  getJson("/api/pass/resumo").then(dados => {
+    resumoAtual = { conta, dados };
+    ouvintesResumo.forEach(ouvir => ouvir(resumoAtual));
+  }).catch(() => {}).finally(() => {
+    pedindoResumo = false;
+    if (pedirDeNovo) { pedirDeNovo = false; buscarResumo(conta); }
+  });
 }
 
 /** Barra de XP: enche com animação quando o valor muda e passa um brilho por cima. */
@@ -108,14 +127,20 @@ export function SeloNivel({ nivel, grande = false }) {
   return html`<span className=${`lc-selo-nivel${grande ? " lc-selo-nivel-grande" : ""}`} aria-hidden="true">${nivel}</span>`;
 }
 
-/** Barra de nível do cabeçalho: sempre à vista para quem entrou; leva ao passe. */
+/** Selo "PassLevel" do cabeçalho, no lugar do meli+ do Mercado Livre: nível, XP e prêmios prontos; leva ao passe.
+ * Sem conta, convida. O brilho que atravessa o selo é só transform (parado com movimento reduzido). */
 export function HudNivel({ auth }) {
   const resumo = useResumoPasse(auth);
-  if (!resumo) return null;
+  if (!auth.ready) return null;
+  const marca = html`<span className="lc-passlevel-marca" aria-hidden="true">Pass<b>Level</b></span>`;
+  if (!auth.authenticated) return html`<${AppLink} href="/passe" className="lc-hud lc-hud-convite" aria-label="PassLevel: suba de nível e ganhe prêmios">
+    ${marca}<span className="lc-hud-texto" aria-hidden="true">Suba de nível e ganhe prêmios</span><//>`;
+  if (!resumo) return html`<span className="lc-hud lc-hud-reserva" aria-hidden="true">${marca}</span>`;
   const premios = resumo.recompensasDisponiveis;
   const ultimo = resumo.nivel >= resumo.totalNiveis;
-  return html`<${AppLink} href="/passe" className="lc-hud"
-    aria-label=${`Passe: nível ${resumo.nivel} de ${resumo.totalNiveis}${premios ? `, ${premios} ${premios === 1 ? "prêmio" : "prêmios"} para pegar` : ""}`}>
+  return html`<${AppLink} href="/passe" className=${`lc-hud${premios ? " com-premios" : ""}`}
+    aria-label=${`PassLevel: nível ${resumo.nivel} de ${resumo.totalNiveis}${premios ? `, ${premios} ${premios === 1 ? "prêmio" : "prêmios"} para pegar` : ""}`}>
+    ${marca}
     <${SeloNivel} nivel=${resumo.nivel} />
     <span className="lc-hud-info" aria-hidden="true">
       <small>${ultimo ? "Nível máximo" : `${resumo.xpNoNivel}/${resumo.xpPorNivel} XP`}</small>

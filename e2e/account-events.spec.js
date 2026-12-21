@@ -31,7 +31,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await page.getByLabel("Confirme a senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Criar conta", exact: true }).click();
   // A conta nova já entra, sem digitar a senha de novo.
-  await expect(page.getByRole("link", { name: /Entregar em Adicionar endereço/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: /Enviar para Adicionar endereço/ })).toBeVisible({ timeout: 15_000 });
 
   const drawer = page.getByRole("dialog", { name: "Menu da loja" });
   await expect(page.locator(".lc-nav-bottom")).toBeHidden();
@@ -41,7 +41,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
 
-  await page.getByRole("link", { name: /Entregar em Adicionar endereço/ }).click();
+  await page.getByRole("link", { name: /Enviar para Adicionar endereço/ }).click();
   for (const [label, value] of [
     ["CEP", "01001000"], ["Rua ou avenida", "Rua Teste"], ["Número", "10"],
     ["Bairro", "Centro"], ["Cidade", "São Paulo"], ["UF", "SP"],
