@@ -39,6 +39,7 @@ public class PrivacidadeService {
   private final PedidoAtendimentoRepository mensagens;
   private final EnderecoEntregaRepository enderecos;
   private final AnexoService anexos;
+  @org.springframework.beans.factory.annotation.Autowired private FotoPerfilService fotoPerfil;
   private final PasswordEncoder senhas;
   private final RateLimitConfig tentativas;
   private final SessionRegistry sessoes;
@@ -161,6 +162,7 @@ public class PrivacidadeService {
 
     Long id = u.getId();
     anexos.apagarDoUsuario(id);
+    fotoPerfil.apagarDoUsuario(u);
     for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento", "EmailTroca", "EmailPreferencia"))
       banco.createQuery("delete from " + entidade + " x where x.usuarioId = :u").setParameter("u", id).executeUpdate();
     String substituto = "excluida-" + id + DOMINIO_EXCLUIDO;

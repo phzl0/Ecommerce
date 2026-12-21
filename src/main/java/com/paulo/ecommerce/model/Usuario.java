@@ -12,6 +12,13 @@ public class Usuario extends BaseEntity {
   private Long avatarPasse;
   private Long badgePasse;
 
+  /** Foto de perfil (etapa D4): nome do arquivo em storage/perfis; só o dono vê. */
+  @Column(name = "foto_perfil", length = 80)
+  private String fotoPerfil;
+
+  public String getFotoPerfil() { return fotoPerfil; }
+  public void setFotoPerfil(String value) { fotoPerfil = value; }
+
   public Long getAvatarPasse() {
     return avatarPasse;
   }
@@ -149,6 +156,7 @@ public class Usuario extends BaseEntity {
     cpf = null;
     avatarPasse = null;
     badgePasse = null;
+    fotoPerfil = null;
     nomeExibicao = null;
     perfilPublico = false;
     moldura = null;

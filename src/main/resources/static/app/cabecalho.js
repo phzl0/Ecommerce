@@ -26,6 +26,12 @@ export function useMenuQueFecha(route) {
 export const primeiroNome = nome => (nome || "").trim().split(/\s+/)[0] || "Cliente";
 const inicial = nome => (nome || "?").trim().charAt(0).toUpperCase();
 
+/** Foto de perfil (etapa D4) ou a inicial do nome. A foto só o dono vê; o endereço muda a cada envio. */
+export function Avatar({ auth, className }) {
+  return html`<span className=${className} aria-hidden="true">${auth.fotoPerfil
+    ? html`<img src=${`/api/account/avatar?v=${auth.fotoPerfil}`} alt="" decoding="async" />` : inicial(auth.nome)}</span>`;
+}
+
 /** Faixa do PassLevel (no menu do perfil e no menu do celular): nível e prêmios prontos, leva ao passe. */
 export function FaixaPassLevel({ auth }) {
   const resumo = useResumoPasse(auth);
@@ -48,11 +54,11 @@ export function MenuPerfil({ auth, route, admin }) {
     [["/conta", "Minha conta"], ["/conta/endereco", "Endereços"], ["/ajuda", "Ajuda"]],
   ];
   return html`<details className="lc-nav-popover lc-account-popover lc-menu-perfil" ref=${menu.ref} onKeyDown=${menu.onKeyDown}>
-    <summary aria-label="Minha conta"><span className="lc-avatar-mini" aria-hidden="true">${inicial(auth.nome)}</span>
+    <summary aria-label="Minha conta"><${Avatar} auth=${auth} className="lc-avatar-mini" />
       <span className="lc-menu-nome">${primeiroNome(auth.nome)}</span><${Icon} name="down" /></summary>
     <nav className="lc-popover-panel lc-perfil-painel" aria-label="Menu da conta" onClick=${menu.onClick}>
       <header>
-        <span className="lc-avatar-perfil" aria-hidden="true">${inicial(auth.nome)}</span>
+        <${Avatar} auth=${auth} className="lc-avatar-perfil" />
         <span><strong>${auth.nome}</strong><small>${auth.email}</small><${AppLink} href="/perfil">Meu perfil<//></span>
       </header>
       <${FaixaPassLevel} auth=${auth} />

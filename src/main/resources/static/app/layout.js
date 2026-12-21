@@ -5,7 +5,7 @@ import { Brand, Icon } from "./experience.js";
 import { NotificationMenu } from "./correio.js";
 import { PaymentLogos } from "./pagamento.js";
 import { FavoritesMenu } from "./favoritos.js";
-import { FaixaPassLevel, MenuPerfil, primeiroNome } from "./cabecalho.js";
+import { FaixaPassLevel, MenuPerfil, primeiroNome, Avatar } from "./cabecalho.js";
 import { AppLink, BRAND, buildLoginUrl, formatCep, getCsrfToken, html, parseRoute } from "./common.js";
 
 export function NavBar({ totalItems, onSearch, auth, categories, notificationProps, route, address }) {
@@ -79,7 +79,8 @@ function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
   const item = ([href, label, icon]) => html`<${AppLink} key=${href} href=${href} current=${path === href}><${Icon} name=${icon} /><span>${label}</span><//>`;
   return html`<dialog className="lc-mobile-drawer" ref=${drawer} aria-label="Menu da loja">
     <header>
-      <span className="lc-drawer-avatar" aria-hidden="true">${auth.authenticated ? (auth.nome || "?").trim().charAt(0).toUpperCase() : html`<${Icon} name="user" />`}</span>
+      ${auth.authenticated ? html`<${Avatar} auth=${auth} className="lc-drawer-avatar" />`
+        : html`<span className="lc-drawer-avatar" aria-hidden="true"><${Icon} name="user" /></span>`}
       <div onClick=${event => { if (event.target.closest("a")) close(); }}>
         <strong>${auth.authenticated ? `Olá, ${primeiroNome(auth.nome)}` : "Boas-vindas"}</strong>
         ${auth.authenticated ? html`<${AppLink} href="/conta">Minha conta ›<//>`

@@ -189,3 +189,33 @@
   .lc-opinioes-lista > li > :last-child { grid-column: 2; justify-self: start; }
   .lc-comunicacoes > li > :last-child { grid-column: auto; }
 }
+
+/* Cupons, Histórico e foto de perfil (etapa D4). */
+.lc-cupons { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-cupons > li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px; border-radius: 6px; border-left: 4px solid var(--lc-green-dark); background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-cupons > li[data-inativo="true"] { border-left-color: var(--lc-line); }
+.lc-cupons > li[data-inativo="true"] .lc-cupom-valor { color: var(--lc-muted); }
+.lc-cupom-valor { color: var(--lc-green-dark); font-size: 20px; font-weight: 700; line-height: 24px; }
+.lc-cupom-texto { display: grid; gap: 4px; min-width: 0; }
+.lc-cupom-texto b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.lc-cupom-texto small { color: var(--lc-muted); font-size: 12px; }
+.lc-cupom-acoes { display: flex; align-items: center; gap: 12px; }
+.lc-cupom-codigo { padding: 6px 10px; border: 1px dashed var(--lc-green-dark); border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font: 600 13px/18px ui-monospace, monospace; cursor: pointer; }
+.lc-cupom-situacao { color: var(--lc-muted); font-size: 13px; font-style: normal; font-weight: 600; }
+.lc-cupons .lc-btn { min-height: 32px; padding: 0 16px; font-size: 13px; }
+.lc-historico-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.lc-chave-rotulo { display: inline-flex; align-items: center; gap: 8px; color: var(--lc-muted); font-size: 13px; }
+.lc-historico-dia + .lc-historico-dia { margin-top: 24px; }
+.lc-historico-dia h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.lc-historico-dia h2::first-letter { text-transform: uppercase; }
+.lc-historico-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.lc-historico-item { display: grid; gap: 4px; }
+.lc-historico-item > .lc-link-button { justify-self: start; font-size: 13px; }
+.lc-foto-perfil-linha { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.lc-foto-perfil-linha > span:nth-child(2) { display: grid; gap: 8px; }
+.lc-foto-perfil-atual { display: grid; place-items: center; flex: none; width: 72px; height: 72px; overflow: hidden; border-radius: 50%; background: var(--lc-surface-alt); color: var(--lc-green-dark); font-size: 28px; font-weight: 700; }
+.lc-foto-perfil-atual img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 600px) {
+  .lc-cupons > li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lc-historico-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
