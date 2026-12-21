@@ -64,6 +64,7 @@ export function Icon({ name }) {
     heart: "M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z",
     home: "m3 11 9-8 9 8v10h-6v-7H9v7H3Z",
     laptop: "M4 5h16v11H4zM1 20h22",
+    phone: "M7 2h10v20H7zM11 18h2",
     headphones: "M3 18v-6a9 9 0 0 1 18 0v6M3 14h4v7H3zM17 14h4v7h-4z",
     shirt: "M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z",
     key: "M14 10 22 2M18 6l3 3M15.5 14.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z",

@@ -47,7 +47,8 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http,
-      org.springframework.security.core.session.SessionRegistry sessions, AcessoEquipe acesso) throws Exception {
+      org.springframework.security.core.session.SessionRegistry sessions, AcessoEquipe acesso,
+      org.springframework.beans.factory.ObjectProvider<com.paulo.ecommerce.service.AcessoContaService> acessosConta) throws Exception {
 
     CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
     requestHandler.setCsrfRequestAttributeName(null);
@@ -176,6 +177,12 @@ public class SecurityConfig {
                     .passwordParameter("senha")
                     .successHandler(
                         (request, response, authentication) -> {
+                          // Atividade e aviso de aparelho novo (etapa D1); nunca impede o login.
+                          try {
+                            acessosConta.getObject().registrarLogin(authentication.getName(), request);
+                          } catch (RuntimeException ignorada) {
+                            // registrarLogin já registra a falha no log
+                          }
                           String returnUrl = request.getParameter("returnUrl");
                           if (safeReturn(returnUrl)) {
                             response.sendRedirect(returnUrl);
@@ -213,7 +220,21 @@ public class SecurityConfig {
                     .permitAll())
         // ── Sessão ────────────────────────────────────
         .sessionManagement(session -> session.maximumSessions(2).maxSessionsPreventsLogin(false)
-            .sessionRegistry(sessions))
+            .sessionRegistry(sessions)
+            // Sessão encerrada em outro aparelho (ou pela troca de senha): o Spring já saiu da conta. Leitura (GET)
+            // repete o mesmo endereço sem a conta; ação responde 401 para a loja pedir login (nada de texto em inglês).
+            .expiredSessionStrategy(evento -> {
+              var req = evento.getRequest();
+              var resp = evento.getResponse();
+              if ("GET".equals(req.getMethod())) {
+                String destino = req.getRequestURI() + (req.getQueryString() == null ? "" : "?" + req.getQueryString());
+                resp.sendRedirect(destino);
+                return;
+              }
+              resp.setStatus(HttpStatus.UNAUTHORIZED.value());
+              resp.setContentType("application/json;charset=UTF-8");
+              resp.getWriter().write("{\"message\":\"Sua sessão foi encerrada. Entre de novo.\"}");
+            }))
         .exceptionHandling(
             ex ->
                 ex.defaultAuthenticationEntryPointFor(

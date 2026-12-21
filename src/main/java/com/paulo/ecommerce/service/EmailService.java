@@ -113,6 +113,23 @@ public class EmailService {
             + " Se não foi você, redefina a senha pelo site e fale com o atendimento.");
   }
 
+  public void enviarNovoAcesso(Usuario usuario, String aparelho, String ip, LocalDateTime quando) {
+    despachar(novoAcesso(usuario, aparelho, ip, quando));
+  }
+
+  EmailMensagem novoAcesso(Usuario usuario, String aparelho, String ip, LocalDateTime quando) {
+    var m = base(usuario.getEmail(), usuario.getNome(), "Novo acesso à sua conta",
+        "Foi você? Se não foi, troque a senha agora.", "novo-acesso");
+    m.put("quando", quando.format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm")));
+    m.put("aparelho", aparelho);
+    m.put("ip", ip);
+    m.put("botaoTexto", "Ver aparelhos conectados");
+    m.put("botaoUrl", appUrl + "/perfil?aba=seguranca");
+    return render(m, "Novo acesso à sua conta",
+        "Sua conta foi acessada em " + m.get("quando") + " por " + aparelho + (ip == null ? "" : " (rede " + ip + ")") + "."
+            + " Se foi você, não precisa fazer nada. Se não foi, troque a senha e encerre as outras sessões em Meu perfil → Segurança.");
+  }
+
   // ── Pós-venda ───────────────────────────────────────
 
   /** {@code assunto}: do que trata a resposta, ex.: "Resposta à sua reclamação". */

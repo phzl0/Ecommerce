@@ -33,6 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountApiController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.ProdutoService catalogo;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.CadastroTitular titular;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.AcessoContaService acessosConta;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.EmailService emails;
 
   private static final DateTimeFormatter DATE_TIME_FORMATTER =
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -89,6 +91,11 @@ public class AccountApiController {
             request.senha(),
             request.senhaAtual(),
             sessao == null ? null : sessao.getId());
+    if (request.senha() != null && !request.senha().isBlank()) {
+      // Atividade da conta e aviso por e-mail (etapa D1), como na recuperação de senha.
+      acessosConta.registrarSenhaAlterada(atualizado, http);
+      emails.enviarSenhaAlterada(atualizado);
+    }
     int totalPedidos = pedidoService.listarPorUsuario(atualizado.getEmail()).size();
     return new AccountProfileResponse(
         atualizado.getId(),

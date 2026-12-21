@@ -7,6 +7,7 @@ import { PasswordStrength } from "./experience.js";
 import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
 import { PerfilJogador } from "./jogador.js";
+import { SegurancaConta } from "./seguranca-conta.js";
 
 function ProfileProgress() {
   const [dashboard, setDashboard] = useState(null);
@@ -116,7 +117,7 @@ export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
 
   return html`<main className="lc-page lc-profile-page">
     <header className="lc-account-head"><h1>${active === "progresso" ? "Progresso e XP" : active === "seguranca" ? "Segurança" : active === "jogador" ? "Perfil de jogador" : "Meu perfil"}</h1>
-      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Trocar a senha encerra a conta nos outros aparelhos.</p>`
+      ${active === "conta" ? html`<p>Seus dados de cadastro.</p>` : active === "seguranca" ? html`<p>Senha, aparelhos conectados e atividade da conta.</p>`
         : active === "jogador" ? html`<p>Como os outros clientes veem você nas avaliações e no seu perfil.</p>` : null}</header>
     ${message && (!profile || !["progresso", "jogador"].includes(active)) ? html`<p className="lc-form-notice error" role="alert">${message}</p>` : null}
     ${!profile ? !message ? html`<p role="status">Carregando perfil…</p>` : null
@@ -140,6 +141,7 @@ export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
             ${saving ? "Salvando…" : "Salvar alterações"}
           </button>
         </form>
+        ${active === "seguranca" ? html`<${SegurancaConta} notify=${notify} />` : null}
         ${active === "conta" && !profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
           intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}
           onDone=${() => { getJson("/api/account/profile").then(setProfile); onAuthRefresh(); notify("Cadastro completo"); }} />` : null}`}
