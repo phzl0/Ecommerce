@@ -42,6 +42,7 @@ public class EmailService {
   @Autowired private EmailEnvio envio;
   @Autowired(required = false) private PedidoExpedicaoRepository expedicoes;
   @Autowired(required = false) private ConfiguracaoService configuracoes;
+  @Autowired(required = false) @org.springframework.context.annotation.Lazy private ComunicacoesService comunicacoes;
 
   @Value("${app.url:http://localhost:8080}")
   private String appUrl;
@@ -468,6 +469,7 @@ public class EmailService {
     if (tipo != null && configuracoes != null) {
       var cfg = configuracoes.email(tipo);
       if (!cfg.ativo()) return null;
+      if (comunicacoes != null && comunicacoes.desligado(tipo, (String) modelo.get("para"))) return null; // desligado pelo cliente
       String nome = (String) modelo.get("primeiroNome"), pedido = (String) modelo.get("numero");
       String produto = (String) modelo.get("produto");
       if (cfg.assunto() != null) assunto = ConfiguracaoService.aplicar(cfg.assunto(), nome, pedido, produto);

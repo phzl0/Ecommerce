@@ -58,6 +58,9 @@ public class LojaAssets {
     ROTAS.put("/passe", "passe.js");
     ROTAS.put("/eventos", "eventos-pagina.js");
     // Páginas da conta abrem dentro do menu lateral (conta.js): pré-carrega os dois.
+    ROTAS.put("/conta/opinioes", "conta-opinioes.js,conta.js");
+    ROTAS.put("/conta/perguntas", "conta-opinioes.js,conta.js");
+    ROTAS.put("/conta/comunicacoes", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/vip", "vip.js,conta.js");
     ROTAS.put("/conta/beneficios", "bau.js,conta.js");
     ROTAS.put("/conta/bau/", "bau.js,conta.js");
