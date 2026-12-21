@@ -107,16 +107,16 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page).toHaveURL(/\/$/);
   const home = page.getByRole("main");
   // Na página inicial, só o resumo do passe (nível, XP, prontos e próximo prêmio), sem a trilha.
-  const homePass = home.getByRole("region", { name: "Passe LEVEL" });
+  const homePass = home.getByRole("region", { name: "PassLevel" });
   await expect(homePass.getByText(/^Nível \d+ de \d+/)).toBeVisible();
-  await expect(homePass.getByRole("heading", { name: /Próximo prêmio|Trilha completa/ })).toBeVisible();
-  await expect(homePass.getByRole("link", { name: "Ver passe completo" })).toHaveAttribute("href", "/passe");
+  await expect(homePass.getByRole("heading", { name: /Próximo prêmio|Trilha completa|Prontos para receber/ })).toBeVisible();
+  await expect(homePass.getByRole("link", { name: /Ver passe completo/ })).toHaveAttribute("href", "/passe");
   await expect(home.locator(".lc-rail")).toHaveCount(0);
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();
   const sections = await home.locator("section").evaluateAll(sections =>
     sections.map(section => section.getAttribute("aria-label") || section.querySelector("h2")?.textContent));
   expect(sections).toEqual([
-    "Campanhas em destaque", "Atalhos da loja", "Passe LEVEL", "Destaques da loja", "Compre por categoria",
+    "Campanhas em destaque", "Atalhos da loja", "PassLevel", "Destaques da loja", "Compre por categoria",
     "Campanhas da LEVEL", "Novidades",
   ]);
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);

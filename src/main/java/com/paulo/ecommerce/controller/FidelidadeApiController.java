@@ -18,6 +18,8 @@ public class FidelidadeApiController {
   }
   @GetMapping("/vip")
   public Object vip(@AuthenticationPrincipal UserDetails user) { return vip.perfil(user.getUsername()); }
+  @GetMapping("/vip/resumo")
+  public FidelidadeService.VipPublico vipResumo(@AuthenticationPrincipal UserDetails user) { return vip.vipAtual(user.getUsername()); }
   @PostMapping("/vip/{id}/claim")
   public Object claim(@AuthenticationPrincipal UserDetails user, @PathVariable Long id) {
     return java.util.Map.of("itemId", vip.resgatar(user.getUsername(), id));

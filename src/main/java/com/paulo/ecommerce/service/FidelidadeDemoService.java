@@ -29,6 +29,8 @@ public class FidelidadeDemoService {
   public void preparar() {
     var camisa = produto("DEMO-CAMISA-M", "Camisa LEVEL · tamanho M · demonstração", Produto.Tipo.FISICO, "Moda LEVEL");
     var mochila = produto("DEMO-MOCHILA", "Mochila LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
+    var garrafa = produto("DEMO-GARRAFA", "Garrafa térmica LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
+    var headset = produto("DEMO-HEADSET", "Headset LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
     var pack = produto("DEMO-WALLPAPER", "Pack digital LEVEL · demonstração", Produto.Tipo.DIGITAL, "Digitais LEVEL");
     if(!digitalConfigs.existsById(pack.getId())) digitais.arquivo(pack.getId(),"leia-me-level-demo.txt",
         "LEVEL Commerce — arquivo demonstrativo. Nenhum conteúdo comercial incluído.".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -62,6 +64,18 @@ public class FidelidadeDemoService {
             var opcao = new RecompensaOpcao(); opcao.recompensa = r; opcao.produto = produto;
             opcoes.save(opcao);
           }
+        });
+    // Lendários físicos de exemplo nos níveis 1 (garantido ao comprar o Premium) e 15 da trilha Premium.
+    recompensas.findByTemporadaIdOrderByNivelAsc(temporada.getId()).stream()
+        .filter(r -> r.isPremium() && (r.getNivel() == 1 || r.getNivel() == 15))
+        .filter(r -> opcoes.findByRecompensaIdOrderByIdAsc(r.getId()).isEmpty())
+        .forEach(r -> {
+          var produto = r.getNivel() == 1 ? garrafa : headset;
+          r.setTitulo(r.getNivel() == 1 ? "Garrafa térmica LEVEL" : "Headset LEVEL");
+          r.setDescricao("Prêmio físico de demonstração. Resgate para guardar no Baú.");
+          r.setTipoDigital("Fisico");
+          var opcao = new RecompensaOpcao(); opcao.recompensa = r; opcao.produto = produto;
+          opcoes.save(opcao);
         });
   }
 

@@ -24,6 +24,8 @@ public final class ImagensDemo {
       Map.entry("THERMAL-ELITE", "produto-garrafa.svg"),
       Map.entry("DEMO-CAMISA-M", "produto-camiseta.svg"),
       Map.entry("DEMO-MOCHILA", "produto-mochila.svg"),
+      Map.entry("DEMO-GARRAFA", "produto-garrafa.svg"),
+      Map.entry("DEMO-HEADSET", "produto-headphone.svg"),
       Map.entry("DEMO-WALLPAPER", "produto-pack-digital.svg"),
       Map.entry("DEMO-LICENCA", "produto-codigo-digital.svg"),
       Map.entry("DEMO-CATALOGO-P", "produto-camiseta.svg"),

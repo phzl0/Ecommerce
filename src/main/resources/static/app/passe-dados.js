@@ -2,6 +2,27 @@
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { getJson, postJson, trackPassAction } from "./common.js";
 
+/** Inicia a compra do Passe Premium e leva ao pagamento. */
+export async function comprarPremium() {
+  const resposta = await postJson("/api/pass/premium", {});
+  window.location.assign(resposta.redirectUrl);
+}
+
+/**
+ * Lendário do Premium para o card de compra: sem Premium, o primeiro prêmio físico da trilha Premium
+ * (garantido ao comprar se o nível dele já foi alcançado); com Premium, o físico do último nível.
+ */
+export function lendarioPremium(niveis, pass) {
+  const fisicos = (niveis || []).filter(r => r.premium && r.categoria === "fisico").sort((a, b) => a.nivel - b.nivel);
+  if (!fisicos.length) return null;
+  if (pass?.premiumAtivo) {
+    const ultimo = fisicos[fisicos.length - 1];
+    return { premio: ultimo, ativo: true };
+  }
+  const premio = fisicos[0];
+  return { premio, ativo: false, garantido: premio.nivel <= Math.max(1, pass?.nivelAtual || 1) };
+}
+
 export function claimPassReward(rewardId, produtoId) {
   return postJson(`/api/pass/rewards/${rewardId}/claim`, { produtoId });
 }

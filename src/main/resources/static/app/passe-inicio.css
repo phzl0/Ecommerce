@@ -1,0 +1,93 @@
+/* PassLevel na página inicial (etapa 4 do passe e marca): painel preto com hexágonos verdes à direita, jogador com
+   anel animado e VIP, prêmios prontos e o lendário do Premium com brilho. Cores só por variáveis (o painel usa as
+   escuras de .lc-jogo-painel); animações só de transform/opacity e desligadas com movimento reduzido. */
+.lc-pl-painel.lc-jogo-painel { isolation: isolate; padding: 18px 24px 22px; background: radial-gradient(120% 140% at 100% 0, color-mix(in srgb, var(--lc-green) 16%, transparent), transparent 55%), var(--lc-canvas); color: var(--lc-text); }
+.lc-pl-painel.lc-jogo-painel::before { position: absolute; inset: -70px 0 0 35%; z-index: -1; background: url("/app/hex-neon.svg") 0 0 / 40px 69px;
+  -webkit-mask-image: linear-gradient(100deg, transparent, #000 60%); mask-image: linear-gradient(100deg, transparent, #000 60%);
+  animation: lc-pl-hex 24s linear infinite; content: ""; pointer-events: none; }
+@keyframes lc-pl-hex { to { transform: translateY(69px); } }
+.lc-pl-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.lc-pl-topo h2 { margin: 0; color: var(--lc-text); font-size: 1.6rem; font-style: italic; font-weight: 900; letter-spacing: .01em; }
+.lc-pl-topo h2 span { color: var(--lc-green); }
+.lc-pl-link { color: var(--lc-green); font-size: 14px; font-weight: 700; text-decoration: none; }
+.lc-pl-link:hover { text-decoration: underline; }
+.lc-pl-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.1fr); gap: 24px; align-items: stretch; min-height: 190px; }
+.lc-pl-grade.convite { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.lc-pl-reserva { min-height: 190px; }
+.lc-pl-coluna { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.lc-pl-coluna p { margin: 0; color: var(--lc-muted); font-size: 14px; line-height: 20px; }
+.lc-pl-coluna small { color: var(--lc-muted); font-size: 13px; line-height: 18px; }
+.lc-pl-coluna small.urgente { color: var(--lc-tier-lendario); }
+.lc-pl-coluna h3 { margin: 0; color: var(--lc-text); font-size: 14px; font-weight: 700; }
+
+/* Jogador: foto num hexágono que gira devagar, nome e VIP. */
+.lc-pl-jogador { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.lc-pl-avatar { position: relative; display: grid; flex: none; place-items: center; width: 72px; height: 72px; }
+.lc-pl-anel { position: absolute; inset: 0; width: 100%; height: 100%; animation: lc-pl-gira 14s linear infinite; }
+.lc-pl-anel path { fill: none; stroke: var(--lc-green); stroke-width: 4; stroke-dasharray: 26 10; }
+@keyframes lc-pl-gira { to { transform: rotate(360deg); } }
+.lc-pl-foto { display: grid; overflow: hidden; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--lc-surface-alt);
+  color: var(--lc-green); font-size: 1.4rem; font-weight: 900; }
+.lc-pl-foto img { width: 100%; height: 100%; object-fit: cover; }
+.lc-pl-quem { display: grid; gap: 4px; min-width: 0; }
+.lc-pl-quem strong { overflow: hidden; color: var(--lc-text); font-size: 1.15rem; text-overflow: ellipsis; white-space: nowrap; }
+.lc-pl-vip { --gema: var(--lc-tier-epico); width: fit-content; padding: 2px 10px; border-radius: 4px; background: var(--gema); color: var(--lc-tier-fg);
+  font-size: 12px; font-style: italic; font-weight: 900; text-decoration: none; }
+.lc-pl-vip[data-selo="OURO"] { --gema: var(--lc-gema-ouro); }
+.lc-pl-vip[data-selo="DIAMANTE"] { --gema: var(--lc-gema-diamante); }
+.lc-pl-vip[data-selo="ESMERALDA"] { --gema: var(--lc-gema-esmeralda); }
+.lc-pl-vip[data-selo="RUBI"] { --gema: var(--lc-gema-rubi); }
+.lc-pl-nivel { color: var(--lc-text); font-size: 16px; }
+.lc-pl-nivel span { color: var(--lc-green); }
+
+/* Prontos para receber e próximo prêmio. */
+.lc-pl-prontos { padding-left: 24px; border-left: 1px solid var(--lc-line); }
+.lc-pl-prontos ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-pl-prontos li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.lc-pl-prontos img { width: 44px; height: 44px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
+.lc-pl-prontos li span { display: grid; min-width: 0; }
+.lc-pl-prontos li strong { overflow: hidden; color: var(--lc-text); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.lc-pl-prontos em { color: var(--lc-muted); font-size: 12px; font-style: normal; white-space: nowrap; }
+.lc-pl-receber { min-height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: var(--lc-green); color: var(--lc-primary-fg);
+  font-size: 13px; font-weight: 800; text-decoration: none; cursor: pointer; display: inline-grid; place-items: center; }
+.lc-pl-receber:disabled { opacity: .6; cursor: default; }
+
+/* Lendário do Premium: borda dourada, brilho que atravessa, flutuação leve e faíscas. */
+.lc-pl-lendario { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 14px; overflow: hidden;
+  padding: 14px; border: 2px solid var(--lc-tier-lendario); border-radius: 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lc-tier-lendario) 18%, var(--lc-surface)), var(--lc-surface) 70%); }
+.lc-pl-lendario::after { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 22%) 48%, transparent 60%);
+  transform: translateX(-110%); animation: lc-pl-brilho 4.5s ease-in-out infinite; content: ""; pointer-events: none; }
+@keyframes lc-pl-brilho { 0%, 55% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+.lc-pl-lendario-arte { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; background: var(--lc-frame);
+  animation: lc-pl-flutua 3.4s ease-in-out infinite; }
+.lc-pl-lendario-arte img { width: 86%; height: 86%; object-fit: contain; }
+@keyframes lc-pl-flutua { 50% { transform: translateY(-5px); } }
+.lc-pl-lendario-texto { position: relative; z-index: 1; display: grid; gap: 6px; min-width: 0; }
+.lc-pl-lendario-texto small { color: var(--lc-tier-lendario); font-size: 12px; font-style: italic; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.lc-pl-lendario-texto strong { color: var(--lc-text); font-size: 15px; line-height: 20px; }
+.lc-pl-lendario-texto em { color: var(--lc-muted); font-size: 13px; font-style: normal; }
+.lc-pl-lendario-texto .lc-pl-cta { margin-top: 4px; }
+.lc-pl-cta { width: fit-content; min-height: 36px; white-space: nowrap; padding: 0 16px; border: 0; border-radius: 6px; background: var(--lc-brand); color: var(--lc-primary-fg);
+  font-size: 14px; font-weight: 900; text-decoration: none; cursor: pointer; display: inline-grid; place-items: center; }
+.lc-pl-cta.secundario { background: transparent; color: var(--lc-tier-lendario); border: 1px solid var(--lc-tier-lendario); }
+.lc-pl-cta:disabled { opacity: .7; cursor: default; }
+.lc-pl-brilhos { position: absolute; inset: 0; pointer-events: none; }
+.lc-pl-brilhos i { position: absolute; width: 6px; height: 6px; border-radius: 1px; background: var(--lc-tier-lendario); opacity: 0;
+  transform: rotate(45deg) scale(.4); animation: lc-pl-faisca 3s ease-in-out infinite; }
+.lc-pl-brilhos i:nth-child(1) { top: 12px; left: 18px; }
+.lc-pl-brilhos i:nth-child(2) { top: 40%; left: 112px; animation-delay: .8s; }
+.lc-pl-brilhos i:nth-child(3) { right: 16px; top: 14px; animation-delay: 1.6s; }
+.lc-pl-brilhos i:nth-child(4) { bottom: 14px; left: 52px; animation-delay: 2.3s; }
+@keyframes lc-pl-faisca { 40% { opacity: 1; transform: rotate(45deg) scale(1); } 80% { opacity: 0; transform: rotate(45deg) scale(.4); } }
+
+@media (max-width: 900px) {
+  .lc-pl-grade, .lc-pl-grade.convite { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .lc-pl-prontos { padding: 14px 0 0; border-top: 1px solid var(--lc-line); border-left: 0; }
+  .lc-pl-painel.lc-jogo-painel { padding: 14px 14px 16px; }
+  .lc-pl-lendario { grid-template-columns: 88px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-pl-painel.lc-jogo-painel::before, .lc-pl-anel, .lc-pl-lendario::after, .lc-pl-lendario-arte, .lc-pl-brilhos i { animation: none; }
+  .lc-pl-lendario::after, .lc-pl-brilhos { display: none; }
+}
