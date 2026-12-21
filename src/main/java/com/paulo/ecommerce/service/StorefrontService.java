@@ -108,9 +108,9 @@ public class StorefrontService {
                 categoriaService.listarTodas().stream().filter(c->termos.stream().allMatch(BuscaService.normalizar(c.getNome())::contains)).limit(3).map(this::toCategory).toList());
     }
 
-    /** Cards na ordem pedida, para "vistos recentemente". O que saiu da loja não volta. */
+    /** Cards na ordem pedida, para "vistos recentemente" e o histórico da conta (até 60). O que saiu da loja não volta. */
     public List<StoreProductCardResponse> porIds(List<Long> ids){
-        if(ids.size()>12)throw new IllegalArgumentException("Peça até 12 produtos.");
+        if(ids.size()>60)throw new IllegalArgumentException("Peça até 60 produtos.");
         return cards(produtos.findAllById(ids).stream().filter(p->p.getProdutoPrincipalId()==null&&p.publicado())
                 .sorted(java.util.Comparator.comparingInt(p->ids.indexOf(p.getId()))).toList());
     }

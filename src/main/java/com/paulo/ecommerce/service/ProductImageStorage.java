@@ -41,7 +41,13 @@ public class ProductImageStorage {
           throw new IllegalArgumentException("Use JPG ou PNG.");
         if ((long) reader.getWidth(0) * reader.getHeight(0) > 20000000)
           throw new IllegalArgumentException("A resolução da imagem é muito grande.");
-        var image = reduzir(reader.read(0));
+        java.awt.image.BufferedImage lida;
+        try {
+          lida = reader.read(0);
+        } catch (javax.imageio.IIOException e) {
+          throw new IllegalArgumentException("Imagem inválida ou corrompida. Tente outra foto.");
+        }
+        var image = reduzir(lida);
         String name = java.util.UUID.randomUUID() + "." + (format.equals("jpeg") ? "jpg" : "png");
         Path root = Paths.get(directory, pasta).toAbsolutePath().normalize();
         Files.createDirectories(root);
@@ -51,6 +57,37 @@ public class ProductImageStorage {
       } finally {
         reader.dispose();
       }
+    }
+  }
+
+  /**
+   * Foto de perfil (etapa D4): recorta o centro em quadrado e reduz para {@code lado} px. Sempre regravada em JPG
+   * (sem transparência nem metadados). Devolve o nome do arquivo.
+   */
+  public String gravarQuadrado(MultipartFile file, String pasta, int lado) throws IOException {
+    String nome = gravar(file, pasta);
+    Path arquivo = caminho(pasta, nome);
+    try {
+      var original = ImageIO.read(arquivo.toFile());
+      int menor = Math.min(original.getWidth(), original.getHeight());
+      var recorte = original.getSubimage((original.getWidth() - menor) / 2, (original.getHeight() - menor) / 2, menor, menor);
+      int destino = Math.min(lado, menor);
+      var quadrado = new java.awt.image.BufferedImage(destino, destino, java.awt.image.BufferedImage.TYPE_INT_RGB);
+      var g = quadrado.createGraphics();
+      try {
+        g.setColor(java.awt.Color.WHITE);
+        g.fillRect(0, 0, destino, destino);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(recorte, 0, 0, destino, destino, null);
+      } finally {
+        g.dispose();
+      }
+      String jpg = java.util.UUID.randomUUID() + ".jpg";
+      if (!ImageIO.write(quadrado, "jpeg", caminho(pasta, jpg).toFile())) throw new IOException("Não foi possível salvar a imagem.");
+      return jpg;
+    } finally {
+      Files.deleteIfExists(arquivo);
     }
   }
 

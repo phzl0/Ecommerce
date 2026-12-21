@@ -8,6 +8,7 @@ import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
 import { PerfilJogador } from "./jogador.js";
 import { SegurancaConta, TrocarEmail } from "./seguranca-conta.js";
+import { FotoPerfil } from "./conta-cupons.js";
 
 function ProfileProgress() {
   const [dashboard, setDashboard] = useState(null);
@@ -142,6 +143,7 @@ export function ProfilePage({ auth, route, onAuthRefresh, notify }) {
           </button>
         </form>
         ${active === "seguranca" ? html`<${SegurancaConta} notify=${notify} />` : null}
+        ${active === "conta" ? html`<${FotoPerfil} auth=${auth} onChange=${onAuthRefresh} notify=${notify} />` : null}
         ${active === "conta" && profile.role === "CLIENTE" ? html`<${TrocarEmail} atual=${profile.email} />` : null}
         ${active === "conta" && !profile.cadastroCompleto ? html`<${CompleteRegistration} askCpf=${!profile.cpfMascarado}
           intro=${profile.cpfMascarado ? null : "Sua conta foi criada antes da exigência de CPF. Complete para poder comprar."}

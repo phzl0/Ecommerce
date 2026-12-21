@@ -121,3 +121,6 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-hud::after { animation: none; opacity: 0; }
 }
+/* Foto de perfil (etapa D4) no lugar da inicial. */
+.lc-avatar-mini, .lc-avatar-perfil, .lc-drawer-avatar { overflow: hidden; }
+.lc-avatar-mini img, .lc-avatar-perfil img, .lc-drawer-avatar img { width: 100%; height: 100%; object-fit: cover; }

@@ -15,4 +15,6 @@ public record AuthStatusResponse(
     boolean termosPendentes,
     String emailAtendimento,
     boolean emailConfirmado,
-    boolean recuperacaoSenha) {}
+    boolean recuperacaoSenha,
+    /** Versão da foto de perfil (muda a cada envio) ou null sem foto. */
+    String fotoPerfil) {}

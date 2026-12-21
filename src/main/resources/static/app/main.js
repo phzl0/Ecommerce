@@ -44,6 +44,8 @@ const PrivacyPage = sobDemanda(() => import("./privacidade.js"), "PrivacyPage");
 const OpinioesPage = sobDemanda(() => import("./conta-opinioes.js"), "OpinioesPage");
 const PerguntasPage = sobDemanda(() => import("./conta-opinioes.js"), "PerguntasPage");
 const ComunicacoesPage = sobDemanda(() => import("./conta-opinioes.js"), "ComunicacoesPage");
+const CuponsPage = sobDemanda(() => import("./conta-cupons.js"), "CuponsPage");
+const HistoricoPage = sobDemanda(() => import("./conta-cupons.js"), "HistoricoPage");
 const CartPage = sobDemanda(() => import("./compra.js"), "CartPage");
 const CompleteRegistration = sobDemanda(() => import("./compra.js"), "CompleteRegistration");
 const CheckoutPage = sobDemanda(() => import("./checkout.js"), "CheckoutPage");
@@ -75,7 +77,7 @@ const PAGE_TITLES = {
   "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio", "/comparar": "Comparar produtos",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
-  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
+  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/conta/cupons": "Cupons", "/conta/historico": "Histórico", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
   "/passe": "Passe LEVEL", "/passe/missoes": "Missões", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
@@ -256,6 +258,8 @@ function App() {
     if (path === "/conta/opinioes") return html`<${OpinioesPage} notify=${notify} />`;
     if (path === "/conta/perguntas") return html`<${PerguntasPage} notify=${notify} />`;
     if (path === "/conta/comunicacoes") return html`<${ComunicacoesPage} notify=${notify} />`;
+    if (path === "/conta/cupons") return html`<${CuponsPage} notify=${notify} onUseCoupon=${code => { setCartCoupon(code); navigate("/sacola"); }} />`;
+    if (path === "/conta/historico") return html`<${HistoricoPage} notify=${notify} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
     if (path === "/confirmar-troca-email") return html`<${ConfirmEmailChangePage} onConfirmed=${refreshAuth} />`;
