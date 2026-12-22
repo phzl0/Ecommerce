@@ -214,10 +214,20 @@ public class PasseService {
 
   /** Histórico completo de XP da conta entre dois dias (página /passe/historico). */
   @Transactional(readOnly = true)
-  public List<PasseHistoricoXpResponse> historicoXp(String email, java.time.LocalDate de, java.time.LocalDate ate) {
+  public com.paulo.ecommerce.dto.api.PasseHistoricoPeriodoResponse historicoXp(String email, java.time.LocalDate de,
+      java.time.LocalDate ate, Integer dias) {
+    // "Hoje" é o dia da loja (fuso do servidor), não o do navegador.
+    var hoje = java.time.LocalDate.now();
+    if (de == null && ate == null) {
+      int n = dias == null ? 30 : dias;
+      if (n < 1 || n > 90) throw new IllegalArgumentException("Escolha um período de até 90 dias.");
+      ate = hoje;
+      de = hoje.minusDays(n - 1L);
+    }
     // Só leitura: sem travar a conta (a trava pede uma transação que escreve).
     var usuario = usuarioRepository.findByEmail(email).orElseThrow(() -> new RecursoNaoEncontradoException("Usuario", 0L));
-    return historicoXp.periodo(usuario.getId(), de, ate);
+    var itens = historicoXp.periodo(usuario.getId(), de, ate);
+    return new com.paulo.ecommerce.dto.api.PasseHistoricoPeriodoResponse(de.toString(), ate.toString(), hoje.toString(), itens);
   }
 
   @Transactional

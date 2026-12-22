@@ -87,9 +87,8 @@ function CardPremiumBanner({ auth, pass, levels }) {
 /** Regras e últimos ganhos de XP, pequenos, no fim da página (antes dos produtos). */
 function PassInfo({ auth, pass }) {
   if (!pass) return null;
-  const agora = new Date();
-  const diaDeHoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
-  const hoje = pass.historico.filter(item => item.dia === diaDeHoje).slice(0, 5);
+  // "Hoje" vem do servidor (fuso da loja), não do relógio do navegador.
+  const hoje = pass.historico.filter(item => item.hoje).slice(0, 5);
   return html`<section className="lc-page lc-pass-info" aria-label="Regras e histórico do passe">
     <details className="lc-pass-regras">
       <summary>Regras do passe</summary>
