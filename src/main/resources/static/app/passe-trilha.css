@@ -117,3 +117,15 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-cartaz-placa, .lc-entrada.premium::after, .lc-escolha-foto img { animation: none !important; }
 }
+
+/* Fundo animado meio escuro da trilha (etapa 5 de 22/12/2026): luzes que derivam devagar atrás dos cards, sem
+   tirar a leitura (os cards seguem opacos). Só transform; parado com movimento reduzido. Cores em --lc-trilha-*. */
+.lc-rail.lc-rail-com-final { background: linear-gradient(160deg, var(--lc-trilha-fundo-1), var(--lc-trilha-fundo-2)); }
+.lc-rail.lc-rail-com-final::before { position: absolute; inset: -30% -15%; z-index: -1; pointer-events: none; content: "";
+  background:
+    radial-gradient(closest-side at 20% 30%, var(--lc-trilha-luz), transparent),
+    radial-gradient(closest-side at 70% 70%, var(--lc-trilha-luz-2), transparent),
+    repeating-linear-gradient(115deg, transparent 0 46px, var(--lc-trilha-luz) 46px 48px, transparent 48px 120px);
+  animation: lc-trilha-deriva 22s ease-in-out infinite alternate; }
+@keyframes lc-trilha-deriva { from { transform: translate3d(-4%, -3%, 0); } to { transform: translate3d(4%, 3%, 0); } }
+@media (prefers-reduced-motion: reduce) { .lc-rail.lc-rail-com-final::before { animation: none; } }

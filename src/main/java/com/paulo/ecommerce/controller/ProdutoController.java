@@ -39,7 +39,13 @@ public class ProdutoController {
             .contentType(new MediaType("text", "css", StandardCharsets.UTF_8)).body(assets.estilos());
     }
 
-    @GetMapping({"/", "/produtos", "/produtos/{id}", "/catalogo", "/ofertas", "/comparar", "/produto/{id}", "/sacola", "/conta", "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega", "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/conta/reclamacoes", "/ajuda", "/confirmar-email", "/confirmar-troca-email", "/checkout", "/login", "/cadastro", "/recuperar-senha", "/redefinir-senha", "/pagamento/retorno", "/passe", "/passe/missoes", "/passe/historico", "/passe/premium", "/eventos", "/jogador/{codigo}", "/perfil", "/pedidos", "/pedidos/{id}"})
+    /** A comparação Gratuito × Premium virou janela na trilha (etapa 5 de 22/12/2026): o endereço antigo a abre. */
+    @GetMapping("/passe/premium")
+    public String comparacaoPremium() {
+        return "redirect:/passe?comparar=1";
+    }
+
+    @GetMapping({"/", "/produtos", "/produtos/{id}", "/catalogo", "/ofertas", "/comparar", "/produto/{id}", "/sacola", "/conta", "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega", "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/conta/reclamacoes", "/ajuda", "/confirmar-email", "/confirmar-troca-email", "/checkout", "/login", "/cadastro", "/recuperar-senha", "/redefinir-senha", "/pagamento/retorno", "/passe", "/passe/missoes", "/passe/historico", "/eventos", "/jogador/{codigo}", "/perfil", "/pedidos", "/pedidos/{id}"})
     public ResponseEntity<String> storefront(HttpServletRequest request, @RequestParam(required = false) String categoriaId) throws IOException {
         Long categoria = null;
         try { if (categoriaId != null) categoria = Long.valueOf(categoriaId); } catch (NumberFormatException ignorado) { /* sem categoria */ }

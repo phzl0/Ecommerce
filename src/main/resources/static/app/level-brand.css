@@ -34,7 +34,21 @@
   --lc-tier-raro: #4cc9f0;
   --lc-tier-comum: #9aa79a;
   --lc-tier-fg: #0a0d0a;
-  --lc-sobre-cor: #fff; /* texto branco sobre faixas coloridas (eventos) */
+  --lc-sobre-cor: #fff;
+  /* Moedas da loja D, P e S (exemplo, etapa 5 de 22/12/2026; nomes e valores a definir) */
+  --lc-moeda-ouro: #ffc83d;
+  --lc-moeda-ouro-escuro: #9a6a00;
+  --lc-moeda-brilho: #fff1b0;
+  --lc-moeda-letra: #2b1c00;
+  --lc-moeda-roxa: #c4a1ff;
+  --lc-moeda-roxa-escura: #6a3fc0;
+  --lc-moeda-azul: #7fdcff;
+  --lc-moeda-azul-escura: #1f78b4;
+  /* Fundo animado meio escuro da trilha do passe */
+  --lc-trilha-fundo-1: #13211a;
+  --lc-trilha-fundo-2: #080d0a;
+  --lc-trilha-luz: rgb(124 240 58 / 16%);
+  --lc-trilha-luz-2: rgb(0 200 170 / 13%); /* texto branco sobre faixas coloridas (eventos) */
   /* Artes da gamificação (baús e banner animado do passe, passe-arte.js). */
   --lc-arte-prata: #e9eef3; --lc-arte-prata-2: #8d99a6; --lc-arte-prata-3: #55606c;
   --lc-arte-ouro: #ffe37a; --lc-arte-ouro-2: #e09a12; --lc-arte-ouro-3: #8a5200;
