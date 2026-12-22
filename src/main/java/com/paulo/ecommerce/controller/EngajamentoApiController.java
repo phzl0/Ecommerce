@@ -2,6 +2,7 @@ package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.model.Notificacao;
 import com.paulo.ecommerce.service.EventoOpiniaoService;
+import com.paulo.ecommerce.service.EventoProdutosService;
 import com.paulo.ecommerce.service.EventoSemanalService;
 import com.paulo.ecommerce.service.NotificacaoService;
 import com.paulo.ecommerce.service.UsuarioService;
@@ -17,13 +18,21 @@ public class EngajamentoApiController {
   private final NotificacaoService notificacoes;
   private final EventoSemanalService eventos;
   private final EventoOpiniaoService opinioes;
+  private final EventoProdutosService vitrines;
 
   public EngajamentoApiController(UsuarioService usuarios, NotificacaoService notificacoes,
-      EventoSemanalService eventos, EventoOpiniaoService opinioes) {
+      EventoSemanalService eventos, EventoOpiniaoService opinioes, EventoProdutosService vitrines) {
     this.usuarios = usuarios;
     this.notificacoes = notificacoes;
     this.eventos = eventos;
     this.opinioes = opinioes;
+    this.vitrines = vitrines;
+  }
+
+  /** Produtos em destaque dos eventos ao vivo e dos próximos (vitrine com o multiplicador). */
+  @GetMapping("/events/products")
+  public List<EventoProdutosService.Vitrine> vitrines() {
+    return vitrines.abertas();
   }
 
   /** Curtidas e média de cada evento listado, com a opinião da própria conta (sem conta, só os totais). */

@@ -145,7 +145,7 @@ public class SecurityConfig {
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
                         "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/auth/email/change/confirm", "/api/events")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/events/opinions")
+                    .requestMatchers(HttpMethod.GET, "/api/events/opinions", "/api/events/products")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/events/*/community")
                     .permitAll()
