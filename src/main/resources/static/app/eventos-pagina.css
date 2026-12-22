@@ -247,8 +247,8 @@ button.lc-comentarios-curtir { cursor: pointer; }
 .lc-comentarios-vazio { margin: 0; color: var(--lc-muted); font-size: .84rem; }
 
 /* Janela do grupo: pódio de até 6 (etapa 4 de 22/12/2026). Só reconhecimento, sem prêmio por posição. */
-.lc-janela-grupo { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; gap: 14px; }
-.lc-janela-grupo:not([open]) { display: none; }
+.lc-dialog.lc-janela-grupo { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; grid-auto-rows: max-content; gap: 14px; }
+.lc-dialog.lc-janela-grupo:not([open]) { display: none; }
 .lc-janela-grupo-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .lc-janela-grupo-topo small { color: var(--lc-muted); font-size: .76rem; }
 .lc-janela-grupo-topo h2 { margin: 2px 0 0; font-size: 1.25rem; }
