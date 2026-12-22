@@ -12,6 +12,7 @@ import {
   pontos,
 } from "./common.js";
 import { Icon } from "./experience.js";
+import { BannerMissoesArte } from "./passe-arte.js";
 
 const ICONE = {
   CHECKIN: "home", STREAK_DAYS: "flame", VIEW_PRODUCT: "search", ADD_TO_CART: "cart", FAVORITE_ADDED: "heart",
@@ -139,9 +140,12 @@ export function PassMissionsPage({ auth, demoProducts }) {
   return html`<main className="lc-missions-page">
     <header className="lc-rewards-banner lc-missions-banner">
       <div className="lc-page lc-rewards-banner-content">
-        <span className="lc-eyebrow">LEVEL REWARDS</span>
-        <h1>Missões do passe</h1>
-        <p>Cumpra missões e o XP entra sozinho na sua barra.</p>
+        <div>
+          <span className="lc-eyebrow">LEVEL REWARDS</span>
+          <h1>Missões do passe</h1>
+          <p>Cumpra missões e o XP entra sozinho na sua barra.</p>
+        </div>
+        <${BannerMissoesArte} />
       </div>
       <span className="lc-banner-degrade" aria-hidden="true"></span>
     </header>
