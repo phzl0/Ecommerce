@@ -43,6 +43,9 @@ public class EmailService {
   @Autowired(required = false) private PedidoExpedicaoRepository expedicoes;
   @Autowired(required = false) private ConfiguracaoService configuracoes;
   @Autowired(required = false) @org.springframework.context.annotation.Lazy private ComunicacoesService comunicacoes;
+  @Autowired(required = false) private com.paulo.ecommerce.service.email.GanhosEmail ganhos;
+  @Autowired(required = false) private com.paulo.ecommerce.repository.PedidoRepository pedidos;
+  @Autowired(required = false) private org.springframework.transaction.PlatformTransactionManager transacoes;
 
   @Value("${app.url:http://localhost:8080}")
   private String appUrl;
@@ -355,6 +358,27 @@ public class EmailService {
 
   public void enviarAtualizacaoStatus(Pedido pedido) {
     if (pedido.getStatus() == Pedido.Status.PENDENTE) return;
+    // Pagamento aprovado: o XP e os pontos VIP entram depois desta chamada. O e-mail é montado depois do commit,
+    // numa transação só de leitura e separada (relendo o pedido), para mostrar os ganhos gravados; uma falha
+    // aqui nunca desfaz o pagamento.
+    if (pedido.getStatus() == Pedido.Status.CONFIRMADO && pedido.getId() != null && pedidos != null && transacoes != null
+        && TransactionSynchronizationManager.isSynchronizationActive()) {
+      Long id = pedido.getId();
+      TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+        @Override
+        public void afterCommit() {
+          var leitura = new org.springframework.transaction.support.TransactionTemplate(transacoes);
+          leitura.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+          leitura.setReadOnly(true);
+          try {
+            enviarJa(leitura.execute(status -> pedidos.findById(id).map(p -> atualizacaoStatus(p)).orElse(null)));
+          } catch (RuntimeException falha) {
+            org.slf4j.LoggerFactory.getLogger(EmailService.class).warn("Falha ao montar o e-mail do pedido {}", id, falha);
+          }
+        }
+      });
+      return;
+    }
     despachar(atualizacaoStatus(pedido));
   }
 
@@ -371,6 +395,7 @@ public class EmailService {
         preheader = digital && !fisico ? "Seus produtos digitais já estão na sua conta."
             : "Agora vamos separar e enviar seu pedido.";
         m = basePedido(pedido, titulo, preheader, "pedido-confirmado");
+        m.put("ganhos", ganhos == null ? null : ganhos.doPedido(pedido));
         texto = "O pagamento do pedido " + numero + " foi aprovado."
             + (digital ? " Os produtos digitais já estão em Minha conta > Produtos digitais." : "")
             + (fisico ? " Vamos separar e enviar; você recebe o código de rastreio por e-mail." : "");
@@ -491,6 +516,12 @@ public class EmailService {
   }
 
   /** Entrega depois do commit (se houver transação); antes disso o pedido pode ainda ser desfeito. */
+  /** Envia agora (já depois do commit), com os mesmos filtros de despachar. */
+  private void enviarJa(EmailMensagem mensagem) {
+    if (mensagem == null || mensagem.para().endsWith(PrivacidadeService.DOMINIO_EXCLUIDO)) return;
+    envio.enviar(mensagem);
+  }
+
   void despachar(EmailMensagem mensagem) {
     if (mensagem == null) return; // e-mail desligado no admin
     if (mensagem.para().endsWith(PrivacidadeService.DOMINIO_EXCLUIDO)) return; // conta excluída pelo titular
