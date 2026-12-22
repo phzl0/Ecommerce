@@ -98,3 +98,28 @@ export function BauDourado({ minis = [] }) {
     ${minis.length ? html`<span className="lc-bau-minis">${minis.slice(0, 3).map((src, i) => html`<img key=${i} src=${src} alt="" decoding="async" />`)}</span>` : null}
   </span>`;
 }
+
+/** Arte do banner de Missões: alvo com anéis girando, o "check" se desenhando e faíscas subindo. */
+export function BannerMissoesArte() {
+  return html`<div className="lc-pass-arte lc-missoes-arte" aria-hidden="true">
+    <svg viewBox="0 0 320 240" focusable="false">
+      <g className="lc-marte-alvo">
+        <circle className="lc-marte-anel" cx="160" cy="120" r="96" />
+        <circle className="lc-marte-anel lc-marte-anel-giro" cx="160" cy="120" r="72" />
+        <circle className="lc-marte-anel lc-marte-anel-volta" cx="160" cy="120" r="48" />
+        <path className="lc-marte-mira" d="M160 4V40M160 200V236M44 120H80M240 120H276" />
+      </g>
+      <g className="lc-marte-centro">
+        <circle className="lc-marte-miolo" cx="160" cy="120" r="30" />
+        <path className="lc-marte-check" d="M144 121 156 133 178 108" />
+      </g>
+      <g className="lc-marte-faiscas">
+        ${[[58, 0], [100, 1.2], [222, .6], [266, 1.8], [136, 2.4], [192, 3]].map(([x, atraso]) => html`<g key=${x}
+          className="lc-arte-gema" style=${{ "--atraso": `${atraso}s` }}>
+          <path transform=${`translate(${x} 214)`} d="M0 -9 L7 0 L0 9 L-7 0 Z" />
+        </g>`)}
+      </g>
+      <text className="lc-arte-xp lc-marte-xp" x="242" y="54">+XP</text>
+    </svg>
+  </div>`;
+}

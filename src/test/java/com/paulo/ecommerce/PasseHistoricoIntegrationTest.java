@@ -29,7 +29,12 @@ class PasseHistoricoIntegrationTest {
 
     mvc.perform(get("/api/pass/history").param("de", hoje.toString()).param("ate", hoje.toString())).andExpect(status().is4xxClientError());
     mvc.perform(get("/api/pass/history").with(dono).param("de", hoje.minusDays(7).toString()).param("ate", hoje.toString()))
-        .andExpect(status().isOk()).andExpect(jsonPath("$").isArray());
+        .andExpect(status().isOk()).andExpect(jsonPath("$.itens").isArray()).andExpect(jsonPath("$.hoje").value(hoje.toString()));
+    // Atalhos: "últimos N dias" resolvidos no fuso da loja.
+    mvc.perform(get("/api/pass/history").with(dono).param("dias", "7"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.ate").value(hoje.toString()))
+        .andExpect(jsonPath("$.de").value(hoje.minusDays(6).toString()));
+    mvc.perform(get("/api/pass/history").with(dono).param("dias", "91")).andExpect(status().isBadRequest());
     mvc.perform(get("/api/pass/history").with(dono).param("de", hoje.toString()).param("ate", hoje.minusDays(1).toString()))
         .andExpect(status().isBadRequest());
     mvc.perform(get("/api/pass/history").with(dono).param("de", hoje.minusDays(200).toString()).param("ate", hoje.toString()))

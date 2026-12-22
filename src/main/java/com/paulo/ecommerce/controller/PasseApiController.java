@@ -54,10 +54,11 @@ public class PasseApiController {
   }
 
   @GetMapping("/history")
-  public java.util.List<com.paulo.ecommerce.dto.api.PasseHistoricoXpResponse> historico(@AuthenticationPrincipal UserDetails user,
-      @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
-      @RequestParam @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate) {
-    return passeService.historicoXp(user.getUsername(), de, ate);
+  public com.paulo.ecommerce.dto.api.PasseHistoricoPeriodoResponse historico(@AuthenticationPrincipal UserDetails user,
+      @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate de,
+      @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate ate,
+      @RequestParam(required = false) Integer dias) {
+    return passeService.historicoXp(user.getUsername(), de, ate, dias);
   }
 
   @GetMapping("/current")

@@ -58,6 +58,6 @@ public class HistoricoXpPasse {
 
   private static PasseHistoricoXpResponse resposta(String descricao, int xp, LocalDateTime quando) {
     return new PasseHistoricoXpResponse(descricao, xp, quando == null ? "" : quando.format(DATE_TIME_FORMATTER),
-        quando == null ? "" : quando.toLocalDate().toString());
+        quando == null ? "" : quando.toLocalDate().toString(), quando != null && quando.toLocalDate().equals(LocalDate.now()));
   }
 }

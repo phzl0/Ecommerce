@@ -281,3 +281,25 @@
 .lc-pl-banner-texto .lc-btn { white-space: normal; }
 @media (max-width: 760px) { .lc-level-pass-header .lc-rewards-banner-content.com-card { grid-template-columns: minmax(0, 1fr); } }
 
+/* Banner de Missões: arte animada como a do passe e a dos eventos (alvo azul, check se desenhando). */
+.lc-missions-banner .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr) minmax(0, 230px); align-items: center; justify-items: stretch; gap: 20px; }
+.lc-missoes-arte { max-width: 230px; }
+.lc-marte-alvo, .lc-marte-anel, .lc-marte-centro, .lc-marte-check { transform-box: fill-box; transform-origin: center; }
+.lc-marte-anel { fill: none; stroke: var(--lc-area); stroke-width: 4; opacity: .8; }
+.lc-marte-anel-giro { stroke: var(--lc-area-2); stroke-dasharray: 26 12; animation: lc-arte-giro 18s linear infinite; }
+.lc-marte-anel-volta { stroke-width: 3; stroke-dasharray: 10 8; animation: lc-arte-giro 12s linear infinite reverse; }
+.lc-marte-mira { fill: none; stroke: var(--lc-area-2); stroke-width: 4; stroke-linecap: round; opacity: .7; }
+.lc-marte-alvo { animation: lc-marte-pulso 3.2s ease-in-out infinite; }
+.lc-marte-miolo { fill: color-mix(in srgb, var(--lc-area) 30%, transparent); stroke: var(--lc-area-2); stroke-width: 3; }
+.lc-marte-centro { animation: lc-arte-flutua 3.2s ease-in-out infinite; }
+.lc-marte-check { fill: none; stroke: var(--lc-accent); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round;
+  animation: lc-marte-check 3.6s ease-in-out infinite; }
+.lc-marte-faiscas .lc-arte-gema { fill: var(--lc-area-2); }
+.lc-marte-faiscas .lc-arte-gema:nth-child(even) { fill: var(--lc-accent); }
+.lc-marte-xp { fill: var(--lc-area-2); }
+@keyframes lc-marte-pulso { 50% { transform: scale(1.04); } }
+@keyframes lc-marte-check { 0%, 10% { opacity: 0; transform: scale(.3) rotate(-20deg); } 30% { opacity: 1; transform: scale(1.2) rotate(0); } 40%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@media (max-width: 760px) { .lc-missions-banner .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-missoes-arte * { animation: none !important; }
+}

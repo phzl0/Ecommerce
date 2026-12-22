@@ -12,6 +12,6 @@
 <rect x="720.0" width="880.0000000000001" height="560" fill="url(#hex)"/>
 <polygon points="1120.0,0 1376.0,0 992.0,560 736.0,560" fill="#3d8bff" opacity=".1"/><polygon points="1440.0,0 1488.0,0 1104.0,560 1056.0,560" fill="#2fd3ff" opacity=".35"/>
 <circle cx="1248.0" cy="280.0" r="347.2" fill="url(#glow)"/>
-<g transform="translate(1300 280)" fill="none" stroke="url(#ac)" opacity=".55"><circle r="170" stroke-width="4"/><circle r="110" stroke-width="4" stroke-dasharray="30 14"/><circle r="50" stroke-width="6"/><path d="M-220 0 H-120 M120 0 H220 M0 -220 V-120 M0 120 V220" stroke-width="5"/></g><path d="M1270 280 l22 22 44 -50" fill="none" stroke="#2fd3ff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
 <g fill="#2fd3ff"><path d="M960.0 112.0 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6Z"/><path d="M1536.0 403.2 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" opacity=".7"/><circle cx="1024.0" cy="448.0" r="4" opacity=".6"/><circle cx="1504.0" cy="100.8" r="5" opacity=".6"/></g>
 </svg>
