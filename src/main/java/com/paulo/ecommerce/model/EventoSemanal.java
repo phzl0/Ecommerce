@@ -19,4 +19,5 @@ public class EventoSemanal {
   @Column(nullable = false) public int metaXp;
   @Column(nullable = false, precision = 10, scale = 2) public BigDecimal minimoCompra;
   @Column(nullable = false, length = 80) public String selo;
+  @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20) public TipoEvento tipo = TipoEvento.ESPECIAL;
 }

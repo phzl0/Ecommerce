@@ -99,7 +99,7 @@ export function tempoAte(data, agora = Date.now()) {
 }
 
 /** Evento que o servidor pôs na página (meta lc-evento), lido uma vez: a faixa sai junto com o cabeçalho. */
-function eventoDaPagina() {
+export function eventoDaPagina() {
   try {
     const meta = document.querySelector('meta[name="lc-evento"]');
     return meta ? JSON.parse(meta.content) : null;

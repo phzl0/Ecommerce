@@ -97,7 +97,7 @@ class FaixaEventoIntegrationTest {
     String perfil = pagina("/perfil");
     assertTrue(perfil.contains(prefixo + "/perfil.js") && perfil.contains(prefixo + "/loja.pacote.css"),
         "Perfil sai do LojaAssets como as outras páginas da loja");
-    assertFalse(perfil.contains(prefixo + "/eventos.js"), "Os selos de eventos saíram da aba Progresso (ficam em /eventos)");
+    assertTrue(perfil.contains(prefixo + "/eventos.js"), "A coleção de selos de eventos voltou para a aba Progresso (22/12/2026)");
     assertTrue(pagina("/pedidos").contains(prefixo + "/pedidos.js"));
   }
 }

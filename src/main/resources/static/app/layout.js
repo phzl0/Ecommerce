@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
-import { HudNivel } from "./jogo.js";
+import { HudNivel, eventoDaPagina } from "./jogo.js";
 import { SearchBox } from "./busca.js";
 import { Brand, Icon } from "./experience.js";
 import { NotificationMenu } from "./correio.js";
@@ -64,7 +64,8 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
             ${categories.map(category => html`<a key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}</a>`)}
           </div>
         </details>
-        ${links.slice(1).map(([href, label]) => html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
+        ${links.slice(1).map(([href, label]) => href === "/eventos" ? html`<${LinkEventos} key=${href} current=${path === href} />`
+          : html`<${AppLink} key=${href} href=${href} current=${path === href}>${label}<//>`)}
         <${AppLink} href="/ajuda" current=${path === "/ajuda"}>Ajuda<//>
         ${auth.authenticated ? null : adminLink}
       </nav>
@@ -95,7 +96,7 @@ function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
       ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>
         ${categories.map(category => html`<${AppLink} key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
       </details>` : null}
-      ${[["/passe", "Passe mensal", "star"], ["/passe/missoes", "Missões", "pulse"], ["/eventos", "Eventos", "clock"]].map(item)}
+      ${[["/passe", "Passe mensal", "star"], ["/passe/missoes", "Missões", "pulse"], ["/eventos", "Eventos", "flame"]].map(item)}
       ${auth.authenticated ? html`<hr />${[["/pedidos", "Meus pedidos", "box"], ["/conta/favoritos", "Favoritos", "heart"],
         ["/conta/digitais", "Produtos digitais", "key"], ["/conta/vip", "Meu VIP", "shield"], ["/conta/beneficios", "Meu Baú", "gift"],
         ["/perfil", "Meu perfil", "user"]].map(item)}` : null}
@@ -153,4 +154,15 @@ export function Footer({ auth }) {
       </div>
     </div>
   </footer>`;
+}
+
+/** "Eventos" em destaque no menu: chama na cor dos eventos e um ponto pulsando quando há evento ao vivo
+ *  (o evento vem na própria página, meta lc-evento). */
+function LinkEventos({ current }) {
+  const [evento] = useState(eventoDaPagina);
+  const agora = Date.now();
+  const aoVivo = evento != null && new Date(evento.inicio) <= agora && new Date(evento.fim) > agora;
+  return html`<${AppLink} href="/eventos" current=${current} className="lc-nav-eventos">
+    <${Icon} name="flame" />Eventos${aoVivo ? html`<span className="lc-nav-eventos-ponto" aria-hidden="true"></span><span className="lc-sr-only"> (evento ao vivo)</span>` : null}
+  <//>`;
 }

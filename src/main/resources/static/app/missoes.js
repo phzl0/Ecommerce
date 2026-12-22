@@ -132,7 +132,11 @@ export function PassMissionsPage({ auth, demoProducts }) {
 
   useEffect(() => {
     getJson("/api/events")
-      .then(data => setEvents(data.filter(event => event.estado !== "Encerrado").slice(0, 4)))
+      // Ao vivo primeiro (o que termina antes), depois os próximos (o que começa antes).
+      .then(data => setEvents([
+        ...data.filter(event => event.estado === "Em andamento").sort((a, b) => new Date(a.fim) - new Date(b.fim)),
+        ...data.filter(event => event.estado === "Agendado").sort((a, b) => new Date(a.inicio) - new Date(b.inicio)),
+      ].slice(0, 4)))
       .catch(() => {});
   }, []);
 

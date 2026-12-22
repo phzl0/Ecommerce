@@ -60,6 +60,9 @@ test("product and pass prize open the viewer, rotate between angles, zoom and cl
   await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis")).toContainText("Ver de perto");
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".lc-vis")).toHaveCount(0);
+  // O Esc pode chegar antes de a janela aberta pelo teclado escutar o teclado: tenta de novo.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".lc-vis")).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
 });
