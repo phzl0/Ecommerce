@@ -191,45 +191,6 @@ export function EtiquetaRaridade({ destaque }) {
 /** Arte de exemplo do prêmio sem imagem própria, por categoria (SVG em /app/demo). */
 export const ARTE = { fisico: "/app/demo/premio-fisico.svg", digital: "/app/demo/premio-digital.svg", cupom: "/app/demo/premio-cupom.svg", visual: "/app/demo/premio-visual.svg" };
 
-/**
- * Cartão de recompensa. O destaque (lendário, épico, raro, comum) é fixo pelo tipo da recompensa:
- * mostra o valor, nunca uma chance (regra 7).
- */
-export function RewardCard({ recompensa, href, onClick, acao }) {
-  const r = recompensa;
-  const estado = r.resgatado ? "resgatado" : r.disponivelParaResgate ? "disponivel" : r.desbloqueado ? "liberado" : "bloqueado";
-  const destaque = r.destaque || "comum";
-  const conteudo = html`
-    <span className="lc-reward-card-topo">
-      <span className="lc-reward-card-nivel">Nível ${r.nivel}</span>
-      ${r.premium ? html`<span className="lc-reward-card-premium">Premium</span>` : null}
-    </span>
-    <span className="lc-reward-card-arte">
-      ${r.etiqueta ? html`<${EtiquetaRaridade} destaque=${destaque} />` : null}
-      <img src=${r.imagemUrl || ARTE[r.categoria] || ARTE.digital} alt="" loading="lazy" decoding="async"
-        onError=${event => { event.currentTarget.src = ARTE.digital; }} />
-    </span>
-    <span className="lc-reward-card-texto">
-      <small>${CATEGORIAS[r.categoria] || "Recompensa"}</small>
-      <strong>${r.titulo}</strong>
-    </span>
-    <span className="lc-reward-card-estado">${estado === "resgatado" ? "Resgatado ✓" : estado === "disponivel" ? (acao || "Pegar agora")
-      : estado === "liberado" ? "Liberado" : "Bloqueado"}</span>`;
-  const props = { className: "lc-reward-card", "data-destaque": destaque, "data-estado": estado };
-  if (href) return html`<${AppLink} href=${href} ...${props}>${conteudo}<//>`;
-  return html`<button type="button" ...${props} onClick=${onClick}>${conteudo}</button>`;
-}
-
-/** Lugar de um cartão enquanto os dados chegam (mesma altura, sem pulo na tela). */
-export function RewardCardVazio() {
-  return html`<span className="lc-reward-card lc-reward-card-vazio" aria-hidden="true">
-    <span className="lc-reward-card-topo"><span className="lc-reward-card-nivel">${"\u00a0"}</span></span>
-    <span className="lc-reward-card-arte"></span>
-    <span className="lc-reward-card-texto"><small>${"\u00a0"}</small><strong>${"\u00a0"}</strong></span>
-    <span className="lc-reward-card-estado">${"\u00a0"}</span>
-  </span>`;
-}
-
 /** Tela cheia ao subir de nível: raios, número grande e atalho para pegar o prêmio. */
 export function LevelUp({ nivel, premio, ganho, fechar }) {
   const botao = useRef(null);

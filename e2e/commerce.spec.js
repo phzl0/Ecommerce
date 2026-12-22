@@ -247,6 +247,10 @@ test("catalog, private pass, checkout without live charges and profile", async (
   expect(await stock()).toBe(product.estoque);
   await page.getByRole("button", { name: "Alterar pagamento" }).click();
   await coupon.clear();
+  // Espera a tela registrar o campo vazio (e o aviso do cupom sumir) antes de revisar; sem isso, um clique
+  // rápido podia enviar a compra ainda com o cupom inválido.
+  await expect(coupon).toHaveValue("");
+  await expect(page.getByText("Cupom não encontrado nesta conta.")).toHaveCount(0);
   await review.click();
 
   // The server accepts the first request, but the browser loses the response.

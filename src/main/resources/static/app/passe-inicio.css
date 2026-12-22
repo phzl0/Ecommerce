@@ -91,3 +91,12 @@
   .lc-pl-painel.lc-jogo-painel::before, .lc-pl-anel, .lc-pl-lendario::after, .lc-pl-lendario-arte, .lc-pl-brilhos i { animation: none; }
   .lc-pl-lendario::after, .lc-pl-brilhos { display: none; }
 }
+/* Celular: altura estável. Os prêmios prontos viram uma fila lateral (sempre uma linha) e o espaço guardado
+   enquanto carrega tem a altura do bloco pronto (com conta e sem conta). */
+@media (max-width: 900px) {
+  .lc-pl-prontos { min-height: 132px; }
+  .lc-pl-prontos ul { grid-auto-flow: column; grid-auto-columns: minmax(240px, 86%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .lc-pl-prontos li { scroll-snap-align: start; }
+  .lc-pl-reserva { min-height: 500px; }
+  .lc-pl-reserva.convite, .lc-pl-grade.convite { min-height: 346px; }
+}

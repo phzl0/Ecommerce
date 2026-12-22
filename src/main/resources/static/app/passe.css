@@ -145,7 +145,7 @@
 @keyframes lc-arte-flutua { 50% { transform: translateY(-6px); } }
 @keyframes lc-arte-sobe { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-150px) scale(1); } }
 
-/* Baús das trilhas (no lugar das fotos): prata com anel verde (gratuita) e ouro com coroa e chamas (Premium). */
+/* Baú de ouro da arte do banner do passe (EmblemaTrilha em passe-arte.js). */
 .lc-rail-labels { width: 104px; }
 .lc-rail .lc-rail-labels > strong { display: grid; place-items: center; align-content: center; gap: 2px; background-image: none; font-size: .78rem; font-style: italic; text-transform: uppercase; }
 .lc-rail .lc-rail-labels > .premium { background-color: color-mix(in srgb, var(--lc-arte-ouro-2) 16%, var(--lc-surface)); color: var(--lc-arte-ouro); }
@@ -153,19 +153,12 @@
 .lc-rail-labels > span { font-size: .72rem; }
 .lc-emblema { display: block; width: 84px; height: 84px; overflow: visible; }
 .lc-emblema * { transform-box: fill-box; }
-.lc-emblema-prata .lc-emb-c1 { stop-color: var(--lc-arte-prata); }
-.lc-emblema-prata .lc-emb-c2 { stop-color: var(--lc-arte-prata-2); }
-.lc-emblema-prata .lc-emb-c3 { stop-color: var(--lc-arte-prata-3); }
 .lc-emblema-ouro .lc-emb-c1 { stop-color: var(--lc-arte-ouro); }
 .lc-emblema-ouro .lc-emb-c2 { stop-color: var(--lc-arte-ouro-2); }
 .lc-emblema-ouro .lc-emb-c3 { stop-color: var(--lc-arte-ouro-3); }
-.lc-emblema-prata .lc-emb-faixa, .lc-emblema-prata .lc-emb-furo { fill: var(--lc-arte-prata-3); }
 .lc-emblema-ouro .lc-emb-faixa, .lc-emblema-ouro .lc-emb-furo { fill: var(--lc-arte-ouro-3); }
-.lc-emblema-prata .lc-emb-tranca { fill: var(--lc-arte-prata); stroke: var(--lc-arte-prata-3); stroke-width: 1.5; }
 .lc-emblema-ouro .lc-emb-tranca { fill: var(--lc-arte-ouro); stroke: var(--lc-arte-ouro-3); stroke-width: 1.5; }
 .lc-emb-bau { transform-origin: center; animation: lc-arte-flutua 3s ease-in-out infinite; }
-.lc-emb-anel circle { fill: none; stroke: var(--lc-green); stroke-width: 4; }
-.lc-emb-anel .lc-emb-anel-giro { stroke: var(--lc-accent); stroke-width: 2; stroke-dasharray: 5 9; opacity: .8; transform-origin: center; animation: lc-arte-giro 14s linear infinite; }
 .lc-emb-chama { fill: var(--lc-arte-chama); transform-origin: 50% 100%; animation: lc-emb-chama 1.4s ease-in-out infinite; }
 .lc-emb-chama-c { fill: var(--lc-arte-chama-2); animation-delay: -.5s; }
 .lc-emb-chama-b { animation-delay: -.9s; }
@@ -303,3 +296,11 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-missoes-arte * { animation: none !important; }
 }
+/* Altura estável do card do banner (o lugar é guardado enquanto a trilha carrega). */
+.lc-pl-banner-card { min-height: 150px; }
+.lc-pl-banner-card.reserva { visibility: hidden; }
+.lc-pl-banner-card.reserva::after { display: none; }
+.lc-pl-banner-texto .lc-btn-ghost { min-height: 34px; }
+/* Enquanto a temporada carrega, a trilha guarda a altura da barra de ferramentas + trilha (a página não pula). */
+.lc-rail-carregando { min-height: 456px; margin: 0; }
+@media (max-width: 760px) { .lc-rail-carregando { min-height: 479px; } }

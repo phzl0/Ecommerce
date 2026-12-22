@@ -108,7 +108,8 @@ export function PasseInicio({ auth, notifyGain }) {
 
   // Carregando: mesmo tamanho, para a página não pular.
   if (!pass) return html`<section className="lc-section lc-passe-inicio" aria-label="PassLevel" aria-busy="true">
-    <div className="lc-pl-painel lc-jogo-painel">${cabecalho}<div className="lc-pl-grade lc-pl-reserva"></div></div></section>`;
+    <div className="lc-pl-painel lc-jogo-painel">${cabecalho}<div className=${`lc-pl-grade lc-pl-reserva${auth.ready ? "" : document.querySelector('meta[name="lc-sessao"]') ? "" : " convite"}`}></div></div></section>`;
+
 
   const prontos = pass.niveis.filter(r => r.disponivelParaResgate && !r.resgatado).sort((a, b) => a.nivel - b.nivel);
   const proximo = pass.niveis.filter(r => !r.desbloqueado && (!r.premium || pass.premiumAtivo)).sort((a, b) => a.nivel - b.nivel)[0];
