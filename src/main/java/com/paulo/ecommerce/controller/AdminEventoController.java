@@ -30,6 +30,14 @@ public class AdminEventoController {
     this.vitrine = vitrine;
   }
 
+  @PostMapping("/{id}/opinioes/{opiniaoId}/ocultar")
+  public String ocultarComentario(@PathVariable Long id, @PathVariable Long opiniaoId, @RequestParam boolean ocultar,
+      RedirectAttributes flash) {
+    opinioes.ocultar(opiniaoId, ocultar);
+    flash.addFlashAttribute("msg", ocultar ? "Comentário ocultado. O cliente foi avisado." : "Comentário visível de novo.");
+    return "redirect:/admin/eventos/" + id + "/opinioes";
+  }
+
   /** Produtos em destaque do evento (vitrine com o multiplicador na loja; o XP vale para a compra inteira). */
   @GetMapping("/{id}/produtos")
   public String produtos(@PathVariable Long id, Model model) {

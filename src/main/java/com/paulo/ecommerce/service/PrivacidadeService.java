@@ -83,6 +83,7 @@ public class PrivacidadeService {
     dados.put("carrinho", consulta("select p.nome, s.quantidade, s.salvo from SacolaItem s, Produto p where p.id = s.produtoId and s.usuarioId = :u order by s.id", u, "produto", "quantidade", "salvoParaDepois"));
     dados.put("avisosDeEstoque", consulta("select p.nome, a.criadoEm from AvisoEstoque a, Produto p where p.id = a.produtoId and a.usuarioId = :u order by a.id", u, "produto", "criadoEm"));
     dados.put("avaliacoes", consulta("select a.produto.nome, a.nota, a.comentario, a.criadoEm from Avaliacao a where a.usuario.id = :u order by a.id", u, "produto", "nota", "comentario", "criadoEm"));
+    dados.put("opinioesDeEventos", consulta("select e.titulo, o.curtiu, o.nota, o.comentario, o.atualizadoEm from EventoOpiniao o, EventoSemanal e where e.id = o.eventoId and o.usuarioId = :u order by o.id", u, "evento", "curtiu", "nota", "comentario", "atualizadoEm"));
     dados.put("avaliacoesMarcadasComoUteis", consulta("select a.produto.nome, v.criadoEm from AvaliacaoVoto v, Avaliacao a where a.id = v.avaliacaoId and v.usuarioId = :u order by v.id", u, "produto", "criadoEm"));
     dados.put("perguntas", consulta("select p.nome, q.pergunta, q.resposta, q.criadaEm from ProdutoPergunta q, Produto p where p.id = q.produtoId and q.usuarioId = :u order by q.id", u, "produto", "pergunta", "resposta", "criadaEm"));
     dados.put("historicoXp", consulta("select h.temporada.nome, h.descricao, h.xpGanho, h.xpEstornado, h.criadoEm from PasseXpHistorico h where h.usuario.id = :u order by h.id", u, "temporada", "descricao", "xp", "xpEstornado", "criadoEm"));
@@ -163,7 +164,10 @@ public class PrivacidadeService {
     Long id = u.getId();
     anexos.apagarDoUsuario(id);
     fotoPerfil.apagarDoUsuario(u);
-    for (String entidade : List.of("Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento", "EmailTroca", "EmailPreferencia"))
+    // Opiniões de eventos: comentário público sai junto com a conta (antes, as curtidas recebidas e dadas).
+    banco.createQuery("delete from EventoOpiniaoCurtida c where c.opiniaoId in (select o.id from EventoOpiniao o where o.usuarioId = :u)")
+        .setParameter("u", id).executeUpdate();
+    for (String entidade : List.of("EventoOpiniaoCurtida", "EventoOpiniao", "Favorito", "SacolaItem", "AvaliacaoVoto", "AvisoEstoque", "EnderecoEntrega", "Notificacao", "ConfirmacaoEmail", "RecuperacaoSenha", "ContaEvento", "EmailTroca", "EmailPreferencia"))
       banco.createQuery("delete from " + entidade + " x where x.usuarioId = :u").setParameter("u", id).executeUpdate();
     String substituto = "excluida-" + id + DOMINIO_EXCLUIDO;
     u.anonimizar(substituto, senhas.encode(UUID.randomUUID().toString()));

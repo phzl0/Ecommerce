@@ -33,6 +33,8 @@ class EventoOpiniaoIntegrationTest {
   @Autowired EventoOpiniaoService opinioes;
   @Autowired EventoSemanalRepository eventos;
   @Autowired UsuarioRepository usuarios;
+  @Autowired com.paulo.ecommerce.service.PrivacidadeService privacidade;
+  @Autowired org.springframework.security.crypto.password.PasswordEncoder senhas;
 
   private Usuario conta(Usuario.Role role) {
     var u = new Usuario();
@@ -110,5 +112,72 @@ class EventoOpiniaoIntegrationTest {
     mvc.perform(post("/api/account/events/" + aoVivo.id + "/like").with(csrf())
         .contentType(MediaType.APPLICATION_JSON).content("{\"curtir\":true}")).andExpect(status().is4xxClientError());
     assertEquals(0, resumo(aoVivo.id, null).curtidas());
+  }
+
+  @Test
+  void comentariosSaoPublicosPorRelevanciaComCurtidasSemPalavraoEOcultaveis() throws Exception {
+    var evento = evento(LocalDateTime.now().minusHours(1));
+    var ana = conta(Usuario.Role.CLIENTE);
+    var bia = conta(Usuario.Role.CLIENTE);
+    var caio = conta(Usuario.Role.CLIENTE);
+    opinioes.avaliar(evento.id, ana.getEmail(), 5, "Primeiro comentário");
+    opinioes.avaliar(evento.id, bia.getEmail(), 4, "Segundo comentário");
+    opinioes.avaliar(evento.id, caio.getEmail(), 3, null); // só nota: não entra na lista
+    assertThrows(IllegalArgumentException.class, () -> opinioes.avaliar(evento.id, caio.getEmail(), 3, "que p0rr4 de evento"));
+    opinioes.avaliar(evento.id, caio.getEmail(), 3, "O atendimento da equipe foi ótimo"); // palavras comuns passam
+
+    var lista = opinioes.comentarios(evento.id, null, "recentes");
+    assertEquals(3, lista.size());
+    Long daAna = lista.stream().filter(c -> c.texto().equals("Primeiro comentário")).findFirst().orElseThrow().id();
+    assertTrue(lista.stream().noneMatch(c -> c.autor().contains("@")), "nunca o e-mail");
+
+    // Curtidas: uma por cliente, nunca no próprio comentário nem pela equipe; a mais curtida sobe.
+    opinioes.curtirComentario(daAna, bia.getEmail(), true);
+    opinioes.curtirComentario(daAna, bia.getEmail(), true);
+    opinioes.curtirComentario(daAna, caio.getEmail(), true);
+    assertThrows(IllegalStateException.class, () -> opinioes.curtirComentario(daAna, ana.getEmail(), true));
+    var equipe = conta(Usuario.Role.ATENDIMENTO);
+    assertThrows(IllegalStateException.class, () -> opinioes.curtirComentario(daAna, equipe.getEmail(), true));
+    var relevantes = opinioes.comentarios(evento.id, bia.getId(), "relevantes");
+    assertEquals(daAna, relevantes.get(0).id());
+    assertEquals(2, relevantes.get(0).curtidas());
+    assertTrue(relevantes.get(0).curti());
+    assertEquals(3, opinioes.resumo(java.util.List.of(evento.id), null).get(0).comentarios());
+
+    String json = mvc.perform(get("/api/events/" + evento.id + "/comments")).andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+    assertTrue(json.contains("Primeiro comentário"));
+    mvc.perform(post("/api/account/events/comments/" + daAna + "/like").with(user(caio.getEmail()).roles("CLIENTE")).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON).content("{\"curtir\":false}")).andExpect(status().isOk());
+    assertEquals(1, opinioes.comentarios(evento.id, null, "relevantes").get(0).curtidas());
+
+    // Ocultado pelo admin: sai da lista pública e do contador; a nota continua na média; texto novo volta a aparecer.
+    opinioes.ocultar(daAna, true);
+    assertTrue(opinioes.comentarios(evento.id, null, "relevantes").stream().noneMatch(c -> c.id().equals(daAna)));
+    assertEquals(2, opinioes.resumo(java.util.List.of(evento.id), null).get(0).comentarios());
+    assertEquals(3, opinioes.resumo(java.util.List.of(evento.id), null).get(0).avaliacoes());
+    assertThrows(IllegalArgumentException.class, () -> opinioes.curtirComentario(daAna, bia.getEmail(), true));
+    opinioes.avaliar(evento.id, ana.getEmail(), 5, "Reescrevi com calma");
+    assertTrue(opinioes.comentarios(evento.id, null, "recentes").stream().anyMatch(c -> c.texto().equals("Reescrevi com calma")));
+  }
+
+  @Test
+  void excluirAContaApagaOComentarioPublicoEAsCurtidas() {
+    var evento = evento(LocalDateTime.now().minusHours(1));
+    var ana = conta(Usuario.Role.CLIENTE);
+    ana.setSenha(senhas.encode("senha-local-1!"));
+    usuarios.saveAndFlush(ana);
+    var bia = conta(Usuario.Role.CLIENTE);
+    opinioes.avaliar(evento.id, ana.getEmail(), 5, "Vou excluir a conta");
+    opinioes.avaliar(evento.id, bia.getEmail(), 4, "Fico na loja");
+    Long daAna = opinioes.comentarios(evento.id, null, "recentes").stream().filter(c -> c.texto().equals("Vou excluir a conta")).findFirst().orElseThrow().id();
+    Long daBia = opinioes.comentarios(evento.id, null, "recentes").stream().filter(c -> c.texto().equals("Fico na loja")).findFirst().orElseThrow().id();
+    opinioes.curtirComentario(daAna, bia.getEmail(), true);
+    opinioes.curtirComentario(daBia, ana.getEmail(), true);
+
+    privacidade.excluir(ana.getEmail(), "senha-local-1!");
+    var restantes = opinioes.comentarios(evento.id, null, "recentes");
+    assertEquals(1, restantes.size());
+    assertEquals(0, restantes.get(0).curtidas(), "a curtida da conta excluída sai");
   }
 }

@@ -272,11 +272,9 @@ public class ComunidadeService {
 
   /** Nome de exibição, ou o primeiro nome com a inicial do sobrenome (nunca e-mail). */
   private static String nomePublico(Usuario usuario) {
-    if (usuario.getNomeExibicao() != null && !usuario.getNomeExibicao().isBlank()) return usuario.getNomeExibicao();
-    String[] partes = usuario.getNome() == null ? new String[0] : usuario.getNome().strip().split("\\s+");
-    if (partes.length == 0 || partes[0].isEmpty()) return "Jogador";
-    return partes.length > 1 ? partes[0] + " " + partes[partes.length - 1].charAt(0) + "." : partes[0];
+    return NomeExibicao.publico(usuario.getNomeExibicao(), usuario.getNome());
   }
+
 
   private EventoParticipante participante(EventoSemanal evento, Usuario usuario) {
     return participantes.findByEventoIdAndUsuarioId(evento.id, usuario.getId()).orElseGet(() -> {

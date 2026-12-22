@@ -54,6 +54,18 @@ public class EngajamentoApiController {
     opinioes.avaliar(id, user.getUsername(), pedido.nota(), pedido.comentario());
   }
 
+  /** Comentários públicos de um evento ("relevantes" ou "recentes"). */
+  @GetMapping("/events/{id}/comments")
+  public List<EventoOpiniaoService.Comentario> comentarios(@PathVariable Long id,
+      @RequestParam(defaultValue = "relevantes") String ordem, @AuthenticationPrincipal UserDetails user) {
+    return opinioes.comentarios(id, user == null ? null : usuarioId(user), ordem);
+  }
+
+  @PostMapping("/account/events/comments/{opiniaoId}/like")
+  public void curtirComentario(@PathVariable Long opiniaoId, @RequestBody Curtida pedido, @AuthenticationPrincipal UserDetails user) {
+    opinioes.curtirComentario(opiniaoId, user.getUsername(), pedido.curtir());
+  }
+
   @GetMapping("/events")
   public List<EventoSemanalService.Visao> eventos(@AuthenticationPrincipal UserDetails user) {
     return eventos.listar(user == null ? null : usuarioId(user));

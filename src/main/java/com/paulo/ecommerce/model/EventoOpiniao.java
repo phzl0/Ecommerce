@@ -16,6 +16,8 @@ public class EventoOpiniao {
   @Column(nullable = false) public boolean curtiu;
   public Short nota;
   @Column(length = 500) public String comentario;
+  /** Comentário ocultado pelo admin (V63): sai da lista pública; a nota continua na média. */
+  @Column(nullable = false) public boolean oculta;
   @Column(nullable = false) public LocalDateTime criadoEm;
   @Column(nullable = false) public LocalDateTime atualizadoEm;
 }

@@ -14,9 +14,11 @@
         <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
         <header class="admin-header"><div><span class="admin-eyebrow" th:text="${evento.tipoRotulo}">EVENTO</span>
             <h1 th:text="${'Opiniões: ' + evento.titulo}">Opiniões</h1>
-            <p class="admin-subtitle">Curtidas, notas e comentários dos clientes. Os comentários só a equipe lê; na loja aparecem as curtidas e a média.</p></div>
+            <p class="admin-subtitle">Curtidas, notas e comentários dos clientes. Os comentários são públicos na página de eventos
+                (palavrões são recusados na hora); oculte aqui o que não seguir as regras. O cliente é avisado no Correio.</p></div>
             <a href="/admin/eventos" class="admin-button secondary">Voltar aos eventos</a>
         </header>
+        <div th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></div>
         <section class="form-card">
             <dl class="admin-data-grid">
                 <div><dt>Curtidas</dt><dd th:text="${resumo == null ? 0 : resumo.curtidas}">0</dd></div>
@@ -30,14 +32,21 @@
             <p th:if="${opinioes.empty}">Nenhum cliente opinou sobre este evento ainda.</p>
             <div class="admin-table-wrap" th:unless="${opinioes.empty}">
                 <table class="admin-table">
-                    <thead><tr><th>Cliente</th><th>Curtiu</th><th>Nota</th><th>Comentário</th><th>Atualizado</th></tr></thead>
+                    <thead><tr><th>Cliente</th><th>Curtiu</th><th>Nota</th><th>Comentário</th><th>Curtidas</th><th>Atualizado</th><th>Ações</th></tr></thead>
                     <tbody>
                     <tr th:each="o : ${opinioes}">
                         <td th:text="${o.cliente}"></td>
                         <td th:text="${o.curtiu ? 'Sim' : 'Não'}"></td>
                         <td th:text="${o.nota == null ? '—' : o.nota + ' ★'}"></td>
-                        <td th:text="${o.comentario == null ? '—' : o.comentario}"></td>
+                        <td><span th:text="${o.comentario == null ? '—' : o.comentario}"></span>
+                            <strong th:if="${o.oculta}"> (oculto)</strong></td>
+                        <td th:text="${o.curtidasComentario}"></td>
                         <td th:text="${#temporals.format(o.atualizadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td><form th:if="${o.comentario != null}" method="post"
+                                  th:action="@{/admin/eventos/{id}/opinioes/{o}/ocultar(id=${evento.id},o=${o.id})}">
+                            <input type="hidden" name="ocultar" th:value="${!o.oculta}">
+                            <button type="submit" class="admin-button secondary" th:text="${o.oculta ? 'Mostrar' : 'Ocultar'}">Ocultar</button>
+                        </form></td>
                     </tr>
                     </tbody>
                 </table>

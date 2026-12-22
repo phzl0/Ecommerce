@@ -1,5 +1,6 @@
-/** Curtidas e avaliações dos eventos (22/12/2026), no cartão de cada evento da página /eventos. A curtida e a
- *  média são públicas; o comentário só a equipe lê (Admin → Eventos → Opiniões). Estilos em eventos-pagina.css. */
+/** Curtidas e avaliações dos eventos (22/12/2026), no cartão de cada evento da página /eventos. Curtidas, média e
+ *  comentários são públicos; os comentários vêm dos mais relevantes (mais curtidos) e cada cliente curte os dos
+ *  outros, sem responder: cada um só escreve o seu. Estilos em eventos-pagina.css. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { getJson, html, postJson } from "./common.js";
 import { Icon } from "./experience.js";
@@ -17,6 +18,8 @@ export function useOpinioes(auth) {
 
 export function OpiniaoEvento({ evento, resumo, auth, aoMudar }) {
   const [aberto, setAberto] = useState(false);
+  const [verComentarios, setVerComentarios] = useState(false);
+  const [versao, setVersao] = useState(0);
   const [nota, setNota] = useState(resumo?.minhaNota || 0);
   const [comentario, setComentario] = useState(resumo?.meuComentario || "");
   const [ocupado, setOcupado] = useState(false);
@@ -44,7 +47,7 @@ export function OpiniaoEvento({ evento, resumo, auth, aoMudar }) {
   const avaliar = async event => {
     event.preventDefault();
     if (await enviar(`/api/account/events/${evento.id}/review`, { nota, comentario },
-      "Obrigado! Sua opinião ajuda a loja a montar os próximos eventos.")) setAberto(false);
+      "Obrigado! Sua opinião ajuda a loja a montar os próximos eventos.")) { setAberto(false); setVersao(v => v + 1); }
   };
 
   return html`<div className="lc-opiniao">
@@ -58,7 +61,10 @@ export function OpiniaoEvento({ evento, resumo, auth, aoMudar }) {
       ${auth.authenticated && !equipe && comecou ? html`<button type="button" className="lc-opiniao-abrir" aria-expanded=${aberto}
           onClick=${() => { if (!aberto) { setNota(resumo?.minhaNota || 0); setComentario(resumo?.meuComentario || ""); } setAberto(!aberto); }}>${resumo?.minhaNota ? `Sua nota: ${resumo.minhaNota}` : "Avaliar evento"}</button>` : null}
       ${!auth.authenticated ? html`<a className="lc-opiniao-abrir" href="/login?returnUrl=%2Feventos">Entre para curtir e avaliar</a>` : null}
+      <button type="button" className="lc-opiniao-ver" aria-expanded=${verComentarios} onClick=${() => setVerComentarios(!verComentarios)}>
+        <${Icon} name="chat" />Comentários (${resumo?.comentarios || 0})</button>
     </div>
+    ${verComentarios ? html`<${ListaComentarios} evento=${evento} auth=${auth} equipe=${equipe} versao=${versao} />` : null}
     ${aberto ? html`<form className="lc-opiniao-form" onSubmit=${avaliar}>
       <fieldset>
         <legend>O que você achou de ${evento.titulo}?</legend>
@@ -68,7 +74,7 @@ export function OpiniaoEvento({ evento, resumo, auth, aoMudar }) {
             <${Icon} name="star" /></button>`)}
         </div>
       </fieldset>
-      <label>Comentário (opcional, só a loja lê)
+      <label>Comentário (opcional, aparece para todos)
         <textarea maxLength="500" rows="3" value=${comentario} onInput=${event => setComentario(event.currentTarget.value)}
           placeholder="Conte o que gostou ou o que mudaria"></textarea></label>
       <div className="lc-opiniao-acoes">
@@ -79,4 +85,50 @@ export function OpiniaoEvento({ evento, resumo, auth, aoMudar }) {
     ${aviso ? html`<p className="lc-opiniao-aviso" role="status">${aviso}</p>` : null}
     ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
   </div>`;
+}
+
+const quando = valor => {
+  const d = new Date(valor);
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+/** Comentários públicos de um evento: mais relevantes (mais curtidos) ou mais recentes. Sem respostas. */
+function ListaComentarios({ evento, auth, equipe, versao }) {
+  const [ordem, setOrdem] = useState("relevantes");
+  const [lista, setLista] = useState(null);
+  const [erro, setErro] = useState("");
+  const carregar = () => getJson(`/api/events/${evento.id}/comments?ordem=${ordem}`).then(setLista)
+    .catch(() => setErro("Não foi possível carregar os comentários."));
+  useEffect(() => { carregar(); }, [evento.id, ordem, versao, auth.authenticated]);
+  const curtir = async comentario => {
+    setErro("");
+    try {
+      await postJson(`/api/account/events/comments/${comentario.id}/like`, { curtir: !comentario.curti });
+      await carregar();
+    } catch (falha) {
+      setErro(falha.message);
+    }
+  };
+  return html`<section className="lc-comentarios" aria-label=${`Comentários sobre ${evento.titulo}`}>
+    <div className="lc-comentarios-ordem" role="group" aria-label="Ordenar comentários">
+      ${[["relevantes", "Mais relevantes"], ["recentes", "Mais recentes"]].map(([valor, rotulo]) => html`<button key=${valor}
+        type="button" aria-pressed=${ordem === valor} onClick=${() => setOrdem(valor)}>${rotulo}</button>`)}
+    </div>
+    ${lista === null ? html`<p className="lc-comentarios-vazio">Carregando…</p>`
+      : !lista.length ? html`<p className="lc-comentarios-vazio">Ainda não há comentários. Avalie o evento e seja o primeiro.</p>`
+      : html`<ul>${lista.map(c => html`<li key=${c.id} data-meu=${c.meu ? "sim" : null}>
+          <span className="lc-comentarios-avatar" aria-hidden="true">${c.autor.slice(0, 1).toUpperCase()}</span>
+          <div>
+            <header><strong>${c.autor}${c.meu ? " (você)" : ""}</strong>
+              ${c.nota ? html`<span className="lc-comentarios-nota" aria-label=${`Nota ${c.nota} de 5`}>${"★".repeat(c.nota)}${"☆".repeat(5 - c.nota)}</span>` : null}
+              <small>${quando(c.quando)}</small></header>
+            <p>${c.texto}</p>
+            ${auth.authenticated && !equipe && !c.meu ? html`<button type="button" className="lc-comentarios-curtir" aria-pressed=${c.curti}
+                aria-label=${`${c.curti ? "Descurtir" : "Curtir"} o comentário de ${c.autor} (${c.curtidas})`} onClick=${() => curtir(c)}>
+                <${Icon} name="thumb" /><span>${c.curtidas}</span></button>`
+              : html`<span className="lc-comentarios-curtir" aria-label=${`${c.curtidas} ${c.curtidas === 1 ? "curtida" : "curtidas"}`}>
+                <${Icon} name="thumb" /><span>${c.curtidas}</span></span>`}
+          </div></li>`)}</ul>`}
+    ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
+  </section>`;
 }

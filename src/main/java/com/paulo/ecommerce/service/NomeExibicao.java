@@ -60,6 +60,27 @@ public final class NomeExibicao {
     return limpo;
   }
 
+  /** Comentário público com palavrão ou ofensa? Confere palavra por palavra (sem a lista de nomes da loja, que
+   *  barraria frases normais como "o atendimento foi ótimo"). */
+  public static boolean comentarioImproprio(String texto) {
+    if (texto == null) return false;
+    for (String palavra : semAcento(texto).split("[^\\p{L}\\p{N}@$!|]+")) {
+      if (palavra.isEmpty()) continue;
+      String n = normalizar(palavra);
+      if (PALAVRAS_N.contains(n)) return true;
+      for (String r : RAIZES_N) if (n.contains(r)) return true;
+    }
+    return false;
+  }
+
+  /** Nome que outros clientes veem: o nome de exibição ou o primeiro nome com a inicial do último (nunca e-mail). */
+  public static String publico(String nomeExibicao, String nome) {
+    if (nomeExibicao != null && !nomeExibicao.isBlank()) return nomeExibicao;
+    String[] partes = nome == null ? new String[0] : nome.strip().split("\\s+");
+    if (partes.length == 0 || partes[0].isEmpty()) return "Jogador";
+    return partes.length > 1 ? partes[0] + " " + partes[partes.length - 1].charAt(0) + "." : partes[0];
+  }
+
   static boolean improprio(String nome) {
     String junto = normalizar(nome);
     for (String r : RAIZES_N) if (junto.contains(r)) return true;
