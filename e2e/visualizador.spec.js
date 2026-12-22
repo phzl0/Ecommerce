@@ -50,8 +50,11 @@ test("product and pass prize open the viewer, rotate between angles, zoom and cl
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toContainText("Lado direito");
   await page.keyboard.press("Escape");
   await expect(page.locator(".lc-vis")).toHaveCount(0);
-  await escolha.getByRole("button", { name: "Fechar" }).click();
-  await expect(escolha).toHaveCount(0);
+  // Conforme o navegador, o mesmo Esc fecha também a janela de escolha; se ela ficou, outro Esc a fecha.
+  await expect(async () => {
+    if (await escolha.count()) await page.keyboard.press("Escape");
+    await expect(escolha).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
   // Pelo teclado: na trilha rolada, o aviso "Trilha Premium bloqueada" pode ficar por cima do botão.
   await page.getByRole("button", { name: /^Ver de perto: / }).first().focus();
   await page.keyboard.press("Enter");
