@@ -171,7 +171,7 @@
 @keyframes lc-emb-faisca { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
 
 /* Melhores recompensas embaixo da trilha, menores (6 por linha). */
-.lc-level-pass > :is(.lc-mapa, .lc-pass-info) { width: 100%; padding-block: 0; }
+.lc-level-pass > .lc-pass-info { width: 100%; padding-block: 0; }
 
 @media (max-width: 760px) {
   .lc-level-pass-header .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); }

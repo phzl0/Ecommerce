@@ -85,7 +85,7 @@
   --lc-cabecalho-linha: rgb(124 240 58 / 30%);
   --lc-cabecalho-tinta: #141c14; /* selo PassLevel, avatar e marca */
   --lc-cabecalho-forte: #fff; /* texto em destaque (link atual, hover) */
-  /* Logo (22/12/2026): L com seta para cima, degradê verde, sobre hexágono preto em degradê. */
+  /* Logo (22/12/2026): L em itálico com seta para cima, degradê verde, sobre hexágono preto em degradê. */
   --lc-marca-neon: #58f808;
   --lc-marca-neon-claro: #c8f51e;
   --lc-marca-neon-escuro: #1f9e0c;
@@ -96,6 +96,10 @@
   --lc-cabecalho-neon: #7cf03a;
   --lc-cabecalho-brilho: rgb(255 255 255 / 45%);
   --lc-cabecalho-claro: #fff;
+  /* Mini mapa do PassLevel no início (22/12/2026): fundo preto em degradê. */
+  --lc-mapa-preto-1: #1b211b;
+  --lc-mapa-preto-2: #070907;
+  --lc-mapa-preto-3: #000;
 }
 /* Fundo claro: páginas com produtos, conta (claro.css), pop-ups e o modo claro do admin */
 .lc-app-shell[data-fundo="claro"] > main, [data-fundo="claro"] .lc-account-layout, .lc-pass-products, .lc-mission-products, .lc-claro, :root[data-admin-tema="claro"],

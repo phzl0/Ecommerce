@@ -1,8 +1,8 @@
 /**
  * Mini mapa do progresso no PassLevel da página inicial (etapa 6 de 22/12/2026), no lugar do card do lendário:
  * o caminho da temporada em onda, a parte já percorrida em verde, a foto do jogador no nível atual, os prêmios
- * lendários nos níveis em que ficam e um X no último. Sem Premium, o botão de compra fica embaixo. O mapa
- * completo continua na página do passe (passe-mapa.js). SVG que se ajusta à largura; animação só de
+ * lendários nos níveis em que ficam e um X no último, sobre fundo preto em degradê. Sem Premium, o botão de compra
+ * fica embaixo. O mapa grande da página do passe saiu em 22/12/2026. SVG que se ajusta à largura; animação só de
  * transform/opacity (parada com movimento reduzido). Estilos em passe-inicio.css.
  */
 import { useState } from "./vendor/react-bundle.js";
@@ -73,7 +73,7 @@ export function MiniMapa({ auth, pass, levels }) {
       ${atual ? html`<span className="lc-pl-mm-voce" style=${pos(ponto(atual, total))}><${Avatar} auth=${auth} className="lc-pl-mm-foto" /></span>` : null}
     </div>
     <footer>
-      <${AppLink} href="/passe#mapa-do-tesouro" className="lc-pl-link">Ver o mapa completo →<//>
+      <${AppLink} href="/passe#trilha-do-passe" className="lc-pl-link">Ver a trilha completa →<//>
       ${ativo || !pass ? null : !auth.compraPremium ? html`<em>Premium em breve</em>`
         : html`<button type="button" className="lc-pl-cta mini" disabled=${comprando} onClick=${comprar}>
             ${comprando ? "Abrindo…" : `Liberar Premium${pass.precoPremium ? ` · ${currency(pass.precoPremium)}` : ""}`}</button>`}

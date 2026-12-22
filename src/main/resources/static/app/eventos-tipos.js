@@ -26,8 +26,9 @@ export const bannerDe = evento => `/app/demo/banner-evento-${tipoDe(evento).tema
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DIA_MS = 864e5;
 
-/** Calendário do mês: uma linha com o fluxo semanal e outra com especiais e sazonais, e o dia de hoje marcado. */
-export function FluxoDoMes({ eventos }) {
+/** Calendário do mês: uma linha com o fluxo semanal e outra com especiais e sazonais, e o dia de hoje marcado.
+ *  Cada barra abre a janela de detalhes do tipo (aoAbrir). */
+export function FluxoDoMes({ eventos, aoAbrir }) {
   const hoje = new Date();
   const rolagem = useRef(null);
   // No celular o calendário rola para os lados: abre no dia de hoje.
@@ -49,11 +50,12 @@ export function FluxoDoMes({ eventos }) {
   const barra = evento => {
     const tipo = tipoDe(evento);
     const situacao = situacaoDe(evento);
-    return html`<a key=${evento.id} href=${`#evento-${evento.id}`} className="lc-fluxo-barra" data-tema=${tipo.tema}
-      data-situacao=${situacao} style=${{ gridColumn: coluna(evento) }}>
+    return html`<button type="button" key=${evento.id} className="lc-fluxo-barra" data-tema=${tipo.tema}
+      data-situacao=${situacao} style=${{ gridColumn: coluna(evento) }} onClick=${() => aoAbrir?.(evento)}
+      aria-label=${`${evento.titulo}: ${situacao === "ao-vivo" ? "ao vivo" : situacao === "encerrado" ? "encerrado" : "em breve"}. Ver detalhes`}>
       <${Icon} name=${tipo.icone} /><span><strong>${evento.titulo}</strong>
         <small>${situacao === "ao-vivo" ? "Ao vivo" : situacao === "encerrado" ? "Encerrado" : "Em breve"}</small></span>
-    </a>`;
+    </button>`;
   };
   const fixos = doMes.filter(e => tipoDe(e).fixo);
   const extras = doMes.filter(e => !tipoDe(e).fixo);

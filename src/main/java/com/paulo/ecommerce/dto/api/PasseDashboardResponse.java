@@ -25,7 +25,11 @@ public record PasseDashboardResponse(
     /** Dias seguidos de check-in (conta a partir de ontem se ainda não houve check-in hoje). */
     int sequenciaDias,
     /** Tutorial da primeira entrada no passe; null depois de concluído ou pulado. */
-    com.paulo.ecommerce.service.TutorialPasse.Tutorial tutorial) {
+    com.paulo.ecommerce.service.TutorialPasse.Tutorial tutorial,
+    /** Pontos VIP que o passe rende (comparação Gratuito × Premium): por missão e pela compra do Premium. */
+    VipDoPasse vip) {
+
+  public record VipDoPasse(int porMissao, int bonusPremium, int bonusPrimeiroPremium) {}
 
   public record ProdutoAvaliavel(Long id, String nome, String imagemUrl, java.math.BigDecimal preco, int estoque, String descricaoCurta) {}
 }

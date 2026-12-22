@@ -1,13 +1,15 @@
 /** Página /eventos (22/12/2026): banner em carrossel igual ao da página inicial, calendário do mês com o fluxo
- *  dos quatro eventos fixos e os especiais, eventos acontecendo agora, os que vêm, os encerrados com resgate,
- *  os tipos de evento e "como funciona". Carregado sob demanda (main.js). Estilos em eventos-pagina.css. */
+ *  dos quatro eventos fixos e os especiais e, ao lado, o card vertical com os 4 eventos do mês e a situação de cada
+ *  um; só os eventos ao vivo ganham cartão (os próximos e os encerrados ficam no card vertical e na janela de
+ *  detalhes de cada tipo, eventos-detalhes.js, carregada ao abrir). Depois, os tipos de evento e "como funciona".
+ *  Carregado sob demanda (main.js). Estilos em eventos-pagina.css. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { AppLink, ProductCard, currency, getJson, html, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar, tempoAte } from "./jogo.js";
 import { BannerCarousel } from "./carrossel.js";
 import { SeloEvento, dia, estadoDoSelo, resgatar, useEventos } from "./eventos.js";
-import { FluxoDoMes, TiposDeEvento, bannerDe, situacaoDe, tipoDe } from "./eventos-tipos.js";
+import { FluxoDoMes, TIPOS, TiposDeEvento, bannerDe, situacaoDe, tipoDe } from "./eventos-tipos.js";
 import { OpiniaoEvento, useOpinioes } from "./eventos-opiniao.js";
 import { PainelComunidade } from "./eventos-comunidade.js";
 
@@ -20,11 +22,11 @@ const BANNER_ABERTURA = { titulo: "Eventos LEVEL", subtitulo: "Um evento novo to
 
 function bannerDoEvento(evento) {
   const tipo = tipoDe(evento);
-  const aoVivo = situacaoDe(evento) === "ao-vivo";
   return { titulo: evento.titulo, subtitulo: evento.descricao, imagemUrl: bannerDe(evento), tema: `ev-${tipo.tema}`,
-    destaque: aoVivo ? `AO VIVO · ${tipo.rotulo}` : `EM BREVE · ${dia(evento.inicio)} · ${tipo.rotulo}`,
-    ctaHref: `#evento-${evento.id}`, ctaLabel: aoVivo ? "Participar" : "Ver detalhes" };
+    destaque: `AO VIVO · ${tipo.rotulo}`, ctaHref: `#evento-${evento.id}`, ctaLabel: "Participar" };
 }
+
+const chaveDoTipo = evento => (TIPOS[evento.tipo] ? evento.tipo : "ESPECIAL");
 
 export function EventsPage({ auth, notifyGain }) {
   const dados = useEventos(auth);
@@ -34,18 +36,18 @@ export function EventsPage({ auth, notifyGain }) {
     getJson("/api/events/products").then(lista => setVitrines(Object.fromEntries(lista.map(v => [v.eventoId, v.produtos])))).catch(() => {});
   }, []);
   const [ocupado, setOcupado] = useState(null);
+  const [detalhe, setDetalhe] = useState(null);
+  const abrir = tipo => import("./eventos-detalhes.js").then(m => setDetalhe({ Janela: m.DetalhesEvento, tipo }))
+    .catch(() => dados.setErro("Não foi possível abrir os detalhes do evento."));
   const avisar = (titulo, texto) => notifyGain(titulo, texto, "prize");
   const aoResgatar = evento => resgatar(evento, { carregar: dados.carregar, setErro: dados.setErro, setOcupado, avisar });
   const lista = dados.eventos || [];
-  const agora = Date.now();
   const aoVivo = lista.filter(e => e.estado === "Em andamento").sort((a, b) => new Date(a.fim) - new Date(b.fim));
-  const proximos = lista.filter(e => e.estado === "Agendado").sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
-  const encerrados = lista.filter(e => e.estado === "Encerrado" && new Date(e.fim).getTime() + RESGATE_MS > agora)
-    .sort((a, b) => new Date(b.fim) - new Date(a.fim)).slice(0, 4);
-  const banners = [BANNER_ABERTURA, ...[...aoVivo, ...proximos].slice(0, 5).map(bannerDoEvento)];
-  const cartao = evento => html`<${CartaoEvento} key=${evento.id} evento=${evento} auth=${auth}
-      ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} opiniao=${opinioes.porEvento[evento.id]} aoOpinar=${opinioes.carregar} />
-    ${vitrines[evento.id]?.length && evento.estado !== "Encerrado"
+  const banners = [BANNER_ABERTURA, ...aoVivo.slice(0, 5).map(bannerDoEvento)];
+  const cartao = evento => html`<${CartaoEvento} key=${evento.id} evento=${evento} auth=${auth} produtos=${vitrines[evento.id]}
+      ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} opiniao=${opinioes.porEvento[evento.id]} aoOpinar=${opinioes.carregar}
+      aoDetalhar=${() => abrir(chaveDoTipo(evento))} />
+    ${vitrines[evento.id]?.length
       ? html`<${VitrineEvento} key=${`vitrine-${evento.id}`} evento=${evento} produtos=${vitrines[evento.id]} />` : null}`;
   const carregando = dados.eventos === null && !dados.erro;
 
@@ -55,17 +57,50 @@ export function EventsPage({ auth, notifyGain }) {
       ${dados.erro ? html`<p className="lc-form-notice error" role="alert">${dados.erro}</p>` : null}
       ${carregando ? html`<div className="lc-evento-reserva" role="status">Carregando eventos…</div>`
         : html`
-          <${FluxoDoMes} eventos=${lista} />
+          <div className="lc-eventos-topo">
+            <${FluxoDoMes} eventos=${lista} aoAbrir=${evento => abrir(chaveDoTipo(evento))} />
+            <${EventosDoMes} eventos=${lista} aoAbrir=${abrir} />
+          </div>
           <${Bloco} titulo="Acontecendo agora" icone="flame" id="eventos-agora">
-            ${aoVivo.length ? aoVivo.map(cartao) : html`<p className="lc-evento-nenhum">Nenhum evento ao vivo agora.
-              ${proximos[0] ? html` O próximo, <strong>${proximos[0].titulo}</strong>, começa em <strong>${tempoAte(proximos[0].inicio)?.texto}</strong>.` : null}</p>`}
-          <//>
-          ${proximos.length ? html`<${Bloco} titulo="Em breve" icone="clock" id="eventos-breve">${proximos.slice(0, 6).map(cartao)}<//>` : null}
-          ${encerrados.length ? html`<${Bloco} titulo="Encerrados recentemente" icone="check" id="eventos-encerrados">${encerrados.map(cartao)}<//>` : null}`}
+            ${aoVivo.length ? aoVivo.map(cartao) : html`<p className="lc-evento-nenhum">Nenhum evento ao vivo agora. Veja no calendário quando começa o próximo.</p>`}
+          <//>`}
       <${TiposDeEvento} />
       <${ComoFunciona} />
     </section>
+    ${detalhe ? html`<${detalhe.Janela} tipo=${detalhe.tipo} eventos=${lista} auth=${auth} opinioes=${opinioes.porEvento}
+      aoOpinar=${opinioes.carregar} ocupado=${ocupado} onResgatar=${aoResgatar} aoFechar=${() => setDetalhe(null)} />` : null}
   </main>`;
+}
+
+/** Card vertical ao lado do calendário: os 4 eventos fixos do mês, cada um com a situação (ao vivo, encerrado ou
+ *  quando começa) e o botão que abre a janela de detalhes do tipo. */
+function EventosDoMes({ eventos, aoAbrir }) {
+  const hoje = new Date();
+  const doMes = e => { const d = new Date(e.inicio); return d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth(); };
+  const fixos = Object.entries(TIPOS).filter(([, tipo]) => tipo.fixo);
+  const edicaoDe = chave => {
+    const doTipo = eventos.filter(e => e.tipo === chave);
+    return doTipo.find(e => e.estado === "Em andamento")
+      || doTipo.filter(doMes).sort((a, b) => new Date(b.inicio) - new Date(a.inicio)).find(e => e.estado === "Encerrado")
+      || doTipo.filter(e => e.estado === "Agendado").sort((a, b) => new Date(a.inicio) - new Date(b.inicio))[0]
+      || null;
+  };
+  return html`<aside className="lc-eventos-mes" aria-labelledby="eventos-mes">
+    <h2 id="eventos-mes" className="lc-evento-titulo"><${Icon} name="flame" />Os 4 eventos do mês</h2>
+    <ul>${fixos.map(([chave, tipo]) => {
+      const edicao = edicaoDe(chave);
+      const situacao = edicao ? situacaoDe(edicao) : "sem";
+      return html`<li key=${chave} data-tema=${tipo.tema} data-situacao=${situacao}>
+        <span className="lc-eventos-mes-icone" aria-hidden="true"><${Icon} name=${tipo.icone} /></span>
+        <span className="lc-eventos-mes-texto"><strong>${tipo.rotulo}</strong>
+          <small>${situacao === "ao-vivo" ? html`<i aria-hidden="true"></i>Ocorrendo agora · até ${dia(edicao.fim)}`
+            : situacao === "encerrado" ? `Encerrado em ${dia(edicao.fim)}`
+            : situacao === "agendado" ? `Começa ${dia(edicao.inicio)}` : "Sem data neste mês"}</small></span>
+        <button type="button" className="lc-eventos-mes-ver" aria-label=${`Ver detalhes: ${tipo.rotulo}`} onClick=${() => aoAbrir(chave)}>
+          Detalhes<${Icon} name="right" /></button>
+      </li>`;
+    })}</ul>
+  </aside>`;
 }
 
 /** Faixa branca com os produtos em destaque do evento e o multiplicador em cada um. Só vitrine: o XP do evento
@@ -119,7 +154,7 @@ function Regras({ evento }) {
 }
 
 /** Cartão do evento na cor do tipo: situação, tempo, regras, selo com o progresso do cliente e a ação. */
-function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) {
+function CartaoEvento({ evento, auth, produtos, ocupado, onResgatar, opiniao, aoOpinar, aoDetalhar }) {
   const tipo = tipoDe(evento);
   const situacao = situacaoDe(evento);
   const estado = auth.authenticated ? estadoDoSelo(evento) : situacao === "agendado" ? "agendado" : "andamento";
@@ -149,6 +184,7 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) 
           ${auth.authenticated && situacao !== "agendado" ? html`<span>${pontos(xp)} de ${pontos(evento.metaXp)} XP</span>
             <${XpBar} atual=${xp} total=${evento.metaXp} rotulo=${`Progresso para o selo ${evento.selo}`} />` : null}</div>
       </div>
+      <${Lendarios} produtos=${produtos} />
     </div>
     <footer className="lc-ecard-acoes">
       ${auth.authenticated && evento.podeResgatar ? html`<button className="lc-btn lc-btn-primary" type="button"
@@ -156,9 +192,24 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) 
         : auth.authenticated && evento.resgatado ? html`<strong className="lc-evento-fim">Selo na sua coleção</strong>`
         : situacao === "ao-vivo" ? html`<${AppLink} href=${destino} className="lc-btn lc-btn-primary">Comprar e ganhar XP<//>`
         : !auth.authenticated && situacao !== "encerrado" ? html`<a className="lc-btn lc-btn-ghost" href="/login?returnUrl=%2Feventos">Entre para participar</a>` : null}
+      <button type="button" className="lc-btn lc-btn-ghost" onClick=${aoDetalhar}>Ver detalhes</button>
     </footer>
     <${OpiniaoEvento} evento=${evento} resumo=${opiniao} auth=${auth} aoMudar=${aoOpinar} />
   </article>`;
+}
+
+/** Embaixo do selo: de 2 a 4 produtos do evento em miniatura, os de maior valor, com moldura lendária e brilho. */
+function Lendarios({ produtos }) {
+  const lista = [...(produtos || [])].sort((a, b) => Number(b.preco) - Number(a.preco)).slice(0, 4);
+  if (lista.length < 2) return null;
+  return html`<div className="lc-ecard-lendarios">
+    <small>Lendários do evento</small>
+    <ul>${lista.map((p, i) => html`<li key=${p.id} style=${{ "--i": i }}>
+      <${AppLink} href=${`/produto/${p.id}`} title=${p.nome}>
+        <img src=${p.imagemUrl} alt="" loading="lazy" decoding="async" /><span className="lc-sr-only">${p.nome}</span>
+        <span className="lc-ecard-lendarios-brilho" aria-hidden="true"></span>
+      <//></li>`)}</ul>
+  </div>`;
 }
 
 const PASSOS = [
