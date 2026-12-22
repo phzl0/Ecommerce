@@ -81,9 +81,10 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(page.locator(".lc-rail-track .lc-ver-perto")).toHaveCount(await page.locator(".lc-rail-track .lc-rail-reward[data-destaque='lendario']").count());
   // Link antigo da página de comparação abre a trilha com a janela.
   await page.goto("/passe/premium");
-  await expect(page).toHaveURL(/\/passe\?comparar=1$/);
   await expect(page.getByRole("dialog", { name: "Gratuito ou Premium?" })).toBeVisible();
+  await expect(page).toHaveURL(/\/passe$/);
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Gratuito ou Premium?" })).toHaveCount(0);
   const final = page.locator(".lc-rail-final");
   await expect(final.locator(".lc-bau-dourado")).toHaveCount(2);
   await expect(final.locator(".lc-bau-madeira-aberta")).toHaveCount(1);

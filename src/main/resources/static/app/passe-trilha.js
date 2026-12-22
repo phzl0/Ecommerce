@@ -56,7 +56,12 @@ export function RewardTrail({ auth, overview, notifyGain }) {
   const comparar = () => import("./passe-premium.js").then(m => setComparacao(() => m.ComparacaoPasse));
   // Endereço antigo /passe/premium chega como /passe?comparar=1 e abre a janela.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("comparar")) comparar();
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("comparar")) return;
+    // Tira o parâmetro: se a trilha montar de novo (ao carregar o passe), a janela já fechada não reabre.
+    url.searchParams.delete("comparar");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    comparar();
   }, []);
   const track = useRef(null);
   const centered = useRef(false);
