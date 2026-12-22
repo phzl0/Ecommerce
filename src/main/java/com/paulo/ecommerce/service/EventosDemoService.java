@@ -1,0 +1,67 @@
+package com.paulo.ecommerce.service;
+
+import com.paulo.ecommerce.model.EventoSemanal;
+import com.paulo.ecommerce.model.TipoEvento;
+import com.paulo.ecommerce.repository.EventoSemanalRepository;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Eventos de demonstração (só com {@code DEMO_DATA_ENABLED}): o fluxo fixo do mês, um tipo por semana
+ * (dias 1, 8, 15 e 22), no mês atual e no seguinte, e um sazonal de fim de ano em dezembro. Valores de
+ * exemplo; não recria um evento que já existe (mesmo tipo e mesmo início).
+ */
+@Service
+public class EventosDemoService {
+  private static final TipoEvento[] FLUXO = {TipoEvento.CORRIDA_XP, TipoEvento.COMUNIDADE, TipoEvento.OFERTAS, TipoEvento.COMBO};
+  private final EventoSemanalRepository eventos;
+  private final EventoFaixaService faixa;
+
+  public EventosDemoService(EventoSemanalRepository eventos, EventoFaixaService faixa) {
+    this.eventos = eventos;
+    this.faixa = faixa;
+  }
+
+  @Transactional
+  public void preparar() {
+    YearMonth mes = YearMonth.now();
+    for (YearMonth m : new YearMonth[] {mes, mes.plusMonths(1)}) {
+      for (int semana = 0; semana < FLUXO.length; semana++) {
+        LocalDateTime inicio = m.atDay(1 + semana * 7).atStartOfDay();
+        criar(FLUXO[semana], inicio, inicio.plusDays(7));
+      }
+      if (m.getMonthValue() == 12) criar(TipoEvento.SAZONAL, m.atDay(19).atStartOfDay(), m.atDay(26).atStartOfDay());
+    }
+    faixa.limpar();
+  }
+
+  private void criar(TipoEvento tipo, LocalDateTime inicio, LocalDateTime fim) {
+    if (eventos.existsByTipoAndInicio(tipo, inicio)) return;
+    var evento = new EventoSemanal();
+    evento.tipo = tipo;
+    evento.inicio = inicio;
+    evento.fim = fim;
+    evento.minimoCompra = BigDecimal.ZERO;
+    evento.limiteXp = 50_000;
+    evento.metaXp = 2_000;
+    switch (tipo) {
+      case CORRIDA_XP -> texto(evento, "Corrida XP", "Exemplo: a semana para acelerar no passe. Compras rendem XP em dobro no evento.", 2, "Piloto da Corrida");
+      case COMUNIDADE -> texto(evento, "Missão da Comunidade", "Exemplo: a loja inteira soma compras para bater a meta. Batida a meta, todo mundo que participou ganha.", 1, "Força da Comunidade");
+      case OFERTAS -> texto(evento, "Semana de Ofertas", "Exemplo: ofertas da semana em destaque e XP em dobro nas compras.", 2, "Caçador de Ofertas");
+      case COMBO -> texto(evento, "Combo Level", "Exemplo: monte o seu kit. Compras rendem XP triplo no evento.", 3, "Mestre do Combo");
+      case SAZONAL -> texto(evento, "Fim de Ano LEVEL", "Exemplo de evento sazonal: XP em dobro nas compras de fim de ano.", 2, "Festa de Fim de Ano");
+      default -> texto(evento, "Evento especial", "Exemplo de evento especial.", 2, "Convidado Especial");
+    }
+    eventos.save(evento);
+  }
+
+  private static void texto(EventoSemanal evento, String titulo, String descricao, int multiplicador, String selo) {
+    evento.titulo = titulo;
+    evento.descricao = descricao;
+    evento.multiplicador = multiplicador;
+    evento.selo = selo;
+  }
+}

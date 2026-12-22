@@ -1,0 +1,90 @@
+/* Página /eventos (22/12/2026): carrossel igual ao da página inicial, calendário do mês, cartões por tipo de
+   evento e os tipos. Cores de cada tipo em level-brand.css (data-tema). Só transform/opacity nas animações. */
+
+/* Carrossel no topo, como o da página inicial, com o primeiro banner fixo (altura estável enquanto carrega). */
+.lc-events-main > .lc-hero { margin: 0; }
+.lc-events-main .lc-hero-full { min-height: 340px; }
+
+/* Calendário do mês: um dia por coluna, uma linha para o fluxo semanal e outra para especiais e sazonais. */
+.lc-fluxo-rolagem { overflow-x: auto; padding-bottom: 6px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-fluxo-grade { position: relative; display: grid; grid-template-columns: repeat(var(--dias), minmax(26px, 1fr)); gap: 6px 0;
+  min-width: 760px; padding: 24px 14px 14px; }
+.lc-fluxo-dia { grid-row: 1; color: var(--lc-muted); font-size: .7rem; font-variant-numeric: tabular-nums; text-align: center; }
+.lc-fluxo-dia[data-hoje] { color: var(--lc-text); font-weight: 900; }
+.lc-fluxo-hoje { position: relative; grid-row: 1 / 6; z-index: 0; justify-self: center; width: 2px; background: var(--lc-area-2); pointer-events: none; }
+.lc-fluxo-hoje b { position: absolute; top: -2px; left: 50%; padding: 0 5px; border-radius: 4px; background: var(--lc-area-2); color: var(--lc-tier-fg);
+  font-size: .6rem; text-transform: uppercase; transform: translate(-50%, -100%); }
+.lc-fluxo-rotulo { grid-column: 1 / -1; margin-top: 6px; color: var(--lc-muted); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.lc-fluxo-linha { position: relative; z-index: 1; display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; min-height: 46px; }
+.lc-fluxo-barra { display: flex; align-items: center; gap: 8px; overflow: hidden; min-width: 0; margin: 0 2px; padding: 6px 10px; border: 1px solid var(--lc-area);
+  border-radius: 8px; background: linear-gradient(100deg, color-mix(in srgb, var(--lc-area) 28%, var(--lc-surface)), color-mix(in srgb, var(--lc-area-2) 14%, var(--lc-surface)));
+  color: var(--lc-text); text-decoration: none; }
+.lc-fluxo-barra svg { flex: none; width: 18px; height: 18px; color: var(--lc-area); }
+.lc-fluxo-barra span { display: grid; min-width: 0; }
+.lc-fluxo-barra strong { overflow: hidden; font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.lc-fluxo-barra small { color: var(--lc-muted); font-size: .66rem; }
+.lc-fluxo-barra[data-situacao="encerrado"] { opacity: .55; }
+.lc-fluxo-barra[data-situacao="ao-vivo"] small { color: var(--lc-area); font-weight: 800; }
+.lc-fluxo-barra:hover, .lc-fluxo-barra:focus-visible { outline: 2px solid var(--lc-area-2); outline-offset: 1px; }
+.lc-fluxo-vazio { grid-column: 1 / -1; margin: 0; align-self: center; color: var(--lc-muted); font-size: .8rem; }
+
+/* Cartões dos eventos, na cor do tipo. */
+.lc-evento-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.lc-evento-nenhum { grid-column: 1 / -1; margin: 0; padding: 16px; border: 1px dashed var(--lc-line); border-radius: 10px; color: var(--lc-muted); }
+.lc-evento-nenhum strong { color: var(--lc-text); }
+.lc-ecard { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface);
+  scroll-margin-top: 120px; }
+.lc-ecard[data-situacao="ao-vivo"] { border-color: var(--lc-area); }
+.lc-ecard[data-situacao="encerrado"] { opacity: .8; }
+.lc-ecard-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+  background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-ecard-tipo { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-style: italic; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.lc-ecard-tipo svg { width: 16px; height: 16px; }
+.lc-ecard-situacao { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgb(0 0 0 / 30%);
+  color: #fff; font-size: .72rem; font-weight: 800; }
+.lc-ecard-situacao i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: lc-evento-pisca 1.4s ease-in-out infinite; }
+.lc-ecard-corpo { display: grid; align-content: start; gap: 10px; padding: 14px; }
+.lc-ecard-titulo { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.lc-ecard-titulo h3 { margin: 0; font-size: 1.1rem; font-style: italic; font-weight: 900; }
+.lc-ecard .lc-evento-mult { color: var(--lc-area); }
+.lc-ecard-corpo > p { margin: 0; color: var(--lc-muted); font-size: .86rem; }
+.lc-ecard-tempo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-ecard-tempo svg { width: 14px; height: 14px; }
+.lc-ecard-tempo strong { color: var(--lc-text); }
+.lc-ecard .lc-relogio-caixas > span { min-width: 46px; padding: 4px; }
+.lc-ecard .lc-relogio-caixas strong { font-size: 1.1rem; }
+.lc-ecard .lc-evento-regras { margin: 0; }
+.lc-ecard-selo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-ecard-selo > div { display: grid; gap: 3px; min-width: 0; font-size: .8rem; }
+.lc-ecard-selo small { color: var(--lc-muted); font-size: .7rem; }
+.lc-ecard-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 14px 14px; }
+.lc-ecard-acoes:empty { display: none; }
+.lc-ecard-acoes .lc-btn { min-height: 36px; padding: 6px 16px; font-size: .85rem; }
+
+/* Tipos de evento da loja. */
+.lc-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-tipos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 14px; border: 1px solid var(--lc-line); border-top: 3px solid var(--lc-area);
+  border-radius: 10px; background: var(--lc-surface); }
+.lc-tipos-icone { display: grid; grid-row: span 2; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-tipos-icone svg { width: 20px; height: 20px; }
+.lc-tipos strong { font-size: .92rem; }
+.lc-tipos small { color: var(--lc-area); font-size: .72rem; font-weight: 800; }
+.lc-tipos p { grid-column: 1 / -1; margin: 6px 0 0; color: var(--lc-muted); font-size: .8rem; }
+.lc-events-main .lc-evento-como ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* "Eventos" em destaque no menu: chama e ponto pulsando quando há evento ao vivo. */
+.lc-nav-eventos { position: relative; display: inline-flex !important; align-items: center; gap: 4px; }
+.lc-nav-bottom > a.lc-nav-eventos { color: var(--lc-evento-menu); font-weight: 700; }
+.lc-nav-eventos svg { width: 16px; height: 16px; color: var(--lc-evento-menu); }
+.lc-nav-eventos-ponto { position: absolute; top: -4px; right: -9px; width: 7px; height: 7px; border-radius: 50%; background: var(--lc-evento-menu-2);
+  animation: lc-nav-eventos 1.6s ease-out infinite; }
+@keyframes lc-nav-eventos { 0% { transform: scale(.8); opacity: 1; } 70% { transform: scale(1.6); opacity: 0; } 100% { opacity: 0; } }
+
+@media (max-width: 760px) {
+  .lc-events-main .lc-hero-full { min-height: 260px; }
+  .lc-events-main .lc-evento-como ol { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-ecard-situacao i, .lc-nav-eventos-ponto { animation: none; }
+}

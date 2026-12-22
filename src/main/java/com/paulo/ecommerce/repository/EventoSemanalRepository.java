@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EventoSemanalRepository extends JpaRepository<EventoSemanal, Long> {
   List<EventoSemanal> findTop30ByOrderByInicioDesc();
+  boolean existsByTipoAndInicio(com.paulo.ecommerce.model.TipoEvento tipo, LocalDateTime inicio);
 
   /** Eventos que cruzam o período [inicio, fim) (calendário do admin). */
   List<EventoSemanal> findByInicioLessThanAndFimGreaterThanOrderByInicioAsc(LocalDateTime fim, LocalDateTime inicio);

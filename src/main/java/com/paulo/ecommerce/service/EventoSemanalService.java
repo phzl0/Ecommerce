@@ -2,6 +2,7 @@ package com.paulo.ecommerce.service;
 
 import com.paulo.ecommerce.model.EventoResgate;
 import com.paulo.ecommerce.model.EventoSemanal;
+import com.paulo.ecommerce.model.TipoEvento;
 import com.paulo.ecommerce.repository.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,7 +32,7 @@ public class EventoSemanalService {
   public record Visao(Long id, String titulo, String descricao, LocalDateTime inicio,
       LocalDateTime fim, int multiplicador, int limiteXp, int metaXp, BigDecimal minimoCompra,
       String selo, String estado, int xp, boolean resgatado, boolean podeResgatar,
-      LocalDateTime resgatadoEm) {}
+      LocalDateTime resgatadoEm, String tipo, String tipoRotulo) {}
 
   public List<Visao> listar(Long usuarioId) {
     LocalDateTime agora = LocalDateTime.now();
@@ -49,19 +50,19 @@ public class EventoSemanalService {
       return new Visao(evento.id, evento.titulo, evento.descricao, evento.inicio, evento.fim,
           evento.multiplicador, evento.limiteXp, evento.metaXp, evento.minimoCompra, evento.selo,
           estado, xp, resgatado, !resgatado && xp >= evento.metaXp && agora.isBefore(evento.fim.plusDays(7)),
-          resgatadoEm);
+          resgatadoEm, evento.tipo.name(), evento.tipo.rotulo());
     }).toList();
   }
 
   @Transactional
   public void publicar(String titulo, String descricao, LocalDateTime inicio, LocalDateTime fim,
-      int multiplicador, int limite, int meta, BigDecimal minimo, String selo) {
-    eventos.save(preparar(titulo, descricao, inicio, fim, multiplicador, limite, meta, minimo, selo));
+      int multiplicador, int limite, int meta, BigDecimal minimo, String selo, TipoEvento tipo) {
+    eventos.save(preparar(titulo, descricao, inicio, fim, multiplicador, limite, meta, minimo, selo, tipo));
     faixa.limpar();
   }
 
   public EventoSemanal preparar(String titulo, String descricao, LocalDateTime inicio, LocalDateTime fim,
-      int multiplicador, int limite, int meta, BigDecimal minimo, String selo) {
+      int multiplicador, int limite, int meta, BigDecimal minimo, String selo, TipoEvento tipo) {
     titulo = titulo.trim();
     descricao = descricao.trim();
     selo = selo.trim();
@@ -87,6 +88,7 @@ public class EventoSemanalService {
     evento.metaXp = meta;
     evento.minimoCompra = minimo;
     evento.selo = selo;
+    evento.tipo = tipo == null ? TipoEvento.ESPECIAL : tipo;
     return evento;
   }
 

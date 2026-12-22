@@ -120,6 +120,14 @@
 .lc-hero-full[data-tema="lancamento"] { --lc-area: #2fd3ff; --lc-area-2: #3d8bff; }
 .lc-hero-full[data-tema="parceria"] { --lc-area: #e879f9; --lc-area-2: #a855f7; }
 .lc-hero-full[data-tema="eventos"] { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+/* Tipos de evento (22/12/2026): banner do carrossel de /eventos (ev-*), cartões, calendário e menu. */
+.lc-hero-full[data-tema="ev-corrida"], .lc-events-main [data-tema="corrida"] { --lc-area: #7cf03a; --lc-area-2: #19c3b3; }
+.lc-hero-full[data-tema="ev-comunidade"], .lc-events-main [data-tema="comunidade"] { --lc-area: #2fd3ff; --lc-area-2: #a855f7; }
+.lc-hero-full[data-tema="ev-ofertas"], .lc-events-main [data-tema="ofertas"] { --lc-area: #ff7a18; --lc-area-2: #ffcf3d; }
+.lc-hero-full[data-tema="ev-combo"], .lc-events-main [data-tema="combo"] { --lc-area: #e879f9; --lc-area-2: #ff4d8d; }
+.lc-hero-full[data-tema="ev-especial"], .lc-events-main [data-tema="especial"] { --lc-area: #ff4d4d; --lc-area-2: #ff9a3c; }
+.lc-hero-full[data-tema="ev-sazonal"], .lc-events-main [data-tema="sazonal"] { --lc-area: #ff3b5c; --lc-area-2: #ffd166; }
+:root { --lc-evento-menu: #ff6a3d; --lc-evento-menu-2: #ffb020; }
 .lc-parceria-banner, .lc-home-campaign.entertainment { --lc-area: #ff3d6e; --lc-area-2: #a855f7; }
 
 /* Cosmético do passe: troca o verde pelo azul nos controles */

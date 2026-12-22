@@ -13,6 +13,7 @@ import { PasswordStrength } from "./experience.js";
 import { CompleteRegistration } from "./compra.js";
 import { SeloNivel, XpBar } from "./jogo.js";
 import { PerfilJogador } from "./jogador.js";
+import { ColecaoSelos } from "./eventos.js";
 import { SegurancaConta, TrocarEmail } from "./seguranca-conta.js";
 import { FotoPerfil } from "./conta-cupons.js";
 
@@ -39,7 +40,7 @@ function ProfileProgress() {
   const maxXp = Math.max(1, ...history.map(entry => Math.abs(entry.xpGanho)));
 
   // Dois cards (redesenho, etapa 5): progresso (XP, nível, missões e prêmios) e últimos ganhos de XP.
-  // A coleção de selos de eventos fica na página /eventos.
+  // A coleção de selos de eventos fica embaixo (voltou para cá quando a página /eventos foi refeita, 22/12/2026).
   return html`<div className="lc-profile-progress">
     <section className="lc-profile-card lc-profile-resumo" aria-labelledby="profile-hud-title">
       <div className="lc-jogo-painel lc-profile-hud">
@@ -60,7 +61,7 @@ function ProfileProgress() {
       <nav className="lc-profile-atalhos" aria-label="Gamificação">
         <${AppLink} href="/passe" className="lc-btn lc-btn-primary">Abrir passe<//>
         <${AppLink} href="/passe/missoes">Missões →<//><${AppLink} href="/conta/beneficios">Meu Baú →<//><${AppLink} href="/conta/vip">Meu VIP →<//>
-        <${AppLink} href="/eventos">Selos de eventos →<//>
+        <${AppLink} href="/eventos">Eventos →<//>
       </nav>
     </section>
     <section className="lc-profile-card lc-profile-history" aria-labelledby="profile-xp-title">
@@ -72,7 +73,8 @@ function ProfileProgress() {
             <strong>${entry.xpGanho > 0 ? "+" : ""}${pontos(entry.xpGanho)} XP</strong>
           </li>`)}</ul>`}
     </section>
-  </div>`;
+  </div>
+  <${ColecaoSelos} />`;
 }
 
 export function ProfilePage({ auth, route, onAuthRefresh, notify }) {

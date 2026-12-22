@@ -27,7 +27,8 @@ public class DataInitializer {
       CategoriaRepository categoriaRepository,
       ProdutoRepository produtoRepository,
       PasswordEncoder passwordEncoder,
-      PasseService passeService, com.paulo.ecommerce.service.FidelidadeDemoService fidelidadeDemo) {
+      PasseService passeService, com.paulo.ecommerce.service.FidelidadeDemoService fidelidadeDemo,
+      com.paulo.ecommerce.service.EventosDemoService eventosDemo) {
     return args -> {
       passeService.garantirPasseAtual();
 
@@ -193,6 +194,7 @@ public class DataInitializer {
             false);
       }
       fidelidadeDemo.preparar();
+      eventosDemo.preparar();
       int trocadas = ImagensDemo.aplicar(produtoRepository);
       if (trocadas > 0) log.info("Ilustrações de exemplo aplicadas em {} produtos de demonstração.", trocadas);
     };

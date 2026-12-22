@@ -30,6 +30,7 @@
             <h2 id="event-preview">Prévia do evento</h2>
             <h3 th:text="${previa.titulo}"></h3><p th:text="${previa.descricao}"></p>
             <dl class="admin-data-grid">
+                <div><dt>Tipo</dt><dd th:text="${previa.tipo.rotulo()}"></dd></div>
                 <div><dt>Selo</dt><dd th:text="${previa.selo}"></dd></div>
                 <div><dt>Meta</dt><dd th:text="${previa.metaXp + ' XP'}"></dd></div>
                 <div><dt>Multiplicador</dt><dd th:text="${previa.multiplicador + '×'}"></dd></div>
@@ -42,6 +43,9 @@
             <p>Os horários seguem o fuso da loja. O evento pode durar até sete dias e as regras ficam fixas após a publicação.</p>
             <form method="post" th:action="@{/admin/eventos}" class="lc-admin-event-form">
                 <label>Título<input name="titulo" required maxlength="100" th:value="${rascunho.titulo}"></label>
+                <label>Tipo<select name="tipo" required>
+                    <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.rotulo()}" th:selected="${t == rascunho.tipo}"></option>
+                </select></label>
                 <label>Nome do selo<input name="selo" required maxlength="80" th:value="${rascunho.selo}"></label>
                 <label class="lc-admin-full">Descrição<textarea name="descricao" required maxlength="500" th:text="${rascunho.descricao}"></textarea></label>
                 <label>Início<input name="inicio" type="datetime-local" required th:value="${rascunho.inicio}"></label>
@@ -66,7 +70,7 @@
             <ul class="lc-admin-events">
                 <li th:each="evento : ${eventos}">
                     <strong th:text="${evento.titulo}"></strong>
-                    <span th:text="${evento.estado}"></span>
+                    <span th:text="${evento.tipoRotulo + ' · ' + evento.estado}"></span>
                     <small th:text="${#temporals.format(evento.inicio, 'dd/MM/yyyy HH:mm')} + ' até ' + ${#temporals.format(evento.fim, 'dd/MM/yyyy HH:mm')}"></small>
                 </li>
             </ul>

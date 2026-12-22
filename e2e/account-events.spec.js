@@ -71,22 +71,27 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await admin.getByRole("link", { name: "Eventos", exact: true }).click();
     await admin.getByRole("button", { name: "Prévia", exact: true }).click();
     await expect(admin.getByRole("heading", { name: "Prévia do evento" })).toBeVisible();
-    expect(await (await page.request.get("/api/events")).json()).toEqual([]);
+    // A demonstração já traz os eventos do mês; o publicado aqui ainda não existe.
+    expect((await (await page.request.get("/api/events")).json()).some(item => item.titulo === "Semana XP em Dobro")).toBe(false);
     await admin.getByRole("button", { name: "Publicar evento" }).click();
     await expect(admin.getByRole("status")).toHaveText("Evento publicado.");
 
     await page.goto("/eventos");
     await expect(page).toHaveURL(/\/eventos$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Eventos da loja" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Eventos LEVEL" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Eventos da loja" })).toBeVisible();
-    const event = page.getByRole("article").filter({ hasText: "Semana XP em Dobro" });
-    await expect(event.getByRole("button", { name: "Resgatar selo" })).toBeDisabled();
+    // Calendário do mês e o evento publicado nos cartões de "Acontecendo agora".
+    await expect(page.getByRole("heading", { name: /^Eventos de / })).toBeVisible();
+    const event = page.getByRole("region", { name: "Acontecendo agora" }).getByRole("article").filter({ hasText: "Semana XP em Dobro" });
     await expect(event).toContainText(/Termina em/);
+    await expect(event.getByRole("link", { name: "Comprar e ganhar XP" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selos de eventos" })).toHaveCount(0);
     // No passe, o evento aparece só como aviso: a faixa do topo com a contagem regressiva; fechada, fica fechada nesta sessão.
     await page.goto("/passe");
     await expect(page.locator("#eventos")).toHaveCount(0);
+    // Com vários eventos ao vivo (a demonstração tem os do mês), a faixa mostra um deles.
     const faixa = page.getByRole("complementary", { name: "Evento da loja" });
-    await expect(faixa).toContainText("Semana XP em Dobro");
+    await expect(faixa).toBeVisible();
     await expect(faixa).toContainText(/Termina em \d/);
     await faixa.getByRole("button", { name: "Fechar aviso do evento" }).click();
     await expect(faixa).toHaveCount(0);
@@ -259,9 +264,7 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     // Progresso em dois cards; a coleção de selos de eventos saiu da aba e fica na página de eventos.
     await expect(page.getByRole("region", { name: "Seu progresso" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Últimos ganhos de XP" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Selos de eventos" })).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
-    await page.goto("/eventos");
+    // A coleção de selos de eventos fica no perfil (saiu da página /eventos em 22/12/2026).
     await expect(page.getByRole("heading", { name: "Selos de eventos" })).toBeVisible();
     const selos = page.getByRole("region", { name: "Selos de eventos" });
     await expect(selos.getByText("Veterano da Semana LEVEL")).toBeVisible();

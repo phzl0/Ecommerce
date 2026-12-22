@@ -129,7 +129,10 @@ test("catalog, private pass, checkout without live charges and profile", async (
     "Campanhas da LEVEL", "Novidades",
   ]);
   await expect(navigation.getByRole("link", { name: "Meus pedidos", exact: true })).toHaveCount(0);
-  await expect(navigation.getByRole("link", { name: "Eventos", exact: true })).toHaveAttribute("href", "/eventos");
+  // "Eventos" em destaque no menu; com evento ao vivo (a demonstração tem os do mês), o nome avisa.
+  const linkEventos = navigation.getByRole("link", { name: /^Eventos( \(evento ao vivo\))?$/ });
+  await expect(linkEventos).toHaveAttribute("href", "/eventos");
+  await expect(linkEventos).toHaveClass(/lc-nav-eventos/);
   await expect(home.locator(".lc-product-card").first().locator(".lc-product-copy p")).toBeVisible();
   await expect(home.locator(".lc-product-card").getByRole("button", { name: /Comprar|carrinho/ })).toHaveCount(0);
   // Parceria com marca inventada, marcada como fictícia; banners com arte própria da loja, nada de foto de fora.
