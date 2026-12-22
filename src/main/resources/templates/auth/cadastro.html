@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <title>Cadastro</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -33,7 +34,7 @@
 
         <div class="form-group">
             <label>Senha</label>
-            <input type="password" th:field="*{senha}" placeholder="Mínimo 6 caracteres">
+            <input type="password" th:field="*{senha}" placeholder="Letras, números e um caractere especial" minlength="8" maxlength="72">
             <span class="erro"
                   th:if="${#fields.hasErrors('senha')}"
                   th:errors="*{senha}"></span>

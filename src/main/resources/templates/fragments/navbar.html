@@ -4,12 +4,13 @@
 <body>
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <nav th:fragment="navbar" class="navbar">
     <div class="nav-brand">
-        <a th:href="@{/}">MinhaLoja</a>
+        <a th:href="@{/}"><img src="/app/marca.svg" alt="" width="28" height="28" class="nav-marca"> LEVEL COMMERCE</a>
     </div>
     <div class="nav-search">
         <form th:action="@{/produtos}" method="get">
@@ -32,7 +33,7 @@
             </span>
             <form th:action="@{/auth/logout}" method="post" style="display:inline;">
                 <button type="submit"
-                        style="background:none;border:none;color:#6c63ff;cursor:pointer;
+                        style="background:none;border:none;color:var(--lc-green);cursor:pointer;
                                font-size:0.9rem;padding:0;font-family:inherit;">
                     Sair
                 </button>

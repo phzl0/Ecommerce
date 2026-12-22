@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='clientes')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">OPERAÇÃO</span><h1>Clientes</h1>
+            <p class="admin-subtitle">Busque por nome, e-mail ou CPF completo e consulte o histórico de cada conta.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <form th:action="@{/admin/clientes}" method="get" class="admin-filter admin-table-toolbar" aria-label="Filtrar clientes">
+            <label class="admin-toolbar-search">Buscar clientes<input name="busca" th:value="${busca}" maxlength="120" placeholder="Nome, e-mail ou CPF"></label>
+            <label class="admin-filter-check"><input type="checkbox" name="bloqueados" value="true" th:checked="${bloqueados}"> Apenas bloqueados</label>
+            <button type="submit" class="admin-button">Filtrar</button>
+            <a th:href="@{/admin/clientes}" class="btn-link">Limpar</a>
+        </form>
+        <p th:if="${pagina.totalElements == 0}" class="admin-subtitle">Nenhum cliente encontrado.</p>
+        <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Tabela de clientes" th:if="${pagina.totalElements > 0}">
+        <table class="admin-table">
+            <thead><tr><th>Cliente</th><th>CPF</th><th>Cadastro</th><th>Pedidos</th><th>Valor pago</th><th>Último pedido</th><th>Situação</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${pagina.content}">
+                <td><a th:href="@{/admin/clientes/{id}(id=${l.cliente.id})}" th:text="${l.cliente.nome}"></a><br><small th:text="${l.cliente.email}"></small></td>
+                <td th:text="${l.cpfMascarado ?: 'Pendente'}"></td>
+                <td th:text="${l.cliente.criadoEm != null} ? ${#temporals.format(l.cliente.criadoEm, 'dd/MM/yyyy')} : '—'"></td>
+                <td th:text="${l.resumo.pedidos}"></td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(l.resumo.valorPago, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td th:text="${l.resumo.ultimoPedido != null} ? ${#temporals.format(l.resumo.ultimoPedido, 'dd/MM/yyyy')} : '—'"></td>
+                <td th:text="${l.cliente.bloqueado} ? 'Bloqueada' : 'Ativa'"></td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+        <nav class="admin-pagination" aria-label="Páginas de clientes" th:if="${pagina.totalPages > 1}">
+            <a th:if="${pagina.hasPrevious()}" th:href="@{/admin/clientes(busca=${busca},bloqueados=${bloqueados},pagina=${pagina.number - 1})}">‹ Anterior</a>
+            <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}"></span>
+            <a th:if="${pagina.hasNext()}" th:href="@{/admin/clientes(busca=${busca},bloqueados=${bloqueados},pagina=${pagina.number + 1})}">Próxima ›</a>
+        </nav>
+    </main>
+</div>
+</body>
+</html>

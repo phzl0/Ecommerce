@@ -18,6 +18,20 @@ public record StoreProductDetailResponse(
         long totalAvaliacoes,
         StoreCategoryResponse categoria,
         List<StoreProductCardResponse> relacionados,
-        List<StoreReviewResponse> avaliacoes
+        List<StoreReviewResponse> avaliacoes,
+        String tipo, Long familiaId, String opcao, List<Variacao> variacoes, List<String> imagens,
+        BigDecimal pesoKg, BigDecimal comprimentoCm, BigDecimal larguraCm, BigDecimal alturaCm,
+        int xpExtra, java.time.LocalDateTime xpExtraFim,
+        BigDecimal precoPix, java.time.LocalDateTime promocaoFim,
+        List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela, Integer garantiaMeses,
+        CompreJunto compreJunto,
+        /** Fotos por ângulo (frente, esquerda, direita, cima, baixo) do visualizador 3D; vazio se desligado. */
+        java.util.Map<String, String> visualizador
 ) {
+ /** Sugestões do compre junto com o preço que valem quando levadas com este produto; null se não houver. */
+ public record CompreJunto(int desconto, List<ItemCombo> itens) {}
+ public record ItemCombo(Long id, String nome, String opcao, String imagemUrl, BigDecimal preco, BigDecimal precoCombo,
+         int estoque, String tipo) {}
+ public record Caracteristica(String nome, String valor) {}
+ public record Variacao(Long id,String sku,String opcao,BigDecimal preco,int estoque,String imagemUrl) {}
 }

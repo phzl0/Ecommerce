@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">A loja respondeu sobre o seu pedido:</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f6ef;border-radius:10px;margin:0 0 16px;">
+    <tr><td style="padding:14px 16px;font-size:14px;line-height:1.6;">
+      <div style="white-space:pre-line;" th:text="${mensagem}">mensagem</div>
+    </td></tr>
+  </table>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Para responder, use o atendimento do pedido no site.</p>
+  <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#50604d;">Pedido <strong th:text="${numero}">LC-0001</strong></p>
+</div>
+</body></html>

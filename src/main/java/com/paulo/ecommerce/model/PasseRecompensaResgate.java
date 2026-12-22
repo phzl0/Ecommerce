@@ -11,55 +11,121 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "passe_recompensa_resgates",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"usuario_id", "recompensa_id"}))
+@Table(
+    name = "passe_recompensa_resgates",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"usuario_id", "recompensa_id"}))
 public class PasseRecompensaResgate extends BaseEntity {
+  @jakarta.persistence.Column(precision = 10, scale = 2)
+  private java.math.BigDecimal valorCupom;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  private Boolean premiumNecessario;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+  /** Guardado no Baú pelo fechamento da temporada, sem o cliente ter clicado em "pegar". */
+  @jakarta.persistence.Column(nullable = false)
+  private boolean automatico;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "temporada_id", nullable = false)
-    private PasseTemporada temporada;
+  public boolean isAutomatico() {
+    return automatico;
+  }
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "recompensa_id", nullable = false)
-    private PasseRecompensaNivel recompensa;
+  public void setAutomatico(boolean value) {
+    automatico = value;
+  }
 
-    public Long getId() {
-        return id;
-    }
+  public Boolean getPremiumNecessario() {
+    return premiumNecessario;
+  }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+  public void setPremiumNecessario(boolean value) {
+    premiumNecessario = value;
+  }
 
-    public Usuario getUsuario() {
-        return usuario;
-    }
+  @jakarta.persistence.Column(precision = 10, scale = 2)
+  private java.math.BigDecimal minimoCupom;
 
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
+  public java.math.BigDecimal getValorCupom() {
+    return valorCupom;
+  }
 
-    public PasseTemporada getTemporada() {
-        return temporada;
-    }
+  public void setValorCupom(java.math.BigDecimal value) {
+    valorCupom = value;
+  }
 
-    public void setTemporada(PasseTemporada temporada) {
-        this.temporada = temporada;
-    }
+  public java.math.BigDecimal getMinimoCupom() {
+    return minimoCupom;
+  }
 
-    public PasseRecompensaNivel getRecompensa() {
-        return recompensa;
-    }
+  public void setMinimoCupom(java.math.BigDecimal value) {
+    minimoCupom = value;
+  }
 
-    public void setRecompensa(PasseRecompensaNivel recompensa) {
-        this.recompensa = recompensa;
-    }
+  @jakarta.persistence.Column(unique = true, length = 60)
+  private String codigoEntrega;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  private com.paulo.ecommerce.model.Pedido pedidoUtilizado;
+
+  public String getCodigoEntrega() {
+    return codigoEntrega;
+  }
+
+  public void setCodigoEntrega(String value) {
+    codigoEntrega = value;
+  }
+
+  public com.paulo.ecommerce.model.Pedido getPedidoUtilizado() {
+    return pedidoUtilizado;
+  }
+
+  public void setPedidoUtilizado(com.paulo.ecommerce.model.Pedido value) {
+    pedidoUtilizado = value;
+  }
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "usuario_id", nullable = false)
+  private Usuario usuario;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "temporada_id", nullable = false)
+  private PasseTemporada temporada;
+
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "recompensa_id", nullable = false)
+  private PasseRecompensaNivel recompensa;
+
+  public Long getId() {
+    return id;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
+  }
+
+  public Usuario getUsuario() {
+    return usuario;
+  }
+
+  public void setUsuario(Usuario usuario) {
+    this.usuario = usuario;
+  }
+
+  public PasseTemporada getTemporada() {
+    return temporada;
+  }
+
+  public void setTemporada(PasseTemporada temporada) {
+    this.temporada = temporada;
+  }
+
+  public PasseRecompensaNivel getRecompensa() {
+    return recompensa;
+  }
+
+  public void setRecompensa(PasseRecompensaNivel recompensa) {
+    this.recompensa = recompensa;
+  }
 }

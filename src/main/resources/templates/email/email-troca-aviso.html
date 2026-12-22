@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:if="${concluida}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">O e-mail da sua conta foi trocado para <strong th:text="${novoMascarado}">n•••@exemplo</strong> em <span th:text="${quando}">data</span>. As sessões abertas foram encerradas; para entrar, use o e-mail novo.</p>
+  <p th:unless="${concluida}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Pediram para trocar o e-mail da sua conta para <strong th:text="${novoMascarado}">n•••@exemplo</strong>. A troca só acontece se o link enviado ao endereço novo for aberto.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;"><strong>Não foi você?</strong> Troque a senha agora pelo site (“Esqueci minha senha”) e fale com o atendimento.</p>
+</div>
+</body></html>

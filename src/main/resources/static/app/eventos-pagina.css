@@ -1,0 +1,308 @@
+/* Página /eventos (22/12/2026): carrossel igual ao da página inicial, calendário do mês, cartões por tipo de
+   evento e os tipos. Cores de cada tipo em level-brand.css (data-tema). Só transform/opacity nas animações. */
+
+/* Carrossel no topo, como o da página inicial, com o primeiro banner fixo (altura estável enquanto carrega). */
+.lc-events-main > .lc-hero { margin: 0; }
+.lc-events-main .lc-hero-full { min-height: 340px; }
+
+/* Calendário do mês: um dia por coluna, uma linha para o fluxo semanal e outra para especiais e sazonais. */
+.lc-fluxo-rolagem { overflow-x: auto; padding-bottom: 6px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-fluxo-grade { position: relative; display: grid; grid-template-columns: repeat(var(--dias), minmax(26px, 1fr)); gap: 6px 0;
+  min-width: 760px; padding: 24px 14px 14px; }
+.lc-fluxo-dia { grid-row: 1; color: var(--lc-muted); font-size: .7rem; font-variant-numeric: tabular-nums; text-align: center; }
+.lc-fluxo-dia[data-hoje] { color: var(--lc-text); font-weight: 900; }
+.lc-fluxo-hoje { position: relative; grid-row: 1 / 6; z-index: 0; justify-self: center; width: 2px; background: var(--lc-area-2); pointer-events: none; }
+.lc-fluxo-hoje b { position: absolute; top: -2px; left: 50%; padding: 0 5px; border-radius: 4px; background: var(--lc-area-2); color: var(--lc-tier-fg);
+  font-size: .6rem; text-transform: uppercase; transform: translate(-50%, -100%); }
+.lc-fluxo-rotulo { grid-column: 1 / -1; margin-top: 6px; color: var(--lc-muted); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.lc-fluxo-linha { position: relative; z-index: 1; display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; min-height: 46px; }
+.lc-fluxo-barra { display: flex; align-items: center; gap: 8px; overflow: hidden; min-width: 0; margin: 0 2px; padding: 6px 10px; border: 1px solid var(--lc-area);
+  border-radius: 8px; background: linear-gradient(100deg, color-mix(in srgb, var(--lc-area) 28%, var(--lc-surface)), color-mix(in srgb, var(--lc-area-2) 14%, var(--lc-surface)));
+  color: var(--lc-text); text-decoration: none; }
+.lc-fluxo-barra svg { flex: none; width: 18px; height: 18px; color: var(--lc-area); }
+.lc-fluxo-barra span { display: grid; min-width: 0; }
+.lc-fluxo-barra strong { overflow: hidden; font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.lc-fluxo-barra small { color: var(--lc-muted); font-size: .66rem; }
+.lc-fluxo-barra[data-situacao="encerrado"] { opacity: .55; }
+.lc-fluxo-barra[data-situacao="ao-vivo"] small { color: var(--lc-area); font-weight: 800; }
+.lc-fluxo-barra:hover, .lc-fluxo-barra:focus-visible { outline: 2px solid var(--lc-area-2); outline-offset: 1px; }
+.lc-fluxo-vazio { grid-column: 1 / -1; margin: 0; align-self: center; color: var(--lc-muted); font-size: .8rem; }
+
+/* Cartões dos eventos, na cor do tipo. */
+.lc-evento-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.lc-evento-nenhum { grid-column: 1 / -1; margin: 0; padding: 16px; border: 1px dashed var(--lc-line); border-radius: 10px; color: var(--lc-muted); }
+.lc-evento-nenhum strong { color: var(--lc-text); }
+.lc-ecard { display: grid; grid-template-rows: auto 1fr auto auto; overflow: hidden; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface);
+  scroll-margin-top: 120px; }
+.lc-ecard[data-situacao="ao-vivo"] { border-color: var(--lc-area); }
+.lc-ecard[data-situacao="encerrado"] { opacity: .8; }
+.lc-ecard-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+  background: linear-gradient(100deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-ecard-tipo { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-style: italic; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.lc-ecard-tipo svg { width: 16px; height: 16px; }
+.lc-ecard-situacao { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgb(0 0 0 / 30%);
+  color: var(--lc-sobre-cor); font-size: .72rem; font-weight: 800; }
+.lc-ecard-situacao i { width: 8px; height: 8px; border-radius: 50%; background: var(--lc-sobre-cor); animation: lc-evento-pisca 1.4s ease-in-out infinite; }
+.lc-ecard-corpo { display: grid; align-content: start; gap: 10px; padding: 14px; }
+.lc-ecard-titulo { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.lc-ecard-titulo h3 { margin: 0; font-size: 1.1rem; font-style: italic; font-weight: 900; }
+.lc-ecard .lc-evento-mult { color: var(--lc-area); }
+.lc-ecard-corpo > p { margin: 0; color: var(--lc-muted); font-size: .86rem; }
+.lc-ecard-tempo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-ecard-tempo svg { width: 14px; height: 14px; }
+.lc-ecard-tempo strong { color: var(--lc-text); }
+.lc-ecard .lc-relogio-caixas > span { min-width: 46px; padding: 4px; }
+.lc-ecard .lc-relogio-caixas strong { font-size: 1.1rem; }
+.lc-ecard .lc-evento-regras { margin: 0; }
+.lc-ecard-selo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-ecard-selo > div { display: grid; gap: 3px; min-width: 0; font-size: .8rem; }
+.lc-ecard-selo small { color: var(--lc-muted); font-size: .7rem; }
+.lc-ecard-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 14px 14px; }
+.lc-ecard-acoes:empty { display: none; }
+.lc-ecard-acoes .lc-btn { min-height: 36px; padding: 6px 16px; font-size: .85rem; }
+
+/* Tipos de evento da loja. */
+.lc-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-tipos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 14px; border: 1px solid var(--lc-line); border-top: 3px solid var(--lc-area);
+  border-radius: 10px; background: var(--lc-surface); }
+.lc-tipos-icone { display: grid; grid-row: span 2; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-tipos-icone svg { width: 20px; height: 20px; }
+.lc-tipos strong { font-size: .92rem; }
+.lc-tipos small { color: var(--lc-area); font-size: .72rem; font-weight: 800; }
+.lc-tipos p { grid-column: 1 / -1; margin: 6px 0 0; color: var(--lc-muted); font-size: .8rem; }
+.lc-events-main .lc-evento-como ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* "Eventos" em destaque no menu: chama e ponto pulsando quando há evento ao vivo. */
+.lc-nav-eventos { position: relative; display: inline-flex !important; align-items: center; gap: 4px; }
+.lc-nav-bottom > a.lc-nav-eventos { color: var(--lc-evento-menu); font-weight: 700; }
+.lc-nav-eventos svg { width: 16px; height: 16px; color: var(--lc-evento-menu); }
+.lc-nav-eventos-ponto { position: absolute; top: -4px; right: -9px; width: 7px; height: 7px; border-radius: 50%; background: var(--lc-evento-menu-2);
+  animation: lc-nav-eventos 1.6s ease-out infinite; }
+@keyframes lc-nav-eventos { 0% { transform: scale(.8); opacity: 1; } 70% { transform: scale(1.6); opacity: 0; } 100% { opacity: 0; } }
+
+@media (max-width: 760px) {
+  .lc-events-main .lc-hero-full { min-height: 260px; }
+  .lc-events-main .lc-evento-como ol { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-ecard-situacao i, .lc-nav-eventos-ponto { animation: none; }
+}
+
+/* Curtidas e avaliações no pé do cartão (etapa 2). */
+.lc-opiniao { display: grid; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid var(--lc-line); }
+.lc-opiniao-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: .82rem; }
+.lc-opiniao-curtir { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--lc-line); border-radius: 999px;
+  background: transparent; color: var(--lc-text); font: inherit; font-weight: 800; }
+button.lc-opiniao-curtir { cursor: pointer; }
+.lc-opiniao-curtir svg { width: 16px; height: 16px; }
+.lc-opiniao-curtir[aria-pressed="true"] { border-color: var(--lc-area); background: color-mix(in srgb, var(--lc-area) 18%, transparent); color: var(--lc-area); }
+.lc-opiniao-curtir[aria-pressed="true"] svg { animation: lc-opiniao-pulo .35s ease-out; }
+@keyframes lc-opiniao-pulo { 50% { transform: scale(1.3) rotate(-10deg); } }
+.lc-opiniao-media { display: inline-flex; align-items: center; gap: 4px; color: var(--lc-muted); }
+.lc-opiniao-media svg { width: 15px; height: 15px; color: var(--lc-tier-lendario); }
+.lc-opiniao-media strong { color: var(--lc-text); }
+.lc-opiniao-abrir { margin-left: auto; padding: 0; border: 0; background: none; color: var(--lc-area-2); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.lc-opiniao-form { display: grid; gap: 10px; }
+.lc-opiniao-form fieldset { margin: 0; padding: 0; border: 0; }
+.lc-opiniao-form legend { margin-bottom: 6px; font-size: .85rem; font-weight: 800; }
+.lc-opiniao-estrelas { display: flex; gap: 4px; }
+.lc-opiniao-estrelas button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--lc-line); border-radius: 8px;
+  background: transparent; color: var(--lc-muted); cursor: pointer; }
+.lc-opiniao-estrelas button svg { width: 20px; height: 20px; }
+.lc-opiniao-estrelas button[data-cheia] { border-color: var(--lc-tier-lendario); color: var(--lc-tier-lendario); }
+.lc-opiniao-estrelas button[data-cheia] svg { fill: currentColor; }
+.lc-opiniao-form label { display: grid; gap: 4px; color: var(--lc-muted); font-size: .78rem; }
+.lc-opiniao-form textarea { padding: 8px; border: 1px solid var(--lc-line); border-radius: 8px; background: var(--lc-surface-alt); color: var(--lc-text); font: inherit; resize: vertical; }
+.lc-opiniao-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-opiniao-acoes .lc-btn { min-height: 34px; font-size: .82rem; }
+.lc-opiniao-aviso { margin: 0; color: var(--lc-area); font-size: .8rem; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .lc-opiniao-curtir[aria-pressed="true"] svg { animation: none; } }
+
+/* Missão da Comunidade no cartão (etapa 3): o cartão ocupa a linha toda enquanto dá para participar. */
+.lc-evento-cartoes .lc-ecard[data-tema="comunidade"]:not([data-situacao="encerrado"]) { grid-column: 1 / -1; }
+.lc-comunidade { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface-alt); }
+.lc-comunidade.reserva { min-height: 260px; }
+.lc-comunidade-numeros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.lc-comunidade-numeros strong { font-size: 1.6rem; line-height: 1; }
+.lc-comunidade-numeros span { color: var(--lc-muted); font-size: .85rem; }
+.lc-comunidade-numeros em { color: var(--lc-area); font-size: 1.1rem; font-style: normal; font-weight: 900; }
+.lc-comunidade-numeros small { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--lc-muted); font-size: .78rem; }
+.lc-comunidade-numeros small svg { width: 14px; height: 14px; }
+.lc-comunidade-barra { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 999px; background: var(--lc-line); }
+.lc-comunidade-barra > span { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--lc-area), var(--lc-area-2));
+  transform-origin: left center; transition: transform .6s ease-out; }
+.lc-comunidade-barra.mini { height: 8px; }
+/* Pista com as linhas de chegada: a bandeira fica na barra e o prêmio logo abaixo, na mesma posição. */
+.lc-com-pista { position: relative; padding: 0 16px 4px; }
+.lc-com-linhas { position: relative; height: 128px; margin: 0; padding: 0; list-style: none; }
+.lc-com-linha { position: absolute; top: -21px; left: var(--pos); display: grid; justify-items: center; gap: 6px; width: 120px; margin-left: -60px; }
+.lc-com-linha:last-child { margin-left: -106px; justify-items: end; }
+.lc-com-bandeira { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--lc-line); border-radius: 50%;
+  background: var(--lc-surface); color: var(--lc-muted); }
+.lc-com-bandeira svg { width: 15px; height: 15px; }
+.lc-com-linha[data-batida] .lc-com-bandeira { border-color: var(--lc-area); background: var(--lc-area); color: var(--lc-tier-fg); }
+.lc-com-premio { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 8px 6px; border: 1px solid var(--lc-line); border-radius: 10px;
+  background: var(--lc-surface); text-align: center; }
+.lc-com-linha[data-batida] .lc-com-premio { border-color: var(--lc-area); }
+.lc-com-premio-arte { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 8px; background: var(--lc-frame);
+  color: var(--lc-area); }
+.lc-com-premio-arte img { width: 100%; height: 100%; object-fit: contain; }
+.lc-com-premio-arte svg { width: 20px; height: 20px; }
+.lc-com-premio strong { font-size: .9rem; }
+.lc-com-premio small { color: var(--lc-muted); font-size: .7rem; line-height: 1.25; }
+.lc-com-rodape { display: grid; gap: 10px; }
+@media (min-width: 900px) { .lc-com-rodape { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; } }
+.lc-com-participar { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--lc-text); font-size: .86rem; }
+.lc-com-participar svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--lc-muted); }
+.lc-com-participar[data-dentro] svg { color: var(--lc-area); }
+.lc-com-participar a { color: var(--lc-area); font-weight: 800; }
+.lc-com-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--lc-line);
+  border-radius: 10px; background: var(--lc-surface); color: var(--lc-text); font: inherit; text-align: left; }
+button.lc-com-grupo { cursor: pointer; border-color: var(--lc-area); }
+.lc-com-grupo > span { display: grid; gap: 2px; }
+.lc-com-grupo small, .lc-com-grupo.fechado { color: var(--lc-muted); font-size: .76rem; }
+.lc-com-grupo.opcoes > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.lc-com-grupo .lc-btn { min-height: 32px; padding: 0 12px; font-size: .78rem; }
+.lc-com-grupo-rostos { display: flex !important; }
+.lc-com-grupo-rostos b { display: grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border: 2px solid var(--lc-surface);
+  border-radius: 50%; background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-size: .75rem; }
+.lc-com-grupo-rostos b:first-child { margin-left: 0; }
+.lc-com-grupo-ver { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 4px; margin-left: auto; color: var(--lc-area); font-weight: 800; font-size: .82rem; }
+.lc-com-grupo-ver svg { width: 14px; height: 14px; }
+.lc-comunidade-check { display: flex; align-items: center; gap: 6px; }
+.lc-comunidade-codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: .84rem; }
+.lc-comunidade-codigo code { padding: 2px 8px; border-radius: 6px; background: var(--lc-surface-alt); color: var(--lc-text); font-weight: 800; letter-spacing: .08em; }
+.lc-comunidade-sair { margin-left: auto; padding: 0; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) {
+  .lc-com-linhas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; height: auto; margin-top: 10px; }
+  .lc-com-linha, .lc-com-linha:last-child { position: static; width: auto; margin: 0; justify-items: stretch; }
+  .lc-com-bandeira { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lc-comunidade-barra > span { transition: none; } }
+
+/* Cards largos, um por linha (22/12/2026): no computador, o conteúdo em duas colunas (título, texto e relógio à
+   esquerda; regras e selo à direita; a Missão da Comunidade ocupa as duas). */
+.lc-evento-cartoes { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .lc-ecard-corpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 28px; padding: 18px 20px;
+    grid-template-areas: "titulo regras" "texto regras" "tempo selo" "extra extra"; }
+  .lc-ecard-corpo > .lc-ecard-titulo { grid-area: titulo; }
+  .lc-ecard-corpo > p { grid-area: texto; }
+  .lc-ecard-corpo > .lc-relogio, .lc-ecard-corpo > .lc-ecard-tempo { grid-area: tempo; align-self: end; }
+  .lc-ecard-corpo > .lc-evento-regras { grid-area: regras; align-self: start; }
+  .lc-ecard-corpo > .lc-ecard-selo { grid-area: selo; align-self: end; }
+  .lc-ecard-corpo > .lc-comunidade { grid-area: extra; }
+  .lc-ecard-titulo h3 { font-size: 1.35rem; }
+  .lc-ecard-acoes { padding: 0 20px 16px; }
+}
+
+/* Produtos em destaque do evento: faixa branca logo abaixo do card. */
+.lc-evento-vitrine { display: grid; gap: 14px; margin-top: -4px; padding: 16px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); }
+.lc-evento-vitrine header { display: flex; align-items: center; gap: 14px; }
+.lc-evento-vitrine header h3 { margin: 0; font-size: 1rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-evento-vitrine header p { margin: 2px 0 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-evento-vitrine-selo { display: grid; flex: none; place-items: center; min-width: 76px; padding: 10px 12px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-size: 1.05rem; font-style: italic; font-weight: 900;
+  transform: skewX(-8deg); }
+.lc-evento-vitrine-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.lc-evento-vitrine .lc-mission-product-tag:first-child { background: var(--lc-area); color: var(--lc-tier-fg); }
+@media (max-width: 640px) {
+  .lc-evento-vitrine-lista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .lc-evento-vitrine-lista > * { flex: 0 0 150px; scroll-snap-align: start; }
+}
+
+/* Como funciona com 8 passos numerados e perguntas rápidas. */
+.lc-events-main .lc-evento-como li strong em { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%;
+  background: var(--lc-area); color: var(--lc-tier-fg); font-size: .72rem; font-style: normal; }
+.lc-evento-perguntas { display: grid; gap: 8px; margin-top: 16px; }
+.lc-evento-perguntas h3 { margin: 0 0 4px; font-size: .95rem; }
+.lc-evento-perguntas details { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); }
+.lc-evento-perguntas summary { padding: 10px 14px; font-weight: 800; cursor: pointer; }
+.lc-evento-perguntas details p { margin: 0; padding: 0 14px 12px; color: var(--lc-muted); font-size: .85rem; }
+
+/* Comentários públicos dos eventos (etapa 3 de 22/12/2026): sem respostas, só curtidas. */
+.lc-opiniao-ver { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--lc-text);
+  font: inherit; font-weight: 800; cursor: pointer; }
+.lc-opiniao-ver svg { width: 16px; height: 16px; }
+.lc-comentarios { display: grid; gap: 10px; }
+.lc-comentarios-ordem { display: flex; gap: 6px; }
+.lc-comentarios-ordem button { min-height: 30px; padding: 0 12px; border: 1px solid var(--lc-line); border-radius: 999px; background: transparent;
+  color: var(--lc-muted); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.lc-comentarios-ordem button[aria-pressed="true"] { border-color: var(--lc-area); color: var(--lc-text); }
+.lc-comentarios ul { display: grid; gap: 8px; max-height: 420px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.lc-comentarios li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-comentarios li[data-meu] { border-color: var(--lc-area); }
+.lc-comentarios-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-weight: 900; }
+.lc-comentarios header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: .82rem; }
+.lc-comentarios header small { margin-left: auto; color: var(--lc-muted); }
+.lc-comentarios-nota { color: var(--lc-tier-lendario); letter-spacing: 1px; }
+.lc-comentarios li p { margin: 4px 0 6px; font-size: .86rem; overflow-wrap: anywhere; }
+.lc-comentarios-curtir { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border: 1px solid var(--lc-line); border-radius: 999px;
+  background: transparent; color: var(--lc-muted); font: inherit; font-size: .76rem; font-weight: 800; }
+button.lc-comentarios-curtir { cursor: pointer; }
+.lc-comentarios-curtir svg { width: 14px; height: 14px; }
+.lc-comentarios-curtir[aria-pressed="true"] { border-color: var(--lc-area); color: var(--lc-area); }
+.lc-comentarios-vazio { margin: 0; color: var(--lc-muted); font-size: .84rem; }
+
+/* Janela do grupo: pódio de até 6 (etapa 4 de 22/12/2026). Só reconhecimento, sem prêmio por posição. */
+.lc-dialog.lc-janela-grupo { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; grid-auto-rows: max-content; gap: 14px; }
+.lc-dialog.lc-janela-grupo:not([open]) { display: none; }
+.lc-janela-grupo-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.lc-janela-grupo-topo small { color: var(--lc-muted); font-size: .76rem; }
+.lc-janela-grupo-topo h2 { margin: 2px 0 0; font-size: 1.25rem; }
+.lc-janela-grupo-form { display: grid; gap: 10px; }
+.lc-janela-grupo-form p { margin: 0; color: var(--lc-muted); font-size: .86rem; }
+.lc-janela-grupo-form label { display: grid; gap: 4px; font-size: .8rem; font-weight: 700; }
+.lc-janela-grupo-form input:not([type="checkbox"]) { min-height: 40px; padding: 0 12px; border: 1px solid var(--lc-line); border-radius: 8px;
+  background: var(--lc-surface); color: var(--lc-text); font: inherit; }
+.lc-janela-grupo-meta { display: grid; gap: 6px; font-size: .84rem; }
+.lc-podio { display: grid; gap: 12px; }
+.lc-podio.reserva { min-height: 300px; }
+.lc-podio-degraus { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-podio-degraus li { display: grid; justify-items: center; gap: 4px; text-align: center; animation: lc-podio-sobe .5s ease-out both; animation-delay: var(--atraso); }
+.lc-podio-degraus strong { font-size: .86rem; overflow-wrap: anywhere; }
+.lc-podio-degraus small, .lc-podio-resto small { color: var(--lc-muted); font-size: .72rem; }
+.lc-podio-degrau { display: grid; place-items: start center; width: 100%; padding-top: 8px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-podio-degrau b { font-size: 1.3rem; font-style: italic; }
+.lc-podio-degraus li[data-posicao="1"] .lc-podio-degrau { height: 96px; }
+.lc-podio-degraus li[data-posicao="2"] .lc-podio-degrau { height: 70px; opacity: .85; }
+.lc-podio-degraus li[data-posicao="3"] .lc-podio-degrau { height: 52px; opacity: .7; }
+.lc-podio-degraus li[data-vaga] { opacity: .55; }
+.lc-podio-degraus li[data-vaga] .lc-podio-degrau { background: var(--lc-line); color: var(--lc-muted); }
+.lc-podio-avatar { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 3px solid var(--lc-line); border-radius: 50%;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-size: 1.2rem; }
+.lc-podio-degraus li[data-posicao="1"] .lc-podio-avatar { width: 68px; height: 68px; border-color: var(--lc-tier-lendario); }
+.lc-podio-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.lc-podio-avatar.vaga { background: var(--lc-surface-alt); color: var(--lc-muted); border-style: dashed; }
+.lc-podio-avatar.vaga svg { width: 22px; height: 22px; }
+li[data-voce] > .lc-podio-avatar { border-color: var(--lc-area); }
+.lc-podio-resto { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lc-podio-resto li { display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px;
+  border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-podio-resto li[data-voce] { border-color: var(--lc-area); }
+.lc-podio-resto li[data-vaga] { opacity: .55; border-style: dashed; }
+.lc-podio-resto .lc-podio-avatar { width: 40px; height: 40px; font-size: .9rem; border-width: 2px; }
+.lc-podio-resto strong { font-size: .84rem; }
+.lc-podio-mensagens { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lc-podio-mensagens li { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 8px; background: var(--lc-surface-alt); font-size: .84rem; }
+.lc-podio-mensagens svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--lc-area); }
+.lc-podio-nota { margin: 0; color: var(--lc-muted); font-size: .74rem; }
+.lc-podio-premios h3 { margin: 0 0 8px; font-size: 1rem; }
+.lc-podio-premios ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lc-podio-premios li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px;
+  border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-podio-premios li[data-estado="recebido"] { border-color: var(--lc-area); }
+.lc-podio-premios li > div { display: grid; gap: 2px; }
+.lc-podio-premios small { color: var(--lc-muted); font-size: .76rem; }
+.lc-podio-premio-arte { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 8px; background: var(--lc-frame); color: var(--lc-area); }
+.lc-podio-premio-arte img { width: 100%; height: 100%; object-fit: contain; }
+.lc-podio-premio-arte svg { width: 20px; height: 20px; }
+.lc-podio-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--lc-area); font-size: .8rem; font-weight: 800; }
+.lc-podio-ok svg { width: 14px; height: 14px; }
+.lc-podio-falta { color: var(--lc-muted); font-size: .76rem; }
+.lc-podio-premios .lc-btn { min-height: 32px; padding: 0 12px; font-size: .78rem; }
+@keyframes lc-podio-sobe { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lc-podio-degraus li { animation: none; } }

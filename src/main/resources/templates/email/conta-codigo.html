@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Para terminar de entrar na sua conta pelo <strong th:text="${aparelho}">aparelho</strong> (<span th:text="${quando}">data</span>), use este código:</p>
+  <p style="margin:0 0 16px;padding:14px 0;border-radius:8px;background:#f2f6ef;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#0a0d0a;" th:text="${codigo}">000000</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Ele vale por <strong th:text="${minutos + ' minutos'}">10 minutos</strong> e só funciona na tela em que você entrou.
+    Depois disso, este aparelho fica reconhecido e não pede mais o código.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;"><strong>Não foi você?</strong> Alguém sabe a sua senha: troque-a agora em “Esqueci minha senha”. Nunca passe este código para ninguém, nem para quem diz ser da loja.</p>
+</div>
+</body></html>

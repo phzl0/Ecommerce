@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ficha do pedido — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='expedicao')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">FICHA DO PEDIDO</span><h1 th:text="${'Pedido #' + f.pedido.id}"></h1>
+            <p class="admin-subtitle" th:text="${f.pedido.numero}"></p>
+        </div><div class="admin-print-hide"><button type="button" class="admin-button" data-print>Imprimir</button> <a class="btn-link" th:href="@{/admin/pedidos/{id}(id=${f.pedido.id})}">Voltar ao pedido</a></div></header>
+        <p th:if="${f.naoEnviar}" class="alert alert-erro" role="alert"><strong>NÃO ENVIAR.</strong> O pedido não está pago, foi cancelado ou tem cancelamento em análise.</p>
+        <section class="form-card">
+            <h2>Entregar para</h2>
+            <dl class="admin-details">
+                <dt>Destinatário</dt><dd th:text="${f.pedido.nomeDestinatario ?: f.pedido.usuario.nome}"></dd>
+                <dt th:if="${f.pedido.telefoneContato}">Telefone</dt><dd th:if="${f.pedido.telefoneContato}" th:text="${f.pedido.telefoneContato}"></dd>
+                <dt>Endereço</dt><dd th:text="${f.pedido.enderecoEntrega}"></dd>
+                <dt th:if="${f.pedido.cidadeEntrega}">Cidade e CEP</dt><dd th:if="${f.pedido.cidadeEntrega}" th:text="${f.pedido.cidadeEntrega + ' / ' + f.pedido.estadoEntrega + ' · ' + f.pedido.cepEntrega}"></dd>
+                <dt th:if="${!#strings.isEmpty(f.pedido.observacoes)}">Observações</dt><dd th:if="${!#strings.isEmpty(f.pedido.observacoes)}" th:text="${f.pedido.observacoes}"></dd>
+                <dt th:unless="${f.naoEnviar}">Postar até</dt><dd th:unless="${f.naoEnviar}" th:text="${#temporals.format(f.postarAte,'dd/MM/yyyy')}"></dd>
+            </dl>
+        </section>
+        <section class="form-card">
+            <h2>Itens para embalar</h2>
+            <table class="admin-table">
+                <thead><tr><th>Ok</th><th>Produto</th><th>SKU</th><th>Qtd</th></tr></thead>
+                <tbody><tr th:each="i : ${f.itens}">
+                    <td><span class="admin-print-box" aria-hidden="true"></span></td>
+                    <td th:text="${i.nomeSnapshot}"></td><td th:text="${i.skuSnapshot ?: '—'}"></td><td><strong th:text="${i.quantidade}"></strong></td>
+                </tr></tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

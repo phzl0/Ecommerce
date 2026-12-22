@@ -1,0 +1,103 @@
+/* Correio e sino: a mesma linha de mensagem nos dois. */
+.lc-notification-menu .lc-popover-panel { width: 384px; padding: 0; border-radius: 8px; overflow: hidden; }
+.lc-notification-menu .lc-notification-heading { padding: 12px 16px; border-bottom: 1px solid var(--lc-line); }
+.lc-notification-menu .lc-popover-panel > p { margin: 24px 16px; }
+.lc-notification-menu .lc-mail-list { max-height: min(60vh, 420px); overflow-y: auto; }
+.lc-notification-menu .lc-mail-all { display: block; padding: 14px; border-top: 1px solid var(--lc-line); color: var(--lc-green); font-size: .9rem; font-weight: 600; text-align: center; }
+.lc-notification-menu .lc-mail-all:hover { background: var(--lc-green-soft); }
+
+.lc-mail-list { margin: 0; padding: 0; list-style: none; }
+.lc-mail-list li, .lc-notification-menu li + li { display: flex; align-items: stretch; margin: 0; border-bottom: 1px solid var(--lc-line); }
+.lc-mail-list li:last-child { border-bottom: 0; }
+.lc-mail-list li a, .lc-notification-menu li a { position: relative; display: grid; flex: 1; min-width: 0; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 16px; border-radius: 0; color: var(--lc-text); font-size: 14px; line-height: 18px; }
+.lc-mail-list li a:hover { background: var(--lc-surface-alt); }
+.lc-mail-list li.unread { background: var(--lc-surface-alt); }
+.lc-mail-list li.unread a::before { position: absolute; top: 18px; left: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lc-green); content: ""; }
+.lc-mail-list li.marcada { background: var(--lc-green-soft); }
+.lc-mail-list li a[aria-current="true"] { background: var(--lc-surface-alt); box-shadow: inset 3px 0 var(--lc-green); }
+.lc-mail-list .lc-mail-copy { display: grid; gap: 2px; }
+.lc-mail-list strong { font-weight: 500; overflow-wrap: anywhere; }
+.lc-mail-list .unread strong { font-weight: 700; }
+.lc-mail-copy > span { display: -webkit-box; overflow: hidden; color: var(--lc-muted); font-size: 13px; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lc-mail-list time { color: var(--lc-muted); font-size: 12px; white-space: nowrap; }
+.lc-mail-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--lc-surface-alt); color: var(--lc-muted); }
+.lc-mail-icon[data-tipo="PASSE"] { border-radius: 0; background: var(--lc-brand); color: #0a0d0a; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.lc-mail-icon[data-tipo="PEDIDO"] { background: var(--lc-green-soft); color: var(--lc-green); box-shadow: inset 0 0 0 1px var(--lc-line); }
+.lc-mail-icon[data-tipo="ANUNCIO"] { background: var(--lc-warning-soft); color: var(--lc-warning); }
+
+.lc-mail-page .lc-account-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.lc-mail { display: grid; grid-template-columns: 180px minmax(0, 6fr) minmax(0, 5fr); align-items: start; gap: 16px; }
+.lc-mail > section { border-radius: 8px; background: var(--lc-surface); box-shadow: var(--lc-shadow); overflow: hidden; }
+.lc-mail-inbox > p { margin: 0; padding: 32px 16px; color: var(--lc-muted); text-align: center; }
+.lc-mail-inbox > .lc-btn { width: calc(100% - 32px); margin: 16px; }
+.lc-mail-reader { position: sticky; top: 16px; padding: 24px; }
+.lc-mail-back { display: none; }
+.lc-mail-empty { display: grid; justify-items: center; gap: 12px; margin: 0; padding: 48px 0; color: var(--lc-muted); text-align: center; }
+.lc-mail-empty svg { width: 40px; height: 40px; stroke-width: 1.2; }
+.lc-mail-message { display: grid; gap: 20px; }
+.lc-mail-message header { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+.lc-mail-acoes-msg { display: flex; flex-wrap: wrap; grid-column: 2; gap: 8px; margin-top: 4px; }
+.lc-account-layout .lc-mail-message h2 { margin: 0; outline: none; font-size: 18px; font-style: normal; font-weight: 700; line-height: 24px; text-transform: none; overflow-wrap: anywhere; }
+.lc-mail-message header p { margin: 2px 0 0; color: var(--lc-muted); font-size: 13px; }
+.lc-mail-text { margin: 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.lc-mail-message > .lc-btn { justify-self: start; }
+.lc-mail-box { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--lc-line); border-radius: 8px; font-size: 14px; }
+.lc-mail-box h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.lc-mail-items { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-mail-items li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.lc-mail-items img { width: 48px; height: 48px; border-radius: 4px; background: var(--lc-frame); object-fit: contain; }
+.lc-mail-items small, .lc-mail-box label small { display: block; color: var(--lc-muted); }
+.lc-mail-box dl { display: grid; gap: 8px; margin: 0; }
+.lc-mail-box dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.lc-mail-box dt { color: var(--lc-muted); }
+.lc-mail-box dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.lc-mail-xp { margin: 0; color: var(--lc-green); font-size: 28px; font-style: italic; font-weight: 900; line-height: 1; }
+.lc-mail-box progress { width: 100%; height: 8px; margin: 8px 0 4px; accent-color: var(--lc-green); }
+
+@media (max-width: 1000px) {
+  .lc-mail { grid-template-columns: minmax(0, 1fr); }
+  .lc-mail-reader { position: static; padding: 16px; }
+  .lc-mail-page[data-aberta="false"] .lc-mail-reader, .lc-mail-page[data-aberta="true"] :is(.lc-mail-inbox, .lc-mail-filters) { display: none; }
+  .lc-mail-back { display: inline-block; margin-bottom: 16px; color: var(--lc-green); font-weight: 600; }
+}
+@media (max-width: 640px) {
+  .lc-notification-menu .lc-popover-panel { width: auto; }
+  .lc-mail-toolbar-acoes .lc-mail-acao { padding-inline: 8px; }
+  .lc-mail-toolbar-acoes .lc-mail-acao span { display: none; }
+}
+
+/* Redesenho (etapa 6): pastas, seleção múltipla e ações. O verde fica só no que está escolhido. */
+.lc-mail-filters { position: sticky; top: 16px; display: grid; gap: 2px; padding: 8px; border-radius: 8px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-mail-filters button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--lc-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.lc-mail-filters button:hover { background: var(--lc-surface-alt); }
+.lc-mail-filters button svg { flex: none; width: 18px; height: 18px; color: var(--lc-muted); }
+.lc-mail-filters button > span:not(.lc-sr-only) { flex: 1; }
+.lc-mail-filters button b { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--lc-surface-alt); color: var(--lc-text); font-size: 12px; text-align: center; }
+.lc-mail-filters button[aria-pressed="true"] { background: var(--lc-green-soft); color: var(--lc-text); font-weight: 700; box-shadow: inset 3px 0 var(--lc-green); }
+.lc-mail-filters button[aria-pressed="true"] svg { color: var(--lc-green); }
+.lc-mail-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--lc-line); }
+.lc-mail-check { display: inline-flex; align-items: center; gap: 10px; color: var(--lc-muted); font-size: 13px; cursor: pointer; }
+.lc-mail-check input, .lc-mail-select input { width: 18px; height: 18px; margin: 0; accent-color: var(--lc-green); cursor: pointer; }
+.lc-mail-toolbar-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.lc-mail-acao { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font: inherit; font-size: 13px; cursor: pointer; }
+.lc-mail-acao:hover { background: var(--lc-surface-alt); }
+.lc-mail-acao svg { width: 16px; height: 16px; }
+.lc-mail-acao.perigo { color: var(--lc-error); }
+.lc-mail-select { display: grid; flex: none; place-items: center; width: 44px; padding-left: 8px; cursor: pointer; }
+.lc-mail-inbox .lc-mail-list li a { padding-left: 8px; }
+.lc-mail-inbox .lc-mail-list li.unread a::before { left: -4px; }
+/* Sino: cada mensagem tem o "x" de tirar dali. */
+.lc-notification-menu .lc-notification-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-notification-menu .lc-notification-heading > span { display: flex; gap: 12px; }
+.lc-notification-aviso { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--lc-line); background: var(--lc-surface-alt); color: var(--lc-text); font-size: 13px; }
+.lc-mail-hide { display: grid; flex: none; place-items: center; width: 36px; border: 0; background: transparent; color: var(--lc-muted); cursor: pointer; }
+.lc-mail-hide:hover, .lc-mail-hide:focus-visible { background: var(--lc-surface-alt); color: var(--lc-text); }
+.lc-mail-hide svg { width: 16px; height: 16px; }
+@media (max-width: 1000px) {
+  /* No celular as pastas viram fichas numa linha que rola de lado. */
+  .lc-mail-filters { position: relative; display: flex; gap: 6px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+  .lc-mail-filters button { flex: none; width: auto; min-height: 34px; padding: 0 12px; border: 1px solid var(--lc-field-line); border-radius: 18px; }
+  .lc-mail-filters button svg { display: none; }
+  .lc-mail-filters button[aria-pressed="true"] { border-color: var(--lc-green); box-shadow: none; }
+  .lc-notification-menu .lc-notification-heading > span { gap: 8px; font-size: 13px; }
+}

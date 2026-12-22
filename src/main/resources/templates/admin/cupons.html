@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cupons de campanha — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='cupons')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ENGAJAMENTO</span><h1>Cupons de campanha</h1>
+            <p class="admin-subtitle">Códigos para divulgação (ex.: BEMVINDO10). São diferentes dos cupons pessoais do passe. O desconto vale só para produtos, não para o frete.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="novo-cupom">
+            <h2 id="novo-cupom">Novo cupom</h2>
+            <form th:action="@{/admin/cupons}" method="post" class="admin-form-grid">
+                <label>Código<input name="codigo" required minlength="4" maxlength="30" pattern="[A-Za-z0-9_\-]{4,30}" placeholder="BEMVINDO10"></label>
+                <label>Descrição<input name="descricao" required minlength="3" maxlength="160" placeholder="Boas-vindas: 10% na primeira compra"></label>
+                <label>Tipo<select name="tipo">
+                    <option value="PERCENTUAL">Percentual (%)</option>
+                    <option value="VALOR">Valor fixo (R$)</option>
+                </select></label>
+                <label>Desconto<input name="valor" type="number" step="0.01" min="0.01" required></label>
+                <label>Pedido mínimo (R$)<input name="pedidoMinimo" type="number" step="0.01" min="0" value="0"></label>
+                <label>Desconto máximo (R$, opcional)<input name="descontoMaximo" type="number" step="0.01" min="0"></label>
+                <label>Início<input name="inicioEm" type="datetime-local" required></label>
+                <label>Fim<input name="fimEm" type="datetime-local" required></label>
+                <label>Limite total de usos (opcional)<input name="limiteTotal" type="number" min="1"></label>
+                <label>Usos por cliente<input name="limitePorCliente" type="number" min="1" max="100" value="1"></label>
+                <label class="admin-filter-check"><input type="checkbox" name="apenasPrimeiraCompra" value="true"> Só na primeira compra</label>
+                <label class="admin-filter-check"><input type="checkbox" name="publico" value="true"> Mostrar na loja (página Ofertas e carrinho)</label>
+                <button type="submit" class="admin-button">Criar cupom</button>
+            </form>
+        </section>
+
+        <section class="form-card" aria-labelledby="lista-cupons">
+            <h2 id="lista-cupons">Cupons</h2>
+            <p th:if="${cupons.isEmpty()}">Nenhum cupom de campanha criado.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Cupons de campanha" th:unless="${cupons.isEmpty()}">
+            <table class="admin-table">
+                <thead><tr><th>Código</th><th>Desconto</th><th>Regras</th><th>Período</th><th>Usos</th><th>Situação</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${cupons}" th:with="c=${l.cupom}">
+                    <td><strong th:text="${c.codigo}"></strong><br><small th:text="${c.descricao}"></small></td>
+                    <td th:text="${c.tipo.name() == 'PERCENTUAL'} ? ${#numbers.formatDecimal(c.valor, 1, 'POINT', 2, 'COMMA') + '%'} : ${'R$ ' + #numbers.formatDecimal(c.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td><small>
+                        <span th:text="'Mínimo R$ ' + ${#numbers.formatDecimal(c.pedidoMinimo, 1, 'POINT', 2, 'COMMA')}"></span>
+                        <span th:if="${c.descontoMaximo != null}" th:text="' · máx. R$ ' + ${#numbers.formatDecimal(c.descontoMaximo, 1, 'POINT', 2, 'COMMA')}"></span>
+                        <span th:text="' · ' + ${c.limitePorCliente} + ' por cliente'"></span>
+                        <span th:if="${c.apenasPrimeiraCompra}"> · primeira compra</span>
+                    </small></td>
+                    <td><small th:text="${#temporals.format(c.inicioEm, 'dd/MM/yyyy HH:mm')} + ' a ' + ${#temporals.format(c.fimEm, 'dd/MM/yyyy HH:mm')}"></small></td>
+                    <td th:text="${l.usos} + (${c.limiteTotal != null} ? ' / ' + ${c.limiteTotal} : '') + ' · R$ ' + ${#numbers.formatDecimal(l.descontoConcedido, 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td th:text="${l.vigente} ? 'Vigente' : (${c.ativo} ? 'Fora do período' : 'Desativado')"></td>
+                    <td>
+                        <form th:action="@{/admin/cupons/{id}/publico(id=${c.id})}" method="post" style="margin-bottom:8px">
+                            <input type="hidden" name="publico" th:value="${!c.publico}">
+                            <button type="submit" class="admin-button" th:text="${c.publico} ? 'Ocultar da loja' : 'Mostrar na loja'"></button>
+                        </form>
+                        <form th:action="@{/admin/cupons/{id}/ativo(id=${c.id})}" method="post">
+                            <input type="hidden" name="ativo" th:value="${!c.ativo}">
+                            <button type="submit" class="admin-button" th:text="${c.ativo} ? 'Desativar' : 'Reativar'"></button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

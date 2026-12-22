@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{legal/fragmentos :: head('Regulamento do programa')}"></head>
+<body>
+<main class="legal">
+    <div th:replace="~{legal/fragmentos :: topo('regulamento')}"></div>
+    <h1>Regulamento do programa de recompensas</h1>
+    <p class="versao">Versão <span th:text="${versao}"></span></p>
+    <p class="aviso" role="note"><strong>Valores de demonstração.</strong> Os números deste regulamento (XP, pontos,
+        níveis VIP e prêmios) são os configurados hoje na loja e ainda são exemplos. Os valores oficiais serão
+        definidos antes do lançamento e publicados nesta página.</p>
+
+    <h2>1. O programa</h2>
+    <div th:replace="~{legal/fragmentos :: empresa}"></div>
+    <p>O programa de recompensas da LEVEL (passe por temporada, missões, eventos, VIP, Baú, molduras e perfil de
+        jogador) é gratuito e faz parte dos <a href="/termos">Termos de uso</a>. Participa automaticamente quem tem
+        conta na loja, com titular de 18 anos ou mais identificado por CPF. Não é preciso comprar para participar:
+        há missões que só pedem ações gratuitas.</p>
+
+    <h2>2. Sem sorte</h2>
+    <p>Todas as recompensas são <strong>determinísticas</strong>: quem cumpre a regra recebe exatamente o benefício
+        informado. O programa não tem sorteio, roleta, caixa surpresa, "chance de ganhar" nem prêmio aleatório,
+        e por isso não depende de autorização prévia nos termos da Lei 5.768/1971.</p>
+
+    <h2>3. Temporadas</h2>
+    <ul>
+        <li>O passe funciona por temporadas, com data de início e fim mostradas na página do passe.</li>
+        <li>Cada temporada tem <span th:text="${totalNiveis}">30</span> níveis, e o XP pedido cresce a cada nível: o
+            primeiro pede <span th:text="${xpPrimeiroNivel}">5.000</span> XP, o último pede
+            <span th:text="${xpUltimoNivel}">37.700</span> XP, e completar o passe pede
+            <span th:text="${xpTotal}">600.000</span> XP. Uma temporada já criada mantém esses números até o fim.</li>
+        <li>As regras de uma temporada publicada (recompensas, missões e níveis) não mudam enquanto ela estiver ativa.
+            Mudanças valem só para temporadas futuras.</li>
+        <li>O XP e o nível do passe recomeçam a cada temporada. O nível mais alto já alcançado fica guardado na conta
+            e é usado nas molduras (item 9).</li>
+    </ul>
+
+    <h2>4. Como ganhar XP</h2>
+    <ul>
+        <li><strong>Compras:</strong> cada pedido com pagamento aprovado rende <span th:text="${xpPorReal}">5.000</span> XP
+            por real pago, sem limite por pedido (o XP do passe vai até o total da temporada). O XP só entra depois que o pagamento é confirmado pela loja junto ao meio
+            de pagamento, nunca pelo retorno do navegador.</li>
+        <li><strong>Temporada da compra:</strong> o XP de compra entra na temporada do mês em que o pagamento foi
+            aprovado, e não no mês em que o pedido foi feito. Um Pix pago depois da virada do mês conta para a temporada
+            seguinte. Sem temporada ativa nesse momento, a compra não gera XP de passe.</li>
+        <li><strong>Missões:</strong> o XP de cada missão cumprida entra sozinho, sem botão de coleta (item 5).</li>
+        <li><strong>Eventos:</strong> durante um evento, o XP pode ser multiplicado, até o limite do evento (item 6).</li>
+        <li><strong>Tutorial:</strong> quem conclui ou pula o tutorial do passe recebe
+            <span th:text="${tutorialXp}">50</span> XP, uma única vez por conta.</li>
+        <li><strong>Ajuste da loja:</strong> a loja pode corrigir XP ou pontos VIP manualmente, por exemplo depois de
+            uma falha técnica. O ajuste aparece no histórico como "Ajuste da loja" e nunca deixa o saldo abaixo de zero
+            nem acima do máximo da temporada.</li>
+    </ul>
+
+    <h2>5. Missões</h2>
+    <ul>
+        <li>As missões são diárias, semanais, mensais ou válidas pela temporada toda. A página de missões mostra a meta,
+            o XP e o prazo de cada uma.</li>
+        <li>Cada ação conta uma vez por missão e por período, com a mesma referência: ver o mesmo produto duas vezes
+            no mesmo dia, por exemplo, conta uma vez.</li>
+        <li>Missões de compra só contam com pagamento aprovado. Missões de avaliação exigem a compra aprovada do produto,
+            e editar a mesma avaliação não gera novo ganho.</li>
+        <li>"Completar perfil" (dados do titular e um endereço salvo) e "Confirmar e-mail" valem uma única vez por conta.</li>
+        <li>Na sequência de dias, vale o número de check-ins em dias seguidos. Um dia sem check-in recomeça a contagem.</li>
+        <li>Missões marcadas como Premium só avançam com o Passe Premium ativo, quando ele for oferecido.</li>
+    </ul>
+
+    <h2>6. Eventos e selos</h2>
+    <ul>
+        <li>Eventos têm início e fim informados na faixa do topo da loja e na página do passe.</li>
+        <li>Cada evento informa o multiplicador de XP (até 5 vezes), o limite de XP que pode render, a meta para
+            conquistar o selo e, quando houver, o valor mínimo de compra.</li>
+        <li>O selo do evento é conquistado ao atingir a meta dentro do período e fica na coleção do perfil.
+            Resgatar o selo também rende pontos VIP.</li>
+    </ul>
+
+    <h2>7. Recompensas da trilha e Baú</h2>
+    <ul>
+        <li>A trilha gratuita libera recompensas em níveis definidos. A trilha Premium, quando oferecida, exige o
+            Passe Premium ativo e o nível correspondente. Cada recompensa é resgatada uma única vez por conta.</li>
+        <li><strong>Cupons:</strong> são pessoais e de uso único, e guardam as condições do momento do resgate.
+            Hoje, cada cupom vale R$ <span th:text="${#numbers.formatDecimal(cupomValor, 1, 'POINT', 2, 'COMMA')}">10,00</span>
+            de desconto em compras a partir de R$ <span th:text="${#numbers.formatDecimal(cupomMinimo, 1, 'POINT', 2, 'COMMA')}">100,00</span>
+            em produtos, e pode ser usado até 30 dias depois do fim da temporada. Se o pedido que usou o cupom for
+            cancelado, o cupom volta a valer, se ainda estiver no prazo.</li>
+        <li><strong>Prêmios físicos:</strong> o cliente escolhe a opção disponível, e uma unidade fica reservada no Baú.
+            A entrega pode ser pedida depois do fim da temporada, sem custo de produto nem de frete, para o endereço
+            informado. Prêmios físicos dependem de estoque no momento da escolha.</li>
+        <li><strong>Itens digitais</strong> (temas, avatares, emblemas e códigos) ficam na conta depois do resgate.</li>
+        <li><strong>Fim da temporada:</strong> as recompensas liberadas e não resgatadas vão automaticamente para o Baú.
+            As Premium vão só para quem tinha o Premium ativo até o último dia da temporada.</li>
+    </ul>
+
+    <h2>8. VIP</h2>
+    <ul>
+        <li>O VIP tem pontos próprios, separados do XP do passe, e não recomeça a cada temporada.</li>
+        <li>Pontos atuais: <span th:text="${vip.pontosPorReal}">1</span> por real em compras aprovadas,
+            <span th:text="${vip.pontosMissao}">2</span> por missão cumprida e
+            <span th:text="${vip.pontosEvento}">20</span> por selo de evento resgatado. Quando o Passe Premium for
+            oferecido, a primeira compra rende <span th:text="${vip.bonusPrimeiroPasse}">50</span> pontos e cada temporada
+            com Premium rende <span th:text="${vip.bonusPasseTemporada}">10</span>.</li>
+        <li>Depois de <span th:text="${vip.diasInatividade}">90</span> dias sem atividade na conta, o saldo de pontos
+            do ciclo expira. Prêmios VIP já recebidos continuam no Baú.</li>
+        <li>Cada nível VIP entrega seu prêmio uma única vez por conta:</li>
+    </ul>
+    <ul th:if="${!vipNiveis.isEmpty()}">
+        <li th:each="n : ${vipNiveis}"><strong th:text="${n.numero == null ? n.nome : 'VIP ' + n.numero + ' · ' + n.nome}">Bronze</strong>:
+            <span th:text="${n.pontos}">100</span> pontos · <span th:text="${n.premio}">prêmio</span><span th:if="${n.selo != null}" th:text="${' · selo ' + #strings.capitalize(#strings.toLowerCase(n.selo)) + ' no perfil'}"></span></li>
+    </ul>
+    <p th:if="${vipNiveis.isEmpty()}">Os níveis VIP serão publicados aqui antes do lançamento.</p>
+
+    <h2>9. Molduras e perfil de jogador</h2>
+    <ul>
+        <li>As molduras de avatar liberam pelo nível mais alto já alcançado no passe, em qualquer temporada:</li>
+    </ul>
+    <ul>
+        <li th:each="m : ${molduras}"><strong th:text="${m.nome()}">Aro de Bronze</strong>: nível
+            <span th:text="${m.nivelMinimo()}">1</span></li>
+    </ul>
+    <ul>
+        <li>Toda conta de cliente tem um perfil de jogador público, aberto por um endereço com código aleatório. Ele mostra
+            nome de exibição, moldura, nível mais alto e da temporada, nível VIP, selos, número de avaliações e mês de
+            entrada. Nunca mostra e-mail, CPF, endereço ou compras.</li>
+        <li>O perfil pode ser escondido a qualquer momento em Meu perfil → Perfil de jogador. Escondido, ele deixa de
+            abrir para outras pessoas e as avaliações deixam de apontar para ele.</li>
+        <li>O nome de exibição tem de 3 a 24 caracteres e não pode ser ofensivo, imitar a loja ou sua equipe, nem violar
+            direitos de terceiros. A loja pode remover um nome que descumpra essas regras, e o cliente é avisado no Correio.</li>
+    </ul>
+
+    <h2>10. Cancelamento, reembolso e contestação</h2>
+    <p>Se um pedido for cancelado, devolvido, reembolsado ou contestado, o XP, os pontos VIP e o progresso de missões e
+        eventos obtidos com ele são recalculados. Isso pode baixar o nível do passe ou do VIP. Um reembolso integral do
+        Passe Premium encerra o acesso Premium e desfaz os bônus ligados a ele.</p>
+
+    <h2>11. Condutas proibidas</h2>
+    <p>Não é permitido criar contas falsas ou duplicadas, automatizar ações para ganhar XP ou pontos, explorar falhas do
+        sistema, comprar para cancelar só para acumular benefícios, ou vender ou transferir recompensas. Nesses casos, a
+        loja pode estornar os ganhos obtidos de forma indevida e suspender a conta, conforme os <a href="/termos">Termos de uso</a>.</p>
+
+    <h2>12. Valor das recompensas</h2>
+    <p>XP, níveis, pontos VIP, selos, molduras e recompensas não têm valor em dinheiro, não podem ser trocados por dinheiro
+        e não podem ser vendidos nem transferidos para outra conta.</p>
+
+    <h2>13. Mudanças e encerramento</h2>
+    <ul>
+        <li>Mudanças neste regulamento são publicadas nesta página e valem para as temporadas seguintes.
+            A temporada em andamento segue as regras com que foi publicada.</li>
+        <li>Se o programa for encerrado, os clientes serão avisados com antecedência de
+            <strong>[A DEFINIR: prazo de aviso]</strong>, e recompensas já resgatadas e cupons no prazo continuam valendo.</li>
+    </ul>
+
+    <h2>14. Contato</h2>
+    <p>Dúvidas sobre o programa: <span th:text="${email}"></span>.</p>
+</main>
+</body>
+</html>

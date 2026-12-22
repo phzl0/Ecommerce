@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
     <title>Checkout</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -35,9 +36,9 @@
                     <label>CEP</label>
                     <div class="cep-row">
                         <input type="text" id="cep" th:field="*{cep}" placeholder="00000-000"
-                               maxlength="9" oninput="mascaraCep(this)">
+                               maxlength="9" data-mascara-cep>
                         <button type="button" class="btn-cep"
-                                onclick="buscarCep()">Buscar</button>
+                                data-buscar-cep>Buscar</button>
                     </div>
                     <span class="erro" th:errors="*{cep}"></span>
                     <span id="cep-feedback" class="cep-feedback"></span>
@@ -115,49 +116,6 @@
     </div>
 </div>
 
-<script>
-    function mascaraCep(input) {
-        let v = input.value.replace(/\D/g, '');
-        if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5, 8);
-        input.value = v;
-    }
-
-    function buscarCep() {
-        const cep = document.getElementById('cep').value.replace(/\D/g, '');
-        const feedback = document.getElementById('cep-feedback');
-
-        if (cep.length !== 8) {
-            feedback.textContent = 'CEP invalido.';
-            feedback.style.color = '#e74c3c';
-            return;
-        }
-
-        feedback.textContent = 'Buscando...';
-        feedback.style.color = '#999';
-
-        fetch(`/api/cep/${cep}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data.erro) {
-                    feedback.textContent = 'CEP nao encontrado.';
-                    feedback.style.color = '#e74c3c';
-                    return;
-                }
-                document.getElementById('logradouro').value = data.logradouro || '';
-                document.getElementById('bairro').value = data.bairro || '';
-                document.getElementById('cidade').value = data.localidade || '';
-                document.getElementById('uf').value = data.uf || '';
-                if (data.complemento) {
-                    document.getElementById('complemento').value = data.complemento;
-                }
-                feedback.textContent = 'Endereco encontrado.';
-                feedback.style.color = '#27ae60';
-            })
-            .catch(() => {
-                feedback.textContent = 'Erro ao buscar CEP.';
-                feedback.style.color = '#e74c3c';
-            });
-    }
-</script>
+<script th:src="@{/js/paginas.js}"></script>
 </body>
 </html>

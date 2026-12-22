@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendário — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='calendario')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ENGAJAMENTO</span>
+            <h1 th:text="'Calendário · ' + ${#strings.capitalize(c.mes.month.getDisplayName(T(java.time.format.TextStyle).FULL, T(java.util.Locale).forLanguageTag('pt-BR')))} + ' de ' + ${c.mes.year}"></h1>
+            <p class="admin-subtitle">Temporadas, eventos e missões especiais do mês, para planejar sem sobreposição.</p>
+        </div>
+        <div class="admin-actions">
+            <a class="admin-button secondary" th:href="@{/admin/calendario(mes=${anterior})}">‹ Mês anterior</a>
+            <a class="admin-button secondary" th:href="@{/admin/calendario}">Hoje</a>
+            <a class="admin-button secondary" th:href="@{/admin/calendario(mes=${proximo})}">Próximo mês ›</a>
+        </div></header>
+
+        <ul class="admin-legenda" aria-label="Legenda">
+            <li data-tipo="temporada">Temporada (começo e fim)</li><li data-tipo="evento">Evento</li><li data-tipo="missao">Missão especial</li>
+        </ul>
+        <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Calendário do mês">
+        <table class="admin-calendario">
+            <thead><tr><th scope="col">Seg</th><th scope="col">Ter</th><th scope="col">Qua</th><th scope="col">Qui</th><th scope="col">Sex</th><th scope="col">Sáb</th><th scope="col">Dom</th></tr></thead>
+            <tbody><tr th:each="semana : ${c.semanas}">
+                <td th:each="dia : ${semana}" th:classappend="${(dia.doMes ? '' : 'fora') + (dia.hoje ? ' hoje' : '')}">
+                    <span class="dia" th:text="${dia.data.dayOfMonth}" th:attr="aria-label=${#temporals.format(dia.data, 'dd/MM/yyyy') + (dia.hoje ? ', hoje' : '')}"></span>
+                    <ul th:unless="${dia.marcas.isEmpty()}"><li th:each="m : ${dia.marcas}" th:attr="data-tipo=${m.tipo}"
+                        th:text="${m.texto + (m.detalhe.isEmpty() ? '' : ' · ' + m.detalhe)}"></li></ul>
+                </td></tr></tbody>
+        </table>
+        </div>
+
+        <section class="form-card" aria-labelledby="mes-titulo">
+            <h2 id="mes-titulo">Neste mês</h2>
+            <p th:if="${c.itens.isEmpty()}">Nada programado. Crie uma temporada ou um evento.</p>
+            <ul class="admin-record-list" th:unless="${c.itens.isEmpty()}"><li th:each="i : ${c.itens}" th:attr="data-tipo=${i.tipo}">
+                <strong th:text="${i.titulo}"></strong>
+                <span th:text="${(i.tipo == 'temporada' ? 'Temporada' : (i.tipo == 'evento' ? 'Evento' : 'Missão especial')) + ' · ' + #temporals.format(i.inicio, 'dd/MM') + ' a ' + #temporals.format(i.fim, 'dd/MM') + ' · ' + i.detalhe + (i.naGrade ? '' : ' · a temporada toda')}"></span></li></ul>
+            <p><a th:href="@{/admin/temporadas}">Temporadas</a> · <a th:href="@{/admin/eventos}">Eventos</a></p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* Convite do tutorial do passe: cartão no canto inferior esquerdo (os avisos ficam à direita). */
+.lc-tutorial { position: fixed; z-index: 35; inset: auto auto 24px 24px; display: grid; gap: 12px; width: min(400px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--lc-green); border-radius: 10px; background: var(--lc-surface); color: var(--lc-text); box-shadow: 0 0 0 1px var(--lc-canvas), 0 0 0 4px var(--lc-green-soft); animation: lc-tutorial-entra 260ms ease-out; }
+.lc-tutorial::before { position: absolute; inset: 0 0 auto; height: 3px; border-radius: 10px 10px 0 0; background: var(--lc-brand); content: ""; }
+.lc-tutorial-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--lc-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.lc-tutorial-bonus { padding: 3px 10px; transform: skewX(-10deg); background: var(--lc-brand); color: var(--lc-primary-fg); font-size: 13px; font-style: italic; font-weight: 900; letter-spacing: 0; }
+.lc-tutorial-passos { display: grid; grid-auto-flow: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.lc-tutorial-passos li { height: 6px; transform: skewX(-20deg); background: var(--lc-line); }
+.lc-tutorial-passos li[data-estado="feito"] { background: var(--lc-green); }
+.lc-tutorial-passos li[data-estado="atual"] { background: var(--lc-brand); }
+.lc-tutorial-corpo { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; animation: lc-tutorial-passo 240ms ease-out; }
+.lc-tutorial-icone { display: grid; width: 48px; height: 48px; place-items: center; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: var(--lc-brand); color: var(--lc-primary-fg); }
+.lc-tutorial-icone svg { width: 24px; height: 24px; }
+.lc-tutorial h2 { margin: 0 0 4px; font-size: 18px; font-style: italic; text-transform: uppercase; }
+.lc-tutorial h2:focus { outline: none; }
+.lc-tutorial p { margin: 0; color: var(--lc-muted); font-size: 14px; line-height: 1.45; }
+.lc-tutorial-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-tutorial-acoes > span { display: flex; gap: 8px; margin-left: auto; }
+.lc-tutorial-convite .lc-tutorial-acoes { justify-content: flex-end; }
+.lc-tutorial-pular { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.lc-tutorial-pular:hover { color: var(--lc-text); }
+.lc-tutorial-nota { color: var(--lc-muted); font-size: 12px; text-align: right; }
+.lc-tutorial-erro { padding: 8px 10px; border-radius: 6px; background: var(--lc-error-soft); color: var(--lc-error) !important; }
+
+/* Tour guiado (etapa 7): véu em volta do destaque (sombra sem desfoque), contorno verde e balão com seta.
+   Os cliques fora do destaque e do balão são barrados em tutorial.js; estas camadas não recebem clique. */
+.lc-tour-buraco, .lc-tour-veu { position: fixed; z-index: 80; pointer-events: none; }
+.lc-tour-veu { inset: 0; background: var(--lc-tour-veu); }
+.lc-tour-buraco { border-radius: 10px; outline: 3px solid var(--lc-green); box-shadow: 0 0 0 200vmax var(--lc-tour-veu); transition: top 160ms ease, left 160ms ease, width 160ms ease, height 160ms ease; }
+.lc-tour-buraco::after { position: absolute; inset: -3px; border: 3px solid var(--lc-accent); border-radius: inherit; content: ""; opacity: 0; animation: lc-tutorial-anel 1.6s ease-out infinite; }
+.lc-tour-balao { position: fixed; z-index: 81; display: grid; gap: 10px; width: min(340px, calc(100vw - 24px)); padding: 14px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); box-shadow: 0 0 0 1px var(--lc-line); }
+.lc-tour-balao::before { position: absolute; left: calc(var(--lc-tour-seta) - 9px); width: 18px; height: 18px; background: var(--lc-surface); content: ""; transform: rotate(45deg); }
+.lc-tour-balao[data-lado="baixo"]::before { top: -9px; box-shadow: -1px -1px 0 var(--lc-line); }
+.lc-tour-balao[data-lado="cima"]::before { bottom: -9px; box-shadow: 1px 1px 0 var(--lc-line); }
+.lc-tour-balao[data-lado="nenhum"]::before { display: none; }
+.lc-tour-balao[data-chamada="a"] { animation: lc-tour-chama-a 360ms ease; }
+.lc-tour-balao[data-chamada="b"] { animation: lc-tour-chama-b 360ms ease; }
+.lc-tour-balao > * { position: relative; }
+.lc-tour-balao h2 { margin: 0 0 4px; font-size: 16px; font-style: italic; text-transform: uppercase; }
+.lc-tour-balao h2:focus { outline: none; }
+.lc-tour-balao p { margin: 0; color: var(--lc-muted); font-size: 14px; line-height: 1.45; }
+.lc-tour-balao .lc-tutorial-corpo { grid-template-columns: 40px minmax(0, 1fr); }
+.lc-tour-balao .lc-tutorial-icone { width: 40px; height: 40px; }
+.lc-tour-balao .lc-tutorial-icone svg { width: 20px; height: 20px; }
+.lc-tour-dica { display: block; margin-top: 6px; color: var(--lc-green); font-size: 12px; font-weight: 700; }
+.lc-tour-sair { margin-left: auto; padding: 0; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: 12px; text-decoration: underline; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.lc-tour-sair:hover { color: var(--lc-text); }
+.lc-tour-balao .lc-tutorial-acoes { justify-content: space-between; }
+@keyframes lc-tour-chama-a { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes lc-tour-chama-b { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+@keyframes lc-tutorial-entra { from { transform: translateY(16px); opacity: 0; } }
+@keyframes lc-tutorial-passo { from { transform: translateX(12px); opacity: 0; } }
+@keyframes lc-tutorial-anel { 0% { transform: scale(.96); opacity: .9; } 100% { transform: scale(1.06); opacity: 0; } }
+
+@media (max-width: 700px) {
+  .lc-tutorial { inset: auto 8px 8px; width: auto; padding: 14px; }
+  .lc-tutorial-corpo { grid-template-columns: 40px minmax(0, 1fr); }
+  .lc-tutorial-icone { width: 40px; height: 40px; }
+  .lc-tutorial h2 { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-tutorial, .lc-tutorial-corpo { animation: none; }
+  .lc-tour-buraco { transition: none; }
+  .lc-tour-buraco::after { display: none; }
+  .lc-tour-balao[data-chamada] { animation: none; }
+}

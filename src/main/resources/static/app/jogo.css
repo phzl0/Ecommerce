@@ -1,0 +1,79 @@
+/* Motor visual da gamificação (jogo.js). Cores só por variáveis de level-brand.css.
+   Animações só com transform/opacity; com "reduzir movimento" tudo fica parado (fim do arquivo). */
+
+/* Barra de XP */
+.lc-xpbar { position: relative; overflow: hidden; height: 8px; border-radius: 999px; background: var(--lc-surface-alt); box-shadow: inset 0 0 0 1px var(--lc-line); }
+.lc-xpbar-grande { height: 14px; }
+.lc-xpbar-fill { position: absolute; inset: 0; transform-origin: left; background: var(--lc-brand); border-radius: inherit; transition: transform 900ms cubic-bezier(.2, .8, .2, 1); }
+.lc-xpbar-fill::after { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 55%) 50%, transparent 70%); content: ""; transform: translateX(-100%); animation: lc-xp-brilho 1.2s 900ms ease-out; }
+@keyframes lc-xp-brilho { to { transform: translateX(100%); } }
+
+/* Selo hexagonal do nível */
+.lc-selo-nivel { display: inline-grid; place-items: center; flex: none; width: 34px; height: 38px; background: var(--lc-brand); color: var(--lc-primary-fg); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: 15px; font-style: italic; font-weight: 900; font-variant-numeric: tabular-nums; }
+.lc-selo-nivel-grande { width: 112px; height: 126px; font-size: 52px; }
+
+/* Barra de nível do cabeçalho */
+.lc-hud { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 10px 2px 4px; border: 1px solid var(--lc-line); border-radius: 999px; color: var(--lc-header-text); text-decoration: none; }
+.lc-hud:hover { border-color: var(--lc-green); }
+.lc-hud-info { display: grid; gap: 3px; width: 88px; }
+.lc-hud-info small { color: var(--lc-header-muted); font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.lc-hud .lc-xpbar { height: 6px; }
+.lc-hud-premios { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); font-size: 11px; font-weight: 900; animation: lc-pulso 1.6s ease-in-out 3; }
+@keyframes lc-pulso { 50% { transform: scale(1.18); } }
+@media (max-width: 760px) {
+  .lc-hud { padding: 2px; border: 0; }
+  .lc-hud-info { display: none; }
+}
+
+/* "+N XP" voando até o cabeçalho */
+.lc-xp-voando { position: fixed; z-index: 60; padding: 4px 10px; border-radius: 999px; background: var(--lc-brand); color: var(--lc-primary-fg); font-style: italic; font-weight: 900; pointer-events: none; box-shadow: 0 0 24px var(--lc-green); will-change: transform, opacity; }
+
+
+.lc-pass-banner-reserva { visibility: hidden; }
+
+/* Subiu de nível */
+.lc-levelup { position: fixed; z-index: 70; inset: 0; pointer-events: auto; display: grid; place-items: center; overflow: hidden; padding: 16px; background: rgb(5 8 5 / 82%); animation: lc-levelup-fundo 300ms ease-out; }
+.lc-levelup-raios { position: absolute; width: 160vmax; height: 160vmax; background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 9%) 0 8deg, transparent 8deg 22deg); mask-image: radial-gradient(circle, #000 10%, transparent 55%); animation: lc-levelup-giro 8s linear; }
+.lc-levelup-caixa { position: relative; display: grid; justify-items: center; gap: 6px; width: min(420px, 100%); padding: 28px 22px; border: 0; border-radius: 16px; background: var(--lc-surface); color: var(--lc-text); text-align: center; box-shadow: 0 24px 48px rgb(0 0 0 / 35%); animation: lc-levelup-entrada 600ms cubic-bezier(.2, 1.5, .4, 1); }
+.lc-levelup-caixa .lc-selo-nivel { animation: lc-levelup-selo 800ms 150ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.lc-levelup-rotulo { margin: 8px 0 0; color: var(--lc-accent); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .06em; }
+.lc-levelup h2 { margin: 0; font-size: 2.2rem; font-style: italic; text-transform: uppercase; }
+.lc-levelup p { margin: 0; color: var(--lc-muted); }
+.lc-levelup-ganho { color: var(--lc-green); font-size: 1.4rem; font-style: italic; font-weight: 900; }
+.lc-levelup-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+@keyframes lc-levelup-fundo { from { opacity: 0; } }
+@keyframes lc-levelup-giro { to { transform: rotate(90deg); } }
+@keyframes lc-levelup-entrada { from { opacity: 0; transform: scale(.7); } }
+@keyframes lc-levelup-selo { from { opacity: 0; transform: scale(.2) rotate(-90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-xpbar-fill { transition: none; }
+  .lc-xpbar-fill::after, .lc-hud-premios,
+  .lc-levelup, .lc-levelup-raios, .lc-levelup-caixa, .lc-levelup-caixa .lc-selo-nivel { animation: none !important; }
+}
+
+/* Etiqueta de raridade em cima da arte do card (etapa 3 do passe e marca): a cor diz a raridade; só o
+   lendário tem borda colorida no card. O brilho é uma faixa que atravessa a etiqueta (só transform). */
+.lc-raridade { --cor: var(--lc-tier-comum); position: absolute; top: 6px; left: 6px; z-index: 2; overflow: hidden; padding: 2px 8px;
+  border-radius: 4px; background: var(--cor); color: var(--lc-tier-fg); font-size: 10px; font-style: italic; font-weight: 900;
+  letter-spacing: .04em; line-height: 14px; text-transform: uppercase; pointer-events: none; }
+.lc-raridade[data-raridade="lendario"] { --cor: var(--lc-tier-lendario); }
+.lc-raridade[data-raridade="epico"] { --cor: var(--lc-tier-epico); }
+.lc-raridade[data-raridade="raro"] { --cor: var(--lc-tier-raro); }
+.lc-raridade > span { position: relative; }
+.lc-raridade::after { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 75%) 50%, transparent 70%);
+  transform: translateX(-120%); animation: lc-raridade-brilho 2.6s ease-in-out infinite; content: ""; }
+.lc-raridade[data-raridade="lendario"]::after { animation-duration: 1.8s; }
+@keyframes lc-raridade-brilho { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .lc-raridade::after { display: none; } }
+/* Progresso do nível (início e passe): XP atual / XP do próximo nível, porcentagem e quanto falta. */
+.lc-pnivel { display: grid; gap: 6px; min-width: 0; }
+.lc-pnivel-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lc-pnivel-topo strong { color: var(--lc-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lc-pnivel-topo strong b { color: var(--lc-text); font-size: 16px; }
+.lc-pnivel.grande .lc-pnivel-topo strong b { font-size: 18px; }
+.lc-pnivel-alvo { color: var(--lc-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.lc-pnivel-alvo em { color: var(--lc-green); font-style: normal; }
+.lc-pnivel-falta { color: var(--lc-muted); font-size: 12px; }
+.lc-pnivel-falta b { color: var(--lc-green); }
+.lc-pnivel.fim .lc-pnivel-alvo { color: var(--lc-green); }

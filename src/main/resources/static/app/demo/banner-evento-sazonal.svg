@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0d12"/><stop offset=".55" stop-color="#10151d"/><stop offset="1" stop-color="#18202b"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3b5c" stop-opacity=".5"/><stop offset=".6" stop-color="#ffd166" stop-opacity=".12"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4452"/><stop offset=".5" stop-color="#1d232c"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+<pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 V48 L28 64 L0 48 V16 Z M28 64 V97" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1600" height="560" fill="url(#bg)"/>
+<rect x="720" width="880" height="560" fill="url(#hex)"/>
+<polygon points="1120,0 1376,0 992,560 736,560" fill="#ff3b5c" opacity=".1"/><polygon points="1440,0 1488,0 1104,560 1056,560" fill="#ffd166" opacity=".35"/>
+<circle cx="1248" cy="280" r="347" fill="url(#glow)"/>
+<rect x="1120" y="230" width="260" height="190" rx="12" fill="url(#ac)" stroke="#ffd166" stroke-width="6"/>
+<rect x="1100" y="190" width="300" height="60" rx="10" fill="#ff3b5c" stroke="#ffd166" stroke-width="6"/>
+<rect x="1232" y="190" width="36" height="230" fill="#ffd166"/>
+<path d="M1250 190 C1180 110 1130 170 1250 190 C1370 170 1320 110 1250 190Z" fill="none" stroke="#ffd166" stroke-width="12"/><text x="1480" y="170" fill="#ffd166" font-family="Arial,sans-serif" font-size="72" font-weight="900" font-style="italic" text-anchor="middle">2026</text>
+<g fill="#ffd166"><path d="M960 112 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6Z"/><path d="M1536 403 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" opacity=".7"/><circle cx="1024" cy="448" r="4" opacity=".6"/><circle cx="1504" cy="101" r="5" opacity=".6"/></g>
+</svg>

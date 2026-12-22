@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Indicadores do teste — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='indicadores')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">GESTÃO</span><h1>Indicadores do teste</h1>
+            <p class="admin-subtitle">As quatro perguntas que o teste precisa responder, calculadas direto do banco. Contas de administrador ficam de fora.</p>
+        </div></header>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <form th:action="@{/admin/relatorios/indicadores}" method="get" class="admin-filter admin-table-toolbar" aria-label="Período">
+            <label>De<input type="date" name="inicio" th:value="${i.periodo.inicio}" required></label>
+            <label>Até<input type="date" name="fim" th:value="${i.periodo.fim}" required></label>
+            <button type="submit" class="admin-button">Atualizar</button>
+        </form>
+
+
+        <section class="form-card" aria-labelledby="ind-progressao">
+            <h2 id="ind-progressao">1. Progressão sem compra</h2>
+            <p class="admin-subtitle">Clientes cadastrados no período que subiram ao menos 3 níveis do passe só com missões (ações gratuitas) nos primeiros 30 dias.</p>
+            <div class="metrics-grid">
+                <div class="metric-card destaque">
+                    <p class="metric-label">Atingiram 3 níveis</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(i.progressao.taxa.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${i.progressao.taxa.parte} + ' de ' + ${i.progressao.taxa.total} + ' clientes com 30 dias completos'"></small>
+                </div>
+                <div class="metric-card">
+                    <p class="metric-label">Ainda dentro dos 30 dias</p>
+                    <p class="metric-value" th:text="${i.progressao.aindaNaJanela}"></p>
+                    <small>Entram na conta quando completarem 30 dias</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="ind-eventos">
+            <h2 id="ind-eventos">2. Engajamento em eventos</h2>
+            <p class="admin-subtitle">Clientes ativos no período (ação no passe, XP ou pedido) que resgataram algum evento.</p>
+            <div class="metrics-grid">
+                <div class="metric-card destaque">
+                    <p class="metric-label">Interagiram com eventos</p>
+                    <p class="metric-value" th:text="${#numbers.formatDecimal(i.engajamento.taxa.percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></p>
+                    <small th:text="${i.engajamento.taxa.parte} + ' de ' + ${i.engajamento.taxa.total} + ' clientes ativos'"></small>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="ind-funil">
+            <h2 id="ind-funil">3. Conversão: visualizou → iniciou checkout → pagamento aprovado</h2>
+            <p class="admin-subtitle">Clientes distintos em cada etapa. A visualização só é registrada para quem está logado. A meta do teste olha o físico; o digital fica para comparação.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Funil de conversão">
+            <table class="admin-table">
+                <thead><tr><th>Tipo</th><th>Visualizaram</th><th>Iniciaram checkout</th><th>Pagamento aprovado</th><th>Checkout ÷ visualização</th><th>Aprovado ÷ checkout</th><th>Aprovado ÷ visualização</th></tr></thead>
+                <tbody>
+                <tr th:each="linha : ${ {{'Físico', i.funilFisico}, {'Digital', i.funilDigital}} }" th:with="f=${linha[1]}">
+                    <td><strong th:text="${linha[0]}"></strong></td>
+                    <td th:text="${f.visualizaram}"></td>
+                    <td th:text="${f.iniciaramCheckout}"></td>
+                    <td th:text="${f.aprovados}"></td>
+                    <td th:text="${#numbers.formatDecimal(f.checkoutSobreVisualizacao().percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></td>
+                    <td th:text="${#numbers.formatDecimal(f.aprovadoSobreCheckout().percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></td>
+                    <td th:text="${#numbers.formatDecimal(f.aprovadoSobreVisualizacao().percentual(), 1, 'POINT', 1, 'COMMA')} + '%'"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="ind-recompra">
+            <h2 id="ind-recompra">4. Recompra</h2>
+            <p class="admin-subtitle">Clientes com a primeira compra paga do tipo no período que compraram de novo o mesmo tipo em até 60 e 90 dias. Só entra quem já completou a janela.</p>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Recompra">
+            <table class="admin-table">
+                <thead><tr><th>Tipo</th><th>Em até 60 dias</th><th>Em até 90 dias</th></tr></thead>
+                <tbody>
+                <tr th:each="linha : ${ {{'Físico', i.recompraFisico}, {'Digital', i.recompraDigital}} }" th:with="r=${linha[1]}">
+                    <td><strong th:text="${linha[0]}"></strong></td>
+                    <td th:text="${#numbers.formatDecimal(r.em60.percentual(), 1, 'POINT', 1, 'COMMA')} + '% (' + ${r.em60.parte} + ' de ' + ${r.em60.total} + ')'"></td>
+                    <td th:text="${#numbers.formatDecimal(r.em90.percentual(), 1, 'POINT', 1, 'COMMA')} + '% (' + ${r.em90.parte} + ' de ' + ${r.em90.total} + ')'"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

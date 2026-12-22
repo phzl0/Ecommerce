@@ -1,0 +1,125 @@
+/* Cabeçalho verde-claro e versão de celular. Estrutura e medidas do Mercado Livre em 16/12/2026 (390px e
+   cabeçalho de computador). As cores vêm de level-brand.css. */
+
+.lc-nav-shell { background: var(--lc-header); color: var(--lc-header-text); box-shadow: 0 1px 0 rgb(0 0 0 / 10%); }
+.lc-nav-shell .lc-brand { color: inherit; }
+.lc-search { box-shadow: 0 1px 2px rgb(0 0 0 / 20%); }
+.lc-nav-bottom > a, .lc-nav-bottom .lc-nav-popover summary { color: var(--lc-header-text); }
+.lc-nav-tool:hover, .lc-nav-bottom > a:hover, .lc-nav-popover summary:hover,
+.lc-nav-bottom > a[aria-current="page"], .lc-nav-bottom .lc-admin-link { color: var(--lc-header-strong); }
+.lc-nav-address > svg { color: var(--lc-header-strong); }
+.lc-nav-address small { color: var(--lc-header-muted); }
+.lc-nav-bag strong, .lc-count { background: var(--lc-green); color: var(--lc-primary-fg); }
+
+/* Banners */
+.lc-hero { position: relative; }
+.lc-hero-track { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lc-hero-track > .lc-hero-full { flex: 0 0 100%; scroll-snap-align: center; }
+.lc-home-strip, .lc-quick, .lc-home-signup { display: none; }
+
+.lc-auth-page > .lc-brand { color: var(--lc-header-text); }
+.lc-auth-card { border: 0; border-radius: 6px; }
+
+/* Menu do celular */
+.lc-mobile-drawer { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow-y: auto; background: var(--lc-surface); color: var(--lc-text); }
+.lc-mobile-drawer[open] { animation: lc-drawer-enter 160ms ease-out; }
+html:has(.lc-mobile-drawer[open]) { overflow: hidden; }
+@keyframes lc-drawer-enter { from { transform: translateY(-16px); opacity: 0; } }
+.lc-mobile-drawer header { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--lc-header); color: var(--lc-header-text); }
+.lc-mobile-drawer header > div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 14px; line-height: 20px; }
+.lc-mobile-drawer header strong { overflow: hidden; font-size: 20px; font-weight: 600; line-height: 25px; text-overflow: ellipsis; white-space: nowrap; }
+.lc-mobile-drawer header span a { text-decoration: underline; }
+.lc-drawer-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lc-surface-alt); color: var(--lc-green); font-size: 22px; }
+.lc-mobile-drawer header button { flex: none; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 28px; font-weight: 300; line-height: 1; cursor: pointer; }
+.lc-mobile-drawer nav { display: grid; padding: 8px 0 24px; }
+.lc-mobile-drawer nav :is(a, summary, button) { display: flex; align-items: center; gap: 24px; width: 100%; min-height: 47px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.lc-mobile-drawer nav svg { flex: none; width: 24px; height: 24px; color: var(--lc-muted); stroke-width: 1.4; }
+.lc-mobile-drawer nav small { margin-left: auto; color: var(--lc-muted); }
+.lc-mobile-drawer nav :is(details > a, .lc-admin-link, form button) { padding-left: 64px; }
+.lc-mobile-drawer nav [aria-current="page"] { background: var(--lc-surface-alt); color: var(--lc-green-dark); font-weight: 600; }
+.lc-mobile-drawer nav [aria-current="page"] svg { color: inherit; }
+.lc-mobile-drawer hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--lc-line); }
+
+@media (max-width: 960px) {
+  .lc-nav-brand-area .lc-brand strong > span { display: none; }
+  .lc-nav-bottom { gap: 14px; }
+}
+@media (max-width: 800px) {
+  /* Uma linha de 48px: marca, busca, avisos, menu e sacola */
+  .lc-nav-top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; min-height: 48px; padding: 0 4px 0 10px; }
+  .lc-nav-shell { box-shadow: none; }
+  .lc-nav-brand-area .lc-brand > strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-brand-badge { width: 34px; height: 34px; }
+  .lc-nav-top .lc-search { position: static; grid-column: auto; grid-row: auto; border-radius: 2px; }
+  .lc-search input { order: 1; min-height: 34px; padding: 0 8px 0 0; font-size: 16px; text-overflow: ellipsis; }
+  .lc-search button { min-height: 34px; padding-inline: 10px 6px; border: 0; background: none; }
+  .lc-search button svg { width: 18px; height: 18px; }
+  .lc-search-options { inset-inline: 8px; top: 46px; }
+  .lc-nav-tools { grid-column: auto; grid-row: auto; gap: 0; }
+  .lc-nav-tools > .lc-account-popover { display: none; }
+  .lc-menu-toggle { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .lc-nav-tools :is(.lc-nav-bag, .lc-notification-menu summary) { position: relative; display: grid; place-items: center; width: 44px; height: 48px; min-height: 0; padding: 0; }
+  .lc-nav-tools :is(.lc-nav-bag strong, .lc-count) { position: absolute; top: 5px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; font-size: 11px; line-height: 17px; text-align: center; }
+  .lc-nav-tool > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lc-notification-menu { position: static; }
+  .lc-notification-menu .lc-popover-panel { inset-inline: 8px; top: 48px; width: auto; }
+  .lc-mobile-address { display: block; }
+  .lc-mobile-address .lc-nav-address { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 4px; font-size: 14px; }
+  .lc-mobile-address .lc-nav-address span { display: flex; align-items: center; gap: 8px; }
+  .lc-mobile-address .lc-nav-address svg { width: 18px; height: 18px; }
+  .lc-mobile-address .lc-nav-address small { font-size: inherit; }
+  .lc-mobile-address .lc-nav-address strong { font-weight: 500; white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  /* Início: o verde do cabeçalho desce e some atrás do banner */
+  .lc-hero { background: linear-gradient(var(--lc-header) 50%, transparent); }
+  .lc-hero-track { gap: 12px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .lc-hero-track > .lc-hero-full { min-height: 148px; border-radius: 7px; }
+  .lc-hero .lc-hero-inner { padding: 14px 16px 22px; }
+  .lc-hero .lc-eyebrow { font-size: 10px; }
+  .lc-hero .lc-hero-title { max-width: 20ch; margin: 4px 0 10px; font-size: 15px; line-height: 1.15; }
+  .lc-hero .lc-hero-inner p { display: none; }
+  .lc-hero .lc-btn { min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: 13px; }
+  .lc-hero-dots { bottom: -2px; left: 50%; transform: translateX(-50%); }
+  .lc-hero-dots button { display: grid; place-items: center; width: 16px; min-height: 24px; padding: 0; }
+  .lc-hero-dots button::after { width: 6px; height: 6px; border-radius: 50%; }
+  .lc-home-content { gap: 12px; padding: 8px 16px 24px; }
+  .lc-home-strip { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 4px; background: var(--lc-surface); box-shadow: var(--lc-shadow); font-size: 12px; line-height: 16px; }
+  .lc-home-strip svg { flex: none; width: 16px; height: 16px; color: var(--lc-green); }
+  .lc-home-strip strong { color: var(--lc-green-dark); font-weight: 600; }
+  .lc-quick { display: flex; gap: 9px; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  .lc-quick a { display: grid; flex: 0 0 64px; justify-items: center; gap: 6px; color: var(--lc-muted); font-size: 12px; font-weight: 500; line-height: 14px; text-align: center; }
+  .lc-quick a > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--lc-surface); box-shadow: var(--lc-shadow); color: var(--lc-green); }
+  .lc-shortcuts { grid-auto-columns: 136px; gap: 12px; margin: 0 -16px; padding: 2px 16px; }
+  .lc-shortcut { gap: 8px; min-height: 206px; padding: 12px 8px; font-size: 12px; line-height: 15px; }
+  .lc-shortcut strong { justify-self: center; font-size: 12px; font-weight: 600; text-align: center; }
+  /* 30% menores que antes (28 → 20 px; 48 → 34 px), a pedido de 20/12/2026. */
+  .lc-shortcut-action { width: auto; min-width: 70%; padding: 3px 8px; white-space: nowrap; border-radius: 4px; background: var(--lc-green); color: var(--lc-primary-fg); line-height: 14px; }
+  .lc-home-signup { display: grid; gap: 14px; padding: 16px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+  .lc-home-signup strong { font-size: 18px; font-weight: 600; line-height: 22px; }
+  .lc-home-signup .lc-btn { justify-self: center; width: 70%; min-height: 34px; font-size: 13px; }
+  .lc-home-signup p { margin: 0; color: var(--lc-muted); text-align: center; }
+  .lc-home-signup p a { color: var(--lc-green-dark); }
+
+  /* Prateleiras e categorias: cartão branco com título e itens dentro */
+  .lc-home-shelf, .lc-home-categories { border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); overflow: hidden; }
+  :is(.lc-home-shelf, .lc-home-categories) .lc-section-header { align-items: center; min-height: 48px; margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--lc-line); }
+  :is(.lc-home-shelf, .lc-home-categories) .lc-section-header h2 { font-size: 12px; line-height: 18px; }
+  .lc-home-products { grid-template-rows: repeat(3, auto); grid-auto-columns: 92%; gap: 0; margin: 0; padding: 0; scroll-padding: 0; }
+  .lc-home-products:not(:has(> :nth-child(4))) { grid-auto-columns: 100%; }
+  .lc-home-categories .lc-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px; }
+  .lc-home-categories .lc-category-pill { grid-template-rows: 87px 1fr; align-content: start; gap: 0; min-height: 133px; padding: 0; border: 1px solid var(--lc-line); overflow: hidden; background: var(--lc-surface); box-shadow: none; font-size: 12px; line-height: 15px; }
+  .lc-home-categories .lc-category-pill svg { width: 100%; height: 100%; padding: 25px 0; background: var(--lc-surface-alt); }
+  .lc-home-categories .lc-category-pill strong { align-self: center; padding: 6px; font-weight: 600; }
+
+  /* Produto em linha: foto de 142 à esquerda */
+  .lc-catalog-shell .lc-product-grid { grid-template-columns: minmax(0, 1fr); gap: 0; border-radius: 6px; overflow: hidden; box-shadow: var(--lc-shadow); }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-card.lc-shelf-card { border-bottom: 1px solid var(--lc-line); border-radius: 0; box-shadow: none; }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-card-link { display: grid; grid-template-columns: 142px minmax(0, 1fr); align-items: start; gap: 12px; padding: 8px; }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-visual { width: 142px; height: 142px; padding: 4px; border: 0; border-radius: 4px; }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-copy { gap: 4px; padding: 0 4px 0 0; }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-mission-product-tag { justify-self: start; }
+  :is(.lc-home-products, .lc-catalog-shell) .lc-product-copy h3 { min-height: 0; font-size: 14px; line-height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .lc-mobile-drawer[open] { animation: none; } }

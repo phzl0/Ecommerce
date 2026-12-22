@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Sua conta foi acessada por um aparelho que ainda não tínhamos visto.</p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;"><strong th:text="${aparelho}">Aparelho</strong><br>
+    <span th:text="${quando}">data</span><span th:if="${ip != null}" th:text="' · rede ' + ${ip}"></span></p>
+  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Se foi você, não precisa fazer nada. <strong>Não foi você?</strong> Troque a senha e encerre as outras sessões em Meu perfil → Segurança.</p>
+</div>
+</body></html>

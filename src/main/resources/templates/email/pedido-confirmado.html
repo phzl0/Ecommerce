@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <div th:replace="~{email/partes :: etapas}"></div>
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">Pagamento aprovado! <span th:if="${endereco != null}">Agora vamos separar e conferir seus itens. Quando o pedido sair, você recebe o código de rastreio por e-mail.</span>
+    <span th:if="${endereco == null}">Seus produtos digitais já estão disponíveis em <strong>Minha conta → Produtos digitais</strong>.</span></p>
+  <div th:replace="~{email/partes :: ganhos}"></div>
+  <div th:replace="~{email/partes :: resumo}"></div>
+</div>
+</body></html>

@@ -1,0 +1,194 @@
+/* Eventos: faixa do topo com contagem regressiva, página /eventos (fim do arquivo) e coleção de selos.
+   Só transform/opacity em animação; cores de level-brand.css. */
+
+/* Faixa do topo: escura, logo abaixo do cabeçalho; vem junto com a página (meta lc-evento), sem empurrar nada depois. */
+.lc-faixa-evento { position: relative; overflow: hidden; border-bottom: 1px solid var(--lc-line); background: linear-gradient(100deg, var(--lc-surface) 35%, var(--lc-glow) 78%, var(--lc-surface)); color: var(--lc-text); }
+.lc-faixa-evento::after { position: absolute; inset: 0 auto 0 0; width: 30%; background: linear-gradient(100deg, transparent, rgb(200 245 30 / 14%), transparent); content: ""; pointer-events: none; transform: translateX(-100%); animation: lc-faixa-brilho 2.4s ease-out 0.6s 2; }
+@keyframes lc-faixa-brilho { to { transform: translateX(400%); } }
+.lc-faixa-conteudo { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px 16px; max-width: 1248px; min-height: 48px; margin: 0 auto; padding: 6px 24px; }
+.lc-faixa-mult { display: inline-flex; flex: none; align-items: baseline; gap: 2px; padding: 3px 12px; background: var(--lc-brand); color: var(--lc-primary-fg); font-size: 1.15rem; font-style: italic; font-weight: 900; transform: skewX(-12deg); }
+.lc-faixa-mult small { font-size: .7rem; }
+.lc-faixa-texto { display: grid; min-width: 0; line-height: 1.2; }
+.lc-faixa-texto small { color: var(--lc-green); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lc-faixa-texto strong { overflow: hidden; font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
+.lc-faixa-tempo { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-left: auto; color: var(--lc-muted); font-size: .875rem; }
+.lc-faixa-tempo svg { width: 16px; height: 16px; }
+.lc-faixa-tempo strong { color: var(--lc-text); font-variant-numeric: tabular-nums; }
+.lc-faixa-evento[data-urgente] .lc-faixa-tempo strong { color: var(--lc-warning); }
+.lc-faixa-cta { flex: none; padding: 6px 14px; border: 1px solid var(--lc-green); border-radius: 6px; color: var(--lc-green); font-size: .875rem; font-weight: 800; text-decoration: none; }
+.lc-faixa-cta:hover { background: var(--lc-green); color: var(--lc-primary-fg); }
+.lc-faixa-fechar { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--lc-muted); font-size: 1.25rem; cursor: pointer; }
+.lc-faixa-fechar:hover { color: var(--lc-text); }
+@media (max-width: 700px) {
+  .lc-faixa-conteudo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px 8px 8px 16px; }
+  .lc-faixa-fechar { grid-column: 3; grid-row: 1; }
+  .lc-faixa-tempo { grid-column: 1 / 3; margin: 0; }
+  .lc-faixa-cta { grid-column: 3; padding: 4px 10px; }
+}
+
+/* Emblema do selo: hexágono com as iniciais, na cor do evento; apagado até ser conquistado. */
+.lc-selo-evento { --lc-cor: var(--lc-tier-comum); display: grid; flex: none; place-items: center; width: 48px; height: 54px; background: var(--lc-cor); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.lc-selo-evento > span { display: grid; place-items: center; width: calc(100% - 6px); height: calc(100% - 7px); background: linear-gradient(150deg, var(--lc-cor), var(--lc-canvas) 140%); color: var(--lc-tier-fg); font-size: 1rem; font-style: italic; font-weight: 900; clip-path: inherit; }
+.lc-selo-evento svg { width: 22px; height: 22px; }
+.lc-selo-evento.grande { width: 72px; height: 82px; }
+.lc-selo-evento.grande > span { font-size: 1.5rem; }
+.lc-selo-evento[data-destaque="raro"] { --lc-cor: var(--lc-tier-raro); }
+.lc-selo-evento[data-destaque="epico"] { --lc-cor: var(--lc-tier-epico); }
+.lc-selo-evento[data-destaque="lendario"] { --lc-cor: var(--lc-tier-lendario); }
+.lc-selo-evento:is([data-estado="andamento"], [data-estado="agendado"]) { background: var(--lc-line); }
+.lc-selo-evento:is([data-estado="andamento"], [data-estado="agendado"]) > span { background: var(--lc-surface-alt); color: var(--lc-muted); }
+.lc-selo-evento:is([data-estado="perdido"], [data-estado="ajustado"], [data-estado="vazio"]) { background: var(--lc-line); opacity: .55; }
+.lc-selo-evento:is([data-estado="perdido"], [data-estado="ajustado"], [data-estado="vazio"]) > span { background: var(--lc-canvas); color: var(--lc-muted); }
+.lc-selo-evento[data-estado="pronto"] { animation: lc-selo-pulso 1.6s ease-in-out 3; }
+@keyframes lc-selo-pulso { 50% { transform: scale(1.08); } }
+
+/* Coleção de selos (aba Progresso do perfil). */
+.lc-selos { display: grid; gap: 16px; padding: 24px; border-radius: 12px; }
+.lc-selos-reserva { min-height: 260px; }
+.lc-selos > header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px; }
+.lc-selos > header > div { display: grid; gap: 6px; }
+.lc-selos h2 { margin: 0; color: var(--lc-text); }
+.lc-selos > header p { margin: 0; color: var(--lc-muted); }
+.lc-selos > header strong { color: var(--lc-green); font-size: 1.5rem; }
+.lc-selos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-selos-grade li { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 16px 10px; border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); text-align: center; }
+.lc-selos-grade li[data-estado="pronto"] { border-color: var(--lc-green); }
+.lc-selos-grade li[data-estado="vazio"] { border-style: dashed; background: transparent; }
+.lc-selos-grade strong { max-width: 100%; overflow-wrap: anywhere; color: var(--lc-text); font-size: .875rem; }
+.lc-selos-grade small { color: var(--lc-muted); font-size: .75rem; }
+.lc-selos-grade li[data-estado="conquistado"] small { color: var(--lc-green); }
+.lc-selos-grade .lc-btn { min-height: 32px; padding: 4px 14px; font-size: .8rem; }
+.lc-selos-grade a { color: var(--lc-green); font-size: .8rem; }
+.lc-selos-dica { margin: 0; color: var(--lc-muted); }
+@media (max-width: 640px) {
+  .lc-selos { padding: 16px; }
+  .lc-selos-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-faixa-evento::after, .lc-selo-evento[data-estado="pronto"] { animation: none; }
+}
+
+/* Página /eventos (redesenho, etapa 3): fundo escuro nas cores da área (vermelho e laranja, --lc-area em level-brand.css). */
+.lc-events-banner .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; justify-items: stretch; gap: 20px; padding-block: 22px; }
+.lc-events-banner-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-events-banner-acoes .lc-btn { min-height: 36px; padding: 6px 16px; font-size: .85rem; }
+.lc-evento-arte { justify-self: end; width: 100%; max-width: 300px; }
+.lc-evento-arte svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lc-earte-anel { fill: none; stroke: var(--lc-area); stroke-width: 3; stroke-dasharray: 22 12; opacity: .8; transform-box: fill-box; transform-origin: center; animation: lc-arte-giro 28s linear infinite; }
+.lc-earte-anel-dentro { fill: color-mix(in srgb, var(--lc-area) 14%, transparent); stroke: var(--lc-area-2); stroke-width: 2; }
+.lc-earte-raios { fill: var(--lc-area-2); opacity: .6; transform-box: view-box; transform-origin: 160px 120px; animation: lc-arte-giro 60s linear infinite reverse; }
+.lc-earte-ponteiro { fill: var(--lc-area-2); opacity: .5; transform-box: view-box; transform-origin: 160px 120px; animation: lc-arte-giro 8s steps(48) infinite; }
+.lc-earte-centro { animation: lc-arte-flutua 2.8s ease-in-out infinite; }
+.lc-earte-raio { fill: var(--lc-arte-chama-2); stroke: var(--lc-arte-chama); stroke-width: 4; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; animation: lc-earte-pulso 2.2s ease-in-out infinite; }
+@keyframes lc-earte-pulso { 50% { transform: scale(1.07); } }
+.lc-earte-brasa { fill: var(--lc-arte-chama); opacity: 0; animation: lc-arte-sobe 3.6s var(--atraso, 0s) ease-out infinite; }
+.lc-earte-brasa:nth-child(even) { fill: var(--lc-arte-chama-2); }
+.lc-earte-mult { fill: var(--lc-text); font-size: 34px; font-style: italic; font-weight: 900; }
+.lc-earte-xp { fill: var(--lc-area-2); font-size: 18px; font-style: italic; font-weight: 900; }
+
+.lc-events-main .lc-events-page { display: grid; gap: 28px; padding-block: 24px 40px; }
+/* Enquanto carrega: o lugar do aviso "nenhum evento ao vivo" e o dos selos (com conta, a grade; sem conta, o convite). */
+.lc-evento-reserva { min-height: 90px; color: var(--lc-muted); }
+.lc-evento-reserva-selos { min-height: 116px; }
+.lc-evento-reserva-selos.com-conta { min-height: 293px; }
+@media (max-width: 760px) {
+  .lc-evento-reserva { min-height: 186px; }
+  .lc-evento-reserva-selos { min-height: 172px; }
+  .lc-evento-reserva-selos.com-conta { min-height: 472px; }
+}
+.lc-evento-bloco { display: grid; gap: 12px; }
+.lc-evento-titulo { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--lc-text); font-size: 1rem; font-style: italic; text-transform: uppercase; }
+.lc-evento-titulo svg { width: 18px; height: 18px; color: var(--lc-area-2); }
+.lc-evento-mult { display: inline-flex; align-items: baseline; gap: 2px; color: var(--lc-area-2); font-size: 1.15rem; font-style: italic; font-weight: 900; line-height: 1; }
+.lc-evento-mult small { font-size: .62em; }
+.lc-evento-fim { margin: 0; color: var(--lc-green); font-size: .85rem; }
+.lc-evento-regras { display: grid; gap: 6px; margin: 0; font-size: .8rem; }
+.lc-evento-regras > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--lc-line); }
+.lc-evento-regras dt { color: var(--lc-muted); }
+.lc-evento-regras dd { margin: 0; text-align: right; }
+
+/* Evento ao vivo em destaque: informação à esquerda, selo e progresso à direita. */
+.lc-evento-destaque { --lc-cor: var(--lc-area); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 20px 28px; padding: 22px; overflow: hidden; border: 1px solid var(--lc-line); border-top: 3px solid var(--lc-area); border-radius: 12px; background: linear-gradient(118deg, transparent 52%, color-mix(in srgb, var(--lc-area) 18%, transparent) 78%, color-mix(in srgb, var(--lc-area-2) 22%, transparent) 88%, transparent 88.2%), var(--lc-surface); }
+.lc-evento-destaque-info { display: grid; align-content: start; justify-items: start; gap: 10px; min-width: 0; }
+.lc-evento-destaque h2, .lc-evento-destaque p { margin: 0; }
+.lc-evento-destaque h2 { font-size: 1.35rem; }
+.lc-evento-destaque p { max-width: 60ch; color: var(--lc-muted); font-size: .9rem; }
+.lc-evento-destaque .lc-evento-mult { font-size: 2.4rem; }
+.lc-evento-destaque .lc-evento-regras { justify-self: stretch; max-width: 460px; }
+.lc-evento-aovivo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: var(--lc-area); color: var(--lc-tier-fg); font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; transform: skewX(-12deg); }
+.lc-evento-aovivo i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: lc-evento-pisca 1.2s ease-in-out infinite; }
+@keyframes lc-evento-pisca { 50% { opacity: .25; } }
+.lc-evento-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-evento-acoes .lc-btn { min-height: 36px; padding: 6px 16px; font-size: .85rem; }
+.lc-evento-nota { grid-column: 1 / -1; color: var(--lc-muted); font-size: .72rem; }
+
+.lc-relogio { display: grid; gap: 6px; }
+.lc-relogio-rotulo { color: var(--lc-muted); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.lc-relogio-caixas { display: flex; gap: 6px; }
+.lc-relogio-caixas > span { display: grid; justify-items: center; min-width: 52px; padding: 6px 4px; border: 1px solid var(--lc-line); border-radius: 8px; background: var(--lc-canvas); }
+.lc-relogio-caixas strong { color: var(--lc-text); font-size: 1.3rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.lc-relogio-caixas small { color: var(--lc-muted); font-size: .65rem; text-transform: uppercase; }
+.lc-relogio[data-urgente] .lc-relogio-caixas strong { color: var(--lc-area-2); }
+
+.lc-evento-selo { display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-canvas); text-align: center; }
+.lc-evento-selo-nome { display: grid; gap: 2px; }
+.lc-evento-selo-nome small { color: var(--lc-muted); font-size: .72rem; }
+.lc-evento-meta { display: grid; gap: 6px; width: 100%; font-size: .8rem; font-weight: 650; }
+.lc-evento-selo .lc-btn { width: 100%; min-height: 36px; font-size: .85rem; }
+.lc-evento-selo a, .lc-evento-como a { color: var(--lc-area-2); }
+.lc-evento-destaque .lc-btn:disabled, .lc-evento-mini .lc-btn:disabled { border: 1px solid var(--lc-line); background: transparent; color: var(--lc-muted); opacity: 1; cursor: not-allowed; }
+
+/* Sem evento ao vivo: aviso com a contagem do próximo. */
+.lc-evento-vazio { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 20px; border: 1px dashed var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-evento-vazio h2, .lc-evento-vazio p { margin: 0; }
+.lc-evento-vazio h2 { font-size: 1.05rem; }
+.lc-evento-vazio p { color: var(--lc-muted); font-size: .88rem; }
+.lc-evento-vazio-icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--lc-area) 18%, transparent); color: var(--lc-area-2); }
+.lc-evento-vazio-icone svg { width: 24px; height: 24px; }
+
+/* Cartões compactos: próximos, outros ao vivo e encerrados. */
+.lc-evento-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.lc-evento-mini { --lc-cor: var(--lc-tier-comum); display: grid; align-content: start; gap: 6px; padding: 14px; border: 1px solid var(--lc-line); border-top: 3px solid var(--lc-cor); border-radius: 10px; background: var(--lc-surface); }
+.lc-evento-mini[data-destaque="raro"] { --lc-cor: var(--lc-tier-raro); }
+.lc-evento-mini[data-destaque="epico"] { --lc-cor: var(--lc-tier-epico); }
+.lc-evento-mini[data-destaque="lendario"] { --lc-cor: var(--lc-tier-lendario); }
+.lc-evento-mini[data-situacao="encerrado"] { opacity: .78; }
+.lc-evento-mini-topo { display: flex; align-items: center; justify-content: space-between; }
+.lc-evento-mini .lc-evento-mult { color: var(--lc-cor); }
+.lc-evento-mini h3, .lc-evento-mini p { margin: 0; }
+.lc-evento-mini h3 { font-size: .95rem; }
+.lc-evento-mini-tempo { display: flex; align-items: center; gap: 6px; color: var(--lc-muted); font-size: .8rem; }
+.lc-evento-mini-tempo svg { width: 14px; height: 14px; }
+.lc-evento-mini-tempo strong { color: var(--lc-text); font-variant-numeric: tabular-nums; }
+.lc-evento-mini-selo { color: var(--lc-muted); font-size: .8rem; }
+.lc-evento-mini-selo strong { color: var(--lc-text); }
+.lc-evento-mini > small { color: var(--lc-muted); font-size: .72rem; }
+.lc-evento-mini .lc-btn { min-height: 32px; margin-top: 4px; font-size: .8rem; }
+
+.lc-evento-entrar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface); }
+.lc-evento-entrar p { margin: 0; color: var(--lc-muted); }
+
+/* Como funciona: três passos curtos. */
+.lc-evento-como ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.lc-evento-como li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 14px; border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); }
+.lc-evento-como li > span { display: grid; grid-row: span 2; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-evento-como li svg { width: 20px; height: 20px; }
+.lc-evento-como strong { font-size: .9rem; }
+.lc-evento-como small { color: var(--lc-muted); font-size: .78rem; }
+.lc-evento-como > p { margin: 0; color: var(--lc-muted); font-size: .8rem; }
+
+@media (max-width: 760px) {
+  .lc-events-banner .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr); }
+  .lc-evento-arte { display: none; }
+  .lc-evento-destaque { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .lc-evento-vazio { grid-template-columns: auto minmax(0, 1fr); }
+  .lc-evento-vazio > :last-child { grid-column: 1 / -1; }
+  .lc-evento-como ol { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) {
+  .lc-relogio-caixas > span { min-width: 0; flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-evento-arte *, .lc-evento-aovivo i { animation: none !important; }
+  .lc-earte-brasa { opacity: .8; }
+}

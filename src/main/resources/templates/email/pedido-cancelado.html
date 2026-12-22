@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="conteudo">
+  <p th:unless="${introPersonalizada != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;">O pedido foi cancelado e a reserva dos itens foi liberada. Se houve pagamento aprovado, o reembolso aparece no detalhe do pedido e volta para a mesma forma de pagamento.</p>
+  <p th:if="${valorReembolso != null}" style="margin:0 0 16px;font-size:15px;line-height:1.6;"><strong>Reembolso confirmado:</strong> <span th:text="${valorReembolso}">R$ 0,00</span>, na mesma forma de pagamento usada na compra.</p>
+  <div th:replace="~{email/partes :: resumo}"></div>
+</div>
+</body></html>

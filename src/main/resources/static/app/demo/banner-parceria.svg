@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0d12"/><stop offset=".55" stop-color="#10151d"/><stop offset="1" stop-color="#18202b"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e879f9" stop-opacity=".5"/><stop offset=".6" stop-color="#a855f7" stop-opacity=".12"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+<radialGradient id="chao" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e879f9" stop-opacity=".6"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/></radialGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e879f9"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4452"/><stop offset=".5" stop-color="#1d232c"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+<linearGradient id="metal2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1f27"/><stop offset=".5" stop-color="#3b4554"/><stop offset="1" stop-color="#1a1f27"/></linearGradient>
+<pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 V48 L28 64 L0 48 V16 Z M28 64 V97" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1600" height="560" fill="url(#bg)"/>
+<rect x="720.0" width="880.0000000000001" height="560" fill="url(#hex)"/>
+<polygon points="1120.0,0 1376.0,0 992.0,560 736.0,560" fill="#e879f9" opacity=".1"/><polygon points="1440.0,0 1488.0,0 1104.0,560 1056.0,560" fill="#a855f7" opacity=".35"/>
+<circle cx="1248.0" cy="280.0" r="347.2" fill="url(#glow)"/>
+
+<g transform="translate(1060 270)"><polygon points="0,-110 95,-55 95,55 0,110 -95,55 -95,-55" fill="#0b0e13" stroke="#7cf03a" stroke-width="8"/>
+<text y="36" fill="#7cf03a" font-family="Arial,sans-serif" font-size="110" font-weight="900" font-style="italic" text-anchor="middle">L</text>
+<text y="160" fill="#e8edf2" font-family="Arial,sans-serif" font-size="28" font-weight="900" font-style="italic" text-anchor="middle" letter-spacing="6">LEVEL</text></g>
+<text x="1250" y="300" fill="#e8edf2" font-family="Arial,sans-serif" font-size="80" font-weight="300" text-anchor="middle">×</text>
+<g transform="translate(1440 270)"><circle r="108" fill="#0b0e13" stroke="url(#ac)" stroke-width="8"/>
+<path d="M-60 -10 H50 Q60 -10 62 4 L66 20 H-40 Q-60 20 -60 6 Z M-20 20 L-30 60 H40 L30 20 Z" fill="url(#ac)"/>
+<path d="M-6 -40 l14 -30 M20 -36 l24 -22 M-30 -34 l-16 -26" stroke="#ffcf3d" stroke-width="6" stroke-linecap="round"/>
+<text y="160" fill="#e8edf2" font-family="Arial,sans-serif" font-size="28" font-weight="900" font-style="italic" text-anchor="middle" letter-spacing="6">NOVAFORGE</text></g>
+<g transform="translate(1500 520) skewX(-12)"><rect x="-106.8" y="-20" width="213.6" height="30.0" fill="#0b0e13"/><text y="6.4" fill="#e879f9" font-family="Arial,sans-serif" font-size="20" font-weight="900" font-style="italic" text-anchor="middle">MARCA FICTÍCIA</text></g>
+<g fill="#a855f7"><path d="M960.0 112.0 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6Z"/><path d="M1536.0 403.2 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" opacity=".7"/><circle cx="1024.0" cy="448.0" r="4" opacity=".6"/><circle cx="1504.0" cy="100.8" r="5" opacity=".6"/></g>
+</svg>

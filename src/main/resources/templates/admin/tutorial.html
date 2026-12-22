@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tutorial do passe — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='tutorial')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">ENGAJAMENTO</span>
+            <h1>Tutorial do passe</h1>
+            <p class="admin-subtitle" th:text="'Aparece na primeira entrada no passe. Quem conclui ou pula ganha ' + ${bonus} + ' XP (exemplo), uma vez só.'"></p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="painel-titulo">
+            <h2 id="painel-titulo">Painel</h2>
+            <dl class="admin-data-grid">
+                <div><dt>Clientes</dt><dd th:text="${painel.clientes}"></dd></div>
+                <div><dt>Concluíram</dt><dd th:text="${painel.concluiram}"></dd></div>
+                <div><dt>Pularam</dt><dd th:text="${painel.pularam}"></dd></div>
+                <div><dt>Ainda não viram</dt><dd th:text="${painel.naoViram}"></dd></div>
+                <div><dt>Taxa de conclusão</dt><dd th:text="${painel.concluiram + painel.pularam == 0 ? '—' : (painel.concluiram * 100 / (painel.concluiram + painel.pularam)) + '%'}"></dd></div>
+            </dl>
+            <h3>Onde quem pulou parou</h3>
+            <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Onde quem pulou parou"><table class="admin-table">
+                <thead><tr><th>Passo</th><th>Pularam aqui</th><th>% de quem pulou</th></tr></thead>
+                <tbody><tr th:each="l : ${painel.funil}">
+                    <td th:text="${l.passo}"></td><td th:text="${l.pularam}"></td>
+                    <td><span class="admin-barra" th:style="'--p:' + ${l.percentual} + '%'" th:text="${l.percentual + '%'}"></span></td></tr></tbody></table></div>
+        </section>
+
+        <section class="form-card" aria-labelledby="textos-titulo">
+            <h2 id="textos-titulo">Textos dos passos</h2>
+            <p>A ordem e a parte da página que cada passo destaca são fixas. Quem ainda não viu o tutorial recebe o texto novo.</p>
+            <form th:each="p : ${passos}" method="post" th:action="@{/admin/tutorial/{chave}(chave=${p.chave})}" class="admin-tutorial-passo">
+                <h3 th:text="${p.ordem + '. ' + p.titulo}"></h3>
+                <label>Título<input name="titulo" th:value="${p.titulo}" minlength="3" maxlength="80" required></label>
+                <label>Texto<textarea name="texto" rows="2" minlength="10" maxlength="300" required th:text="${p.texto}"></textarea></label>
+                <p class="admin-subtitle" th:if="${p.atualizadoEm != null}" th:text="'Alterado por ' + ${p.atualizadoPor} + ' em ' + ${#temporals.format(p.atualizadoEm, 'dd/MM/yyyy HH:mm')}"></p>
+                <button type="submit" class="admin-button secondary" th:text="'Salvar passo ' + ${p.ordem}"></button>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

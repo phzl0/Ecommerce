@@ -1,0 +1,131 @@
+/* Trilha da página do passe (passe-trilha.js): cartaz pendurado, cards de entrada, último nível fixo e
+   janela de escolha. Só transform e opacity nas animações; sem :has() e sem sombra com desfoque. */
+
+/* Cartaz do título, pendurado no banner por duas cordas. */
+.lc-cartaz { position: relative; z-index: 2; display: flex; justify-content: flex-start; margin: -44px 0 14px; padding-top: 44px; }
+.lc-cartaz-corda { position: absolute; top: 0; width: 3px; height: 50px; border-radius: 2px; background: var(--lc-arte-madeira-2); }
+.lc-cartaz-corda.esquerda { left: 40px; }
+.lc-cartaz-corda.direita { left: 300px; }
+.lc-cartaz-placa {
+  position: relative; display: grid; gap: 4px; width: min(380px, 100%); padding: 16px 26px 14px;
+  border: 2px solid var(--lc-green); border-radius: 6px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--lc-green) 6%, transparent) 10px 12px),
+    linear-gradient(180deg, var(--lc-surface-alt), var(--lc-surface));
+  transform-origin: 50% -44px; animation: lc-cartaz-balanco 6s ease-in-out infinite;
+}
+.lc-cartaz-placa::before, .lc-cartaz-placa::after {
+  position: absolute; top: 7px; width: 9px; height: 9px; border: 2px solid var(--lc-arte-ferro); border-radius: 50%;
+  background: var(--lc-arte-ouro-2); content: "";
+}
+.lc-cartaz-placa::before { left: 34px; }
+.lc-cartaz-placa::after { left: 294px; }
+.lc-cartaz-placa h2 { margin: 6px 0 0; color: var(--lc-green); font-size: 1.15rem; font-style: italic; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; }
+.lc-cartaz-placa p { margin: 0; color: var(--lc-muted); font-size: .85rem; }
+@keyframes lc-cartaz-balanco { 0%, 100% { transform: rotate(-.6deg); } 50% { transform: rotate(.6deg); } }
+
+/* Trilha com três colunas: cards de entrada, níveis que rolam e o último nível fixo. */
+.lc-rail.lc-rail-com-final { grid-template-columns: auto minmax(0, 1fr) auto; }
+.lc-rail .lc-rail-entradas { width: 178px; padding: 6px; gap: 0; }
+/* O véu do Premium bloqueado cobre só os níveis que rolam: os cards de entrada e o último nível ficam com cor. */
+.lc-rail-com-final > .lc-premium-overlay { left: 179px; right: 200px; }
+.lc-entrada { align-self: stretch; display: grid; align-content: center; gap: 4px; padding: 10px; border-radius: 8px; text-align: left; }
+.lc-entrada strong { font-size: .9rem; line-height: 1.15; }
+.lc-entrada small { color: var(--lc-muted); font-size: .72rem; line-height: 1.3; }
+.lc-entrada em { color: var(--lc-muted); font-size: .75rem; font-style: normal; }
+.lc-entrada .lc-btn { min-height: 30px; padding: 4px 10px; font-size: .75rem; white-space: nowrap; }
+.lc-entrada-selo { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 2px 8px; border-radius: 4px; font-size: .66rem; font-style: italic; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.lc-entrada-selo svg { width: 12px; height: 12px; }
+.lc-entrada-link { color: var(--lc-green); font-size: .72rem; font-weight: 700; }
+.lc-entrada.premium {
+  position: relative; overflow: hidden; border: 1px solid var(--lc-arte-ouro-2);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--lc-arte-ouro-2) 30%, var(--lc-surface)), var(--lc-surface) 70%);
+}
+.lc-entrada.premium::after {
+  position: absolute; inset: 0 auto 0 -60%; width: 40%; pointer-events: none; content: "";
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--lc-arte-ouro) 35%, transparent), transparent);
+  animation: lc-entrada-brilho 4.5s ease-in-out infinite;
+}
+.lc-entrada.premium .lc-entrada-selo { background: var(--lc-tier-lendario); color: var(--lc-tier-fg); }
+.lc-entrada.premium strong { color: var(--lc-arte-ouro); }
+.lc-entrada.premium .lc-entrada-link { color: var(--lc-arte-ouro); }
+.lc-entrada.gratis { border: 1px dashed var(--lc-line); background: color-mix(in srgb, var(--lc-green) 8%, var(--lc-surface)); }
+.lc-entrada.gratis .lc-entrada-selo { background: var(--lc-arte-madeira); color: var(--lc-text); }
+@keyframes lc-entrada-brilho { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(450%); } }
+
+/* Último nível, fixo à direita da trilha. */
+.lc-rail-final {
+  position: relative; z-index: 1; display: grid; grid-template-rows: var(--lc-rail-rows); align-items: center; width: 200px;
+  border-left: 2px solid var(--lc-arte-ouro-2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lc-arte-ouro-2) 14%, var(--lc-surface)), var(--lc-surface) 50%, color-mix(in srgb, var(--lc-arte-madeira) 18%, var(--lc-surface)));
+}
+.lc-rail-node.final { justify-self: center; display: inline-flex; align-items: center; gap: 4px; min-width: 54px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); }
+.lc-rail-node.final svg { width: 14px; height: 14px; }
+.lc-final-celula { align-self: stretch; display: grid; justify-items: center; align-content: center; gap: 3px; margin: 5px; padding: 4px 6px 8px; border: 1px solid var(--lc-arte-ouro-2); border-radius: 10px; text-align: center; }
+.lc-final-celula.free { border-color: var(--lc-arte-madeira); }
+.lc-final-celula.vazia { border-style: dashed; }
+.lc-final-celula .lc-bau-dourado { width: 92px; height: 78px; }
+.lc-final-celula .lc-bau-minis img { width: 24px; height: 24px; }
+.lc-final-tipo { color: var(--lc-tier-lendario); font-size: .62rem; font-style: italic; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.lc-final-celula strong { overflow: hidden; max-width: 100%; color: var(--lc-text); font-size: .78rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.lc-final-celula .lc-reward-state { min-height: 28px; padding: 2px 12px; font-size: .75rem; }
+.lc-final-celula[data-estado="disponivel"] { border-width: 2px; border-color: var(--lc-green); }
+/* Baú de madeira aberto: o mesmo desenho do dourado, com madeira e luz mais quente. */
+.lc-bau-madeira-aberta .lc-bau-raios path, .lc-bau-madeira-aberta .lc-bau-luz { fill: var(--lc-arte-ouro-2); }
+.lc-bau-madeira-aberta .lc-our-dentro { fill: var(--lc-arte-madeira-3); }
+.lc-bau-madeira-aberta .lc-bau-minis img { border-color: var(--lc-arte-madeira); }
+
+/* "Ver N opções" nos cartões da trilha. */
+.lc-rail-opcoes { padding: 0; border: 0; background: none; color: var(--lc-green); font: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+/* Janela de escolha do prêmio. */
+.lc-escolha { width: min(640px, calc(100vw - 32px)); }
+.lc-escolha-topo { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.lc-escolha-topo small { color: var(--lc-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.lc-escolha-fechar { min-width: 36px; min-height: 36px; border: 1px solid var(--lc-line); border-radius: 6px; background: transparent; color: var(--lc-text); font-size: 20px; line-height: 1; cursor: pointer; }
+.lc-escolha-dica { margin: 8px 0 14px; color: var(--lc-muted); }
+.lc-escolha-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-escolha-lista li { display: grid; justify-items: center; gap: 8px; padding: 12px; border: 1px solid var(--lc-line); border-radius: 10px; text-align: center; }
+.lc-escolha-lista li[data-disponivel="nao"] { opacity: .6; }
+.lc-escolha-foto { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--lc-frame); }
+.lc-escolha-foto img { width: 82%; height: 82%; object-fit: contain; animation: lc-arte-flutua 3.2s ease-in-out infinite; }
+.lc-escolha-foto .lc-ver-perto { top: auto; right: 6px; bottom: 6px; min-height: 28px; padding: 2px 10px; font-size: 12px; }
+.lc-escolha-lista strong { color: var(--lc-text); font-size: 14px; }
+.lc-escolha-lista .lc-btn { width: 100%; min-height: 36px; }
+.lc-escolha-confirma { display: grid; justify-items: center; gap: 8px; margin-top: 12px; text-align: center; }
+.lc-escolha-confirma img { width: 160px; height: 160px; border-radius: 10px; background: var(--lc-frame); object-fit: contain; }
+.lc-escolha-confirma p { margin: 0; }
+.lc-escolha-aviso { padding: 8px 12px; border-left: 3px solid var(--lc-warning); border-radius: 4px; background: var(--lc-warning-soft); color: var(--lc-text); font-size: 14px; }
+.lc-escolha-confirma .lc-dialog-actions { justify-self: stretch; }
+
+@media (max-width: 760px) {
+  .lc-cartaz { margin-top: -28px; padding-top: 28px; }
+  .lc-cartaz-corda { height: 34px; }
+  .lc-cartaz-corda.direita { left: auto; right: 40px; }
+  .lc-cartaz-placa::after { left: auto; right: 34px; }
+  .lc-cartaz-placa { width: 100%; padding: 14px 18px 12px; transform-origin: 50% -28px; }
+  .lc-rail .lc-rail-entradas { width: 96px; padding: 3px; }
+  .lc-rail-com-final > .lc-premium-overlay { left: 97px; right: 132px; }
+  .lc-entrada { padding: 6px; }
+  .lc-entrada small, .lc-entrada em { display: none; }
+  .lc-entrada strong { font-size: .72rem; }
+  .lc-entrada .lc-btn { padding: 4px 6px; font-size: .66rem; white-space: normal; }
+  .lc-rail-final { width: 132px; }
+  .lc-final-celula .lc-bau-dourado { width: 64px; height: 56px; }
+  .lc-final-celula .lc-bau-minis img { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-cartaz-placa, .lc-entrada.premium::after, .lc-escolha-foto img { animation: none !important; }
+}
+
+/* Fundo animado meio escuro da trilha (etapa 5 de 22/12/2026): luzes que derivam devagar atrás dos cards, sem
+   tirar a leitura (os cards seguem opacos). Só transform; parado com movimento reduzido. Cores em --lc-trilha-*. */
+.lc-rail.lc-rail-com-final { background-image: linear-gradient(160deg, var(--lc-trilha-fundo-1), var(--lc-trilha-fundo-2)); }
+.lc-rail.lc-rail-com-final::before { position: absolute; inset: -30% -15%; z-index: -1; pointer-events: none; content: "";
+  background:
+    radial-gradient(closest-side at 20% 30%, var(--lc-trilha-luz), transparent),
+    radial-gradient(closest-side at 70% 70%, var(--lc-trilha-luz-2), transparent),
+    repeating-linear-gradient(115deg, transparent 0 46px, var(--lc-trilha-luz) 46px 48px, transparent 48px 120px);
+  animation: lc-trilha-deriva 22s ease-in-out infinite alternate; }
+@keyframes lc-trilha-deriva { from { transform: translate3d(-4%, -3%, 0); } to { transform: translate3d(4%, 3%, 0); } }
+@media (prefers-reduced-motion: reduce) { .lc-rail.lc-rail-com-final::before { animation: none; } }

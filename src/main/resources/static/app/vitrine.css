@@ -1,0 +1,137 @@
+/* Filtros do catálogo: um toque aplica */
+.lc-catalog-filters .lc-filter-card { display: grid; align-content: start; gap: 20px; }
+.lc-filter-group { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.lc-filter-group h3 { margin: 0; font-size: .95rem; font-weight: 600; }
+.lc-filter-group ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.lc-filter-group a { display: block; padding: 4px 0; color: var(--lc-muted); font-size: .875rem; line-height: 18px; overflow-wrap: anywhere; }
+.lc-filter-group a:hover { color: var(--lc-green-dark); }
+.lc-filter-group a.active { color: var(--lc-green-dark); font-weight: 600; }
+.lc-filter-group .lc-link-button { justify-self: start; min-height: 28px; font-size: .85rem; }
+.lc-filter-group .lc-filter-prices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; }
+.lc-filter-prices .lc-btn { min-height: 36px; padding: 0 10px; }
+.lc-filter-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); color: var(--lc-text); font: inherit; font-size: .875rem; font-weight: 600; text-align: left; cursor: pointer; }
+.lc-filter-switch + .lc-filter-switch { margin-top: -12px; }
+.lc-filter-switch small { color: var(--lc-muted); font-weight: 400; }
+.lc-filter-switch i { position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--lc-field-line); }
+.lc-filter-switch i::after { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; content: ""; transition: transform 120ms; }
+.lc-filter-switch[aria-checked="true"] i { background: var(--lc-green); }
+.lc-filter-switch[aria-checked="true"] i::after { transform: translateX(14px); }
+.lc-filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-size: .85rem; }
+.lc-filter-chips a { display: inline-block; padding: 6px 12px; border-radius: 16px; background: var(--lc-surface); box-shadow: var(--lc-shadow); color: var(--lc-text); line-height: 18px; overflow-wrap: anywhere; }
+.lc-filter-chips a.clear { padding-inline: 4px; background: none; box-shadow: none; color: var(--lc-green-dark); }
+
+/* Sacola */
+:is(.lc-filter-group, .lc-cart-item-links, .lc-saved-items, .lc-cart-place, .lc-cart-coupons) .lc-link-button { padding-inline: 0; font-family: inherit; }
+.lc-cart-options > section > a:not(.lc-btn) { color: var(--lc-green-dark); }
+.lc-cart-cep { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-bottom: 12px; }
+.lc-cart-cep label { display: grid; gap: 4px; min-width: 0; font-size: .85rem; }
+.lc-cart-cep > p { grid-column: 1 / -1; margin: 0; }
+.lc-cart-place { margin: 0 0 12px; }
+.lc-cart-place span { white-space: nowrap; }
+.lc-cart-place .lc-link-button { margin-left: 8px; }
+.lc-free-shipping { display: grid; gap: 8px; margin: 0 0 16px; font-size: .875rem; line-height: 1.35; }
+.lc-free-shipping p { margin: 0; }
+.lc-free-shipping a, .lc-free-shipping.done { color: var(--lc-green-dark); }
+.lc-free-shipping-bar { display: block; height: 6px; border-radius: 3px; background: var(--lc-line); overflow: hidden; }
+.lc-free-shipping-bar i { display: block; height: 100%; border-radius: inherit; background: var(--lc-green); }
+.lc-cart-item-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.lc-saved-items { padding: 20px; border: 0; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-saved-items h2 { margin: 0 0 12px; font-size: 1rem; }
+.lc-saved-items ul, .lc-cart-coupons ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.lc-saved-items li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--lc-line); }
+.lc-saved-items img { width: 64px; height: 64px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; }
+.lc-saved-items li > div { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.lc-saved-items strong { font-weight: 500; }
+.lc-saved-items p { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.lc-cart-coupons { margin-top: 16px; }
+.lc-cart-coupons h3 { margin: 0 0 4px; font-size: .85rem; }
+.lc-cart-coupons li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--lc-line); font-size: .85rem; }
+.lc-cart-coupons small { display: block; color: var(--lc-muted); }
+
+/* Ofertas */
+.lc-offers-page { display: grid; gap: 24px; }
+.lc-offers-page h2 { margin: 0 0 12px; font-size: .9rem; font-weight: 600; }
+.lc-offers-page .lc-product-grid { margin-bottom: 16px; }
+.lc-coupon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; margin: 0 0 8px; padding: 0; list-style: none; }
+.lc-coupon { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 16px; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-coupon > strong { color: var(--lc-green-dark); font-size: 1.15rem; line-height: 1.2; }
+.lc-coupon p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.lc-coupon small { color: var(--lc-muted); }
+.lc-coupon-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.lc-coupon-code { min-height: 40px; padding: 0 12px; border: 1px dashed var(--lc-field-line); border-radius: 6px; background: none; color: var(--lc-text); font: inherit; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+
+/* Produto: compartilhar, opiniões e compra fixa no celular */
+.lc-pdp-head .lc-share { position: absolute; top: 12px; right: 44px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--lc-green-dark); cursor: pointer; }
+.lc-pdp-head .lc-pdp-subtitle { padding-right: 92px; }
+.lc-pdp-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-review-helpful { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lc-review-helpful button { min-height: 36px; padding: 0 14px; border: 1px solid var(--lc-field-line); border-radius: 18px; background: none; color: var(--lc-text); font: inherit; font-size: 13px; cursor: pointer; }
+.lc-review-helpful button[aria-pressed="true"] { border-color: var(--lc-green); color: var(--lc-green-dark); font-weight: 600; }
+.lc-buy-bar { display: none; }
+@media (max-width: 800px) {
+  .lc-pdp-head .lc-share { top: -12px; }
+  .lc-buy-bar[data-visible="true"] { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--lc-line); background: var(--lc-surface); box-shadow: 0 -2px 8px rgb(0 0 0 / 12%); }
+  .lc-buy-bar p { display: grid; margin: 0; font-size: 18px; line-height: 22px; }
+  .lc-buy-bar small { color: var(--lc-green-dark); font-size: 12px; line-height: 15px; }
+  .lc-buy-bar .lc-btn { min-height: 46px; font-size: 16px; }
+  body:has(.lc-buy-bar[data-visible="true"]) :is(.lc-toast-region, .lc-gain-region) { bottom: 84px; }
+  .lc-app-shell:has(.lc-buy-bar) { padding-bottom: 72px; }
+}
+@media (max-width: 640px) {
+  .lc-offers-page .lc-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lc-filter-group a { padding: 8px 0; }
+}
+
+/* Comparar produtos (comparar.js) */
+.lc-compare-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 8px; padding: 0 10px; border: 1px solid var(--lc-field-line); border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font: inherit; font-size: 13px; cursor: pointer; }
+.lc-compare-toggle[aria-pressed="true"] { border-color: var(--lc-green-dark); color: var(--lc-green-dark); font-weight: 600; }
+.lc-compare-bar { position: fixed; z-index: 40; left: 50%; bottom: 16px; display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 18px; transform: translateX(-50%); border: 1px solid var(--lc-line); border-radius: 8px; background: var(--lc-surface); color: var(--lc-text); box-shadow: var(--lc-shadow); font-size: 14px; }
+.lc-compare-bar .lc-btn { min-height: 40px; white-space: nowrap; }
+.lc-compare-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin: 24px 0 16px; }
+.lc-compare-head h1 { margin: 0; font-size: 24px; }
+.lc-compare-only { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.lc-compare-empty { padding: 32px; border-radius: 6px; background: var(--lc-surface); }
+.lc-compare-scroll { overflow-x: auto; border-radius: 6px; background: var(--lc-surface); box-shadow: var(--lc-shadow); }
+.lc-compare-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.lc-compare-table th, .lc-compare-table td { padding: 12px 16px; border-bottom: 1px solid var(--lc-line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.lc-compare-table thead th { position: relative; font-weight: 400; }
+.lc-compare-table thead img { display: block; width: 100%; max-width: 160px; aspect-ratio: 1; margin: 0 auto 12px; object-fit: contain; border-radius: 4px; background: var(--lc-frame); }
+.lc-compare-table thead a { display: block; min-height: 40px; margin-bottom: 12px; color: var(--lc-text); }
+.lc-compare-table thead .lc-btn { width: 100%; }
+.lc-compare-table tbody th { position: sticky; left: 0; width: 160px; background: var(--lc-surface); color: var(--lc-muted); font-weight: 600; }
+.lc-compare-table tr > :first-child { width: 160px; }
+.lc-compare-differs td { background: var(--lc-green-soft); }
+.lc-compare-remove { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--lc-muted); font-size: 22px; cursor: pointer; }
+.lc-compare-more { margin: 16px 0 32px; }
+@media (max-width: 720px) {
+  .lc-compare-bar { left: 12px; right: 12px; bottom: 12px; transform: none; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .lc-product-page ~ .lc-compare-bar { bottom: 88px; } /* acima da barra de compra fixa */
+  .lc-compare-table { min-width: 560px; font-size: 13px; }
+  .lc-compare-table tr > :first-child { width: 124px; }
+  .lc-compare-table th, .lc-compare-table td { padding: 10px; overflow-wrap: normal; word-break: normal; }
+  .lc-compare-table thead th, .lc-compare-table td { overflow-wrap: anywhere; }
+}
+
+/* Compre junto (compre-junto.js) */
+.lc-buy-together-body { display: grid; grid-template-columns: 1fr 240px; gap: 24px; align-items: start; }
+.lc-buy-together-items { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lc-buy-together-items li { position: relative; display: flex; gap: 10px; align-items: flex-start; flex: 1 1 180px; max-width: 260px; }
+.lc-buy-together-items li.lc-off { opacity: .55; }
+.lc-buy-together-items label { position: relative; display: block; }
+.lc-buy-together-items input { position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; accent-color: var(--lc-green-dark); }
+.lc-buy-together-items img { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: 4px; background: var(--lc-frame); }
+.lc-buy-together-items div { display: grid; gap: 2px; font-size: 14px; }
+.lc-buy-together-items div span, .lc-buy-together-items small { color: var(--lc-muted); font-size: 12px; }
+.lc-buy-together-items small { color: var(--lc-green-dark); font-weight: 600; }
+.lc-buy-together-items s { color: var(--lc-muted); font-size: 12px; }
+.lc-buy-together-items b { font-size: 16px; font-weight: 500; }
+.lc-buy-together-plus { align-self: center; color: var(--lc-muted); font-size: 20px; }
+.lc-buy-together-total { display: grid; gap: 8px; padding: 16px; border-radius: 6px; background: var(--lc-surface-alt); }
+.lc-buy-together-total p { display: grid; margin: 0; font-size: 14px; }
+.lc-buy-together-total p strong { font-size: 24px; font-weight: 400; }
+.lc-buy-together-saving { color: var(--lc-green-dark); font-weight: 600; }
+.lc-buy-together-total small { color: var(--lc-muted); font-size: 12px; }
+@media (max-width: 720px) {
+  .lc-buy-together-body { grid-template-columns: 1fr; }
+  .lc-buy-together-items li { max-width: none; flex-basis: 100%; }
+}
