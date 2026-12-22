@@ -86,6 +86,19 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(event).toContainText(/Termina em/);
     await expect(event.getByRole("link", { name: "Comprar e ganhar XP" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Selos de eventos" })).toHaveCount(0);
+    // Curtir e avaliar o evento (etapa 2): a curtida e a média aparecem na loja; o comentário só no admin.
+    await event.getByRole("button", { name: /^Curtir Semana XP em Dobro/ }).click();
+    await expect(event.getByRole("button", { name: "Descurtir Semana XP em Dobro (1 curtida)" })).toBeVisible();
+    await event.getByRole("button", { name: "Avaliar evento" }).click();
+    await event.getByRole("radio", { name: "4 estrelas" }).click();
+    await event.getByLabel(/^Comentário/).fill("Gostei do evento de teste");
+    await event.getByRole("button", { name: "Enviar avaliação" }).click();
+    await expect(event.getByText(/^Obrigado! Sua opinião/)).toBeVisible();
+    await expect(event.getByLabel("Nota 4,0 de 5, 1 avaliação")).toBeVisible();
+    await expect(event.getByRole("button", { name: "Sua nota: 4" })).toBeVisible();
+    await admin.goto("/admin/eventos");
+    await admin.getByRole("listitem").filter({ hasText: "Semana XP em Dobro" }).getByRole("link", { name: /^Opiniões · 1 curtida · 4,0 \(1\)$/ }).click();
+    await expect(admin.getByRole("cell", { name: "Gostei do evento de teste" })).toBeVisible();
     // No passe, o evento aparece só como aviso: a faixa do topo com a contagem regressiva; fechada, fica fechada nesta sessão.
     await page.goto("/passe");
     await expect(page.locator("#eventos")).toHaveCount(0);

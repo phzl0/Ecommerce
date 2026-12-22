@@ -1,6 +1,7 @@
 package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.model.Notificacao;
+import com.paulo.ecommerce.service.EventoOpiniaoService;
 import com.paulo.ecommerce.service.EventoSemanalService;
 import com.paulo.ecommerce.service.NotificacaoService;
 import com.paulo.ecommerce.service.UsuarioService;
@@ -15,12 +16,33 @@ public class EngajamentoApiController {
   private final UsuarioService usuarios;
   private final NotificacaoService notificacoes;
   private final EventoSemanalService eventos;
+  private final EventoOpiniaoService opinioes;
 
   public EngajamentoApiController(UsuarioService usuarios, NotificacaoService notificacoes,
-      EventoSemanalService eventos) {
+      EventoSemanalService eventos, EventoOpiniaoService opinioes) {
     this.usuarios = usuarios;
     this.notificacoes = notificacoes;
     this.eventos = eventos;
+    this.opinioes = opinioes;
+  }
+
+  /** Curtidas e média de cada evento listado, com a opinião da própria conta (sem conta, só os totais). */
+  @GetMapping("/events/opinions")
+  public List<EventoOpiniaoService.Resumo> opinioes(@AuthenticationPrincipal UserDetails user) {
+    return opinioes.resumo(user == null ? null : usuarioId(user));
+  }
+
+  public record Curtida(boolean curtir) {}
+  public record Avaliacao(int nota, String comentario) {}
+
+  @PostMapping("/account/events/{id}/like")
+  public void curtir(@PathVariable Long id, @RequestBody Curtida pedido, @AuthenticationPrincipal UserDetails user) {
+    opinioes.curtir(id, user.getUsername(), pedido.curtir());
+  }
+
+  @PostMapping("/account/events/{id}/review")
+  public void avaliar(@PathVariable Long id, @RequestBody Avaliacao pedido, @AuthenticationPrincipal UserDetails user) {
+    opinioes.avaliar(id, user.getUsername(), pedido.nota(), pedido.comentario());
   }
 
   @GetMapping("/events")

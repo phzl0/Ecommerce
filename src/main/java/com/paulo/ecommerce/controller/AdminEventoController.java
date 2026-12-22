@@ -1,6 +1,7 @@
 package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.model.TipoEvento;
+import com.paulo.ecommerce.service.EventoOpiniaoService;
 import com.paulo.ecommerce.service.EventoSemanalService;
 import com.paulo.ecommerce.repository.PasseTemporadaRepository;
 import java.math.BigDecimal;
@@ -17,10 +18,23 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminEventoController {
   private final EventoSemanalService eventos;
   private final PasseTemporadaRepository temporadas;
+  private final EventoOpiniaoService opinioes;
 
-  public AdminEventoController(EventoSemanalService eventos, PasseTemporadaRepository temporadas) {
+  public AdminEventoController(EventoSemanalService eventos, PasseTemporadaRepository temporadas, EventoOpiniaoService opinioes) {
     this.eventos = eventos;
     this.temporadas = temporadas;
+    this.opinioes = opinioes;
+  }
+
+  /** Opiniões de um evento: curtidas, notas e comentários (só a equipe lê os comentários). */
+  @GetMapping("/{id}/opinioes")
+  public String opinioes(@PathVariable Long id, Model model) {
+    var evento = eventos.listar(null).stream().filter(e -> e.id().equals(id)).findFirst()
+        .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+    model.addAttribute("evento", evento);
+    model.addAttribute("resumo", opinioes.resumo(java.util.List.of(id), null).get(0));
+    model.addAttribute("opinioes", opinioes.doEvento(id));
+    return "admin/eventos-opinioes";
   }
 
   public record Rascunho(String titulo, String descricao, LocalDateTime inicio, LocalDateTime fim,
@@ -67,6 +81,8 @@ public class AdminEventoController {
         .toList());
     model.addAttribute("ativos", ativos);
     model.addAttribute("tipos", TipoEvento.values());
+    model.addAttribute("opinioes", opinioes.resumo(null).stream()
+        .collect(java.util.stream.Collectors.toMap(EventoOpiniaoService.Resumo::eventoId, r -> r)));
     return "admin/eventos";
   }
 }

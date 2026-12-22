@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opiniões do evento | LEVEL COMMERCE</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='eventos')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div><span class="admin-eyebrow" th:text="${evento.tipoRotulo}">EVENTO</span>
+            <h1 th:text="${'Opiniões: ' + evento.titulo}">Opiniões</h1>
+            <p class="admin-subtitle">Curtidas, notas e comentários dos clientes. Os comentários só a equipe lê; na loja aparecem as curtidas e a média.</p></div>
+            <a href="/admin/eventos" class="admin-button secondary">Voltar aos eventos</a>
+        </header>
+        <section class="form-card">
+            <dl class="admin-data-grid">
+                <div><dt>Curtidas</dt><dd th:text="${resumo == null ? 0 : resumo.curtidas}">0</dd></div>
+                <div><dt>Avaliações</dt><dd th:text="${resumo == null ? 0 : resumo.avaliacoes}">0</dd></div>
+                <div><dt>Média</dt><dd th:text="${resumo == null || resumo.avaliacoes == 0 ? '—' : #numbers.formatDecimal(resumo.media, 1, 1, 'COMMA') + ' de 5'}">—</dd></div>
+                <div><dt>Situação</dt><dd th:text="${evento.estado}"></dd></div>
+            </dl>
+        </section>
+        <section class="form-card" aria-labelledby="lista-opinioes">
+            <h2 id="lista-opinioes">Opiniões</h2>
+            <p th:if="${opinioes.empty}">Nenhum cliente opinou sobre este evento ainda.</p>
+            <div class="admin-table-wrap" th:unless="${opinioes.empty}">
+                <table class="admin-table">
+                    <thead><tr><th>Cliente</th><th>Curtiu</th><th>Nota</th><th>Comentário</th><th>Atualizado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${opinioes}">
+                        <td th:text="${o.cliente}"></td>
+                        <td th:text="${o.curtiu ? 'Sim' : 'Não'}"></td>
+                        <td th:text="${o.nota == null ? '—' : o.nota + ' ★'}"></td>
+                        <td th:text="${o.comentario == null ? '—' : o.comentario}"></td>
+                        <td th:text="${#temporals.format(o.atualizadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
