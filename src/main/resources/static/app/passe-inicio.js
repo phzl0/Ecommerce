@@ -1,13 +1,14 @@
 /** PassLevel na página inicial (etapa 4 do passe e marca): painel preto com hexágonos, a foto do jogador com o VIP
  * atual, nível e XP, prêmios prontos e, à direita, o mini mapa do progresso (passe-minimapa.js; antes, o card do
- * lendário do Premium), com a compra do Premium para quem não tem.
+ * lendário do Premium), com a compra do Premium para quem não tem. Embaixo dos prêmios, o evento da semana (ao vivo
+ * ou o próximo), lido da própria página (meta lc-evento), para o bloco sair pronto, sem a tela pular.
  * A trilha inteira fica em /passe (passe.js). Animações só de transform/opacity, desligadas com movimento reduzido. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { AppLink, buildLoginUrl, currency, getJson, html, requireLogin, pontos } from "./common.js";
-import { ARTE, ProgressoNivel } from "./jogo.js";
+import { ARTE, ProgressoNivel, eventoDaPagina, tempoAte } from "./jogo.js";
 import { Avatar } from "./cabecalho.js";
 import { Icon } from "./experience.js";
-import { claimPassReward, tempoRestante, usePassOverview } from "./passe-dados.js";
+import { XP_POR_REAL, claimPassReward, tempoRestante, usePassOverview } from "./passe-dados.js";
 import { MiniMapa } from "./passe-minimapa.js";
 
 const arte = r => r.imagemUrl || ARTE[r.categoria] || ARTE.digital;
@@ -37,14 +38,32 @@ function Jogador({ auth, vip }) {
 }
 
 /** Quanto a compra rende, em frase com um exemplo (no lugar da moeda "R$ 1", etapa 6 de 22/12/2026).
- *  O mesmo número do servidor (PasseService.xpDaCompra). */
-export const XP_POR_REAL = 5000;
+ *  XP_POR_REAL fica em passe-dados.js (o mesmo número do servidor, PasseService.xpDaCompra). */
 const EXEMPLO_REAIS = 50;
 function XpDaCompra() {
   return html`<${AppLink} href="/catalogo" className="lc-pl-xpcompra">
     <${Icon} name="cart" />
     <span><strong>Compras também sobem o passe</strong>
       <small>Uma compra de ${currency(EXEMPLO_REAIS)} rende ${pontos(EXEMPLO_REAIS * XP_POR_REAL)} XP: são ${pontos(XP_POR_REAL)} XP por real, depois do pagamento aprovado.</small></span>
+  <//>`;
+}
+
+/** Evento que está rolando (ou o próximo, até 48 h antes), com chama e brilho; leva à página de eventos. */
+function EventoDoPasse() {
+  const [evento] = useState(eventoDaPagina);
+  const agora = Date.now();
+  const valido = evento != null && new Date(evento.fim) > agora;
+  const aoVivo = valido && new Date(evento.inicio) <= agora;
+  const tempo = valido ? tempoAte(aoVivo ? evento.fim : evento.inicio, agora)?.texto : null;
+  return html`<${AppLink} href="/eventos" className="lc-pl-evento" data-vivo=${aoVivo ? "sim" : null}>
+    <span className="lc-pl-evento-icone" aria-hidden="true"><${Icon} name="flame" /></span>
+    <span className="lc-pl-evento-texto">
+      <small>${aoVivo ? html`<i aria-hidden="true"></i>Evento ao vivo` : valido ? "Evento em breve" : "Eventos da semana"}</small>
+      <strong>${valido ? evento.titulo : "Um evento novo toda semana"}</strong>
+      <em>${aoVivo ? `Termina em ${tempo}` : valido ? `Começa em ${tempo}` : "Compre no período e ganhe XP extra"}</em>
+    </span>
+    ${valido && evento.multiplicador > 1 ? html`<b className="lc-pl-evento-mult">${evento.multiplicador}×<small>XP</small></b>` : null}
+    <span className="lc-pl-evento-brilho" aria-hidden="true"></span>
   <//>`;
 }
 
@@ -121,6 +140,7 @@ export function PasseInicio({ auth, notifyGain }) {
 </li></ul>
             <${AppLink} href="/passe/missoes" className="lc-pl-link">Ver missões de hoje →<//>`
           : html`<p>Todos os prêmios da temporada foram liberados.</p>`}
+          <${EventoDoPasse} />
           ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
         </div>
         <${MiniMapa} auth=${auth} pass=${pass} levels=${pass.niveis} />

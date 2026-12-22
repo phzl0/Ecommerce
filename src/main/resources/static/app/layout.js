@@ -23,7 +23,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
     <${Icon} name="pin" />
     <span><small>Enviar para</small><strong>${address ? `${address.cidade} · ${formatCep(address.cep)}` : "Adicionar endereço"}</strong></span>
   <//>`;
-  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/ofertas", "Ofertas"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"], ["/eventos", "Eventos"]];
+  const links = [["/", "Início"], ["/catalogo", "Catálogo"], ["/passe", "Passe mensal"], ["/passe/missoes", "Missões"], ["/eventos", "Eventos"]];
   const staff = ["ADMIN", "OPERACAO", "ATENDIMENTO", "CATALOGO"].includes(auth.role);
   // Para a equipe, "Administração" fica no menu do perfil (como o "Vender" do Mercado Livre); sem conta, só na demonstração local.
   const adminLink = staff || (!auth.authenticated && auth.ambienteLocal)
@@ -92,7 +92,7 @@ function MobileMenu({ drawer, close, auth, path, categories, adminLink }) {
     </header>
     ${auth.authenticated ? html`<div className="lc-drawer-passlevel" onClick=${event => { if (event.target.closest("a")) close(); }}><${FaixaPassLevel} auth=${auth} /></div>` : null}
     <nav aria-label="Menu lateral" onClick=${event => { if (event.target.closest("a")) close(); }}>
-      ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"], ["/ofertas", "Ofertas", "tag"]].map(item)}
+      ${[["/", "Início", "home"], ["/catalogo", "Catálogo", "search"]].map(item)}
       ${categories.length ? html`<details><summary><${Icon} name="menu" /><span>Categorias</span></summary>
         ${categories.map(category => html`<${AppLink} key=${category.id} href=${`/catalogo?categoriaId=${category.id}`}>${category.nome}<//>`)}
       </details>` : null}

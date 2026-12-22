@@ -10,7 +10,6 @@ import { ProductShelf } from "./home.js";
 import { Icon } from "./experience.js";
 import { ARTE, ProgressoNivel, XpBar } from "./jogo.js";
 import { BannerPasseArte } from "./passe-arte.js";
-import { MapaTesouro } from "./passe-mapa.js";
 import { RewardTrail } from "./passe-trilha.js";
 import { tempoRestante, usePassOverview } from "./passe-dados.js";
 
@@ -159,7 +158,6 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
       <${TutorialPasse} tutorial=${tutorial} conta=${auth.id} aoTerminar=${terminarTutorial} />
     <//>` : null}
     <${RewardTrail} auth=${auth} overview=${overview} notifyGain=${notifyGain} />
-    <${MapaTesouro} auth=${auth} pass=${pass} levels=${levels} />
     <${PassInfo} auth=${auth} pass=${pass} />
     ${products.length ? html`<div className="lc-page lc-pass-products">
       <${ProductShelf} title="Produtos da loja" products=${products} />

@@ -3,6 +3,9 @@ import { useEffect, useState } from "./vendor/react-bundle.js";
 import { getJson, postJson, trackPassAction } from "./common.js";
 
 /** Inicia a compra do Passe Premium e leva ao pagamento. */
+/** XP por real gasto, o mesmo número do servidor (PasseService.xpDaCompra). */
+export const XP_POR_REAL = 5000;
+
 export async function comprarPremium() {
   const resposta = await postJson("/api/pass/premium", {});
   window.location.assign(resposta.redirectUrl);

@@ -53,14 +53,8 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await tutorial.getByRole("button", { name: "Pular", exact: true }).click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator(".lc-gain-toast").first()).toContainText("Bônus do tutorial");
-  // Mapa do tesouro embaixo da trilha: os 30 níveis, os lendários nos níveis 1, 15 e 30 e a foto do jogador no nível atual.
-  const mapa = page.getByRole("region", { name: "Mapa do tesouro" });
-  await expect(mapa.locator(".lc-mapa-no")).toHaveCount(30);
-  await expect(mapa.locator(".lc-mapa-tesouro")).toHaveCount(3);
-  await expect(mapa.getByRole("link", { name: /^Nível 15: .*lendário/ })).toHaveAttribute("href", "#trilha-do-passe");
-  await expect(mapa.locator(".lc-mapa-voce")).toHaveCount(1);
-  expect(await mapa.evaluate(element => !element.closest("header")
-    && Boolean(document.getElementById("trilha-do-passe").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+  // O mapa do tesouro saiu da página do passe (22/12/2026).
+  await expect(page.locator(".lc-mapa")).toHaveCount(0);
   // Banner na altura padrão com a arte animada (300 × 225, igual à de missões e eventos), sem card de compra.
   await expect(page.locator(".lc-level-pass-header .lc-pl-banner-card")).toHaveCount(0);
   const arte = await page.locator(".lc-level-pass-header .lc-banner-arte > svg").boundingBox();
@@ -75,6 +69,11 @@ test("catalog, private pass, checkout without live charges and profile", async (
   const comparacao = page.getByRole("dialog", { name: "Gratuito ou Premium?" });
   await expect(comparacao.getByRole("heading", { name: "O que muda" })).toBeVisible();
   await expect(comparacao.getByText("Moeda D")).toBeVisible();
+  // Tudo escuro: os prêmios em miniatura nas cartas e "O que muda" em tabela (XP, pontos VIP, recompensas e moedas).
+  await expect(comparacao.getByLabel("Prêmios da trilha Premium").getByRole("listitem").first()).toBeVisible();
+  const tabela = comparacao.getByRole("table");
+  for (const grupo of ["Ganhos de XP", "Pontos VIP", "Recompensas", "Moedas da loja"]) await expect(tabela).toContainText(grupo);
+  await expect(comparacao.locator(".lc-cmp-jogo")).toHaveCSS("background-color", "rgb(10, 13, 10)");
   await page.keyboard.press("Escape");
   await expect(comparacao).toHaveCount(0);
   // O olho do 3D só nos lendários da trilha.
@@ -101,12 +100,6 @@ test("catalog, private pass, checkout without live charges and profile", async (
     const free = element.parentElement.querySelector(".lc-rail-reward.free").getBoundingClientRect();
     return layer.top === premium.top && layer.bottom === premium.bottom && layer.bottom < free.top;
   })).toBeTruthy();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  // Com "reduzir movimento", o mapa fica parado.
-  await expect(mapa.locator(".lc-mapa-voce-pino")).toHaveCSS("animation-name", "none");
-  await mapa.locator(".lc-mapa-tesouro").first().click();
-  await expect(page).toHaveURL(/#trilha-do-passe$/);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.getByRole("navigation", { name: "Navegação da loja" })
     .getByRole("link", { name: "Missões", exact: true })).toBeVisible();
   await expect(page.getByText(/Recompensa final ·/)).toHaveCount(0);
@@ -139,6 +132,9 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(homePass.getByRole("img", { name: /^Mapa da temporada: você está no nível \d+ de \d+/ })).toBeVisible();
   await expect(homePass.locator(".lc-pl-mm-voce")).toHaveCount(1);
   await expect(homePass.getByText("Compras também sobem o passe")).toBeVisible();
+  // Embaixo dos prêmios, o evento da semana (ao vivo, o próximo ou o convite), levando à página de eventos.
+  await expect(homePass.locator(".lc-pl-evento")).toHaveAttribute("href", "/eventos");
+  await expect(homePass.getByRole("link", { name: "Ver a trilha completa →" })).toHaveAttribute("href", "/passe#trilha-do-passe");
   await expect(homePass.locator(".lc-pl-moeda")).toHaveCount(0);
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();
   const sections = await home.locator("section").evaluateAll(sections =>

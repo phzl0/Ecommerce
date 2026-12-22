@@ -93,6 +93,18 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(vitrine.getByRole("article").first()).toBeVisible();
     await expect(vitrine.getByText(/^\dx XP$/).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Perguntas rápidas" })).toBeVisible();
+    // Só os eventos ao vivo têm cartão; ao lado do calendário, os 4 eventos do mês com a situação de cada um e a
+    // janela de detalhes de cada tipo (edição, ganhos, edições passadas, como funciona e avaliações).
+    await expect(page.getByRole("region", { name: "Em breve" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Encerrados recentemente" })).toHaveCount(0);
+    const doMes = page.getByRole("complementary", { name: "Os 4 eventos do mês" });
+    await expect(doMes.getByRole("listitem")).toHaveCount(4);
+    await doMes.getByRole("button", { name: "Ver detalhes: Corrida XP" }).click();
+    const detalhes = page.getByRole("dialog", { name: "Corrida XP" });
+    for (const titulo of ["Ganhos", "Edições passadas e prêmios", "Como funciona", "Avaliações"])
+      await expect(detalhes.getByRole("heading", { name: titulo, exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(detalhes).toHaveCount(0);
     // Curtir e avaliar o evento (etapa 2): a curtida e a média aparecem na loja; o comentário só no admin.
     await event.getByRole("button", { name: /^Curtir Semana XP em Dobro/ }).click();
     await expect(event.getByRole("button", { name: "Descurtir Semana XP em Dobro (1 curtida)" })).toBeVisible();

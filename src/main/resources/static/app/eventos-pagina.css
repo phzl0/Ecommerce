@@ -306,3 +306,117 @@ li[data-voce] > .lc-podio-avatar { border-color: var(--lc-area); }
 .lc-podio-premios .lc-btn { min-height: 32px; padding: 0 12px; font-size: .78rem; }
 @keyframes lc-podio-sobe { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lc-podio-degraus li { animation: none; } }
+
+/* Calendário menor com o card vertical dos 4 eventos do mês ao lado (22/12/2026). As barras do calendário são
+   botões que abrem a janela de detalhes. */
+.lc-eventos-topo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.lc-eventos-topo .lc-fluxo-grade { grid-template-columns: repeat(var(--dias), minmax(18px, 1fr)); min-width: 560px; padding: 22px 10px 10px; }
+.lc-eventos-topo .lc-fluxo-dia { font-size: .62rem; }
+.lc-eventos-topo .lc-fluxo-linha { min-height: 38px; }
+.lc-eventos-topo .lc-fluxo-barra { gap: 6px; padding: 4px 7px; }
+.lc-eventos-topo .lc-fluxo-barra svg { width: 15px; height: 15px; }
+.lc-eventos-topo .lc-fluxo-barra strong { font-size: .72rem; }
+.lc-eventos-topo .lc-fluxo-barra small { font-size: .6rem; }
+button.lc-fluxo-barra { font: inherit; text-align: left; cursor: pointer; }
+.lc-eventos-mes { display: grid; gap: 10px; }
+.lc-eventos-mes ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-eventos-mes li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--lc-line);
+  border-left: 4px solid var(--lc-area); border-radius: 10px; background: var(--lc-surface); }
+.lc-eventos-mes li[data-situacao="ao-vivo"] { border-color: var(--lc-area); background: linear-gradient(100deg, color-mix(in srgb, var(--lc-area) 22%, var(--lc-surface)), var(--lc-surface)); }
+.lc-eventos-mes li[data-situacao="encerrado"], .lc-eventos-mes li[data-situacao="sem"] { opacity: .7; }
+.lc-eventos-mes-icone { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2));
+  color: var(--lc-tier-fg); }
+.lc-eventos-mes-icone svg { width: 19px; height: 19px; }
+.lc-eventos-mes-texto { display: grid; min-width: 0; }
+.lc-eventos-mes-texto strong { font-size: .86rem; }
+.lc-eventos-mes-texto small { display: inline-flex; align-items: center; gap: 5px; color: var(--lc-muted); font-size: .72rem; }
+.lc-eventos-mes li[data-situacao="ao-vivo"] small { color: var(--lc-area); font-weight: 800; }
+.lc-eventos-mes small i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: lc-evento-pisca 1.4s ease-in-out infinite; }
+.lc-eventos-mes-ver { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 8px 0 10px; border: 1px solid var(--lc-line); border-radius: 8px;
+  background: transparent; color: var(--lc-text); font: inherit; font-size: .74rem; font-weight: 800; cursor: pointer; }
+.lc-eventos-mes-ver svg { width: 14px; height: 14px; }
+.lc-eventos-mes-ver:hover, .lc-eventos-mes-ver:focus-visible { border-color: var(--lc-area); color: var(--lc-area); }
+
+/* Lendários do evento embaixo do selo: miniaturas com moldura lendária, flutuando, e um brilho que atravessa. */
+.lc-ecard-lendarios { display: grid; gap: 6px; }
+.lc-ecard-lendarios small { color: var(--lc-tier-lendario); font-size: .7rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.lc-ecard-lendarios ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-ecard-lendarios li { animation: lc-arte-flutua 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.8s); }
+.lc-ecard-lendarios a { position: relative; display: grid; place-items: center; overflow: hidden; width: 64px; height: 64px; border: 2px solid var(--lc-tier-lendario);
+  border-radius: 10px; background: var(--lc-frame); }
+.lc-ecard-lendarios img { width: 82%; height: 82%; object-fit: contain; transition: transform .2s ease-out; }
+.lc-ecard-lendarios a:hover img, .lc-ecard-lendarios a:focus-visible img { transform: scale(1.12); }
+.lc-ecard-lendarios-brilho { position: absolute; inset: 0 auto 0 -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 60%), transparent); animation: lc-ecard-brilho 4s ease-in-out infinite; }
+.lc-ecard-lendarios li:nth-child(2) .lc-ecard-lendarios-brilho { animation-delay: .4s; }
+.lc-ecard-lendarios li:nth-child(3) .lc-ecard-lendarios-brilho { animation-delay: .8s; }
+.lc-ecard-lendarios li:nth-child(4) .lc-ecard-lendarios-brilho { animation-delay: 1.2s; }
+@keyframes lc-ecard-brilho { 0%, 60% { transform: translateX(0); } 100% { transform: translateX(400%); } }
+
+/* Janela de detalhes de cada tipo de evento (eventos-detalhes.js): escura, na cor do tipo. */
+.lc-dialog.lc-ev-detalhes { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 0; border: 0; background: transparent; }
+.lc-dialog.lc-ev-detalhes:not([open]) { display: none; }
+.lc-dialog.lc-ev-detalhes[open] { animation: lc-cmp-entra .3s ease-out both; }
+.lc-jogo-painel.lc-evd { overflow: visible; display: grid; gap: 16px; padding: 20px; border-top: 3px solid var(--lc-area); border-radius: 14px;
+  background: radial-gradient(90% 50% at 100% 0, color-mix(in srgb, var(--lc-area) 22%, transparent), transparent 60%), var(--lc-canvas); color: var(--lc-text); }
+.lc-evd-topo { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: start; gap: 14px; }
+.lc-evd-icone { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); }
+.lc-evd-icone svg { width: 26px; height: 26px; }
+.lc-evd-topo h2 { margin: 2px 0 4px; color: var(--lc-text); font-size: 1.4rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-evd-topo p { margin: 0; color: var(--lc-muted); font-size: .9rem; }
+.lc-evd-edicao { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--lc-area); border-radius: 12px; background: color-mix(in srgb, var(--lc-area) 10%, transparent); }
+.lc-evd-edicao[data-situacao="encerrado"] { border-color: var(--lc-line); background: transparent; }
+.lc-evd-edicao header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-evd-edicao header small { color: var(--lc-area); font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.lc-evd-edicao .lc-ecard-situacao { background: color-mix(in srgb, var(--lc-area) 30%, transparent); color: var(--lc-text); }
+.lc-evd-edicao h3 { margin: 0; font-size: 1.1rem; font-style: italic; font-weight: 900; }
+.lc-evd-edicao p { margin: 0; color: var(--lc-muted); font-size: .86rem; }
+.lc-evd-tempo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lc-evd-tempo svg { width: 14px; height: 14px; }
+.lc-evd-tempo strong { color: var(--lc-text); }
+.lc-evd-edicao .lc-btn { justify-self: start; min-height: 38px; }
+.lc-evd-bloco { display: grid; gap: 10px; }
+.lc-evd-bloco h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-evd-bloco h3 svg { width: 18px; height: 18px; color: var(--lc-area); }
+.lc-evd-ganhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-evd-ganhos li { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-evd-ganhos svg { width: 18px; height: 18px; color: var(--lc-area); }
+.lc-evd-ganhos strong { font-size: 1rem; }
+.lc-evd-ganhos small { color: var(--lc-muted); font-size: .72rem; }
+.lc-evd-linhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-evd-linhas li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 8px; border: 1px solid var(--lc-line); border-radius: 8px; }
+.lc-evd-linhas img, .lc-evd-linhas li > span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--lc-frame); object-fit: contain; color: var(--lc-area); }
+.lc-evd-linhas li > span svg { width: 18px; height: 18px; }
+.lc-evd-linhas small { color: var(--lc-muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.lc-evd-linhas strong { font-size: .78rem; }
+.lc-evd-passadas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-evd-passadas > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-evd-passadas > li > div { display: grid; gap: 4px; min-width: 0; }
+.lc-evd-passadas small { color: var(--lc-muted); font-size: .74rem; }
+.lc-evd-nota { display: inline-flex; align-items: center; gap: 4px; }
+.lc-evd-nota svg { width: 13px; height: 13px; color: var(--lc-tier-lendario); }
+.lc-evd-passadas em { color: var(--lc-muted); font-size: .72rem; font-style: normal; font-weight: 800; white-space: nowrap; }
+.lc-evd-passadas em[data-ok] { color: var(--lc-green); }
+.lc-evd-passos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-evd-passos li { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-evd-passos li > span svg { width: 18px; height: 18px; color: var(--lc-area); }
+.lc-evd-passos strong { font-size: .86rem; }
+.lc-evd-passos em { margin-right: 6px; color: var(--lc-area); font-style: normal; }
+.lc-evd-passos small { color: var(--lc-muted); font-size: .76rem; }
+.lc-evd-opinioes > small { color: var(--lc-muted); }
+.lc-evd-opinioes .lc-opiniao { padding: 10px 0 0; }
+.lc-evd-vazio { margin: 0; color: var(--lc-muted); font-size: .84rem; }
+
+@media (max-width: 900px) {
+  .lc-eventos-topo { grid-template-columns: minmax(0, 1fr); }
+  .lc-evd-ganhos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lc-evd-topo { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .lc-evd-passadas > li { grid-template-columns: auto minmax(0, 1fr); }
+  .lc-evd-passadas em { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-eventos-mes small i, .lc-ecard-lendarios li, .lc-ecard-lendarios-brilho, .lc-ev-detalhes[open] { animation: none !important; }
+  .lc-ecard-lendarios img { transition: none; }
+}

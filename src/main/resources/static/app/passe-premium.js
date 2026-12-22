@@ -1,19 +1,21 @@
 /**
- * Comparação Gratuito × Premium do PassLevel (etapa 5 de 22/12/2026): janela aberta pelos cards do começo da
- * trilha (a página /passe/premium saiu; o endereço antigo abre a trilha com esta janela). Os números vêm da trilha
- * e das missões da temporada. "O que muda" em cartões claros, com as moedas da loja (D, P e S: nomes e valores de
- * exemplo, a definir) e as fotos dos lendários físicos. Animação leve: entrada da janela e dos cartões, só
- * transform/opacity, parada com movimento reduzido. Estilos em passe-premium.css.
+ * Comparação Gratuito × Premium do PassLevel: janela aberta pelos cards do começo da trilha (a página /passe/premium
+ * saiu; o endereço antigo abre a trilha com esta janela). Desde 22/12/2026 a janela é toda escura: cada carta traz
+ * os prêmios da sua trilha em miniatura e "O que muda" é uma tabela (XP, pontos VIP, recompensas e moedas). Os
+ * números vêm da trilha, das missões e da configuração VIP da temporada; as moedas D, P e S são exemplo (nomes e
+ * quantidades a definir). Animação leve: entrada da janela e das linhas, só transform/opacity, parada com movimento
+ * reduzido. Estilos em passe-premium.css.
  */
 import React, { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { buildLoginUrl, currency, html, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { ARTE } from "./jogo.js";
-import { BauDourado, BauMadeiraAberta } from "./passe-arte.js";
-import { comprarPremium } from "./passe-dados.js";
+import { XP_POR_REAL, comprarPremium } from "./passe-dados.js";
 
 const arteDe = r => r.imagemUrl || ARTE[r.categoria] || ARTE.digital;
 const limpo = nome => (nome || "").replace(/ · demonstração$/i, "");
+const ORDEM = { lendario: 0, epico: 1, raro: 2, comum: 3 };
+const RARIDADE = { lendario: "Lendário", epico: "Épico", raro: "Raro", comum: "Comum" };
 
 /** Moeda da loja (exemplo): disco com a letra. Cores em --lc-moeda-* (level-brand.css). */
 export function Moeda({ letra }) {
@@ -24,18 +26,38 @@ export function Moeda({ letra }) {
   </svg>`;
 }
 
-const MOEDAS = [["D", "Moeda D"], ["P", "Moeda P"], ["S", "Moeda S"]];
+/** Moedas por temporada, só de exemplo (nomes e quantidades ainda serão definidos com o cliente). */
+const MOEDAS = [["D", "Moeda D", 1000, 6000], ["P", "Moeda P", 0, 800], ["S", "Moeda S", 0, 250]];
 
-function Cartao({ icone, titulo, gratis, premium, i }) {
-  const celula = v => v === true ? html`<${Icon} name="check" />` : v === false ? html`<span aria-label="Não tem">—</span>` : v;
-  return html`<li className="lc-cmp-cartao" style=${{ "--i": i }}>
-    <span className="lc-cmp-icone" aria-hidden="true"><${Icon} name=${icone} /></span>
-    <strong>${titulo}</strong>
-    <dl>
-      <div><dt>Gratuito</dt><dd>${celula(gratis)}</dd></div>
-      <div className="premium"><dt>Premium</dt><dd>${celula(premium)}</dd></div>
-    </dl>
-  </li>`;
+/** Prêmios da trilha em miniatura, os mais raros primeiro. */
+function Miniaturas({ premios, rotulo, max = 8 }) {
+  const lista = [...premios].sort((a, b) => (ORDEM[a.destaque] ?? 3) - (ORDEM[b.destaque] ?? 3) || a.nivel - b.nivel);
+  if (!lista.length) return null;
+  return html`<div className="lc-pp-minis" aria-label=${rotulo}>
+    <ul>${lista.slice(0, max).map((r, i) => html`<li key=${r.recompensaId} data-destaque=${r.destaque} style=${{ "--i": i }}
+        title=${`${limpo(r.titulo)} · nível ${r.nivel}`}>
+      <img src=${arteDe(r)} alt="" loading="lazy" decoding="async" />
+      <span className="lc-pp-mini-nivel">${r.nivel}</span>
+      <span className="lc-sr-only">${limpo(r.titulo)}, nível ${r.nivel}, ${RARIDADE[r.destaque] || "Comum"}</span>
+    </li>`)}</ul>
+    ${lista.length > max ? html`<small>+${lista.length - max} prêmios na trilha</small>` : null}
+  </div>`;
+}
+
+const sim = html`<${Icon} name="check" /><span className="lc-sr-only">Sim</span>`;
+const nao = html`<span className="lc-cmp-nao" aria-label="Não tem">—</span>`;
+
+function Linha({ titulo, gratis, premium, nota, i }) {
+  return html`<tr style=${{ "--i": i }}>
+    <th scope="row">${titulo}${nota ? html`<small>${nota}</small>` : null}</th>
+    <td>${gratis === true ? sim : gratis === false ? nao : gratis}</td>
+    <td className="premium">${premium === true ? sim : premium === false ? nao : premium}</td>
+  </tr>`;
+}
+
+function Grupo({ icone, titulo, exemplo }) {
+  return html`<tr className="lc-cmp-grupo"><th colSpan="3" scope="colgroup"><${Icon} name=${icone} />${titulo}
+    ${exemplo ? html`<em className="lc-cmp-exemplo">exemplo</em>` : null}</th></tr>`;
 }
 
 export function ComparacaoPasse({ auth, overview, aoFechar }) {
@@ -53,11 +75,12 @@ export function ComparacaoPasse({ auth, overview, aoFechar }) {
   const gratis = lista.filter(r => !r.premium);
   const premium = lista.filter(r => r.premium);
   const lendarios = tipo => tipo.filter(r => r.destaque === "lendario");
-  const fisicos = lendarios(lista).filter(r => r.categoria === "fisico" || r.tipoDigital === "Fisico")
-    .sort((a, b) => b.premium - a.premium || a.nivel - b.nivel).slice(0, 6);
-  const missoes = pass ? [...pass.missoesDiarias, ...pass.missoesSemanais, ...pass.missoesMensais] : [];
-  const missoesPremium = missoes.filter(m => m.premium);
-  const xpPremium = missoesPremium.reduce((soma, m) => soma + m.xpRecompensa, 0);
+  const fisicos = tipo => lendarios(tipo).filter(r => r.categoria === "fisico");
+  const soma = missoes => missoes.reduce((total, m) => total + m.xpRecompensa, 0);
+  const deTodos = missoes => (missoes || []).filter(m => !m.premium);
+  const extras = pass ? [...pass.missoesDiarias, ...pass.missoesSemanais, ...pass.missoesMensais].filter(m => m.premium) : [];
+  const xpExtras = soma(extras);
+  const vip = pass?.vip;
   const ativo = Boolean(pass?.premiumAtivo);
 
   async function comprar() {
@@ -67,8 +90,16 @@ export function ComparacaoPasse({ auth, overview, aoFechar }) {
   }
   const botao = ativo ? html`<span className="lc-pp-ativo"><${Icon} name="shield" /> Premium ativo nesta temporada</span>`
     : auth.ready && auth.authenticated && !auth.compraPremium ? html`<span className="lc-pp-ativo">O Premium abre em breve.</span>`
-    : html`<button type="button" className="lc-btn lc-btn-primary lc-pp-comprar" disabled=${comprando} onClick=${comprar}>
-      ${comprando ? "Abrindo…" : auth.authenticated ? `Liberar Premium${pass?.precoPremium ? ` · ${currency(pass.precoPremium)}` : ""}` : "Entrar e liberar Premium"}</button>`;
+    : html`<button type="button" className="lc-pp-comprar" disabled=${comprando} onClick=${comprar}>
+        <span className="lc-pp-comprar-brilho" aria-hidden="true"></span>
+        <span className="lc-pp-comprar-icone" aria-hidden="true"><${Icon} name="star" /></span>
+        <span className="lc-pp-comprar-texto"><strong>${comprando ? "Abrindo…" : auth.authenticated ? "Liberar Premium" : "Entrar e liberar Premium"}</strong>
+          <small>Lendário físico garantido</small></span>
+        ${pass?.precoPremium && !comprando ? html`<span className="lc-pp-comprar-preco">${currency(pass.precoPremium)}</span>` : null}
+      </button>`;
+
+  let i = 0;
+  const linha = (props, chave = props.titulo) => html`<${Linha} key=${chave} i=${i++} ...${props} />`;
 
   return React.createPortal(html`<dialog className="lc-dialog lc-comparacao" ref=${dialogo} aria-labelledby="lc-cmp-titulo"
     onClose=${aoFechar} onClick=${event => { if (event.target === dialogo.current) fechar(); }}>
@@ -82,9 +113,9 @@ export function ComparacaoPasse({ auth, overview, aoFechar }) {
     <div className="lc-pp-cartas">
       <article className="lc-pp-carta gratis">
         <span className="lc-pp-selo">Grátis</span>
-        <${BauMadeiraAberta} minis=${lendarios(gratis).slice(0, 3).map(arteDe)} />
         <h3>Trilha gratuita</h3>
         <p className="lc-pp-preco">R$ 0</p>
+        <${Miniaturas} premios=${gratis} rotulo="Prêmios da trilha gratuita" />
         <ul>
           <li><${Icon} name="check" /> ${gratis.length || "Vários"} prêmios na temporada</li>
           <li><${Icon} name="check" /> Missões todo dia</li>
@@ -94,52 +125,64 @@ export function ComparacaoPasse({ auth, overview, aoFechar }) {
       </article>
       <article className=${`lc-pp-carta premium${ativo ? " ativo" : ""}`}>
         <span className="lc-pp-brilho" aria-hidden="true"></span>
-        <span className="lc-pp-particulas" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(i => html`<i key=${i} style=${{ "--i": i }}></i>`)}</span>
+        <span className="lc-pp-particulas" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map(n => html`<i key=${n} style=${{ "--i": n }}></i>`)}</span>
         <span className="lc-pp-selo">Premium</span>
-        <${BauDourado} minis=${lendarios(premium).sort((a, b) => a.nivel - b.nivel).slice(0, 3).map(arteDe)} />
         <h3>Trilha Premium</h3>
         <p className="lc-pp-preco">${pass?.precoPremium ? currency(pass.precoPremium) : "Por temporada"}</p>
+        <${Miniaturas} premios=${premium} rotulo="Prêmios da trilha Premium" />
         <ul>
           <li><${Icon} name="check" /> Tudo do gratuito e mais ${premium.length || "vários"} prêmios</li>
           <li><${Icon} name="check" /> ${lendarios(premium).length || "Vários"} prêmios lendários</li>
-          <li><${Icon} name="check" /> ${missoesPremium.length ? `${missoesPremium.length} missões extras com ${pontos(xpPremium)} XP` : "Missões extras exclusivas"}</li>
-          <li><${Icon} name="check" /> Lendário físico garantido ao comprar</li>
+          <li><${Icon} name="check" /> ${extras.length ? `${extras.length} missões extras com ${pontos(xpExtras)} XP` : "Missões extras exclusivas"}</li>
         </ul>
         ${botao}
       </article>
     </div>
-    </div>
 
-    <section className="lc-cmp-muda lc-claro" aria-labelledby="lc-cmp-muda">
+    <section className="lc-cmp-muda" aria-labelledby="lc-cmp-muda">
       <h3 id="lc-cmp-muda">O que muda</h3>
-      <ul className="lc-cmp-cartoes">
-        <${Cartao} i=${0} icone="gift" titulo="Prêmios da trilha" gratis=${`${gratis.length} prêmios`} premium=${`+${premium.length} prêmios`} />
-        <${Cartao} i=${1} icone="star" titulo="Prêmios lendários" gratis=${`${lendarios(gratis).length}`} premium=${`+${lendarios(premium).length}`} />
-        <${Cartao} i=${2} icone="bolt" titulo="Missões Premium" gratis=${false}
-          premium=${missoesPremium.length ? `${missoesPremium.length} · ${pontos(xpPremium)} XP` : "Exclusivas"} />
-        <${Cartao} i=${3} icone="box" titulo="Lendário físico ao comprar" gratis=${false} premium=${true} />
-        <${Cartao} i=${4} icone="check" titulo="Missões do dia, da semana e do mês" gratis=${true} premium=${true} />
-        <${Cartao} i=${5} icone="cart" titulo="XP das compras" gratis=${true} premium=${true} />
-        <li className="lc-cmp-cartao lc-cmp-moedas" style=${{ "--i": 6 }}>
-          <strong>Moedas da loja <em className="lc-cmp-exemplo">exemplo</em></strong>
-          <ul>${MOEDAS.map(([letra, nome]) => html`<li key=${letra}><${Moeda} letra=${letra} /><span>${nome}</span>
-            <span className="lc-cmp-barras" role="img" aria-label=${`${nome}: o Premium rende muito mais que o gratuito`}>
-              <i className="gratis"></i><i className="premium"></i></span></li>`)}</ul>
-          <small><span className="lc-cmp-legenda gratis">Gratuito</span> <span className="lc-cmp-legenda premium">Premium</span>
-            No Premium você ganha muito mais moedas. Nomes e valores ainda serão definidos.</small>
-        </li>
-      </ul>
+      <div className="lc-cmp-tabela-caixa">
+      <table className="lc-cmp-tabela">
+        <thead><tr><td></td><th scope="col">Gratuito</th><th scope="col" className="premium">Premium</th></tr></thead>
+        <tbody>
+          <${Grupo} icone="bolt" titulo="Ganhos de XP" />
+          ${pass ? [
+            linha({ titulo: "Missões do dia", gratis: `${pontos(soma(deTodos(pass.missoesDiarias)))} XP`, premium: `${pontos(soma(deTodos(pass.missoesDiarias)))} XP` }),
+            linha({ titulo: "Missões da semana", gratis: `${pontos(soma(deTodos(pass.missoesSemanais)))} XP`, premium: `${pontos(soma(deTodos(pass.missoesSemanais)))} XP` }),
+            linha({ titulo: "Missões do mês", gratis: `${pontos(soma(deTodos(pass.missoesMensais)))} XP`, premium: `${pontos(soma(deTodos(pass.missoesMensais)))} XP` }),
+            linha({ titulo: "Missões extras Premium", gratis: false, premium: extras.length ? `+${pontos(xpExtras)} XP` : true,
+              nota: extras.length ? `${extras.length} missões só do Premium` : null }),
+          ] : linha({ titulo: "Missões do dia, da semana e do mês", gratis: true, premium: html`${sim} + extras` })}
+          ${linha({ titulo: "Compras", gratis: `${pontos(XP_POR_REAL)} XP por real`, premium: `${pontos(XP_POR_REAL)} XP por real`, nota: "Depois do pagamento aprovado" })}
 
-      ${fisicos.length ? html`<div className="lc-cmp-fisicos">
-        <h3>Lendários físicos da temporada</h3>
-        <ul>${fisicos.map((r, i) => html`<li key=${r.recompensaId} style=${{ "--i": i }}>
-          <span className="lc-cmp-foto"><img src=${arteDe(r)} alt="" loading="lazy" decoding="async" /></span>
-          <small>${r.premium ? "Premium" : "Grátis"} · nível ${r.nivel}</small><strong>${limpo(r.titulo)}</strong></li>`)}</ul>
-      </div>` : null}
-      <p className="lc-pp-nota"><small>O Premium vale para a temporada do mês. O XP é o mesmo nas duas trilhas: o Premium libera os prêmios e as missões extras.</small></p>
+          <${Grupo} icone="shield" titulo="Pontos VIP" />
+          ${vip ? [
+            linha({ titulo: "Por missão concluída", gratis: `${pontos(vip.porMissao)} pontos`, premium: `${pontos(vip.porMissao)} pontos` }),
+            linha({ titulo: "Missões extras Premium", gratis: false, premium: extras.length ? `+${pontos(extras.length * vip.porMissao)} pontos` : true }),
+            linha({ titulo: "Bônus ao liberar o Premium", gratis: false, premium: `+${pontos(vip.bonusPremium)} pontos`,
+              nota: vip.bonusPrimeiroPremium ? `+${pontos(vip.bonusPrimeiroPremium)} no primeiro Premium da conta` : null }),
+          ] : [
+            linha({ titulo: "Missões e compras", gratis: true, premium: true }),
+            linha({ titulo: "Bônus ao liberar o Premium", gratis: false, premium: true }),
+          ]}
+
+          <${Grupo} icone="gift" titulo="Recompensas" />
+          ${linha({ titulo: "Prêmios na trilha", gratis: `${gratis.length}`, premium: `${gratis.length + premium.length}` })}
+          ${linha({ titulo: "Prêmios lendários", gratis: `${lendarios(gratis).length}`, premium: `${lendarios(gratis).length + lendarios(premium).length}` })}
+          ${linha({ titulo: "Lendários físicos", gratis: `${fisicos(gratis).length}`, premium: `${fisicos(gratis).length + fisicos(premium).length}` })}
+          ${linha({ titulo: "Lendário físico garantido ao comprar", gratis: false, premium: true })}
+
+          <${Grupo} icone="tag" titulo="Moedas da loja" exemplo=${true} />
+          ${MOEDAS.map(([letra, nome, livre, pago]) => linha({ titulo: html`<span className="lc-cmp-moeda"><${Moeda} letra=${letra} />${nome}</span>`,
+            gratis: livre ? pontos(livre) : nao, premium: pontos(pago) }, letra))}
+        </tbody>
+      </table>
+      </div>
+      <p className="lc-pp-nota"><small>Moedas: nomes e quantidades de exemplo, ainda a definir. O Premium vale para a temporada do mês; o XP das compras é o mesmo nas duas trilhas.</small></p>
     </section>
 
     ${erro || overview.error ? html`<p className="lc-form-notice error" role="alert">${erro || overview.error}</p>` : null}
     <div className="lc-pp-final">${botao}<button type="button" className="lc-btn lc-btn-ghost" onClick=${fechar}>Ver a trilha</button></div>
+    </div>
   </dialog>`, document.body);
 }

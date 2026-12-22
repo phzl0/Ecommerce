@@ -215,7 +215,13 @@ public class PasseService {
         produtosParaAvaliar,
         temporada.getFimEm(),
         sequencia.dias(usuario.getId()),
-        tutorialPasse.pendente(usuario));
+        tutorialPasse.pendente(usuario),
+        vipDoPasse());
+  }
+
+  private PasseDashboardResponse.VipDoPasse vipDoPasse() {
+    var cfg = fidelidade.config();
+    return new PasseDashboardResponse.VipDoPasse(cfg.pontosMissao, cfg.bonusPasseTemporada, cfg.bonusPrimeiroPasse);
   }
 
   /** Histórico completo de XP da conta entre dois dias (página /passe/historico). */
