@@ -145,6 +145,8 @@ public class SecurityConfig {
                     .requestMatchers("/api/cep/**", "/api/store/**", "/api/auth/me", "/api/auth/register",
                         "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/email/confirm", "/api/auth/email/change/confirm", "/api/events")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/events/opinions")
+                    .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/checkout/quote").permitAll()
                     .requestMatchers("/api/checkout/**")
                     .hasAnyRole(CONTAS)

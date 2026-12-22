@@ -8,6 +8,7 @@ import { XpBar, tempoAte } from "./jogo.js";
 import { BannerCarousel } from "./carrossel.js";
 import { SeloEvento, dia, estadoDoSelo, resgatar, useEventos } from "./eventos.js";
 import { FluxoDoMes, TiposDeEvento, bannerDe, situacaoDe, tipoDe } from "./eventos-tipos.js";
+import { OpiniaoEvento, useOpinioes } from "./eventos-opiniao.js";
 
 const RESGATE_MS = 7 * 864e5;
 const hora = valor => { const d = new Date(valor); return `${dia(d)} às ${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`; };
@@ -26,6 +27,7 @@ function bannerDoEvento(evento) {
 
 export function EventsPage({ auth, notifyGain }) {
   const dados = useEventos(auth);
+  const opinioes = useOpinioes(auth);
   const [ocupado, setOcupado] = useState(null);
   const avisar = (titulo, texto) => notifyGain(titulo, texto, "prize");
   const aoResgatar = evento => resgatar(evento, { carregar: dados.carregar, setErro: dados.setErro, setOcupado, avisar });
@@ -37,7 +39,7 @@ export function EventsPage({ auth, notifyGain }) {
     .sort((a, b) => new Date(b.fim) - new Date(a.fim)).slice(0, 4);
   const banners = [BANNER_ABERTURA, ...[...aoVivo, ...proximos].slice(0, 5).map(bannerDoEvento)];
   const cartao = evento => html`<${CartaoEvento} key=${evento.id} evento=${evento} auth=${auth}
-    ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} />`;
+    ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} opiniao=${opinioes.porEvento[evento.id]} aoOpinar=${opinioes.carregar} />`;
   const carregando = dados.eventos === null && !dados.erro;
 
   return html`<main className="lc-events-main">
@@ -94,7 +96,7 @@ function Regras({ evento }) {
 }
 
 /** Cartão do evento na cor do tipo: situação, tempo, regras, selo com o progresso do cliente e a ação. */
-function CartaoEvento({ evento, auth, ocupado, onResgatar }) {
+function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) {
   const tipo = tipoDe(evento);
   const situacao = situacaoDe(evento);
   const estado = auth.authenticated ? estadoDoSelo(evento) : situacao === "agendado" ? "agendado" : "andamento";
@@ -110,7 +112,7 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar }) {
     <div className="lc-ecard-corpo">
       <div className="lc-ecard-titulo">
         <h3 id=${`evento-titulo-${evento.id}`}>${evento.titulo}</h3>
-        <strong className="lc-evento-mult">${evento.multiplicador}×<small>XP</small></strong>
+        ${evento.multiplicador > 1 ? html`<strong className="lc-evento-mult">${evento.multiplicador}×<small>XP</small></strong>` : null}
       </div>
       <p>${evento.descricao}</p>
       ${situacao === "encerrado" ? html`<p className="lc-ecard-tempo"><${Icon} name="clock" />
@@ -131,6 +133,7 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar }) {
         : situacao === "ao-vivo" ? html`<${AppLink} href=${destino} className="lc-btn lc-btn-primary">Comprar e ganhar XP<//>`
         : !auth.authenticated && situacao !== "encerrado" ? html`<a className="lc-btn lc-btn-ghost" href="/login?returnUrl=%2Feventos">Entre para participar</a>` : null}
     </footer>
+    <${OpiniaoEvento} evento=${evento} resumo=${opiniao} auth=${auth} aoMudar=${aoOpinar} />
   </article>`;
 }
 
