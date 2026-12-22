@@ -147,6 +147,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/events/opinions")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/events/*/community")
+                    .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/checkout/quote").permitAll()
                     .requestMatchers("/api/checkout/**")
                     .hasAnyRole(CONTAS)

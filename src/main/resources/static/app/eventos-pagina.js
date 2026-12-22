@@ -9,6 +9,7 @@ import { BannerCarousel } from "./carrossel.js";
 import { SeloEvento, dia, estadoDoSelo, resgatar, useEventos } from "./eventos.js";
 import { FluxoDoMes, TiposDeEvento, bannerDe, situacaoDe, tipoDe } from "./eventos-tipos.js";
 import { OpiniaoEvento, useOpinioes } from "./eventos-opiniao.js";
+import { PainelComunidade } from "./eventos-comunidade.js";
 
 const RESGATE_MS = 7 * 864e5;
 const hora = valor => { const d = new Date(valor); return `${dia(d)} às ${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`; };
@@ -119,6 +120,7 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) 
           ${evento.podeResgatar ? html`Resgate até <strong>${dia(new Date(evento.fim).getTime() + RESGATE_MS)}</strong>` : "Evento encerrado"}</p>`
         : html`<${Relogio} ate=${situacao === "ao-vivo" ? evento.fim : evento.inicio} rotulo=${situacao === "ao-vivo" ? "Termina em" : "Começa em"} />`}
       <${Regras} evento=${evento} />
+      ${evento.tipo === "COMUNIDADE" ? html`<${PainelComunidade} evento=${evento} auth=${auth} />` : null}
       <div className="lc-ecard-selo">
         <${SeloEvento} evento=${evento} estado=${estado} />
         <div><small>Selo do evento</small><strong>${evento.selo}</strong>

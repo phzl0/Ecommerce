@@ -176,4 +176,21 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
         ORDER BY p.dataPedido ASC
         """)
   List<Pedido> doPeriodo(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
+
+  /** Compras aprovadas no período (Missão da Comunidade): sem prêmio, troca, Premium ou pedido cancelado; um
+   *  reembolso total tira a compra da conta. Com usuários, só as deles (meta do grupo). */
+  @org.springframework.data.jpa.repository.Query("select count(p) from Pedido p where p.pagamento.status = "
+      + "com.paulo.ecommerce.model.Pagamento$StatusPagamento.APROVADO and p.pagamento.pagoEm >= :inicio "
+      + "and p.pagamento.pagoEm < :fim and p.status <> com.paulo.ecommerce.model.Pedido$Status.CANCELADO "
+      + "and p.recompensa = false and p.pedidoOrigemId is null and p.temporadaPasseId is null")
+  long comprasAprovadasEntre(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio,
+      @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
+
+  @org.springframework.data.jpa.repository.Query("select count(p) from Pedido p where p.usuario.id in :usuarios "
+      + "and p.pagamento.status = com.paulo.ecommerce.model.Pagamento$StatusPagamento.APROVADO and p.pagamento.pagoEm >= :inicio "
+      + "and p.pagamento.pagoEm < :fim and p.status <> com.paulo.ecommerce.model.Pedido$Status.CANCELADO "
+      + "and p.recompensa = false and p.pedidoOrigemId is null and p.temporadaPasseId is null")
+  long comprasAprovadasEntre(@org.springframework.data.repository.query.Param("usuarios") java.util.Collection<Long> usuarios,
+      @org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio,
+      @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
 }
