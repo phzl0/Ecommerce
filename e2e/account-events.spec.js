@@ -103,6 +103,13 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(event.getByText(/^Obrigado! Sua opinião/)).toBeVisible();
     await expect(event.getByLabel("Nota 4,0 de 5, 1 avaliação")).toBeVisible();
     await expect(event.getByRole("button", { name: "Sua nota: 4" })).toBeVisible();
+    // O comentário é público: aparece na lista do evento, marcado como seu, sem botão de responder nem de curtir o próprio.
+    await event.getByRole("button", { name: "Comentários (1)" }).click();
+    const comentarios = event.getByRole("region", { name: "Comentários sobre Semana XP em Dobro" });
+    await expect(comentarios.getByRole("button", { name: "Mais relevantes" })).toHaveAttribute("aria-pressed", "true");
+    await expect(comentarios.getByText("Gostei do evento de teste")).toBeVisible();
+    await expect(comentarios.getByText(/\(você\)$/)).toBeVisible();
+    await expect(comentarios.getByRole("button", { name: /Responder|Curtir o comentário/ })).toHaveCount(0);
     await admin.goto("/admin/eventos");
     await admin.getByRole("listitem").filter({ hasText: "Semana XP em Dobro" }).getByRole("link", { name: /^Opiniões · 1 curtida · 4,0 \(1\)$/ }).click();
     await expect(admin.getByRole("cell", { name: "Gostei do evento de teste" })).toBeVisible();

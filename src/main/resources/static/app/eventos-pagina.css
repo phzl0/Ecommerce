@@ -202,3 +202,28 @@ button.lc-opiniao-curtir { cursor: pointer; }
 .lc-evento-perguntas details { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); }
 .lc-evento-perguntas summary { padding: 10px 14px; font-weight: 800; cursor: pointer; }
 .lc-evento-perguntas details p { margin: 0; padding: 0 14px 12px; color: var(--lc-muted); font-size: .85rem; }
+
+/* Comentários públicos dos eventos (etapa 3 de 22/12/2026): sem respostas, só curtidas. */
+.lc-opiniao-ver { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--lc-text);
+  font: inherit; font-weight: 800; cursor: pointer; }
+.lc-opiniao-ver svg { width: 16px; height: 16px; }
+.lc-comentarios { display: grid; gap: 10px; }
+.lc-comentarios-ordem { display: flex; gap: 6px; }
+.lc-comentarios-ordem button { min-height: 30px; padding: 0 12px; border: 1px solid var(--lc-line); border-radius: 999px; background: transparent;
+  color: var(--lc-muted); font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.lc-comentarios-ordem button[aria-pressed="true"] { border-color: var(--lc-area); color: var(--lc-text); }
+.lc-comentarios ul { display: grid; gap: 8px; max-height: 420px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.lc-comentarios li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--lc-line); border-radius: 10px; }
+.lc-comentarios li[data-meu] { border-color: var(--lc-area); }
+.lc-comentarios-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-weight: 900; }
+.lc-comentarios header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: .82rem; }
+.lc-comentarios header small { margin-left: auto; color: var(--lc-muted); }
+.lc-comentarios-nota { color: var(--lc-tier-lendario); letter-spacing: 1px; }
+.lc-comentarios li p { margin: 4px 0 6px; font-size: .86rem; overflow-wrap: anywhere; }
+.lc-comentarios-curtir { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border: 1px solid var(--lc-line); border-radius: 999px;
+  background: transparent; color: var(--lc-muted); font: inherit; font-size: .76rem; font-weight: 800; }
+button.lc-comentarios-curtir { cursor: pointer; }
+.lc-comentarios-curtir svg { width: 14px; height: 14px; }
+.lc-comentarios-curtir[aria-pressed="true"] { border-color: var(--lc-area); color: var(--lc-area); }
+.lc-comentarios-vazio { margin: 0; color: var(--lc-muted); font-size: .84rem; }
