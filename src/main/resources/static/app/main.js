@@ -366,7 +366,10 @@ function App() {
         data=${homeData}
         auth=${auth}
         address=${auth.authenticated ? address : null}
-        trail=${html`<${React.Suspense} fallback=${null}><${PasseInicio} auth=${auth} notifyGain=${notifyGain} /><//>`}
+        trail=${html`<${React.Suspense} fallback=${html`<section className="lc-section lc-passe-inicio" aria-hidden="true">
+          <div className="lc-pl-painel lc-jogo-painel"><header className="lc-pl-topo"><h2><span>Pass</span>Level</h2></header>
+          <div className=${`lc-pl-grade lc-pl-reserva${document.querySelector('meta[name="lc-sessao"]') ? "" : " convite"}`}></div></div></section>`}>
+          <${PasseInicio} auth=${auth} notifyGain=${notifyGain} /><//>`}
       />
     `;
   }, [path, route, homeData, auth, cart, cartCoupon, immediateItem, addresses, path === "/conta/correio" && notificationBox]);

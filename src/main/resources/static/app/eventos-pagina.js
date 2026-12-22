@@ -38,7 +38,8 @@ export function EventsPage({ auth, notifyGain }) {
     </header>
     <section id="eventos" className="lc-page lc-events-page" aria-label="Eventos da loja">
       ${dados.erro ? html`<p className="lc-form-notice error" role="alert">${dados.erro}</p>` : null}
-      ${dados.eventos === null && !dados.erro ? html`<div className="lc-evento-reserva" role="status">Carregando eventos…</div>`
+      ${dados.eventos === null && !dados.erro ? html`<div className="lc-evento-reserva" role="status">Carregando eventos…</div>
+          <div className=${`lc-evento-reserva-selos${auth.authenticated || (!auth.ready && document.querySelector('meta[name="lc-sessao"]')) ? " com-conta" : ""}`} aria-hidden="true"></div>`
         : html`
           ${destaque ? html`<${EventoDestaque} evento=${destaque} auth=${auth} ocupado=${ocupado} onResgatar=${() => aoResgatar(destaque)} />`
             : html`<${SemEventoAoVivo} proximo=${proximos[0]} />`}

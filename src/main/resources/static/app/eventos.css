@@ -87,7 +87,15 @@
 .lc-earte-xp { fill: var(--lc-area-2); font-size: 18px; font-style: italic; font-weight: 900; }
 
 .lc-events-main .lc-events-page { display: grid; gap: 28px; padding-block: 24px 40px; }
-.lc-evento-reserva { min-height: 280px; color: var(--lc-muted); }
+/* Enquanto carrega: o lugar do aviso "nenhum evento ao vivo" e o dos selos (com conta, a grade; sem conta, o convite). */
+.lc-evento-reserva { min-height: 90px; color: var(--lc-muted); }
+.lc-evento-reserva-selos { min-height: 116px; }
+.lc-evento-reserva-selos.com-conta { min-height: 293px; }
+@media (max-width: 760px) {
+  .lc-evento-reserva { min-height: 186px; }
+  .lc-evento-reserva-selos { min-height: 172px; }
+  .lc-evento-reserva-selos.com-conta { min-height: 472px; }
+}
 .lc-evento-bloco { display: grid; gap: 12px; }
 .lc-evento-titulo { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--lc-text); font-size: 1rem; font-style: italic; text-transform: uppercase; }
 .lc-evento-titulo svg { width: 18px; height: 18px; color: var(--lc-area-2); }

@@ -60,10 +60,30 @@ function NextReward({ pass }) {
 function CardPremiumBanner({ auth, pass, levels }) {
   const [comprando, setComprando] = useState(false);
   const [erro, setErro] = useState("");
+  // Enquanto a trilha carrega: o mesmo card, invisível, para o banner não crescer depois (celular).
+  if (!levels) return html`<aside className="lc-pl-banner-card reserva" aria-hidden="true">
+    <span className="lc-pl-banner-arte"></span><span className="lc-pl-banner-texto"><small>${"\u00a0"}</small><strong>${"\u00a0"}</strong>
+      <em>${"\u00a0"}</em><span className="lc-btn">${"\u00a0"}</span></span></aside>`;
   const alvo = lendarioPremium(levels, pass);
-  if (!alvo || alvo.ativo) return null;
+  if (!alvo) return null;
   const r = alvo.premio;
-  const nome = (r.opcoes?.[0]?.nome || r.titulo).replace(/ · demonstração$/i, "");
+  const limpo = nome => nome.replace(/ · demonstração$/i, "");
+  const nome = limpo(r.opcoes?.[0]?.nome || r.titulo);
+  // Com Premium: a meta do último lendário, sem botão de compra (mesmo tamanho do card de compra).
+  if (alvo.ativo) {
+    const opcoes = (r.opcoes || []).map(o => limpo(o.nome));
+    return html`<aside className="lc-pl-banner-card" aria-label="Passe Premium ativo">
+      <span className="lc-pl-banner-arte"><${EtiquetaRaridade} destaque="lendario" />
+        <img src=${r.imagemUrl || ARTE.fisico} alt="" decoding="async" /></span>
+      <span className="lc-pl-banner-texto">
+        <small>Premium ativo · ${r.resgatado ? "prêmio no Baú" : `nível ${r.nivel}`}</small>
+        <strong>${r.resgatado ? r.titulo : `Chegue ao nível ${r.nivel}`}</strong>
+        <em>${r.resgatado ? "Prêmio lendário garantido." : opcoes.length > 1
+          ? `e escolha entre ${opcoes.slice(0, -1).join(", ")} e ${opcoes[opcoes.length - 1]}.` : `e ganhe ${opcoes[0] || r.titulo}.`}</em>
+        <a href="#trilha-do-passe" className="lc-btn lc-btn-ghost">Ver a trilha</a>
+      </span>
+    </aside>`;
+  }
   async function comprar() {
     if (!auth.authenticated) { window.location.assign(buildLoginUrl("/passe")); return; }
     setComprando(true); setErro("");
@@ -149,7 +169,8 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
       notify("Você alcançou o último nível", "Confira as recompensas da temporada.");
     }
   }, [pass, notify, auth.id]);
-  const cardPremium = Boolean(levels && !pass?.premiumAtivo && lendarioPremium(levels, pass));
+  // O card ocupa o lugar da arte sempre que a trilha tem um lendário físico Premium (e enquanto carrega).
+  const cardPremium = !levels || Boolean(lendarioPremium(levels, pass));
   return html`<main className="lc-level-pass">
     <header className="lc-rewards-banner lc-level-pass-header">
       <div className=${`lc-page lc-rewards-banner-content${cardPremium ? " com-card" : ""}`}>
@@ -157,6 +178,8 @@ export function PassPage({ auth, route, notify, notifyGain, products }) {
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1 className="lc-passlevel-titulo"><span>Pass</span>Level</h1>
           ${pass ? html`<p className="lc-pass-season">${pass.temporadaNome} <span>· ${pass.temporadaPeriodo}</span></p>`
+            // Com sessão, enquanto carrega: o lugar da linha da temporada (uma linha), não o texto do visitante (duas).
+            : comSessao && !auth.ready || auth.authenticated ? html`<p className="lc-pass-season">${"\u00a0"}</p>`
             : html`<p>Suba de nível com suas compras e missões e desbloqueie recompensas na temporada.</p>`}
           ${pass ? html`<${AppLink} href="/passe/missoes" className="lc-level-pass-progress">
             <div>
@@ -315,7 +338,7 @@ function RewardTrail({ auth, overview, notifyGain, standalone = false }) {
         <${AppLink} href=${`/conta/bau/${claimedItem}/entrega`}>Receber agora →<//>
         <${AppLink} href="/conta/beneficios">Ver Baú<//></div>` : null}
       ${error || overview.error ? html`<p className="lc-form-notice error" role="alert">${error || overview.error}</p>` : null}
-      ${!levels ? !overview.error ? html`<p role="status">Carregando temporada…</p>` : null : html`
+      ${!levels ? !overview.error ? html`<p role="status" className="lc-rail-carregando">Carregando temporada…</p>` : null : html`
       ${standalone && pass?.premiumAtivo ? premiumAccess : null}
       <div className="lc-rail-toolbar">
         ${standalone ? html`<span>Deslize a trilha para explorar os níveis.</span>` : null}
