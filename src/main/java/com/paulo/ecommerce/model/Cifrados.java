@@ -17,6 +17,8 @@ public final class Cifrados {
   public static final String CPF = "usuarios.cpf";
   public static final String CODIGO_DIGITAL = "digital_codigos.valor";
   public static final String ARQUIVO_DIGITAL = "digital_arquivos.dados";
+  public static final String CNPJ = "vendedores.cnpj";
+  public static final String RECEBIMENTO = "vendedores.recebimento";
 
   @Component @Converter
   public static class Cpf implements AttributeConverter<String, String> {
@@ -40,6 +42,22 @@ public final class Cifrados {
     public ArquivoDigital(Cifra cifra) { this.cifra = cifra; }
     @Override public byte[] convertToDatabaseColumn(byte[] valor) { return cifra.cifrarArquivo(ARQUIVO_DIGITAL, valor); }
     @Override public byte[] convertToEntityAttribute(byte[] valor) { return cifra.decifrarArquivo(ARQUIVO_DIGITAL, valor); }
+  }
+
+  @Component @Converter
+  public static class Cnpj implements AttributeConverter<String, String> {
+    private final Cifra cifra;
+    public Cnpj(Cifra cifra) { this.cifra = cifra; }
+    @Override public String convertToDatabaseColumn(String valor) { return cifra.cifrar(CNPJ, valor); }
+    @Override public String convertToEntityAttribute(String valor) { return cifra.decifrar(CNPJ, valor); }
+  }
+
+  @Component @Converter
+  public static class Recebimento implements AttributeConverter<String, String> {
+    private final Cifra cifra;
+    public Recebimento(Cifra cifra) { this.cifra = cifra; }
+    @Override public String convertToDatabaseColumn(String valor) { return cifra.cifrar(RECEBIMENTO, valor); }
+    @Override public String convertToEntityAttribute(String valor) { return cifra.decifrar(RECEBIMENTO, valor); }
   }
 
   /** Mantém o índice do CPF em dia sempre que a conta é gravada. */

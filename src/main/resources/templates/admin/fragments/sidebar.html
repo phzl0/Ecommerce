@@ -23,12 +23,13 @@
       <a th:if="${@acessoEquipe.ve('/admin/perguntas')}" th:href="@{/admin/perguntas}" th:attr="aria-current=${activePage == 'perguntas' ? 'page' : null}">Perguntas sobre produtos</a>
       <a th:if="${@acessoEquipe.ve('/admin/avaliacoes')}" th:href="@{/admin/avaliacoes}" th:attr="aria-current=${activePage == 'avaliacoes' ? 'page' : null}">Fotos de avaliações</a>
     </div>
-    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/produtos') or @acessoEquipe.ve('/admin/estoque') or @acessoEquipe.ve('/admin/digitais') or @acessoEquipe.ve('/admin/categorias')}">
+    <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/produtos') or @acessoEquipe.ve('/admin/estoque') or @acessoEquipe.ve('/admin/digitais') or @acessoEquipe.ve('/admin/categorias') or @acessoEquipe.ve('/admin/vendedores')}">
       <span>Catálogo</span>
       <a th:if="${@acessoEquipe.ve('/admin/produtos')}" th:href="@{/admin/produtos}" th:attr="aria-current=${activePage == 'produtos' ? 'page' : null}">Produtos</a>
       <a th:if="${@acessoEquipe.ve('/admin/estoque')}" th:href="@{/admin/estoque}" th:attr="aria-current=${activePage == 'estoque' ? 'page' : null}">Estoque e reservas</a>
       <a th:if="${@acessoEquipe.ve('/admin/digitais')}" th:href="@{/admin/digitais}" th:attr="aria-current=${activePage == 'digitais' ? 'page' : null}">Produtos digitais</a>
       <a th:if="${@acessoEquipe.ve('/admin/categorias')}" th:href="@{/admin/categorias}" th:attr="aria-current=${activePage == 'categorias' ? 'page' : null}">Categorias</a>
+      <a th:if="${@acessoEquipe.ve('/admin/vendedores')}" th:href="@{/admin/vendedores}" th:attr="aria-current=${activePage == 'vendedores' ? 'page' : null}">Vendedores do marketplace</a>
     </div>
     <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/fidelidade') or @acessoEquipe.ve('/admin/eventos') or @acessoEquipe.ve('/admin/cupons') or @acessoEquipe.ve('/admin/anuncios') or @acessoEquipe.ve('/admin/frete')}">
       <span>Engajamento</span>

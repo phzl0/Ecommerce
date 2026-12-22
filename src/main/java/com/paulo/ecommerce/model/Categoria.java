@@ -18,6 +18,11 @@ public class Categoria extends BaseEntity  {
 
     private String descricao;
 
+    /** Comissão da LEVEL sobre a venda de vendedor terceiro nesta categoria (marketplace; exemplo: 12%). */
+    @jakarta.validation.constraints.DecimalMin("0.00") @jakarta.validation.constraints.DecimalMax("50.00")
+    @Column(name = "comissao_percentual", nullable = false, precision = 5, scale = 2)
+    private java.math.BigDecimal comissaoPercentual = new java.math.BigDecimal("12.00");
+
     @OneToMany(mappedBy = "categoria")
     private List<Produto> produtos;
 
@@ -28,6 +33,8 @@ public class Categoria extends BaseEntity  {
     public void setNome(String nome) { this.nome = nome; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+    public java.math.BigDecimal getComissaoPercentual() { return comissaoPercentual; }
+    public void setComissaoPercentual(java.math.BigDecimal comissaoPercentual) { this.comissaoPercentual = comissaoPercentual; }
     public List<Produto> getProdutos() { return produtos; }
     public void setProdutos(List<Produto> produtos) { this.produtos = produtos; }
 }

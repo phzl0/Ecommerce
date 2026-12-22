@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V65`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V66`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -382,6 +382,15 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - **Moedas D, P e S** (`Moeda` em `passe-premium.js`, cores `--lc-moeda-*`): moedas próprias da loja, só ilustração marcada "Exemplo"; nomes e valores reais ainda não definidos pelo cliente.
   - Trilha com fundo meio escuro animado (`--lc-trilha-*`, fim de `passe-trilha.css`); o botão do visualizador na trilha é um olho pequeno e só aparece nos lendários.
   - PassLevel do início: o card do lendário deu lugar ao mini mapa do progresso (`passe-minimapa.js`, com a compra do Premium embaixo para quem não tem); a moeda "R$ 1" virou a frase "Compras também sobem o passe" com um exemplo (`XP_POR_REAL` em `passe-inicio.js`, igual ao do servidor).
+- **Marketplace com vendedores terceiros (decidido em 22/12/2026; antecipa o que o Notion, página 21, deixava para V2/V3):**
+  - Só empresa (CNPJ, MEI incluso), aprovada pelo dono antes do primeiro anúncio. A conta do vendedor continua sendo conta de cliente.
+  - Comissão por categoria (`categorias.comissao_percentual`, Admin → Categorias; 12% de exemplo até os valores oficiais).
+  - Envio escolhido por anúncio: o vendedor envia (rastreio no painel dele) ou o estoque fica na LEVEL (tipo Full). Pedido com vendedores diferentes = um pacote por vendedor.
+  - XP, missões, eventos e VIP valem igual em produto de terceiro; o custo fica com a LEVEL.
+  - Repasse manual (o admin marca pago, com comprovante) X dias depois da entrega confirmada (exemplo: 7, editável). Split automático do Mercado Pago é `⏳ SERVIDOR`.
+  - Pós-venda: o vendedor responde no painel dele, com os prazos atuais; a LEVEL media e pode reembolsar, descontando do repasse.
+  - Produtos de modelo vindos do ML: produtos reais com ficha e preço parecidos, descrição própria e ilustração "EXEMPLO" (nada de foto ou texto copiado).
+  - **Etapa 1 (base):** `vendedores` (V65; `Vendedor`, `VendedorService`). CNPJ validado pelos dígitos (`Cnpj`), cifrado, com índice HMAC único; dados de recebimento cifrados, mostrados só com os 4 últimos caracteres. "Vender na LEVEL" em `/conta/vender` (`conta-vender.js`, `/api/account/seller`): pedir, acompanhar, corrigir e reenviar depois de recusado. Equipe não vende. Admin → Vendedores do marketplace (`/admin/vendedores`, só o dono): aprovar, recusar ou suspender com motivo (o vendedor é avisado no Correio) e selo de loja oficial.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
