@@ -72,6 +72,7 @@
                     <strong th:text="${evento.titulo}"></strong>
                     <span th:text="${evento.tipoRotulo + ' · ' + evento.estado}"></span>
                     <small th:text="${#temporals.format(evento.inicio, 'dd/MM/yyyy HH:mm')} + ' até ' + ${#temporals.format(evento.fim, 'dd/MM/yyyy HH:mm')}"></small>
+                    <a th:if="${evento.tipo == 'COMUNIDADE'}" th:href="@{/admin/eventos/{id}/comunidade(id=${evento.id})}">Missão e grupos</a>
                     <a th:with="o=${opinioes[evento.id]}" th:href="@{/admin/eventos/{id}/opinioes(id=${evento.id})}"
                        th:text="${o == null ? 'Opiniões' : 'Opiniões · ' + o.curtidas + (o.curtidas == 1 ? ' curtida · ' : ' curtidas · ') + (o.avaliacoes == 0 ? 'sem notas' : #numbers.formatDecimal(o.media, 1, 1, 'COMMA') + ' (' + o.avaliacoes + ')')}">Opiniões</a>
                 </li>

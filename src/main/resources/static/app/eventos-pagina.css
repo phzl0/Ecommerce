@@ -118,3 +118,47 @@ button.lc-opiniao-curtir { cursor: pointer; }
 .lc-opiniao-acoes .lc-btn { min-height: 34px; font-size: .82rem; }
 .lc-opiniao-aviso { margin: 0; color: var(--lc-area); font-size: .8rem; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .lc-opiniao-curtir[aria-pressed="true"] svg { animation: none; } }
+
+/* Missão da Comunidade no cartão (etapa 3): o cartão ocupa a linha toda enquanto dá para participar. */
+.lc-evento-cartoes .lc-ecard[data-tema="comunidade"]:not([data-situacao="encerrado"]) { grid-column: 1 / -1; }
+.lc-comunidade { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface-alt); }
+.lc-comunidade.reserva { min-height: 150px; }
+.lc-comunidade-numeros { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.lc-comunidade-numeros strong { font-size: 1.6rem; line-height: 1; }
+.lc-comunidade-numeros span { color: var(--lc-muted); font-size: .85rem; }
+.lc-comunidade-numeros em { margin-left: auto; color: var(--lc-area); font-size: 1.1rem; font-style: normal; font-weight: 900; }
+.lc-comunidade-barra { position: relative; height: 14px; margin: 8px 0 4px; overflow: visible; border-radius: 999px; background: var(--lc-line); }
+.lc-comunidade-barra > span { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--lc-area), var(--lc-area-2));
+  transform-origin: left center; transition: transform .6s ease-out; }
+.lc-comunidade-barra i { position: absolute; top: -3px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--lc-muted); }
+.lc-comunidade-barra i[data-batido] { background: var(--lc-text); }
+.lc-comunidade-marcos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-comunidade-marcos li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--lc-line); border-radius: 8px; color: var(--lc-muted); text-align: center; }
+.lc-comunidade-marcos li svg { width: 18px; height: 18px; }
+.lc-comunidade-marcos li[data-batido] { border-color: var(--lc-area); color: var(--lc-text); }
+.lc-comunidade-marcos li[data-batido] svg { color: var(--lc-area); }
+.lc-comunidade-marcos small { font-size: .72rem; }
+.lc-comunidade-info, .lc-comunidade-dica, .lc-comunidade-dentro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-comunidade-info svg, .lc-comunidade-dentro svg { width: 16px; height: 16px; }
+.lc-comunidade-dentro { color: var(--lc-text); font-weight: 700; }
+.lc-comunidade-dentro svg, .lc-comunidade-ok { color: var(--lc-area); }
+.lc-comunidade-opcoes { display: grid; gap: 10px; }
+.lc-comunidade-opcoes form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.lc-comunidade-opcoes label { display: grid; gap: 4px; color: var(--lc-muted); font-size: .78rem; }
+.lc-comunidade-opcoes input:not([type="checkbox"]) { min-height: 36px; padding: 0 10px; border: 1px solid var(--lc-line); border-radius: 8px;
+  background: var(--lc-surface); color: var(--lc-text); font: inherit; }
+.lc-comunidade-opcoes .lc-comunidade-check { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.lc-comunidade-opcoes small { color: var(--lc-muted); font-size: .74rem; }
+.lc-comunidade-opcoes .lc-btn, .lc-comunidade-grupo .lc-btn, .lc-comunidade-entrar .lc-btn { min-height: 36px; font-size: .82rem; }
+.lc-comunidade-grupo { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--lc-area); border-radius: 10px; }
+.lc-comunidade-grupo header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.lc-comunidade-grupo header span, .lc-comunidade-grupo p { margin: 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-comunidade-grupo ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lc-comunidade-grupo li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--lc-line); border-radius: 999px; font-size: .8rem; }
+.lc-comunidade-grupo li svg { width: 14px; height: 14px; }
+.lc-comunidade-grupo li[data-voce] { border-color: var(--lc-area); }
+.lc-comunidade-codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lc-comunidade-codigo code { padding: 2px 8px; border-radius: 6px; background: var(--lc-surface); color: var(--lc-text); font-size: .95rem; font-weight: 800; letter-spacing: .12em; }
+.lc-comunidade-sair { justify-self: start; padding: 0; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: .8rem; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) { .lc-comunidade-marcos { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .lc-comunidade-barra > span { transition: none; } }

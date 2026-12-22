@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Missão da Comunidade | LEVEL COMMERCE</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='eventos')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div><span class="admin-eyebrow">MISSÃO DA COMUNIDADE</span>
+            <h1 th:text="${evento.titulo}">Missão</h1>
+            <p class="admin-subtitle">Meta de compras aprovadas da loja no período, com prêmios iguais a 25%, 50%, 75% e 100% para quem participa,
+                e meta de grupo. Sem sorteio: o mesmo prêmio para todos que cumprem.</p></div>
+            <a href="/admin/eventos" class="admin-button secondary">Voltar aos eventos</a>
+        </header>
+        <div th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></div>
+        <div th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></div>
+        <section class="form-card">
+            <dl class="admin-data-grid">
+                <div><dt>Situação</dt><dd th:text="${evento.estado}"></dd></div>
+                <div><dt>Compras no período</dt><dd th:text="${painel.compras + ' de ' + painel.meta + ' (' + painel.porcentagem + '%)'}"></dd></div>
+                <div><dt>Participantes</dt><dd th:text="${painel.participantes}"></dd></div>
+                <div><dt>Grupos</dt><dd th:text="${painel.totalGrupos}"></dd></div>
+            </dl>
+            <form method="post" th:action="@{/admin/eventos/{id}/comunidade/processar(id=${evento.id})}">
+                <button type="submit" class="admin-button">Entregar prêmios agora</button>
+                <small>A loja entrega sozinha de hora em hora; cada prêmio sai uma vez só por cliente.</small>
+            </form>
+        </section>
+        <section class="form-card" aria-labelledby="regras-missao">
+            <h2 id="regras-missao">Regras</h2>
+            <p th:unless="${editavel}">O evento já começou: as regras não mudam mais.</p>
+            <form method="post" th:action="@{/admin/eventos/{id}/comunidade/regras(id=${evento.id})}" class="form-grid">
+                <fieldset th:disabled="${!editavel}">
+                    <label>Meta de compras da loja<input type="number" name="meta" min="1" max="1000000" required th:value="${regras.metaPedidos}"></label>
+                    <label>Jogadores por grupo<input type="number" name="tamanho" min="2" max="10" required th:value="${regras.tamanhoGrupo}"></label>
+                    <label>Meta de compras do grupo<input type="number" name="metaGrupo" min="1" max="10000" required th:value="${regras.metaGrupoPedidos}"></label>
+                    <label>XP por marco (25/50/75/100%)<input type="number" name="xpMarco" min="0" max="200000" step="500" required th:value="${regras.xpMarco}"></label>
+                    <label>XP da meta do grupo<input type="number" name="xpGrupo" min="0" max="200000" step="500" required th:value="${regras.xpGrupo}"></label>
+                    <button type="submit" class="admin-button">Gravar regras</button>
+                </fieldset>
+            </form>
+        </section>
+        <section class="form-card" aria-labelledby="grupos-missao">
+            <h2 id="grupos-missao">Grupos</h2>
+            <p th:if="${grupos.empty}">Nenhum grupo criado ainda.</p>
+            <div class="admin-table-wrap" th:unless="${grupos.empty}">
+                <table class="admin-table">
+                    <thead><tr><th>Grupo</th><th>Código</th><th>Entrada</th><th>Membros</th><th>Compras</th><th>Meta</th></tr></thead>
+                    <tbody>
+                    <tr th:each="g : ${grupos}">
+                        <td th:text="${g.nome}"></td>
+                        <td th:text="${g.codigo}"></td>
+                        <td th:text="${g.aberto ? 'Aberto' : 'Só com código'}"></td>
+                        <td th:text="${g.membros + ' de ' + regras.tamanhoGrupo}"></td>
+                        <td th:text="${g.compras}"></td>
+                        <td th:text="${g.metaBatida ? 'Batida' : 'Em andamento'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
