@@ -135,6 +135,11 @@ test("catalog, private pass, checkout without live charges and profile", async (
   await expect(homePass.getByRole("heading", { name: /Próximo prêmio|Trilha completa|Prontos para receber/ })).toBeVisible();
   await expect(homePass.getByRole("link", { name: /Ver passe completo/ })).toHaveAttribute("href", "/passe");
   await expect(home.locator(".lc-rail")).toHaveCount(0);
+  // No lugar do card do lendário, o mini mapa do progresso (com a foto no nível atual); a moeda "R$ 1" virou frase.
+  await expect(homePass.getByRole("img", { name: /^Mapa da temporada: você está no nível \d+ de \d+/ })).toBeVisible();
+  await expect(homePass.locator(".lc-pl-mm-voce")).toHaveCount(1);
+  await expect(homePass.getByText("Compras também sobem o passe")).toBeVisible();
+  await expect(homePass.locator(".lc-pl-moeda")).toHaveCount(0);
   await expect(home.getByRole("heading", { name: "Destaques da loja" })).toBeVisible();
   const sections = await home.locator("section").evaluateAll(sections =>
     sections.map(section => section.getAttribute("aria-label") || section.querySelector("h2")?.textContent));

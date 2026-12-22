@@ -53,43 +53,18 @@
 .lc-pl-receber:disabled { opacity: .6; cursor: default; }
 
 /* Lendário do Premium: borda dourada, brilho que atravessa, flutuação leve e faíscas. */
-.lc-pl-lendario { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 14px; overflow: hidden;
-  padding: 14px; border: 2px solid var(--lc-tier-lendario); border-radius: 12px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--lc-tier-lendario) 18%, var(--lc-surface)), var(--lc-surface) 70%); }
-.lc-pl-lendario::after { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 22%) 48%, transparent 60%);
-  transform: translateX(-110%); animation: lc-pl-brilho 4.5s ease-in-out infinite; content: ""; pointer-events: none; }
-@keyframes lc-pl-brilho { 0%, 55% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
-.lc-pl-lendario-arte { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; background: var(--lc-frame);
-  animation: lc-pl-flutua 3.4s ease-in-out infinite; }
-.lc-pl-lendario-arte img { width: 86%; height: 86%; object-fit: contain; }
-@keyframes lc-pl-flutua { 50% { transform: translateY(-5px); } }
-.lc-pl-lendario-texto { position: relative; z-index: 1; display: grid; gap: 6px; min-width: 0; }
-.lc-pl-lendario-texto small { color: var(--lc-tier-lendario); font-size: 12px; font-style: italic; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
-.lc-pl-lendario-texto strong { color: var(--lc-text); font-size: 15px; line-height: 20px; }
-.lc-pl-lendario-texto em { color: var(--lc-muted); font-size: 13px; font-style: normal; }
-.lc-pl-lendario-texto .lc-pl-cta { margin-top: 4px; }
 .lc-pl-cta { width: fit-content; min-height: 36px; white-space: nowrap; padding: 0 16px; border: 0; border-radius: 6px; background: var(--lc-brand); color: var(--lc-primary-fg);
   font-size: 14px; font-weight: 900; text-decoration: none; cursor: pointer; display: inline-grid; place-items: center; }
 .lc-pl-cta.secundario { background: transparent; color: var(--lc-tier-lendario); border: 1px solid var(--lc-tier-lendario); }
 .lc-pl-cta:disabled { opacity: .7; cursor: default; }
-.lc-pl-brilhos { position: absolute; inset: 0; pointer-events: none; }
-.lc-pl-brilhos i { position: absolute; width: 6px; height: 6px; border-radius: 1px; background: var(--lc-tier-lendario); opacity: 0;
-  transform: rotate(45deg) scale(.4); animation: lc-pl-faisca 3s ease-in-out infinite; }
-.lc-pl-brilhos i:nth-child(1) { top: 12px; left: 18px; }
-.lc-pl-brilhos i:nth-child(2) { top: 40%; left: 112px; animation-delay: .8s; }
-.lc-pl-brilhos i:nth-child(3) { right: 16px; top: 14px; animation-delay: 1.6s; }
-.lc-pl-brilhos i:nth-child(4) { bottom: 14px; left: 52px; animation-delay: 2.3s; }
-@keyframes lc-pl-faisca { 40% { opacity: 1; transform: rotate(45deg) scale(1); } 80% { opacity: 0; transform: rotate(45deg) scale(.4); } }
 
 @media (max-width: 900px) {
   .lc-pl-grade, .lc-pl-grade.convite { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .lc-pl-prontos { padding: 14px 0 0; border-top: 1px solid var(--lc-line); border-left: 0; }
   .lc-pl-painel.lc-jogo-painel { padding: 14px 14px 16px; }
-  .lc-pl-lendario { grid-template-columns: 88px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lc-pl-painel.lc-jogo-painel::before, .lc-pl-anel, .lc-pl-lendario::after, .lc-pl-lendario-arte, .lc-pl-brilhos i { animation: none; }
-  .lc-pl-lendario::after, .lc-pl-brilhos { display: none; }
+  .lc-pl-painel.lc-jogo-painel::before, .lc-pl-anel, .lc-pl-mm-voce, .lc-pl-mm-premio, .lc-pl-mm-feito { animation: none; }
 }
 /* Celular: altura estável. Os prêmios prontos viram uma fila lateral (sempre uma linha) e o espaço guardado
    enquanto carrega tem a altura do bloco pronto (com conta e sem conta). */
@@ -101,38 +76,42 @@
   .lc-pl-reserva.convite, .lc-pl-grade.convite { min-height: 482px; }
 }
 
-/* Card de compra do Premium (21/12/2026): moldura dourada girando, fita, raios atrás do prêmio e vantagens. */
-.lc-pl-lendario { isolation: isolate; border-color: transparent; padding-top: 30px; }
-.lc-pl-moldura { position: absolute; z-index: -2; inset: -60%; pointer-events: none;
-  background: conic-gradient(from 0deg, var(--lc-arte-ouro-3), var(--lc-arte-ouro), var(--lc-arte-ouro-2), var(--lc-arte-ouro-3), var(--lc-arte-ouro), var(--lc-arte-ouro-3));
-  animation: lc-pl-moldura 6s linear infinite; }
-.lc-pl-lendario::before { position: absolute; z-index: -1; inset: 2px; border-radius: 10px; content: "";
-  background: linear-gradient(135deg, color-mix(in srgb, var(--lc-tier-lendario) 20%, var(--lc-surface)), var(--lc-surface) 65%); }
-@keyframes lc-pl-moldura { to { transform: rotate(1turn); } }
-.lc-pl-fita { position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: 4px; padding: 4px 14px 4px 10px;
-  border-radius: 10px 0 10px 0; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); font-size: 11px; font-style: italic; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
-.lc-pl-fita svg { width: 12px; height: 12px; }
-.lc-pl-lendario-arte { overflow: visible; }
-.lc-pl-lendario-arte img { position: relative; z-index: 1; }
-.lc-pl-raios { position: absolute; inset: -18%; z-index: 0; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--lc-arte-ouro) 45%, transparent) 0 10deg, transparent 10deg 30deg);
-  animation: lc-pl-moldura 14s linear infinite; }
-.lc-pl-vantagens { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.lc-pl-vantagens li { padding: 2px 8px; border: 1px solid var(--lc-arte-ouro-2); border-radius: 999px; color: var(--lc-arte-ouro); font-size: 11px; font-weight: 800; }
-.lc-pl-lendario .lc-pl-cta { background: var(--lc-tier-lendario); color: var(--lc-tier-fg); }
+/* "Compras também sobem o passe" (etapa 6 de 22/12/2026, no lugar da moeda R$ 1): frase com um exemplo. */
+.lc-pl-xpcompra { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--lc-line);
+  border-left: 3px solid var(--lc-green); border-radius: 8px; color: var(--lc-text); text-decoration: none; }
+.lc-pl-xpcompra svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--lc-green); }
+.lc-pl-xpcompra strong { display: block; color: var(--lc-green); font-size: 14px; }
+.lc-pl-xpcompra small { color: var(--lc-muted); font-size: 12px; line-height: 1.35; }
 
-/* "R$ 1 = 5.000 XP": moeda com brilho. */
-.lc-pl-xpreal { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; width: fit-content; margin-top: 4px; padding: 6px 14px 6px 6px;
-  border: 1px solid var(--lc-green); border-radius: 999px; background: color-mix(in srgb, var(--lc-green) 12%, var(--lc-surface)); color: var(--lc-text); text-decoration: none; }
-.lc-pl-xpreal::after { position: absolute; inset: 0 auto 0 -40%; width: 30%; content: ""; pointer-events: none;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--lc-green) 40%, transparent), transparent); animation: lc-pl-xpreal 3.6s ease-in-out infinite; }
-@keyframes lc-pl-xpreal { 0%, 50% { transform: translateX(0); } 100% { transform: translateX(520%); } }
-.lc-pl-moeda { display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--lc-arte-ouro-2); border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--lc-arte-ouro), var(--lc-arte-ouro-2)); color: var(--lc-tier-fg); font-size: 11px; font-weight: 900;
-  animation: lc-pl-moeda 3s ease-in-out infinite; }
-@keyframes lc-pl-moeda { 0%, 70% { transform: rotateY(0); } 100% { transform: rotateY(1turn); } }
-.lc-pl-xpreal strong { display: block; color: var(--lc-green); font-size: 16px; font-weight: 900; line-height: 1.1; }
-.lc-pl-xpreal small { color: var(--lc-muted); font-size: 11px; }
-@media (prefers-reduced-motion: reduce) {
-  .lc-pl-moldura, .lc-pl-raios, .lc-pl-xpreal::after, .lc-pl-moeda { animation: none; }
-}
+/* Mini mapa do progresso (passe-minimapa.js), no lugar do card do lendário. */
+.lc-pl-minimapa { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 8px; min-width: 0; padding: 12px 14px; border: 1px solid var(--lc-line);
+  border-radius: 12px; background: radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--lc-tier-lendario) 14%, transparent), transparent 60%); }
+.lc-pl-minimapa header { display: grid; gap: 2px; }
+.lc-pl-minimapa header small { color: var(--lc-muted); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.lc-pl-minimapa header strong { color: var(--lc-text); font-size: 15px; }
+.lc-pl-minimapa header strong span { color: var(--lc-tier-lendario); font-size: 13px; font-weight: 700; }
+.lc-pl-minimapa-area { position: relative; width: 100%; max-width: 440px; justify-self: center; align-self: center; aspect-ratio: 320 / 150; }
+.lc-pl-minimapa-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lc-pl-mm-trilha { fill: none; stroke: var(--lc-line); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2.2; }
+.lc-pl-mm-feito { fill: none; stroke: var(--lc-green); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+  animation: lc-pl-mm-traca 1.2s ease-out both; }
+@keyframes lc-pl-mm-traca { from { opacity: 0; } }
+.lc-pl-mm-marco circle { fill: var(--lc-surface); stroke: var(--lc-line); stroke-width: 2; }
+.lc-pl-mm-marco.feito circle { fill: var(--lc-green); stroke: var(--lc-green); }
+.lc-pl-mm-marco text { fill: var(--lc-muted); font: 700 9px/1 system-ui, sans-serif; }
+.lc-pl-mm-x path { fill: none; stroke: var(--lc-tier-lendario); stroke-width: 3.5; stroke-linecap: round; }
+.lc-pl-mm-premio { position: absolute; width: 14%; max-width: 56px; aspect-ratio: 1; display: grid; place-items: center; translate: -50% -110%;
+  border: 2px solid var(--lc-tier-lendario); border-radius: 10px; background: var(--lc-frame);
+  animation: lc-pl-mm-flutua 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.7s); }
+.lc-pl-mm-premio img { width: 84%; height: 84%; object-fit: contain; }
+.lc-pl-mm-premio[data-pego] { opacity: .55; }
+@keyframes lc-pl-mm-flutua { 50% { transform: translateY(-4px); } }
+.lc-pl-mm-voce { position: absolute; z-index: 1; width: 13%; max-width: 50px; aspect-ratio: 1; translate: -50% -50%; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: var(--lc-green); animation: lc-pl-mm-pulsa 2.4s ease-in-out infinite; }
+.lc-pl-mm-foto { position: absolute; inset: 3px; display: grid; place-items: center; overflow: hidden; clip-path: inherit; background: var(--lc-surface);
+  color: var(--lc-text); font-weight: 900; }
+.lc-pl-mm-foto img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes lc-pl-mm-pulsa { 50% { transform: scale(1.08); } }
+.lc-pl-minimapa footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-pl-minimapa footer em, .lc-pl-minimapa > em { color: var(--lc-muted); font-size: 12px; font-style: normal; }
+.lc-pl-cta.mini { max-width: 100%; white-space: normal; min-height: 32px; padding: 0 12px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); font-size: 13px; }
