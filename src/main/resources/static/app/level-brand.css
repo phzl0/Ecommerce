@@ -70,8 +70,14 @@
   --lc-cabecalho-linha: rgb(124 240 58 / 30%);
   --lc-cabecalho-tinta: #141c14; /* selo PassLevel, avatar e marca */
   --lc-cabecalho-forte: #fff; /* texto em destaque (link atual, hover) */
-  --lc-marca-neon: #7cf03a; /* logo LVL */
-  --lc-marca-fundo: #0a0d0a;
+  /* Logo (22/12/2026): L com seta para cima, degradê verde, sobre hexágono preto em degradê. */
+  --lc-marca-neon: #58f808;
+  --lc-marca-neon-claro: #c8f51e;
+  --lc-marca-neon-escuro: #1f9e0c;
+  --lc-marca-sombra: #164d06;
+  --lc-marca-fundo: #030403;
+  --lc-marca-fundo-claro: #2f362f;
+  --lc-marca-contorno: #3d463d;
   --lc-cabecalho-neon: #7cf03a;
   --lc-cabecalho-brilho: rgb(255 255 255 / 45%);
   --lc-cabecalho-claro: #fff;

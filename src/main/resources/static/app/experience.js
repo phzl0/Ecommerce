@@ -93,7 +93,12 @@ export function Icon({ name }) {
 }
 
 /** Logo: hexágono com "LVL", o V em cima do primeiro L (mesmo desenho de /app/marca.svg). */
-export const MARCA = html`<svg className="lc-marca" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path className="lc-marca-borda" d="M20 1 37 10.5v19L20 39 3 29.5v-19z" /><path className="lc-marca-miolo" d="M20 4.6 33.8 12.3v15.4L20 35.4 6.2 27.7V12.3z" /><g className="lc-marca-letras" transform="translate(5.4 2.2) skewX(-9) scale(.9)"><path d="M10 9.5h3.1l1.6 4.4 1.6-4.4h3.1l-3.2 7.4h-3z" /><path d="M10 18.6h3.2v7.6h6V29H10z" /><path d="M21 9.5h3.3v16.7h6.3V29H21z" /></g></svg>`;
+export const MARCA = html`<svg className="lc-marca" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="lc-marca-h" x1="0" y1="0" x2="1" y2="1"><stop className="lc-marca-h1" /><stop className="lc-marca-h2" offset="1" /></linearGradient>
+  <linearGradient id="lc-marca-g" x1="0" y1="0" x2="1" y2="1"><stop className="lc-marca-g1" /><stop className="lc-marca-g2" offset=".55" /><stop className="lc-marca-g3" offset="1" /></linearGradient></defs>
+  <path className="lc-marca-borda" d="M20 1 37 10.5v19L20 39 3 29.5v-19z" />
+  <path className="lc-marca-sombra" d="M13.5 16.3H10.5L16.5 8.3L22.5 16.3H19.5V25.8H29.5V31.8H13.5Z" transform="translate(1.2 1.2)" />
+  <path className="lc-marca-letra" d="M13.5 16.3H10.5L16.5 8.3L22.5 16.3H19.5V25.8H29.5V31.8H13.5Z" /></svg>`;
 
 export function Brand() {
   return html`<a href="/" className="lc-brand" aria-label="LEVEL COMMERCE, início"><span className="lc-marca-caixa">${MARCA}</span>
