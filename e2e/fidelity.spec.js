@@ -23,6 +23,12 @@ test("premium reward enters the chest and ships as a normal free order", async (
     await missionForm.getByLabel("XP", { exact: true }).fill("300000");
     await missionForm.getByLabel("Exclusiva Premium").check();
     await missionForm.getByRole("button", { name: "Criar missão" }).click();
+    // O passe pede 600 mil XP (curva de 21/12/2026) e cada missão vai até 300 mil: duas missões de teste.
+    await missionForm.getByLabel("Título", { exact: true }).fill("Exploração de teste 2");
+    await missionForm.getByLabel("Ação", { exact: true }).selectOption("VIEW_PRODUCT");
+    await missionForm.getByLabel("XP", { exact: true }).fill("300000");
+    await missionForm.getByLabel("Exclusiva Premium").check();
+    await missionForm.getByRole("button", { name: "Criar missão" }).click();
 
     await page.goto("/login");
     const token = (await page.context().cookies()).find(c => c.name === "XSRF-TOKEN").value;
@@ -51,12 +57,12 @@ test("premium reward enters the chest and ships as a normal free order", async (
     await expect(page).toHaveURL(/\/produto\/\d+/);
     await expect.poll(async () => (await (await page.request.get("/api/pass/current")).json()).nivelAtual).toBe(30);
     await page.goto("/passe");
-    const track = page.getByRole("region", { name: "Níveis e recompensas do passe" });
-    await track.evaluate(el => { el.scrollLeft = el.scrollWidth; });
-    const choice = page.getByLabel("Escolher prêmio do nível 30");
-    const option = await choice.locator("option").nth(1).getAttribute("value");
-    await choice.selectOption(option);
-    await page.getByRole("button", { name: /^Receber · nível 30 · Escolha/ }).click();
+    // O nível 30 fica fixo à direita; a escolha abre uma janela com as opções e pede confirmação.
+    await page.getByRole("button", { name: "Escolher · nível 30 · Escolha seu prêmio LEVEL" }).click();
+    const escolha = page.getByRole("dialog", { name: "Escolha seu prêmio LEVEL" });
+    await escolha.getByRole("button", { name: /^Selecionar / }).nth(1).click();
+    await expect(page.getByText("Depois de confirmar, não é possível trocar o prêmio.")).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar e resgatar" }).click();
     await page.getByRole("link", { name: "Receber agora" }).click();
     await expect(page.getByRole("heading", { name: "Receber recompensa" })).toBeVisible();
     for (const [label, value] of [["Destinatário", "Cliente Baú"], ["Telefone", "11999999999"],

@@ -26,7 +26,7 @@ export function EventsPage({ auth, notifyGain }) {
 
   return html`<main className="lc-events-main">
     <header className="lc-rewards-banner lc-events-banner">
-      <div className="lc-page lc-rewards-banner-content">
+      <div className="lc-page lc-rewards-banner-content com-arte">
         <div>
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1>Eventos da loja</h1>
@@ -179,7 +179,7 @@ function ComoFunciona() {
 
 /** Arte de exemplo do banner: anel com raios girando, raio de energia no centro, multiplicador e brasas subindo. */
 function BannerEventoArte({ mult }) {
-  return html`<div className="lc-evento-arte" aria-hidden="true">
+  return html`<div className="lc-evento-arte lc-banner-arte" aria-hidden="true">
     <svg viewBox="0 0 320 240" focusable="false">
       <circle className="lc-earte-anel" cx="160" cy="120" r="96" />
       <circle className="lc-earte-anel-dentro" cx="160" cy="120" r="72" />
@@ -196,7 +196,7 @@ function BannerEventoArte({ mult }) {
           className="lc-earte-brasa" cx=${x} cy="214" r=${x % 3 ? 4 : 3} style=${{ "--atraso": `${atraso}s` }} />`)}
       </g>
       <text className="lc-earte-mult" x="236" y="62">${mult}×</text>
-      <text className="lc-earte-xp" x="242" y="84">XP</text>
+      <text className="lc-earte-xp" x="236" y="84">+XP</text>
     </svg>
   </div>`;
 }

@@ -42,12 +42,17 @@ test("product and pass prize open the viewer, rotate between angles, zoom and cl
 
   // Prêmio físico da trilha usa as fotos do produto; prêmio digital mostra a arte.
   await page.goto("/passe");
-  // Pelo teclado: na trilha rolada, o aviso "Trilha Premium bloqueada" pode ficar por cima do botão.
-  await page.getByRole("button", { name: /^Ver em 3D: / }).first().focus();
+  // A mochila é uma das opções do nível 30 (fixo à direita da trilha): o 3D fica na janela de escolha.
+  await page.getByRole("button", { name: /nível 30 · Escolha seu prêmio LEVEL/ }).first().click();
+  const escolha = page.getByRole("dialog", { name: "Escolha seu prêmio LEVEL" });
+  await escolha.getByRole("button", { name: /^Ver em 3D: / }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis .lc-vis-vistas")).toContainText("Lado direito");
   await page.keyboard.press("Escape");
   await expect(page.locator(".lc-vis")).toHaveCount(0);
+  await escolha.getByRole("button", { name: "Fechar" }).click();
+  await expect(escolha).toHaveCount(0);
+  // Pelo teclado: na trilha rolada, o aviso "Trilha Premium bloqueada" pode ficar por cima do botão.
   await page.getByRole("button", { name: /^Ver de perto: / }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.locator(".lc-vis")).toContainText("Ver de perto");

@@ -66,3 +66,14 @@
 .lc-raridade[data-raridade="lendario"]::after { animation-duration: 1.8s; }
 @keyframes lc-raridade-brilho { 0%, 35% { transform: translateX(-120%); } 75%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .lc-raridade::after { display: none; } }
+/* Progresso do nível (início e passe): XP atual / XP do próximo nível, porcentagem e quanto falta. */
+.lc-pnivel { display: grid; gap: 6px; min-width: 0; }
+.lc-pnivel-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lc-pnivel-topo strong { color: var(--lc-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lc-pnivel-topo strong b { color: var(--lc-text); font-size: 16px; }
+.lc-pnivel.grande .lc-pnivel-topo strong b { font-size: 18px; }
+.lc-pnivel-alvo { color: var(--lc-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.lc-pnivel-alvo em { color: var(--lc-green); font-style: normal; }
+.lc-pnivel-falta { color: var(--lc-muted); font-size: 12px; }
+.lc-pnivel-falta b { color: var(--lc-green); }
+.lc-pnivel.fim .lc-pnivel-alvo { color: var(--lc-green); }

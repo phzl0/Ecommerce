@@ -102,7 +102,9 @@ class FidelidadeIntegrationTest {
     var u = cliente();
     var dashboard = passe.carregarDashboard(u.getEmail());
     assertEquals(2, dashboard.niveis().stream().filter(n -> n.nivel() == dashboard.totalNiveis()).count());
-    assertTrue(dashboard.missoesDiarias().stream().anyMatch(m -> m.premium()));
+    // Premium (21/12/2026): cinco missões do mês, duas lendárias.
+    assertEquals(5, dashboard.missoesMensais().stream().filter(m -> m.premium()).count());
+    assertEquals(2, dashboard.missoesMensais().stream().filter(m -> m.lendaria()).count());
     passe.registrarAcaoNavegador(u.getEmail(), PasseAcaoTipo.CHECKIN, null);
     assertTrue(passe.carregarDashboard(u.getEmail()).missoesDiarias().stream()
         .filter(m -> m.premium()).allMatch(m -> m.progressoAtual() == 0));
@@ -114,7 +116,7 @@ class FidelidadeIntegrationTest {
     assertTrue(ativo.premiumAtivo());
     assertEquals(YearMonth.now().atEndOfMonth().plusDays(1).atStartOfDay(), ativo.premiumValidoAte());
     var progresso = progressos.findAll().stream().filter(p -> p.getUsuario().getId().equals(u.getId())).findFirst().orElseThrow();
-    progresso.setXpTotal(ativo.totalNiveis() * ativo.xpPorNivel());
+    progresso.setXpTotal(progresso.getTemporada().curva().total());
     for (var premio : ativo.niveis().stream().filter(n -> n.nivel() == ativo.totalNiveis()).toList())
       assertNotNull(passe.reclamarRecompensa(u.getEmail(), premio.recompensaId()).codigo());
     pedido.setTemporadaPasseId(-1L);

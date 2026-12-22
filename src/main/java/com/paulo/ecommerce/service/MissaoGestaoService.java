@@ -59,9 +59,9 @@ public class MissaoGestaoService {
    String key=m.getId()+":"+periodo;if(concluidas.contains(key))continue;
    long capacidade=m.getAcaoTipo()==PasseAcaoTipo.CHECKIN?1:ps.stream().filter(p->m.getProdutoId()==null||m.getProdutoId().equals(p.getId())).filter(p->m.getCategoriaId()==null||p.getCategoria()!=null&&m.getCategoriaId().equals(p.getCategoria().getId())).count();
    int atual=contadores.merge(key,(int)Math.min(capacidade,m.getMetaValor()),Integer::sum);
-   if(atual>=m.getMetaValor()){concluidas.add(key);xp+=m.getXpRecompensa();if(conclusao==null&&xp>=(long)t.getTotalNiveis()*t.getXpPorNivel())conclusao=dia;}
+   if(atual>=m.getMetaValor()){concluidas.add(key);xp+=m.getXpRecompensa();if(conclusao==null&&xp>=(long)t.curva().total())conclusao=dia;}
   }
-  return new Simulacao(entrada,conclusao,xp,(long)t.getTotalNiveis()*t.getXpPorNivel(),conclusao==null?0:(int)java.time.temporal.ChronoUnit.DAYS.between(entrada,conclusao)+1,excluidas);
+  return new Simulacao(entrada,conclusao,xp,(long)t.curva().total(),conclusao==null?0:(int)java.time.temporal.ChronoUnit.DAYS.between(entrada,conclusao)+1,excluidas);
  }
  private boolean simulavel(PasseMissaoTemplate m){return Set.of(PasseAcaoTipo.CHECKIN,PasseAcaoTipo.VIEW_PRODUCT,PasseAcaoTipo.ADD_TO_CART).contains(m.getAcaoTipo());}
 }

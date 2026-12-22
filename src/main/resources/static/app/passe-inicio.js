@@ -3,8 +3,9 @@
  * A trilha inteira fica em /passe (passe.js). Animações só de transform/opacity, desligadas com movimento reduzido. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
 import { AppLink, buildLoginUrl, currency, getJson, html, requireLogin, pontos } from "./common.js";
-import { ARTE, EtiquetaRaridade, XpBar } from "./jogo.js";
+import { ARTE, EtiquetaRaridade, ProgressoNivel } from "./jogo.js";
 import { Avatar } from "./cabecalho.js";
+import { Icon } from "./experience.js";
 import { claimPassReward, comprarPremium, lendarioPremium, tempoRestante, usePassOverview } from "./passe-dados.js";
 
 const arte = r => r.imagemUrl || ARTE[r.categoria] || ARTE.digital;
@@ -39,6 +40,15 @@ function Jogador({ auth, vip }) {
   </div>`;
 }
 
+/** "R$ 1 = 5.000 XP": quanto cada real de compra aprovada rende no passe (o mesmo número do servidor). */
+export const XP_POR_REAL = 5000;
+function XpPorReal() {
+  return html`<${AppLink} href="/catalogo" className="lc-pl-xpreal" aria-label=${`Cada R$ 1 em compras rende ${pontos(XP_POR_REAL)} XP`}>
+    <span className="lc-pl-moeda" aria-hidden="true">R$1</span>
+    <span><strong>= ${pontos(XP_POR_REAL)} XP</strong><small>em cada compra aprovada</small></span>
+  <//>`;
+}
+
 /** Card do lendário do Premium: compra (sem Premium) ou meta do último nível (com Premium). */
 function CardLendario({ auth, pass, levels }) {
   const [comprando, setComprando] = useState(false);
@@ -68,13 +78,16 @@ function CardLendario({ auth, pass, levels }) {
   }
 
   return html`<div className="lc-pl-lendario" data-ativo=${alvo.ativo ? "true" : "false"}>
+    <span className="lc-pl-moldura" aria-hidden="true"></span>
+    <span className="lc-pl-fita" aria-hidden="true"><${Icon} name="star" /> ${alvo.ativo ? "Premium ativo" : "Passe Premium"}</span>
     <span className="lc-pl-brilhos" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span className="lc-pl-lendario-arte"><${EtiquetaRaridade} destaque="lendario" />
+    <span className="lc-pl-lendario-arte"><span className="lc-pl-raios" aria-hidden="true"></span><${EtiquetaRaridade} destaque="lendario" />
       <img src=${arte(r)} alt="" loading="lazy" decoding="async" onError=${e => { e.currentTarget.src = ARTE.fisico || ARTE.digital; }} /></span>
     <span className="lc-pl-lendario-texto">
       <small>${titulo}</small>
       <strong>${texto}</strong>
       ${nota ? html`<em>${nota}</em>` : null}
+      ${alvo.ativo ? null : html`<ul className="lc-pl-vantagens"><li>Lendários garantidos</li><li>+5 missões Premium</li></ul>`}
       ${alvo.ativo ? html`<${AppLink} href="/passe#trilha-do-passe" className="lc-pl-cta secundario">Ver a trilha<//>`
         : !auth.compraPremium ? html`<em>O Passe Premium abre em breve.</em>`
         : html`<button type="button" className="lc-pl-cta" disabled=${comprando} onClick=${comprar}>
@@ -100,6 +113,7 @@ export function PasseInicio({ auth, notifyGain }) {
         <div className="lc-pl-grade convite">
           <div className="lc-pl-coluna"><${Jogador} auth=${auth} vip=${null} />
             <p>Compre, cumpra missões e suba de nível: cada nível libera um prêmio.</p>
+            <${XpPorReal} />
             <${AppLink} href=${buildLoginUrl("/")} className="lc-pl-cta">Entrar e começar<//></div>
           <${CardLendario} auth=${auth} pass=${null} levels=${overview.levels} />
         </div></div>
@@ -137,9 +151,9 @@ export function PasseInicio({ auth, notifyGain }) {
         <div className="lc-pl-coluna">
           <${Jogador} auth=${auth} vip=${vip} />
           <strong className="lc-pl-nivel">Nível ${pass.nivelAtual} de ${pass.totalNiveis} <span>· ${pontos(pass.xpTotal)} XP</span></strong>
-          <${XpBar} atual=${Math.min(pass.xpNoNivelAtual, pass.xpPorNivel)} total=${pass.xpPorNivel} />
-          <small>${pass.nivelAtual >= pass.totalNiveis ? "Último nível alcançado" : `${pontos(pass.xpParaProximoNivel)} XP para o próximo nível`}</small>
+          <${ProgressoNivel} pass=${pass} />
           ${fim ? html`<small className=${fim.urgente ? "urgente" : ""}>${pass.temporadaNome} termina em ${fim.texto}</small>` : null}
+          <${XpPorReal} />
         </div>
         <div className="lc-pl-coluna lc-pl-prontos">
           <h3>${prontos.length ? `Prontos para receber (${prontos.length})` : proximo ? "Próximo prêmio" : "Trilha completa"}</h3>
@@ -153,7 +167,7 @@ export function PasseInicio({ auth, notifyGain }) {
             ${prontos.length > 3 ? html`<${AppLink} href="/passe#trilha-do-passe" className="lc-pl-link">Ver os outros ${prontos.length - 3} →<//>` : null}`
           : proximo ? html`<ul><li><img src=${arte(proximo)} alt="" loading="lazy" decoding="async" />
               <span><small>Nível ${proximo.nivel}${proximo.premium ? " · Premium" : ""}</small><strong>${proximo.titulo}</strong></span>
-              <em>Faltam ${pontos(Math.max(0, proximo.xpNecessario - pass.xpTotal))} XP</em></li></ul>
+</li></ul>
             <${AppLink} href="/passe/missoes" className="lc-pl-link">Ver missões de hoje →<//>`
           : html`<p>Todos os prêmios da temporada foram liberados.</p>`}
           ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}

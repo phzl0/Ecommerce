@@ -5,7 +5,7 @@
 .lc-nav-shell {
   --lc-header: var(--lc-cabecalho-fundo);
   --lc-header-text: var(--lc-cabecalho-texto);
-  --lc-header-strong: var(--lc-cabecalho-tinta);
+  --lc-header-strong: var(--lc-cabecalho-forte);
   --lc-header-muted: var(--lc-cabecalho-suave);
   background: var(--lc-cabecalho-fundo);
   color: var(--lc-cabecalho-texto);
@@ -84,12 +84,12 @@
   .lc-nav-tools { position: absolute; top: 56px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 18px; height: 44px; font-size: 14px; }
   .lc-nav-tools > .lc-hud { position: absolute; right: 0; bottom: calc(100% + 8px); width: 325px; }
   .lc-nav-tool, .lc-nav-texto { color: var(--lc-cabecalho-texto); font-size: 14px; font-weight: 400; line-height: 18px; text-decoration: none; }
-  .lc-nav-tool:hover, .lc-nav-texto:hover { color: var(--lc-cabecalho-tinta); text-decoration: underline; }
+  .lc-nav-tool:hover, .lc-nav-texto:hover { color: var(--lc-cabecalho-forte); text-decoration: underline; }
   .lc-nav-bag > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lc-nav-bag strong { position: absolute; top: -6px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 11px; line-height: 16px; text-align: center; }
   .lc-nav-bottom { gap: 15px; height: 44px; min-height: 0; padding-block: 0; padding-right: 440px; align-items: center; flex-wrap: nowrap; }
   .lc-nav-bottom > a, .lc-nav-bottom .lc-nav-popover summary { min-height: 0; padding-block: 0; color: var(--lc-cabecalho-texto); font-size: 14px; font-weight: 400; line-height: 18px; white-space: nowrap; }
-  .lc-nav-bottom > a:hover, .lc-nav-bottom .lc-nav-popover summary:hover, .lc-nav-bottom > a[aria-current="page"] { color: var(--lc-cabecalho-tinta); }
+  .lc-nav-bottom > a:hover, .lc-nav-bottom .lc-nav-popover summary:hover, .lc-nav-bottom > a[aria-current="page"] { color: var(--lc-cabecalho-forte); }
   .lc-nav-bottom .lc-categories-menu summary { display: flex; align-items: center; gap: 4px; }
   .lc-nav-bottom > .lc-nav-address { flex: none; max-width: 180px; padding-right: 8px; }
   .lc-nav-address small { font-size: 12px; line-height: 12px; }
@@ -109,7 +109,7 @@
 
 /* Celular: o selo vira só o hexágono do nível; texto do convite e menus de texto ficam no menu lateral. */
 @media (max-width: 800px) {
-  .lc-hud { height: 34px; padding: 0 8px; background: transparent; color: var(--lc-cabecalho-tinta); }
+  .lc-hud { height: 34px; padding: 0 8px; background: transparent; color: var(--lc-cabecalho-neon); }
   .lc-hud::after, .lc-hud .lc-passlevel-marca, .lc-hud-texto, .lc-hud-convite, .lc-hud-reserva { display: none; }
   .lc-hud.com-premios { padding-right: 8px; }
   .lc-hud-premios { top: 0; right: 0; transform: none; }
@@ -135,3 +135,13 @@
 .lc-marca { transition: transform .2s ease; }
 @media (max-width: 760px) { .lc-marca-caixa { width: 34px; height: 34px; } }
 @media (prefers-reduced-motion: reduce) { .lc-marca { transition: none; } }
+
+/* Teste de 21/12/2026: hexágonos verdes caindo no fundo preto do cabeçalho (como o PassLevel do início).
+   A camada tem o tamanho do cabeçalho e corta o desenho, para os menus que abrem para baixo não serem cortados. */
+.lc-nav-shell { position: relative; isolation: isolate; }
+.lc-nav-hex { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lc-nav-hex i { position: absolute; inset: -69px 0 0; background: url("/app/hex-neon.svg") 0 0 / 40px 69px; opacity: .5;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000); mask-image: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000);
+  animation: lc-nav-hex 14s linear infinite; }
+@keyframes lc-nav-hex { to { transform: translateY(69px); } }
+@media (prefers-reduced-motion: reduce) { .lc-nav-hex i { animation: none; } }

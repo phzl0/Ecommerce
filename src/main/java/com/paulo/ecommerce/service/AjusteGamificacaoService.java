@@ -50,7 +50,7 @@ public class AjusteGamificacaoService {
       ajuste.temporadaId = temporada.getId();
       // Só o que cabe entre zero e o teto da temporada, para o ajuste não pesar em ganhos futuros.
       int atual = passe.xpAtual(usuario, temporada);
-      int teto = temporada.getTotalNiveis() * temporada.getXpPorNivel();
+      int teto = temporada.curva().total();
       int aplicado = Math.max(-atual, Math.min(teto - atual, quantidade));
       if (aplicado == 0) throw new IllegalStateException(quantidade < 0
           ? "O cliente não tem XP nesta temporada para retirar." : "O cliente já está no XP máximo da temporada.");

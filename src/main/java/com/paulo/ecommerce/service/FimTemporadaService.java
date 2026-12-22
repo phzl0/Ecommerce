@@ -77,7 +77,7 @@ public class FimTemporadaService {
       throw new IllegalStateException("A temporada ainda não acabou.");
     int guardados = 0;
     boolean falhou = false;
-    for (Long usuarioId : progressos.usuariosComXp(temporadaId, temporada.getXpPorNivel())) {
+    for (Long usuarioId : progressos.usuariosComXp(temporadaId, temporada.curva().necessario(1))) {
       try {
         Integer n = novaTransacao.execute(status -> guardar(usuarioId, temporadaId));
         guardados += n == null ? 0 : n;
@@ -100,7 +100,7 @@ public class FimTemporadaService {
         .map(r -> r.getRecompensa().getId()).collect(Collectors.toSet());
     boolean premium = passe.premiumAteOFim(usuario, temporada);
     List<PasseRecompensaNivel> pendentes = recompensas.findByTemporadaIdOrderByNivelAsc(temporadaId).stream()
-        .filter(r -> r.getNivel() * temporada.getXpPorNivel() <= xp)
+        .filter(r -> temporada.curva().necessario(r.getNivel()) <= xp)
         .filter(r -> !jaResgatadas.contains(r.getId()))
         .filter(r -> !r.isPremium() || premium)
         .toList();

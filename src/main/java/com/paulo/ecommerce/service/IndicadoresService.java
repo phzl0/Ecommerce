@@ -119,21 +119,23 @@ public class IndicadoresService {
     }
     // XP líquido por cliente e temporada, dentro da janela de 30 dias.
     Map<Long, Map<Long, int[]>> porCliente = new HashMap<>();
+    Map<Long, com.paulo.ecommerce.model.CurvaXp> curvas = new HashMap<>();
     for (List<Long> lote : lotes(cadastro.keySet())) {
       for (Object[] r : xp.xpGratuito(lote)) {
         Long usuario = (Long) r[0];
         LocalDateTime em = (LocalDateTime) r[6];
         if (em == null || !em.isBefore(cadastro.get(usuario).plusDays(DIAS_PROGRESSAO))) continue;
-        int xpPorNivel = r[1] == null ? 0 : (Integer) r[1];
+        if (r[1] != null) curvas.computeIfAbsent((Long) r[2], k -> ((com.paulo.ecommerce.model.PasseTemporada) r[1]).curva());
         int liquido = Boolean.TRUE.equals(r[5]) ? 0 : Math.max(0, (Integer) r[3] - (Integer) r[4]);
         int[] soma = porCliente.computeIfAbsent(usuario, k -> new HashMap<>())
-            .computeIfAbsent((Long) r[2], k -> new int[] {0, xpPorNivel});
+            .computeIfAbsent((Long) r[2], k -> new int[] {0});
         soma[0] += liquido;
       }
     }
     long atingiram = porCliente.values().stream()
-        .filter(temporadas -> temporadas.values().stream()
-            .mapToInt(t -> t[1] <= 0 ? 0 : t[0] / t[1]).sum() >= NIVEIS_META)
+        .filter(temporadas -> temporadas.entrySet().stream()
+            .mapToInt(t -> curvas.containsKey(t.getKey()) ? curvas.get(t.getKey()).liberados(t.getValue()[0]) : 0)
+            .sum() >= NIVEIS_META)
         .count();
     return new Progressao(new Taxa(atingiram, cadastro.size()), naJanela);
   }

@@ -25,8 +25,10 @@
     <h2>3. Temporadas</h2>
     <ul>
         <li>O passe funciona por temporadas, com data de início e fim mostradas na página do passe.</li>
-        <li>Cada temporada tem <span th:text="${totalNiveis}">30</span> níveis, e cada nível pede
-            <span th:text="${xpPorNivel}">100</span> XP. Uma temporada já criada mantém esses números até o fim.</li>
+        <li>Cada temporada tem <span th:text="${totalNiveis}">30</span> níveis, e o XP pedido cresce a cada nível: o
+            primeiro pede <span th:text="${xpPrimeiroNivel}">5.000</span> XP, o último pede
+            <span th:text="${xpUltimoNivel}">37.700</span> XP, e completar o passe pede
+            <span th:text="${xpTotal}">600.000</span> XP. Uma temporada já criada mantém esses números até o fim.</li>
         <li>As regras de uma temporada publicada (recompensas, missões e níveis) não mudam enquanto ela estiver ativa.
             Mudanças valem só para temporadas futuras.</li>
         <li>O XP e o nível do passe recomeçam a cada temporada. O nível mais alto já alcançado fica guardado na conta
@@ -35,8 +37,8 @@
 
     <h2>4. Como ganhar XP</h2>
     <ul>
-        <li><strong>Compras:</strong> cada pedido com pagamento aprovado rende 10 XP por real pago, com mínimo de
-            500 XP e máximo de 12.000 XP por pedido. O XP só entra depois que o pagamento é confirmado pela loja junto ao meio
+        <li><strong>Compras:</strong> cada pedido com pagamento aprovado rende <span th:text="${xpPorReal}">5.000</span> XP
+            por real pago, sem limite por pedido (o XP do passe vai até o total da temporada). O XP só entra depois que o pagamento é confirmado pela loja junto ao meio
             de pagamento, nunca pelo retorno do navegador.</li>
         <li><strong>Temporada da compra:</strong> o XP de compra entra na temporada do mês em que o pagamento foi
             aprovado, e não no mês em que o pedido foi feito. Um Pix pago depois da virada do mês conta para a temporada

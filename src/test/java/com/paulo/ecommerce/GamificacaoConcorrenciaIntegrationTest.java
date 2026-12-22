@@ -80,7 +80,7 @@ class GamificacaoConcorrenciaIntegrationTest {
     var ganhos = historico.findByUsuarioIdAndTemporadaId(u.getId(), temporada.getId());
     assertEquals(6, ganhos.stream().filter(h -> h.getReferencia().startsWith("PURCHASE-")).count(), "Cada compra entra uma vez");
     int soma = ganhos.stream().filter(h -> !h.isEstornado()).mapToInt(h -> h.getXpGanho()).sum();
-    int teto = temporada.getTotalNiveis() * temporada.getXpPorNivel();
+    int teto = temporada.curva().total();
     var progresso = progressos.findByUsuarioIdAndTemporadaId(u.getId(), temporada.getId()).orElseThrow();
     assertEquals(Math.min(teto, soma), progresso.getXpTotal(), "Nenhum ganho simultâneo se perdeu");
 
@@ -95,7 +95,7 @@ class GamificacaoConcorrenciaIntegrationTest {
     var resumo = resumos.resumo(u.getEmail());
     assertTrue(resumo.ativo());
     assertEquals(progresso.getXpTotal(), resumo.xpTotal());
-    assertEquals(Math.max(1, Math.min(temporada.getTotalNiveis(), progresso.getXpTotal() / temporada.getXpPorNivel())), resumo.nivel());
+    assertEquals(temporada.curva().nivelAtual(progresso.getXpTotal()), resumo.nivel());
     assertEquals(resumo, resumos.resumo(u.getEmail()));
     // O passe informa o último dia da temporada (contagem regressiva).
     assertEquals(temporada.getFimEm(), passe.carregarDashboard(u.getEmail()).temporadaFim());

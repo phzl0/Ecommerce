@@ -43,7 +43,9 @@ class TermosAceiteIntegrationTest {
         .andExpect(status().isOk())
         .andExpect(content().string(Matchers.containsString("Regulamento do programa de recompensas")))
         .andExpect(content().string(Matchers.containsString("Lei 5.768/1971")))
-        .andExpect(content().string(Matchers.containsString("cada nível pede\n            <span>100</span> XP")))
+        .andExpect(content().string(Matchers.containsString("primeiro pede <span>5.000</span> XP")))
+        .andExpect(content().string(Matchers.containsString("completar o passe pede\n            <span>600.000</span> XP")))
+        .andExpect(content().string(Matchers.containsString("<span>5.000</span> XP\n            por real pago")))
         .andExpect(content().string(Matchers.containsString("Coroa do Campeão")))
         .andExpect(content().string(Matchers.containsString("R$ <span>10,00</span>")));
     mvc.perform(get("/termos")).andExpect(content().string(Matchers.containsString("href=\"/regulamento\"")));

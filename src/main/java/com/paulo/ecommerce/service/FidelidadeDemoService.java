@@ -31,6 +31,8 @@ public class FidelidadeDemoService {
     var mochila = produto("DEMO-MOCHILA", "Mochila LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
     var garrafa = produto("DEMO-GARRAFA", "Garrafa térmica LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
     var headset = produto("DEMO-HEADSET", "Headset LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
+    var caixa = produto("DEMO-CAIXA-SOM", "Caixa de som LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
+    var relogio = produto("DEMO-RELOGIO", "Relógio LEVEL · demonstração", Produto.Tipo.FISICO, "Acessórios LEVEL");
     var pack = produto("DEMO-WALLPAPER", "Pack digital LEVEL · demonstração", Produto.Tipo.DIGITAL, "Digitais LEVEL");
     if(!digitalConfigs.existsById(pack.getId())) digitais.arquivo(pack.getId(),"leia-me-level-demo.txt",
         "LEVEL Commerce — arquivo demonstrativo. Nenhum conteúdo comercial incluído.".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -61,6 +63,19 @@ public class FidelidadeDemoService {
           r.setDescricao("Camisa ou mochila de demonstração. Resgate para guardar no Baú.");
           r.setTipoDigital("Fisico");
           for (var produto : java.util.List.of(camisa, mochila)) {
+            var opcao = new RecompensaOpcao(); opcao.recompensa = r; opcao.produto = produto;
+            opcoes.save(opcao);
+          }
+        });
+    // Lendário também no fim da trilha gratuita (21/12/2026): escolha entre caixa de som e relógio.
+    recompensas.findByTemporadaIdOrderByNivelAsc(temporada.getId()).stream()
+        .filter(r -> !r.isPremium() && r.getNivel().equals(temporada.getTotalNiveis()))
+        .filter(r -> opcoes.findByRecompensaIdOrderByIdAsc(r.getId()).isEmpty())
+        .forEach(r -> {
+          r.setTitulo("Escolha seu prêmio grátis");
+          r.setDescricao("Caixa de som ou relógio de demonstração. Resgate para guardar no Baú.");
+          r.setTipoDigital("Fisico");
+          for (var produto : java.util.List.of(caixa, relogio)) {
             var opcao = new RecompensaOpcao(); opcao.recompensa = r; opcao.produto = produto;
             opcoes.save(opcao);
           }

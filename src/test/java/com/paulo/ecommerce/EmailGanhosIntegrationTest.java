@@ -54,8 +54,8 @@ class EmailGanhosIntegrationTest {
     var aprovado = emails.stream().filter(e -> e.assunto().startsWith("Pagamento aprovado")).toList();
     assertEquals(1, aprovado.size(), () -> "assuntos: " + emails.stream().map(EmailMensagem::assunto).toList());
     String html = aprovado.get(0).html();
-    // R$ 150 de produtos: 1.500 XP de compra (10 XP por real) e os pontos VIP da compra.
-    assertTrue(html.contains("+1.500"), html);
+    // R$ 150 de produtos: 750.000 XP de compra (5.000 XP por real) e os pontos VIP da compra.
+    assertTrue(html.contains("+750.000"), html);
     assertTrue(html.contains("XP NO PASSE"));
     assertTrue(html.contains("PONTOS VIP"));
     assertTrue(html.contains("Ver meu PassLevel"));

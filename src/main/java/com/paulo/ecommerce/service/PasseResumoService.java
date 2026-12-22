@@ -47,18 +47,20 @@ public class PasseResumoService {
     var mes = YearMonth.now();
     var temporada = temporadas.findByAnoAndMes(mes.getYear(), mes.getMonthValue()).orElse(null);
     if (usuario == null || temporada == null || !temporada.disponivel()) return Resumo.inativo();
-    int xpPorNivel = temporada.getXpPorNivel();
+    var curva = temporada.curva();
     int total = temporada.getTotalNiveis();
     int xp = progressos.findByUsuarioIdAndTemporadaId(usuario.getId(), temporada.getId())
         .map(PasseProgressoUsuario::getXpTotal).orElse(0);
-    int nivel = Math.max(1, Math.min(total, xp / xpPorNivel));
-    int noNivel = xp >= total * xpPorNivel ? xpPorNivel : xp % xpPorNivel;
+    // Curva de XP (V58): xpPorNivel = XP do nível em andamento.
+    int nivel = curva.nivelAtual(xp);
+    int noNivel = curva.noPasso(xp);
+    int xpPorNivel = curva.passoAtual(xp);
     var resgatadas = resgates.findByUsuarioIdAndTemporadaId(usuario.getId(), temporada.getId()).stream()
         .map(r -> r.getRecompensa().getId()).collect(Collectors.toSet());
     var lista = recompensas.findByTemporadaIdOrderByNivelAsc(temporada.getId());
     boolean premium = lista.stream().anyMatch(r -> r.isPremium()) && passe.premiumAtivo(usuario, temporada);
     int disponiveis = (int) lista.stream()
-        .filter(r -> xp >= r.getNivel() * xpPorNivel && !resgatadas.contains(r.getId()) && (!r.isPremium() || premium))
+        .filter(r -> xp >= curva.necessario(r.getNivel()) && !resgatadas.contains(r.getId()) && (!r.isPremium() || premium))
         .count();
     return new Resumo(true, nivel, total, noNivel, xpPorNivel, xp, disponiveis, temporada.getFimEm());
   }

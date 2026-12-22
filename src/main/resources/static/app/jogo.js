@@ -65,6 +65,27 @@ export function XpBar({ atual, total, rotulo = "Progresso para o próximo nível
   </div>`;
 }
 
+/**
+ * Progresso do nível (início e passe): "XP atual / XP do próximo nível", a porcentagem e quanto falta.
+ * O XP de cada nível cresce (curva da temporada); o servidor manda o passo em andamento em xpPorNivel.
+ */
+export function ProgressoNivel({ pass, grande = false }) {
+  const passo = Math.max(1, pass.xpPorNivel);
+  const atual = Math.min(pass.xpNoNivelAtual, passo);
+  const proximo = (pass.niveis || []).filter(n => n.xpNecessario > pass.xpTotal).reduce((m, n) => Math.min(m, n.nivel), Infinity);
+  const fim = pass.xpParaProximoNivel <= 0 || proximo === Infinity;
+  const porcento = fim ? 100 : Math.floor(atual * 100 / passo);
+  return html`<div className=${`lc-pnivel${grande ? " grande" : ""}${fim ? " fim" : ""}`}>
+    <div className="lc-pnivel-topo">
+      <strong><b>${pontos(atual)}</b> / ${pontos(passo)} XP</strong>
+      <span className="lc-pnivel-alvo">${fim ? "Passe completo" : html`<em>${porcento}%</em> · nível ${proximo}`}</span>
+    </div>
+    <${XpBar} atual=${atual} total=${passo} grande=${grande} rotulo=${fim ? "Passe completo" : `Progresso para o nível ${proximo}`} />
+    <small className="lc-pnivel-falta">${fim ? "Todos os níveis da temporada alcançados."
+      : html`Faltam <b>${pontos(pass.xpParaProximoNivel)} XP</b> para o nível ${proximo}`}</small>
+  </div>`;
+}
+
 /** Tempo até uma data ("2 dias e 4 h", "3 h e 12 min", "8 min"); null se já passou. */
 export function tempoAte(data, agora = Date.now()) {
   const ms = new Date(data) - agora;

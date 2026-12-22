@@ -7,6 +7,7 @@ import com.paulo.ecommerce.dto.api.PasseHistoricoXpResponse;
 import com.paulo.ecommerce.dto.api.PasseMissaoResponse;
 import com.paulo.ecommerce.dto.api.PasseNivelResponse;
 import com.paulo.ecommerce.exception.RecursoNaoEncontradoException;
+import com.paulo.ecommerce.model.CurvaXp;
 import com.paulo.ecommerce.model.PasseAcaoTipo;
 import com.paulo.ecommerce.model.PasseMissaoProgresso;
 import com.paulo.ecommerce.model.PasseMissaoTemplate;
@@ -75,7 +76,8 @@ public class PasseService {
   @org.springframework.beans.factory.annotation.Value("${app.pass.total-levels:30}")
   private int niveisNovasTemporadas;
 
-  @org.springframework.beans.factory.annotation.Value("${app.pass.xp-per-level:10000}")
+  // Média por nível; a curva cresce a cada nível e soma niveis × média (30 × 20.000 = 600.000).
+  @org.springframework.beans.factory.annotation.Value("${app.pass.xp-per-level:20000}")
   private int xpNivelNovasTemporadas;
 
   @org.springframework.beans.factory.annotation.Value("${app.pass.coupon-value:10.00}")
@@ -115,6 +117,14 @@ public class PasseService {
     this.produtoRepository = produtoRepository;
   }
 
+  /** XP de uma compra aprovada: {@value #XP_POR_REAL} por real, sem teto (limite técnico de 100 milhões). */
+  public static final int XP_POR_REAL = 5_000;
+
+  public static int xpDaCompra(BigDecimal totalPedido) {
+    long xp = totalPedido.max(BigDecimal.ZERO).multiply(BigDecimal.valueOf(XP_POR_REAL)).longValue();
+    return (int) Math.max(XP_POR_REAL, Math.min(100_000_000L, xp));
+  }
+
   @Transactional
   public void garantirPasseAtual() {
     YearMonth yearMonth = YearMonth.now();
@@ -150,15 +160,11 @@ public class PasseService {
     LocalDateTime agora = LocalDateTime.now();
     LocalDateTime premiumValidoAte = validadePremium(usuario, temporada, agora);
     boolean premiumAtivoAgora = premiumValidoAte != null;
-    int xpPorNivel = temporada.getXpPorNivel();
-    int xpNoNivelAtual =
-        progressoUsuario.getXpTotal() >= temporada.getTotalNiveis() * xpPorNivel
-            ? xpPorNivel
-            : progressoUsuario.getXpTotal() % xpPorNivel;
-    int xpParaProximoNivel =
-        progressoUsuario.getNivelAtual() >= temporada.getTotalNiveis()
-            ? 0
-            : xpPorNivel - xpNoNivelAtual;
+    // Curva de XP (V58): o "xpPorNivel" da resposta é o XP do nível em andamento (cresce a cada nível).
+    var curva = temporada.curva();
+    int xpPorNivel = curva.passoAtual(progressoUsuario.getXpTotal());
+    int xpNoNivelAtual = curva.noPasso(progressoUsuario.getXpTotal());
+    int xpParaProximoNivel = curva.faltam(progressoUsuario.getXpTotal());
     java.util.Set<Long> resgatadas =
         recompensaResgateRepository
             .findByUsuarioIdAndTemporadaId(usuario.getId(), temporada.getId())
@@ -166,7 +172,7 @@ public class PasseService {
             .map(resgate -> resgate.getRecompensa().getId())
             .collect(Collectors.toSet());
 
-    List<PasseNivelResponse> niveis = trilha.niveis(recompensas, xpPorNivel, progressoUsuario.getXpTotal(), premiumAtivoAgora, resgatadas);
+    List<PasseNivelResponse> niveis = trilha.niveis(recompensas, curva, progressoUsuario.getXpTotal(), premiumAtivoAgora, resgatadas);
 
     boolean avaliacaoPendente = templates.stream()
         .anyMatch(template -> template.getAcaoTipo() == PasseAcaoTipo.REVIEW_SUBMITTED
@@ -244,7 +250,7 @@ public class PasseService {
   @Transactional
   public List<PasseNivelResponse> visualizarTrilha() {
     PasseTemporada temporada = obterPasseAtual();
-    return trilha.niveis(recompensaRepository.findByTemporadaIdOrderByNivelAsc(temporada.getId()), temporada.getXpPorNivel(), 0, false, java.util.Set.of());
+    return trilha.niveis(recompensaRepository.findByTemporadaIdOrderByNivelAsc(temporada.getId()), temporada.curva(), 0, false, java.util.Set.of());
   }
 
   @Transactional(readOnly = true)
@@ -417,9 +423,9 @@ public class PasseService {
       return;
     }
 
-    int xpCompra =
-        // Escala ×100 (V56): 10 XP por real, de 500 a 12.000 por compra.
-        Math.max(500, Math.min(12_000, totalPedido.multiply(BigDecimal.TEN).intValue()));
+    // 5.000 XP por real pago, sem teto por pedido (decidido em 21/12/2026); o passe não passa do total da
+    // temporada. O limite técnico só evita estouro de inteiro.
+    int xpCompra = xpDaCompra(totalPedido);
     adicionarXp(
         usuario,
         temporada,
@@ -517,12 +523,8 @@ public class PasseService {
                     + ajustes.somaXp(usuario.getId(), temporada.getId()));
     PasseProgressoUsuario progresso = obterOuCriarProgresso(usuario, temporada);
     progresso.setXpTotal(
-        Math.max(0, Math.min(total, temporada.getTotalNiveis() * temporada.getXpPorNivel())));
-    progresso.setNivelAtual(
-        Math.max(
-            1,
-            Math.min(
-                temporada.getTotalNiveis(), progresso.getXpTotal() / temporada.getXpPorNivel())));
+        Math.max(0, Math.min(total, temporada.curva().total())));
+    progresso.setNivelAtual(temporada.curva().nivelAtual(progresso.getXpTotal()));
     progressoUsuarioRepository.save(progresso);
   }
 
@@ -544,7 +546,7 @@ public class PasseService {
       throw new IllegalArgumentException("Esta recompensa não pertence à temporada atual.");
     if (exigePremium(recompensa) && validadePremium(usuario, temporada, LocalDateTime.now()) == null)
       throw new IllegalStateException("Esta recompensa exige passe premium ativo.");
-    int xpNecessario = recompensa.getNivel() * temporada.getXpPorNivel();
+    int xpNecessario = temporada.curva().necessario(recompensa.getNivel());
     PasseProgressoUsuario progresso = obterOuCriarProgresso(usuario, temporada);
     if (progresso.getXpTotal() < xpNecessario) {
       throw new IllegalStateException("Recompensa bloqueada.");
@@ -666,7 +668,7 @@ public class PasseService {
             || !LocalDate.now().isAfter(resgate.getTemporada().getFimEm().plusDays(30)))
         && progresso.isPresent()
         && progresso.get().getXpTotal()
-            >= resgate.getRecompensa().getNivel() * resgate.getTemporada().getXpPorNivel()
+            >= resgate.getTemporada().curva().necessario(resgate.getRecompensa().getNivel())
         && (!premium || validadePremium(usuario, resgate.getTemporada(), resgatadoEm) != null);
   }
 
@@ -840,7 +842,7 @@ public class PasseService {
         template.getTitulo(), template.getDescricao(),
         progresso == null ? 0 : progresso.getProgressoAtual(), template.getMetaValor(),
         template.getXpRecompensa(), progresso != null && Boolean.TRUE.equals(progresso.getConcluida()),
-        fim.format(DATE_TIME_FORMATTER), cta.label(), cta.href(), template.isPremium(),template.isEspecial());
+        fim.format(DATE_TIME_FORMATTER), cta.label(), cta.href(), template.isPremium(),template.isEspecial(),template.isLendaria());
   }
 
   private Map<Long, PasseMissaoProgresso> carregarProgressoMissao(
@@ -973,19 +975,13 @@ public class PasseService {
     }
 
     PasseProgressoUsuario progressoUsuario = obterOuCriarProgresso(usuario, temporada);
-    int xpTotal =
-        Math.min(
-            temporada.getTotalNiveis() * temporada.getXpPorNivel(),
-            progressoUsuario.getXpTotal() + xp);
+    var curva = temporada.curva();
+    int xpTotal = (int) Math.min(curva.total(), (long) progressoUsuario.getXpTotal() + xp);
     int xpAnterior = progressoUsuario.getXpTotal();
     int nivelAnterior = progressoUsuario.getNivelAtual();
     int xpCreditado = xpTotal - xpAnterior;
     progressoUsuario.setXpTotal(xpTotal);
-    progressoUsuario.setNivelAtual(
-        Math.max(1, Math.min(temporada.getTotalNiveis(), xpTotal / temporada.getXpPorNivel())));
-    if (xpTotal >= temporada.getTotalNiveis() * temporada.getXpPorNivel()) {
-      progressoUsuario.setNivelAtual(temporada.getTotalNiveis());
-    }
+    progressoUsuario.setNivelAtual(curva.nivelAtual(xpTotal));
     progressoUsuario.setUltimoGanhoXpEm(LocalDateTime.now());
     progressoUsuarioRepository.save(progressoUsuario);
 
@@ -1002,9 +998,8 @@ public class PasseService {
       if (progressoUsuario.getNivelAtual() > nivelAnterior) {
         mensagem += " · Nível " + progressoUsuario.getNivelAtual() + " alcançado";
       }
-      int xpPorNivel = temporada.getXpPorNivel();
-      if (xpTotal / xpPorNivel > xpAnterior / xpPorNivel
-          && premioLiberado(usuario, temporada, xpAnterior / xpPorNivel, xpTotal / xpPorNivel)) {
+      if (curva.liberados(xpTotal) > curva.liberados(xpAnterior)
+          && premioLiberado(usuario, temporada, curva.liberados(xpAnterior), curva.liberados(xpTotal))) {
         mensagem += " · Recompensa disponível";
       }
       notificacoes.registrar(usuario.getId(), "XP recebido", mensagem, "/passe");
@@ -1035,6 +1030,7 @@ public class PasseService {
       throw new IllegalStateException("Configuração de níveis inválida.");
     temporada.setTotalNiveis(niveisNovasTemporadas);
     temporada.setXpPorNivel(xpNivelNovasTemporadas);
+    temporada.setXpNiveis(CurvaXp.gerar(niveisNovasTemporadas, niveisNovasTemporadas * xpNivelNovasTemporadas));
     temporada.setAtiva(Boolean.TRUE);
     temporada.setInicioEm(yearMonth.atDay(1));
     temporada.setFimEm(yearMonth.atEndOfMonth());
@@ -1062,18 +1058,23 @@ public class PasseService {
     }
   }
 
+  // Premium (21/12/2026): cinco missões do mês, duas lendárias de 200 mil e três de 100 mil. Só check-in,
+  // ver produto e carrinho (o Premium nunca pede compra), como no editor da temporada.
   private void criarMissoesPremium(PasseTemporada temporada) {
-    criarMissao(temporada, "premium-checkin", "Presença Premium", "Entre na loja para ganhar XP.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.CHECKIN, 1, 25000, 50);
-    criarMissao(temporada, "premium-explorar", "Descobertas Premium", "Veja dois produtos diferentes.",
-        PassePeriodicidade.DIARIA, PasseAcaoTipo.VIEW_PRODUCT, 2, 35000, 51);
-    criarMissao(temporada, "premium-planejar", "Sua seleção Premium", "Adicione um produto ao carrinho, sem obrigação de compra.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.ADD_TO_CART, 100, 500, 52);
-    criarMissao(temporada, "premium-vitrine", "Explore a vitrine", "Veja três produtos diferentes.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 3, 50000, 53);
+    criarMissao(temporada, "premium-lenda-presenca", "Lenda da presença", "Faça check-in em 20 dias da temporada.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 20, 200000, 50);
+    criarMissao(temporada, "premium-lenda-explorador", "Lenda exploradora", "Visite 50 páginas de produto na temporada.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 50, 200000, 51);
+    criarMissao(temporada, "premium-presenca", "Presença Premium", "Faça check-in em 10 dias da temporada.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 10, 100000, 52);
+    criarMissao(temporada, "premium-vitrine-25", "Vitrine Premium", "Visite 25 páginas de produto na temporada.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 25, 100000, 53);
+    criarMissao(temporada, "premium-selecao", "Sua seleção Premium", "Adicione 3 produtos ao carrinho, sem obrigação de compra.",
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.ADD_TO_CART, 3, 100000, 54);
     for (var missao : missaoTemplateRepository
         .findByTemporadaIdAndAtivaTrueOrderByPeriodicidadeAscOrdemExibicaoAsc(temporada.getId())) {
       if (missao.getCodigo().startsWith("premium-")) missao.setPremium(true);
+      if (missao.getCodigo().startsWith("premium-lenda-")) missao.setLendaria(true);
     }
   }
 
@@ -1096,7 +1097,7 @@ public class PasseService {
         PassePeriodicidade.DIARIA,
         PasseAcaoTipo.VIEW_PRODUCT,
         3,
-        2500,
+        2000,
         2);
     criarMissao(
         temporada,
@@ -1139,7 +1140,7 @@ public class PasseService {
         PassePeriodicidade.MENSAL,
         PasseAcaoTipo.PURCHASE_APPROVED,
         3,
-        32000,
+        40000,
         7);
 
     criarMissao(temporada, "daily-view-five", "Explorar 5 produtos",
@@ -1150,16 +1151,16 @@ public class PasseService {
         PassePeriodicidade.SEMANAL, PasseAcaoTipo.VIEW_PRODUCT, 10, 7000, 5);
     criarMissao(temporada, "weekly-checkin-three", "Fazer 3 check-ins",
         "Visite a loja em três dias desta semana.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.CHECKIN, 3, 8000, 9);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.CHECKIN, 3, 7000, 9);
     criarMissao(temporada, "monthly-checkin-ten", "Fazer 10 check-ins",
         "Visite a loja em dez dias desta temporada.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 10, 18000, 8);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.CHECKIN, 10, 25000, 8);
     criarMissao(temporada, "monthly-view-twenty", "Explorar 20 produtos",
         "Visite vinte páginas de produto durante o mês.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 20, 16000, 9);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.VIEW_PRODUCT, 20, 20000, 9);
     criarMissao(temporada, "monthly-reviews-two", "Publicar 2 avaliações",
         "Avalie dois produtos comprados durante a temporada.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.REVIEW_SUBMITTED, 2, 16000, 10);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.REVIEW_SUBMITTED, 2, 25000, 10);
 
     // Missões da etapa 3. Valores de XP são exemplos de demonstração (os oficiais serão decididos).
     criarMissao(temporada, "daily-favorite", "Favoritar um produto",
@@ -1167,10 +1168,10 @@ public class PasseService {
         PassePeriodicidade.DIARIA, PasseAcaoTipo.FAVORITE_ADDED, 1, 1500, 5);
     criarMissao(temporada, "weekly-streak-three", "Sequência de 3 dias",
         "Faça check-in três dias seguidos.",
-        PassePeriodicidade.SEMANAL, PasseAcaoTipo.STREAK_DAYS, 3, 6000, 10);
+        PassePeriodicidade.SEMANAL, PasseAcaoTipo.STREAK_DAYS, 3, 5000, 10);
     criarMissao(temporada, "monthly-streak-seven", "Sequência de 7 dias",
         "Faça check-in sete dias seguidos.",
-        PassePeriodicidade.MENSAL, PasseAcaoTipo.STREAK_DAYS, 7, 15000, 11);
+        PassePeriodicidade.MENSAL, PasseAcaoTipo.STREAK_DAYS, 7, 25000, 11);
     criarMissao(temporada, "special-profile", "Complete seu perfil",
         "Confirme seus dados de titular e salve um endereço de entrega. Vale uma vez por conta.",
         PassePeriodicidade.MENSAL, PasseAcaoTipo.PROFILE_COMPLETED, 1, 10000, 12, true);

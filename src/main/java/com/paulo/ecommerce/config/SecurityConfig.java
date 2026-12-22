@@ -123,6 +123,7 @@ public class SecurityConfig {
                         "/passe",
                         "/passe/missoes",
                         "/passe/historico",
+                        "/passe/premium",
                         "/jogador/*",
                         "/termos",
                         "/privacidade",

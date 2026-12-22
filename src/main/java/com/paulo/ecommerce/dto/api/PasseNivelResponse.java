@@ -24,5 +24,6 @@ public record PasseNivelResponse(
     java.util.Map<String, String> angulos,
     /** Mostra a etiqueta de raridade em cima do card (físico sempre; digital, se o admin marcou no produto). */
     boolean etiqueta) {
-  public record Opcao(Long produtoId, String nome, boolean disponivel) {}
+  /** Opção de um prêmio de escolha: foto e ângulos do visualizador 3D (vazio quando o produto não tem). */
+  public record Opcao(Long produtoId, String nome, boolean disponivel, String imagemUrl, java.util.Map<String, String> angulos) {}
 }

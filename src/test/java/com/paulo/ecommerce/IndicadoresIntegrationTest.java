@@ -113,8 +113,8 @@ class IndicadoresIntegrationTest {
 
     var ana = cliente("indicador-ana@example.test");
     var beto = cliente("indicador-beto@example.test");
-    xpGratuito(ana, temporada, 3 * temporada.getXpPorNivel());
-    xpGratuito(beto, temporada, temporada.getXpPorNivel());
+    xpGratuito(ana, temporada, temporada.curva().necessario(3));
+    xpGratuito(beto, temporada, temporada.curva().necessario(1));
 
     var evento = new EventoSemanal();
     evento.titulo = "Evento de teste"; evento.descricao = "Evento"; evento.inicio = LocalDateTime.now().minusDays(1);

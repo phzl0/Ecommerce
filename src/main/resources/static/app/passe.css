@@ -188,7 +188,6 @@
 }
 
 /* Etapa 5: baús das trilhas. Gratuita: madeira marrom, fechado. Premium: dourado, aberto, com luz e 3 miniaturas lendárias. */
-.lc-bau-madeira { display: block; width: 84px; height: 70px; }
 .lc-mad-corpo { fill: var(--lc-arte-madeira); stroke: var(--lc-arte-madeira-3); stroke-width: 2; }
 .lc-mad-tampa { fill: var(--lc-arte-madeira-2); stroke: var(--lc-arte-madeira-3); stroke-width: 2; }
 .lc-mad-tabua { fill: none; stroke: var(--lc-arte-madeira-3); stroke-width: 1.5; opacity: .7; }
@@ -215,22 +214,9 @@
 
 /* Banner: título PassLevel e card do Premium com o lendário físico garantido. */
 .lc-passlevel-titulo span { color: var(--lc-green); }
-.lc-pl-banner-card { position: relative; z-index: 1; align-self: center; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center;
   padding: 14px; overflow: hidden; border: 1px solid var(--lc-tier-lendario); border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--lc-tier-lendario) 16%, transparent), transparent 60%), var(--lc-surface); }
-.lc-pl-banner-card::after { content: ""; position: absolute; inset: 0 auto 0 -60%; width: 40%; pointer-events: none;
   background: linear-gradient(105deg, transparent, color-mix(in srgb, var(--lc-tier-lendario) 30%, transparent), transparent);
-  animation: lc-pl-banner-brilho 4.5s ease-in-out infinite; }
-@keyframes lc-pl-banner-brilho { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(450%); } }
-.lc-pl-banner-arte { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 6px; border-radius: 8px; background: var(--lc-frame); }
-.lc-pl-banner-arte img { width: 100%; height: 100%; object-fit: contain; animation: lc-arte-flutua 3.2s ease-in-out infinite; }
-.lc-pl-banner-texto { display: grid; gap: 4px; min-width: 0; }
-.lc-pl-banner-texto small { color: var(--lc-tier-lendario); font-size: .72rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
-.lc-pl-banner-texto strong { font-size: 1rem; line-height: 1.2; }
-.lc-pl-banner-texto em { color: var(--lc-muted); font-size: .8rem; font-style: normal; }
-.lc-pl-banner-texto .lc-btn { width: fit-content; min-height: 34px; margin-top: 4px; white-space: nowrap; }
-.lc-pl-banner-breve, .lc-pl-banner-erro { font-size: .78rem; color: var(--lc-muted); }
-.lc-pl-banner-erro { color: var(--lc-error); }
 .lc-pass-xp-history small { color: var(--lc-muted); font-size: .7rem; }
 .lc-pass-xp-todos { display: inline-block; margin-top: 6px; font-size: .78rem; font-weight: 800; }
 
@@ -259,20 +245,14 @@
 .lc-xp-dia li b { white-space: nowrap; color: var(--lc-green); }
 .lc-xp-dia li b[data-negativo="true"] { color: var(--lc-muted); }
 @media (max-width: 760px) {
-  .lc-pl-banner-card { grid-template-columns: 84px minmax(0, 1fr); }
-  .lc-bau-madeira { width: 58px; height: 48px; }
   .lc-bau-dourado { width: 66px; height: 60px; }
   .lc-bau-minis img { width: 18px; height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lc-bau-raios, .lc-bau-luz, .lc-bau-minis img, .lc-pl-banner-card::after, .lc-pl-banner-arte img { animation: none !important; }
+  .lc-bau-raios, .lc-bau-luz, .lc-bau-minis img { animation: none !important; }
 }
 /* O baú dourado fica com cor mesmo com a trilha Premium bloqueada: é o convite para comprar. */
 .lc-rail-locked .lc-rail-labels .premium { filter: none; }
-.lc-level-pass-header .lc-rewards-banner-content.com-card { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
-.lc-pl-banner-card { width: 100%; min-width: 0; }
-.lc-pl-banner-texto .lc-btn { white-space: normal; }
-@media (max-width: 760px) { .lc-level-pass-header .lc-rewards-banner-content.com-card { grid-template-columns: minmax(0, 1fr); } }
 
 /* Banner de Missões: arte animada como a do passe e a dos eventos (alvo azul, check se desenhando). */
 .lc-missions-banner .lc-rewards-banner-content { grid-template-columns: minmax(0, 1fr) minmax(0, 230px); align-items: center; justify-items: stretch; gap: 20px; }
@@ -296,11 +276,19 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-missoes-arte * { animation: none !important; }
 }
-/* Altura estável do card do banner (o lugar é guardado enquanto a trilha carrega). */
-.lc-pl-banner-card { min-height: 150px; }
-.lc-pl-banner-card.reserva { visibility: hidden; }
-.lc-pl-banner-card.reserva::after { display: none; }
-.lc-pl-banner-texto .lc-btn-ghost { min-height: 34px; }
 /* Enquanto a temporada carrega, a trilha guarda a altura da barra de ferramentas + trilha (a página não pula). */
 .lc-rail-carregando { min-height: 456px; margin: 0; }
 @media (max-width: 760px) { .lc-rail-carregando { min-height: 479px; } }
+/* Missão lendária (Premium, 200 mil XP): borda e etiqueta douradas. */
+.lc-mission-card.lendaria { border-color: var(--lc-tier-lendario); }
+.lc-mission-lendaria { justify-self: start; padding: 2px 8px; border-radius: 4px; background: var(--lc-tier-lendario); color: var(--lc-tier-fg); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+/* Artes dos banners do passe, das missões e dos eventos: mesmo tamanho (300 × 225) e mesmo lugar (à direita,
+   no topo do conteúdo, com o mesmo espaço em volta). Só a de eventos diz "+XP". */
+header .lc-rewards-banner-content.com-arte { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 20px; padding-block: 22px; }
+header .lc-banner-arte { justify-self: end; align-self: start; width: 300px; max-width: 300px; }
+header .lc-banner-arte svg { display: block; width: 300px; height: 225px; overflow: visible; }
+.lc-arte-msg { font-size: 26px; letter-spacing: .02em; }
+@media (max-width: 760px) {
+  header .lc-rewards-banner-content.com-arte { grid-template-columns: minmax(0, 1fr); }
+  header .lc-banner-arte { display: none; }
+}

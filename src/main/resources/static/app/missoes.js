@@ -41,9 +41,10 @@ function missoesDaAba(dashboard, aba) {
 /** Barra fixa (sem animação): com muitos cartões, a barra animada do jogo.js pesava no celular. */
 function MissionCard({ mission, bloqueada }) {
   const compra = mission.acao === "PURCHASE_APPROVED" || mission.acao === "SPEND_APPROVED_CENTS";
-  return html`<article className=${`lc-mission-card${mission.concluida ? " feita" : ""}${compra ? " compra" : ""}`}>
+  return html`<article className=${`lc-mission-card${mission.concluida ? " feita" : ""}${compra ? " compra" : ""}${mission.lendaria ? " lendaria" : ""}`}>
     <span className="lc-mission-icone" aria-hidden="true"><${Icon} name=${ICONE[mission.acao] || "star"} /></span>
     <div className="lc-mission-corpo">
+      ${mission.lendaria ? html`<span className="lc-mission-lendaria">Lendária</span>` : null}
       <h2>${mission.titulo}${mission.premium ? " · Premium" : ""}</h2>
       <p>${mission.descricao}</p>
       <div className="lc-mission-progresso">
@@ -139,7 +140,7 @@ export function PassMissionsPage({ auth, demoProducts }) {
   const pendentes = ABAS.map((_, aba) => missoesDaAba(dashboard, aba).filter(m => !m.concluida).length);
   return html`<main className="lc-missions-page">
     <header className="lc-rewards-banner lc-missions-banner">
-      <div className="lc-page lc-rewards-banner-content">
+      <div className="lc-page lc-rewards-banner-content com-arte">
         <div>
           <span className="lc-eyebrow">LEVEL REWARDS</span>
           <h1>Missões do passe</h1>
