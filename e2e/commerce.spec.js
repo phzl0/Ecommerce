@@ -70,7 +70,21 @@ test("catalog, private pass, checkout without live charges and profile", async (
   // o último nível fica fixo à direita, com os baús abertos.
   await expect(page.locator(".lc-cartaz").getByRole("heading", { name: "Trilha de recompensas" })).toBeVisible();
   await expect(page.locator(".lc-rail-entradas .lc-entrada.premium")).toContainText("Desbloqueie o Premium");
-  await expect(page.locator(".lc-rail-entradas .lc-entrada.gratis").getByRole("link", { name: "Ver diferenças →" })).toHaveAttribute("href", "/passe/premium");
+  // Comparar abre uma janela (a página /passe/premium saiu): cartas das trilhas, "O que muda" e as moedas de exemplo.
+  await page.locator(".lc-rail-entradas .lc-entrada.gratis").getByRole("button", { name: "Ver diferenças →" }).click();
+  const comparacao = page.getByRole("dialog", { name: "Gratuito ou Premium?" });
+  await expect(comparacao.getByRole("heading", { name: "O que muda" })).toBeVisible();
+  await expect(comparacao.getByText("Moeda D")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(comparacao).toHaveCount(0);
+  // O olho do 3D só nos lendários da trilha.
+  await expect(page.locator(".lc-rail-track .lc-ver-perto")).toHaveCount(await page.locator(".lc-rail-track .lc-rail-reward[data-destaque='lendario']").count());
+  // Link antigo da página de comparação abre a trilha com a janela.
+  await page.goto("/passe/premium");
+  await expect(page.getByRole("dialog", { name: "Gratuito ou Premium?" })).toBeVisible();
+  await expect(page).toHaveURL(/\/passe$/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Gratuito ou Premium?" })).toHaveCount(0);
   const final = page.locator(".lc-rail-final");
   await expect(final.locator(".lc-bau-dourado")).toHaveCount(2);
   await expect(final.locator(".lc-bau-madeira-aberta")).toHaveCount(1);

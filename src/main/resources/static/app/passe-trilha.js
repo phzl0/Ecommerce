@@ -3,9 +3,11 @@
  * - título num cartaz pendurado no banner;
  * - no começo da trilha, um card do Premium (compra e comparação) e um do gratuito;
  * - o último nível fica fixo à direita, com o baú aberto (dourado no Premium, madeira no gratuito) e as opções;
- * - prêmio com várias opções abre a janela de escolha (passe-escolha.js), com confirmação.
+ * - prêmio com várias opções abre a janela de escolha (passe-escolha.js), com confirmação;
+ * - "Comparar trilhas" abre a janela Gratuito × Premium (passe-premium.js, carregada só ao abrir; etapa 5);
+ * - fundo animado meio escuro atrás dos cards e o olho do 3D só nos lendários.
  */
-import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
+import React, { useEffect, useRef, useState } from "./vendor/react-bundle.js";
 import { AppLink, buildLoginUrl, currency, html, moveCarousel, pontos, requireLogin } from "./common.js";
 import { Icon } from "./experience.js";
 import { ARTE, EtiquetaRaridade, calmo } from "./jogo.js";
@@ -18,7 +20,7 @@ const arteDe = r => r.imagemUrl || ARTE[r.categoria] || ARTE.digital;
 const variasOpcoes = r => (r.opcoes?.length || 0) > 1;
 
 /** Card do começo da trilha Premium: o que o Premium dá, a compra e o link para comparar as trilhas. */
-function EntradaPremium({ auth, pass, comprando, aoComprar }) {
+function EntradaPremium({ auth, pass, comprando, aoComprar, aoComparar }) {
   const ativo = Boolean(pass?.premiumAtivo);
   return html`<div className=${`lc-entrada premium${ativo ? " ativo" : ""}`}>
     <span className="lc-entrada-selo"><${Icon} name=${ativo ? "shield" : "star"} /> Premium</span>
@@ -28,17 +30,17 @@ function EntradaPremium({ auth, pass, comprando, aoComprar }) {
       : auth.compraPremium ? html`<button type="button" className="lc-btn lc-btn-primary" disabled=${comprando} onClick=${aoComprar}>
           ${comprando ? "Abrindo…" : `Liberar · ${currency(pass.precoPremium)}`}</button>`
       : html`<em>Em breve</em>`}
-    <${AppLink} href="/passe/premium" className="lc-entrada-link">Comparar trilhas →<//>
+    <button type="button" className="lc-entrada-link" onClick=${aoComparar}>Comparar trilhas →</button>
   </div>`;
 }
 
 /** Card do começo da trilha gratuita: simples, com o link para ver as diferenças. */
-function EntradaGratis() {
+function EntradaGratis({ aoComparar }) {
   return html`<div className="lc-entrada gratis">
     <span className="lc-entrada-selo">Grátis</span>
     <strong>Trilha gratuita</strong>
     <small>Missões todo dia e um prêmio lendário no último nível.</small>
-    <${AppLink} href="/passe/premium" className="lc-entrada-link">Ver diferenças →<//>
+    <button type="button" className="lc-entrada-link" onClick=${aoComparar}>Ver diferenças →</button>
   </div>`;
 }
 
@@ -50,6 +52,17 @@ export function RewardTrail({ auth, overview, notifyGain }) {
   const [erroEscolha, setErroEscolha] = useState("");
   const [justClaimed, setJustClaimed] = useState(null);
   const [escolha, setEscolha] = useState(null);
+  const [Comparacao, setComparacao] = useState(null);
+  const comparar = () => import("./passe-premium.js").then(m => setComparacao(() => m.ComparacaoPasse));
+  // Endereço antigo /passe/premium chega como /passe?comparar=1 e abre a janela.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("comparar")) return;
+    // Tira o parâmetro: se a trilha montar de novo (ao carregar o passe), a janela já fechada não reabre.
+    url.searchParams.delete("comparar");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    comparar();
+  }, []);
   const track = useRef(null);
   const centered = useRef(false);
   const ultimo = levels?.length ? Math.max(...levels.map(r => r.nivel)) : null;
@@ -124,7 +137,7 @@ export function RewardTrail({ auth, overview, notifyGain }) {
         ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => html`<i key=${i} style=${{ "--r": `${i * 36}deg` }}></i>`)}</span>` : null}
       <span className="lc-rail-arte">${reward.etiqueta ? html`<${EtiquetaRaridade} destaque=${reward.destaque} />` : null}
         <img src=${arteDe(reward)} alt="" loading="lazy" decoding="async" />
-        <${BotaoVerDePerto} compacto titulo=${reward.titulo} angulos=${reward.angulos} arte=${arteDe(reward)} /></span>
+        ${reward.destaque === "lendario" ? html`<${BotaoVerDePerto} olho titulo=${reward.titulo} angulos=${reward.angulos} arte=${arteDe(reward)} />` : null}</span>
       <span className="lc-rail-tipo">${reward.tipoDigital === "Fisico" ? "Físico" : reward.tipoDigital || "Recompensa"}</span>
       <strong title=${reward.descricao}>${reward.titulo}</strong>
       ${variasOpcoes(reward) && !reward.resgatado ? html`<button type="button" className="lc-rail-opcoes"
@@ -196,9 +209,9 @@ export function RewardTrail({ auth, overview, notifyGain }) {
       <div className=${`lc-rail lc-rail-com-final ${pass?.premiumAtivo ? "" : "lc-rail-locked"}`}>
         ${!pass?.premiumAtivo ? html`<div className="lc-premium-overlay">${premiumAccess}</div>` : null}
         <div className="lc-rail-labels lc-rail-entradas">
-          <${EntradaPremium} auth=${auth} pass=${pass} comprando=${busy === "premium"} aoComprar=${comprar} />
+          <${EntradaPremium} auth=${auth} pass=${pass} comprando=${busy === "premium"} aoComprar=${comprar} aoComparar=${comparar} />
           <span aria-hidden="true">Nível</span>
-          <${EntradaGratis} />
+          <${EntradaGratis} aoComparar=${comparar} />
         </div>
         <div className="lc-rail-track" ref=${track} tabIndex="0" role="region" aria-label="Níveis e recompensas do passe">
           ${[...new Set(levels.map(r => r.nivel))].filter(nivel => nivel !== ultimo).map(nivel => html`
@@ -222,5 +235,6 @@ export function RewardTrail({ auth, overview, notifyGain }) {
         ocupado=${busy === escolha.recompensaId} erro=${erroEscolha}
         aoConfirmar=${async produtoId => { if (await claim(escolha, produtoId)) setEscolha(null); }}
         aoFechar=${() => { setEscolha(null); setErroEscolha(""); }} />` : null}
+    ${Comparacao ? html`<${Comparacao} auth=${auth} overview=${overview} aoFechar=${() => setComparacao(null)} />` : null}
   </section>`;
 }

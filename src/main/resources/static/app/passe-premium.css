@@ -1,10 +1,65 @@
-/* Página /passe/premium (passe-premium.js): Gratuito × Premium. Efeitos só no Premium (brilho que atravessa,
-   faíscas subindo, baú com luz); só transform e opacity; sem :has() e sem sombra com desfoque. */
-.lc-pp { display: grid; gap: 28px; padding-block: 8px 40px; }
-.lc-pp h2 { margin: 0 0 12px; color: var(--lc-text); font-size: 1.15rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+/* Janela de comparação Gratuito × Premium (passe-premium.js, etapa 5 de 22/12/2026). Topo escuro de jogo com as
+   duas cartas; "O que muda" em fundo claro com cartões. Efeitos só no Premium (brilho que atravessa, faíscas
+   subindo, baú com luz) e a entrada leve dos cartões; só transform e opacity; sem :has() e sem sombra com desfoque. */
+.lc-dialog.lc-comparacao { width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; display: grid; grid-auto-rows: max-content; gap: 20px; padding: 22px;
+  border-top-color: var(--lc-arte-ouro-2); }
+.lc-dialog.lc-comparacao:not([open]) { display: none; }
+.lc-dialog.lc-comparacao[open] { animation: lc-cmp-entra .32s ease-out both; }
+@keyframes lc-cmp-entra { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+.lc-cmp-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lc-cmp-topo h2 { margin: 2px 0 4px; color: var(--lc-text); font-size: 1.5rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-cmp-topo p { margin: 0; color: var(--lc-muted); }
+.lc-cmp-muda { display: grid; gap: 14px; padding: 18px; border-radius: 14px; background: var(--lc-surface); color: var(--lc-text); }
+.lc-cmp-muda h3 { margin: 0; font-size: 1.05rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-cmp-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lc-cmp-cartao { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--lc-line); border-radius: 12px; background: var(--lc-surface);
+  animation: lc-cmp-cartao .4s ease-out both; animation-delay: calc(120ms + var(--i) * 50ms); }
+@keyframes lc-cmp-cartao { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.lc-cmp-icone { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--lc-green-soft); color: var(--lc-green-dark); }
+.lc-cmp-icone svg { width: 20px; height: 20px; }
+.lc-cmp-cartao > strong { font-size: .92rem; }
+.lc-cmp-cartao dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.lc-cmp-cartao dl div { display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; background: var(--lc-surface-alt); }
+.lc-cmp-cartao dl div.premium { background: color-mix(in srgb, var(--lc-arte-ouro-2) 18%, var(--lc-surface)); }
+.lc-cmp-cartao dt { color: var(--lc-muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.lc-cmp-cartao dd { margin: 0; font-size: .84rem; font-weight: 800; }
+.lc-cmp-cartao dd svg { width: 16px; height: 16px; color: var(--lc-green-dark); }
+.lc-cmp-cartao dl div.premium dd svg { color: var(--lc-moeda-ouro-escuro); }
+.lc-cmp-moedas { grid-column: span 2; }
+.lc-cmp-moedas ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lc-cmp-moedas li { display: grid; grid-template-columns: 30px 70px minmax(0, 1fr); align-items: center; gap: 8px; font-size: .84rem; font-weight: 700; }
+.lc-cmp-moedas small { color: var(--lc-muted); font-size: .74rem; }
+.lc-cmp-exemplo { margin-left: 4px; padding: 1px 6px; border-radius: 4px; background: var(--lc-surface-alt); color: var(--lc-muted); font-size: .66rem;
+  font-style: normal; font-weight: 800; text-transform: uppercase; }
+.lc-cmp-barras { display: grid; gap: 3px; }
+.lc-cmp-barras i { display: block; height: 8px; border-radius: 999px; transform-origin: left center; animation: lc-cmp-barra .8s ease-out both; animation-delay: .5s; }
+.lc-cmp-barras i.gratis { width: 22%; background: var(--lc-green); }
+.lc-cmp-barras i.premium { width: 100%; background: linear-gradient(90deg, var(--lc-moeda-ouro), var(--lc-moeda-ouro-escuro)); }
+@keyframes lc-cmp-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.lc-cmp-legenda { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; font-weight: 800; }
+.lc-cmp-legenda::before { width: 10px; height: 10px; border-radius: 3px; content: ""; }
+.lc-cmp-legenda.gratis::before { background: var(--lc-green); }
+.lc-cmp-legenda.premium::before { background: var(--lc-moeda-ouro); }
+.lc-moeda { width: 30px; height: 30px; }
+.lc-moeda .lc-moeda-borda { fill: var(--lc-moeda-ouro-escuro); }
+.lc-moeda .lc-moeda-face { fill: var(--lc-moeda-ouro); stroke: var(--lc-moeda-brilho); stroke-width: 1.5; }
+.lc-moeda text.lc-moeda-letra, .lc-moeda text { fill: var(--lc-moeda-letra); font: 900 15px/1 system-ui, sans-serif; }
+.lc-moeda[data-moeda="P"] .lc-moeda-face { fill: var(--lc-moeda-roxa); }
+.lc-moeda[data-moeda="P"] .lc-moeda-borda { fill: var(--lc-moeda-roxa-escura); }
+.lc-moeda[data-moeda="S"] .lc-moeda-face { fill: var(--lc-moeda-azul); }
+.lc-moeda[data-moeda="S"] .lc-moeda-borda { fill: var(--lc-moeda-azul-escura); }
+.lc-cmp-fisicos { display: grid; gap: 10px; }
+.lc-cmp-fisicos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lc-cmp-fisicos li { display: grid; gap: 4px; padding: 10px; border: 2px solid var(--lc-tier-lendario); border-radius: 12px; background: var(--lc-surface);
+  animation: lc-cmp-cartao .4s ease-out both; animation-delay: calc(400ms + var(--i) * 60ms); }
+.lc-cmp-foto { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: var(--lc-frame); }
+.lc-cmp-foto img { width: 82%; height: 82%; object-fit: contain; animation: lc-arte-flutua 3.2s ease-in-out infinite; }
+.lc-cmp-fisicos li:nth-child(2n) img { animation-delay: -1.4s; }
+.lc-cmp-fisicos small { color: var(--lc-moeda-ouro-escuro); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+.lc-cmp-fisicos strong { font-size: .84rem; font-weight: 600; }
 .lc-pp-cartas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: stretch; }
 .lc-pp-carta { position: relative; overflow: hidden; display: grid; justify-items: center; align-content: start; gap: 10px; padding: 26px 22px; border-radius: 14px; text-align: center; }
-.lc-pp-carta h2 { margin: 0; }
+.lc-pp-carta h3 { margin: 0; color: var(--lc-text); font-size: 1.15rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
 .lc-pp-carta ul { display: grid; gap: 8px; width: 100%; margin: 4px 0; padding: 0; list-style: none; text-align: left; }
 .lc-pp-carta li { display: flex; gap: 8px; align-items: start; color: var(--lc-text); font-size: .92rem; }
 .lc-pp-carta li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--lc-green); }
@@ -15,9 +70,13 @@
 .lc-pp-preco { margin: 0; color: var(--lc-text); font-size: 1.8rem; font-weight: 900; }
 .lc-pp-carta.gratis { border: 1px solid var(--lc-line); background: linear-gradient(180deg, color-mix(in srgb, var(--lc-arte-madeira) 22%, var(--lc-surface)), var(--lc-surface)); }
 .lc-pp-carta.gratis .lc-pp-selo { background: var(--lc-arte-madeira); color: var(--lc-text); }
+.lc-pp-carta.gratis { border: 2px solid color-mix(in srgb, var(--lc-green) 55%, var(--lc-line));
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lc-green) 22%, var(--lc-surface)), color-mix(in srgb, var(--lc-arte-madeira) 14%, var(--lc-surface)) 75%); }
+.lc-pp-carta.gratis h3 { color: var(--lc-green); }
+.lc-pp-carta.gratis .lc-bau-madeira-aberta { animation: lc-arte-flutua 3.6s ease-in-out infinite; }
 .lc-pp-carta.premium { border: 2px solid var(--lc-arte-ouro-2); background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--lc-arte-ouro-2) 38%, var(--lc-surface)), var(--lc-surface) 70%); }
 .lc-pp-carta.premium .lc-pp-selo { background: var(--lc-tier-lendario); color: var(--lc-tier-fg); }
-.lc-pp-carta.premium h2, .lc-pp-carta.premium .lc-pp-preco { color: var(--lc-arte-ouro); }
+.lc-pp-carta.premium h3, .lc-pp-carta.premium .lc-pp-preco { color: var(--lc-arte-ouro); }
 .lc-pp-carta.premium li svg { color: var(--lc-arte-ouro); }
 .lc-pp-carta.premium .lc-bau-dourado { animation: lc-arte-flutua 3.2s ease-in-out infinite; }
 .lc-pp-brilho { position: absolute; inset: 0 auto 0 -50%; width: 35%; pointer-events: none;
@@ -32,31 +91,18 @@
 .lc-pp-ativo { display: inline-flex; align-items: center; gap: 6px; color: var(--lc-arte-ouro); font-weight: 800; }
 .lc-pp-ativo svg { width: 18px; height: 18px; }
 
-.lc-pp-vitrine ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.lc-pp-vitrine li { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--lc-tier-lendario); border-radius: 12px; background: var(--lc-surface); }
-.lc-pp-vitrine-foto { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; background: var(--lc-frame); }
-.lc-pp-vitrine-foto img { width: 80%; height: 80%; object-fit: contain; animation: lc-arte-flutua 3.2s ease-in-out infinite; }
-.lc-pp-vitrine li:nth-child(2) img { animation-delay: -1s; }
-.lc-pp-vitrine li:nth-child(3) img { animation-delay: -2s; }
-.lc-pp-vitrine small { color: var(--lc-tier-lendario); font-weight: 800; text-transform: uppercase; }
-.lc-pp-vitrine strong { color: var(--lc-text); }
-
-.lc-pp-tabela table { width: 100%; border-collapse: collapse; overflow: hidden; border: 1px solid var(--lc-line); border-radius: 10px; }
-.lc-pp-tabela th, .lc-pp-tabela td { padding: 11px 14px; border-bottom: 1px solid var(--lc-line); color: var(--lc-text); text-align: center; font-size: .9rem; }
-.lc-pp-tabela th[scope="row"] { text-align: left; font-weight: 600; }
-.lc-pp-tabela thead th { color: var(--lc-muted); font-size: .75rem; text-transform: uppercase; }
-.lc-pp-tabela .premium { background: color-mix(in srgb, var(--lc-arte-ouro-2) 12%, transparent); color: var(--lc-arte-ouro); font-weight: 700; }
-.lc-pp-sim { color: var(--lc-green); font-weight: 900; }
-.lc-pp-tabela .premium .lc-pp-sim { color: var(--lc-arte-ouro); }
-.lc-pp-nao { color: var(--lc-muted); }
 .lc-pp-nota { margin: 8px 0 0; color: var(--lc-muted); }
 .lc-pp-final { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
 @media (max-width: 760px) {
   .lc-pp-cartas { grid-template-columns: minmax(0, 1fr); }
   .lc-pp-carta.premium { order: -1; }
-  .lc-pp-tabela th, .lc-pp-tabela td { padding: 9px 8px; font-size: .8rem; }
+  .lc-cmp-moedas { grid-column: auto; }
+  .lc-dialog.lc-comparacao { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lc-pp-brilho, .lc-pp-particulas i, .lc-pp-carta .lc-bau-dourado, .lc-pp-vitrine-foto img { animation: none !important; }
+  .lc-pp-brilho, .lc-pp-particulas i, .lc-pp-carta .lc-bau-dourado, .lc-pp-carta.gratis .lc-bau-madeira-aberta, .lc-cmp-foto img,
+  .lc-comparacao[open], .lc-cmp-cartao, .lc-cmp-fisicos li, .lc-cmp-barras i { animation: none !important; }
 }
+.lc-jogo-painel.lc-cmp-jogo { overflow: visible; display: grid; gap: 18px; margin: -22px -22px 0; padding: 22px; border-radius: 10px 10px 0 0; background: var(--lc-canvas); color: var(--lc-text); }
+@media (max-width: 760px) { .lc-jogo-painel.lc-cmp-jogo { margin: -14px -14px 0; padding: 14px; } }

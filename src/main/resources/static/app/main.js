@@ -62,7 +62,6 @@ const ProfilePage = sobDemanda(() => import("./perfil.js"), "ProfilePage");
 const PassPage = sobDemanda(() => import("./passe.js"), "PassPage");
 const PassMissionsPage = sobDemanda(() => import("./missoes.js"), "PassMissionsPage");
 const PassHistoryPage = sobDemanda(() => import("./passe-historico.js"), "PassHistoryPage");
-const PassPremiumPage = sobDemanda(() => import("./passe-premium.js"), "PassPremiumPage");
 const EventsPage = sobDemanda(() => import("./eventos-pagina.js"), "EventsPage");
 const PasseInicio = sobDemanda(() => import("./passe-inicio.js"), "PasseInicio");
 const RewardDeliveryPage = sobDemanda(() => import("./bau.js"), "RewardDeliveryPage");
@@ -81,7 +80,7 @@ const PAGE_TITLES = {
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
   "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/conta/cupons": "Cupons", "/conta/reclamacoes": "Reclamações", "/conta/historico": "Histórico", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
-  "/passe": "PassLevel", "/passe/missoes": "Missões", "/passe/historico": "Histórico de XP", "/passe/premium": "Gratuito ou Premium", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
+  "/passe": "PassLevel", "/passe/missoes": "Missões", "/passe/historico": "Histórico de XP", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
 /** null = a própria página define (produto e catálogo). */
@@ -288,7 +287,6 @@ function App() {
     }
     if (path.startsWith("/jogador/")) return html`<${PublicProfilePage} route=${route} />`;
     if (path === "/passe/historico") return html`<${PassHistoryPage} auth=${auth} />`;
-    if (path === "/passe/premium") return html`<${PassPremiumPage} auth=${auth} />`;
     if (path === "/passe/missoes") return html`<${PassMissionsPage} auth=${auth} demoProducts=${homeData?.destaques || []} />`;
     if (path === "/eventos") return html`<${EventsPage} auth=${auth} notifyGain=${notifyGain} />`;
     if (path === "/sacola") {

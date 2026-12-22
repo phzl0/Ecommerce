@@ -62,7 +62,6 @@ public class MetaPaginaService {
       case "/ajuda" -> new Meta("Central de ajuda | " + MARCA, "Pedidos, entregas, trocas, devoluções e reembolsos na LEVEL COMMERCE.", imagem, base + "/ajuda", "website", null, true, true);
       case "/comparar" -> new Meta("Comparar produtos | " + MARCA, DESCRICAO_LOJA, imagem, null, "website", null, false, true);
       case "/passe", "/passe/missoes" -> new Meta("PassLevel | " + MARCA, "Compre, cumpra missões e ganhe recompensas no PassLevel.", imagem, base + caminho, "website", null, true, true);
-      case "/passe/premium" -> new Meta("Gratuito ou Premium | " + MARCA, "Compare as trilhas do PassLevel: prêmios, missões e XP de cada uma.", imagem, base + caminho, "website", null, true, true);
       case "/passe/historico" -> new Meta("Histórico de XP | " + MARCA, DESCRICAO_LOJA, imagem, null, "website", null, false, true);
       case "/eventos" -> new Meta("Eventos | " + MARCA, "Eventos da LEVEL COMMERCE: XP extra nas compras e selos para a sua coleção.", imagem, base + caminho, "website", null, true, true);
       default -> new Meta(MARCA, DESCRICAO_LOJA, imagem, null, "website", null, !privada, true);
