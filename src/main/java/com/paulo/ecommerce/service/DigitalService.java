@@ -68,6 +68,24 @@ public class DigitalService {
   // Caller owns the order/customer lock and product locks in ascending order.
   public void reservar(Pedido pedido) {
     if(pedido.getTemporadaPasseId()!=null || pedido.isRecompensa()) return;
+    reservarItens(pedido);
+  }
+  /** Prêmio digital (Missão da Comunidade, pelo Baú): pedido de recompensa de valor zero, entregue na hora, sem
+   *  pagamento. Separa o código, baixa o estoque e libera o conteúdo em "Meus digitais". */
+  public void entregarPremio(Pedido pedido) {
+    if(!pedido.isRecompensa()) throw new IllegalStateException("Só pedidos de recompensa são entregues sem pagamento.");
+    for(var item:pedido.getItens()) estoque.reservar(item.getProduto(),item.getQuantidade(),"PEDIDO:"+pedido.getId());
+    reservarItens(pedido);
+    for(var e:entregas.findByPedidoIdOrderByIdAsc(pedido.getId())) {
+      if(!"PENDENTE".equals(e.estado)) continue;
+      e.estado="LIBERADO";e.liberadoEm=LocalDateTime.now();
+      if(e.codigoId!=null) codigos.findById(e.codigoId).orElseThrow().estado="ENTREGUE";
+    }
+    estoque.consumir("PEDIDO:"+pedido.getId(),true);
+    notificacoes.registrar(pedido.getUsuario().getId(),"Prêmio digital disponível",
+        "Acesse o conteúdo em Meus digitais","/conta/digitais");
+  }
+  private void reservarItens(Pedido pedido) {
     var consumidos=new java.util.HashMap<Long,Integer>();
     for(var item:pedido.getItens().stream().sorted(Comparator.comparing(i->i.getProduto().getId())).toList()) {
       if(item.getTipo()!=Produto.Tipo.DIGITAL || entregas.existsByItemId(item.getId())) continue;
@@ -124,8 +142,8 @@ public class DigitalService {
     // Same lock as cancellation, so delivery and revocation cannot race.
     var p=pedidos.findLockedById(e.pedidoId).orElseThrow();
     e=entregas.findLockedById(id).orElseThrow();
-    if(!"LIBERADO".equals(e.estado) || p.getStatus()==Pedido.Status.CANCELADO || p.getPagamento()==null
-        || p.getPagamento().getStatus()!=Pagamento.StatusPagamento.APROVADO) throw new AccessDeniedException("Conteúdo não disponível para este pedido.");
+    boolean pago=p.isRecompensa() || (p.getPagamento()!=null && p.getPagamento().getStatus()==Pagamento.StatusPagamento.APROVADO);
+    if(!"LIBERADO".equals(e.estado) || p.getStatus()==Pedido.Status.CANCELADO || !pago) throw new AccessDeniedException("Conteúdo não disponível para este pedido.");
     e.acessadoEm=LocalDateTime.now();return e;
   }
   public DigitalArquivo baixar(String email,Long id) {

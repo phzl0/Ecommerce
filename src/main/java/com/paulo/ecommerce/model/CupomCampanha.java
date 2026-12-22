@@ -24,6 +24,8 @@ public class CupomCampanha {
   @Column(nullable = false) public boolean ativo = true;
   /** Aparece na página de ofertas e na sacola; senão, só vale para quem recebeu o código. */
   @Column(nullable = false) public boolean publico;
+  /** Cupom pessoal (prêmio da Missão da Comunidade, V64): só esta conta usa. Vazio = campanha comum. */
+  @Column(name = "dono_id") public Long donoId;
   @Column(name = "criado_em", nullable = false) public LocalDateTime criadoEm;
   @Column(name = "criado_por") public String criadoPor;
 

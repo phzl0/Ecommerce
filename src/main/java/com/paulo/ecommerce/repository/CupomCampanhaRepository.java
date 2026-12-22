@@ -19,6 +19,9 @@ public interface CupomCampanhaRepository extends JpaRepository<CupomCampanha, Lo
 
   List<CupomCampanha> findAllByOrderByIdDesc();
 
+  @Query("select c from CupomCampanha c where c.donoId = :dono and c.ativo = true and c.inicioEm <= :agora and c.fimEm > :agora order by c.fimEm, c.id")
+  List<CupomCampanha> pessoais(Long dono, java.time.LocalDateTime agora);
+
   @Query("select c from CupomCampanha c where c.publico = true and c.ativo = true and c.inicioEm <= :agora and c.fimEm > :agora order by c.fimEm, c.id")
   List<CupomCampanha> divulgados(java.time.LocalDateTime agora);
 }

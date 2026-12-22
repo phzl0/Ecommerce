@@ -14,8 +14,8 @@
         <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
         <header class="admin-header"><div><span class="admin-eyebrow">MISSÃO DA COMUNIDADE</span>
             <h1 th:text="${evento.titulo}">Missão</h1>
-            <p class="admin-subtitle">Meta de compras aprovadas da loja no período, com prêmios iguais a 25%, 50%, 75% e 100% para quem participa,
-                e meta de grupo. Sem sorteio: o mesmo prêmio para todos que cumprem.</p></div>
+            <p class="admin-subtitle">Meta de compras aprovadas da loja no período, com prêmios iguais nas linhas de chegada (25%, 50%, 75% e 100%)
+                para quem participa (basta comprar 1 produto no período), e meta de grupo (até 6 pessoas). Sem sorteio: o mesmo prêmio para todos que cumprem.</p></div>
             <a href="/admin/eventos" class="admin-button secondary">Voltar aos eventos</a>
         </header>
         <div th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></div>
@@ -38,13 +38,39 @@
             <form method="post" th:action="@{/admin/eventos/{id}/comunidade/regras(id=${evento.id})}" class="form-grid">
                 <fieldset th:disabled="${!editavel}">
                     <label>Meta de compras da loja<input type="number" name="meta" min="1" max="1000000" required th:value="${regras.metaPedidos}"></label>
-                    <label>Jogadores por grupo<input type="number" name="tamanho" min="2" max="10" required th:value="${regras.tamanhoGrupo}"></label>
+                    <label>Jogadores por grupo<input type="number" name="tamanho" min="2" max="6" required th:value="${regras.tamanhoGrupo}"></label>
                     <label>Meta de compras do grupo<input type="number" name="metaGrupo" min="1" max="10000" required th:value="${regras.metaGrupoPedidos}"></label>
                     <label>XP por marco (25/50/75/100%)<input type="number" name="xpMarco" min="0" max="200000" step="500" required th:value="${regras.xpMarco}"></label>
                     <label>XP da meta do grupo<input type="number" name="xpGrupo" min="0" max="200000" step="500" required th:value="${regras.xpGrupo}"></label>
                     <button type="submit" class="admin-button">Gravar regras</button>
                 </fieldset>
             </form>
+        </section>
+        <section class="form-card" id="linhas" aria-labelledby="linhas-missao">
+            <h2 id="linhas-missao">Prêmios das linhas de chegada</h2>
+            <p>Cada linha dá o XP e, se quiser, <strong>um cupom pessoal</strong> (uso único, 30 dias) <strong>ou um produto</strong>
+                (físico ou digital, pelo SKU) que vai para o Baú. O estoque só é separado quando o cliente clica em Receber.</p>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Linha</th><th>XP</th><th>Cupom (%)</th><th>Produto (SKU)</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${linhas}">
+                        <td th:text="${l.marco == 0 ? 'Meta do grupo' : l.marco + '% da meta'}"></td>
+                        <td colspan="4">
+                            <form method="post" th:action="@{/admin/eventos/{id}/comunidade/linhas/{m}(id=${evento.id},m=${l.marco})}" class="admin-inline-form">
+                                <fieldset th:disabled="${!editavel}">
+                                    <input type="number" name="xp" min="0" max="200000" step="500" required th:value="${l.xp}" th:aria-label="${'XP da linha ' + l.marco}">
+                                    <input type="number" name="cupom" min="1" max="50" th:value="${l.cupomPercentual}" placeholder="sem cupom" th:aria-label="${'Cupom da linha ' + l.marco}">
+                                    <input type="text" name="sku" maxlength="60" th:value="${l.produtoSku}" placeholder="sem produto" th:aria-label="${'SKU da linha ' + l.marco}">
+                                    <small th:if="${l.produtoNome != null}" th:text="${l.produtoNome + (l.produtoTipo == 'DIGITAL' ? ' (digital)' : ' (físico)')}"></small>
+                                    <button type="submit" class="admin-button secondary">Gravar</button>
+                                </fieldset>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
         <section class="form-card" aria-labelledby="grupos-missao">
             <h2 id="grupos-missao">Grupos</h2>

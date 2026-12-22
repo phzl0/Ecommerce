@@ -65,7 +65,9 @@ public class CupomCampanhaService {
   public List<Divulgado> divulgados(String email) {
     Long cliente = email == null ? null : usuarios.findByEmail(email).orElseThrow().getId();
     boolean jaComprou = cliente != null && pedidos.comprasAnteriores(cliente, -1L) > 0;
-    return cupons.divulgados(LocalDateTime.now()).stream()
+    var lista = new java.util.ArrayList<>(cupons.divulgados(LocalDateTime.now()));
+    if (cliente != null) lista.addAll(cupons.pessoais(cliente, LocalDateTime.now()));
+    return lista.stream()
         .filter(c -> c.limiteTotal == null || usos.usosValidos(c.id) < c.limiteTotal)
         .filter(c -> cliente == null || usos.usosValidosDoCliente(c.id, cliente) < c.limitePorCliente)
         .filter(c -> !(c.apenasPrimeiraCompra && jaComprou))
@@ -106,6 +108,7 @@ public class CupomCampanhaService {
 
   private void validar(CupomCampanha c, Usuario usuario, BigDecimal subtotal, Long pedidoAtual) {
     LocalDateTime agora = LocalDateTime.now();
+    if (c.donoId != null && !c.donoId.equals(usuario.getId())) throw new IllegalArgumentException("Cupom não encontrado.");
     if (!c.ativo || agora.isBefore(c.inicioEm) || !agora.isBefore(c.fimEm))
       throw new IllegalArgumentException("Cupom indisponível ou expirado.");
     if (subtotal.compareTo(c.pedidoMinimo) < 0)
@@ -129,6 +132,37 @@ public class CupomCampanhaService {
     return valor.min(subtotal).max(BigDecimal.ZERO).setScale(2, RoundingMode.DOWN);
   }
 
+  /** Cupom pessoal de uso único (prêmio): só {@code dono} usa, por {@code dias} dias. Devolve o código. */
+  @Transactional
+  public String criarPessoal(Long dono, int percentual, String descricao, int dias) {
+    if (percentual < 1 || percentual > 50) throw new IllegalArgumentException("O cupom do prêmio vale de 1% a 50%.");
+    var cupom = new CupomCampanha();
+    String codigo;
+    do {
+      var sb = new StringBuilder("PREMIO-");
+      for (int i = 0; i < 6; i++) sb.append(LETRAS_CUPOM.charAt(GERADOR_CODIGO.nextInt(LETRAS_CUPOM.length())));
+      codigo = sb.toString();
+    } while (cupons.existsByCodigo(codigo));
+    cupom.codigo = codigo;
+    cupom.descricao = descricao.length() > 160 ? descricao.substring(0, 160) : descricao;
+    cupom.tipo = CupomCampanha.Tipo.PERCENTUAL;
+    cupom.valor = BigDecimal.valueOf(percentual);
+    cupom.inicioEm = LocalDateTime.now();
+    cupom.fimEm = cupom.inicioEm.plusDays(dias);
+    cupom.limiteTotal = 1;
+    cupom.limitePorCliente = 1;
+    cupom.publico = false;
+    cupom.donoId = dono;
+    cupom.criadoEm = cupom.inicioEm;
+    cupom.criadoPor = "Missão da Comunidade";
+    cupons.save(cupom);
+    return codigo;
+  }
+
+  // Código aleatório só para não ser adivinhado (não decide prêmio nenhum).
+  private static final String LETRAS_CUPOM = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  private static final java.security.SecureRandom GERADOR_CODIGO = new java.security.SecureRandom();
+
   // ── Admin ──────────────────────────────────────────────
 
   @Transactional(readOnly = true)
@@ -137,6 +171,7 @@ public class CupomCampanhaService {
     for (Object[] r : usos.resumo()) resumo.put((Long) r[0], r);
     LocalDateTime agora = LocalDateTime.now();
     return cupons.findAllByOrderByIdDesc().stream()
+        .filter(c -> c.donoId == null) // cupons pessoais (prêmios) não são campanhas
         .map(c -> {
           Object[] r = resumo.get(c.id);
           return new Linha(

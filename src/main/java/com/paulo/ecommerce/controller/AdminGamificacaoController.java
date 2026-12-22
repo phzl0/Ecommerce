@@ -63,6 +63,23 @@ public class AdminGamificacaoController {
     return "redirect:/admin/clientes/" + id + "/jogo#ajuste";
   }
 
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FotoPerfilService fotos;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.UsuarioRepository contas;
+
+  /** A foto do cliente, para a equipe conferir (ela aparece para os colegas de grupo na Missão da Comunidade). */
+  @GetMapping("/clientes/{id}/foto")
+  public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> foto(@PathVariable Long id) {
+    return AnexoController.imagem(fotos.abrirDe(contas.findById(id).orElseThrow()),
+        org.springframework.http.CacheControl.noStore());
+  }
+
+  @PostMapping("/clientes/{id}/foto/remover")
+  public String removerFoto(@PathVariable Long id, RedirectAttributes flash) {
+    flash.addFlashAttribute("msg", fotos.removerPeloAdmin(id) ? "Foto removida. O cliente foi avisado no Correio."
+        : "Essa conta não tem foto de perfil.");
+    return "redirect:/admin/clientes/" + id + "/jogo#perfil-publico";
+  }
+
   /** Tira um nome de exibição impróprio que passou pelo filtro; o cliente é avisado. */
   @PostMapping("/clientes/{id}/nome-exibicao/remover")
   public String removerNome(@PathVariable Long id, RedirectAttributes flash) {

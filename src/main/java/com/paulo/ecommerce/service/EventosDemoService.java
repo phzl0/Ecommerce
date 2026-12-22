@@ -48,6 +48,7 @@ public class EventosDemoService {
     var existente = eventos.findFirstByTipoAndInicio(tipo, inicio);
     if (existente.isPresent()) {
       vitrineDeExemplo(existente.get());
+      linhasDeExemplo(existente.get());
       return;
     }
     var evento = new EventoSemanal();
@@ -66,6 +67,26 @@ public class EventosDemoService {
       default -> texto(evento, "Evento especial", "Exemplo de evento especial.", 2, "Convidado Especial");
     }
     vitrineDeExemplo(eventos.save(evento));
+    linhasDeExemplo(evento);
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private ComunidadeLinhasService linhas;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.EventoComunidadeLinhaRepository linhasGravadas;
+
+  /** Missão da Comunidade de exemplo: XP em todas as linhas, cupom de 10% aos 50%, produto digital aos 75% e
+   *  físico aos 100% (se os produtos de demonstração existirem). Não mexe em prêmios já gravados. */
+  private void linhasDeExemplo(EventoSemanal evento) {
+    if (evento.tipo != TipoEvento.COMUNIDADE || !linhasGravadas.findByEventoIdOrderByMarcoAsc(evento.id).isEmpty()) return;
+    linhas.definir(evento.id, 25, 10_000, null, null);
+    linhas.definir(evento.id, 50, 10_000, 10, null);
+    linhas.definir(evento.id, 75, 15_000, null, existe("DEMO-WALLPAPER"));
+    linhas.definir(evento.id, 100, 20_000, null, existe("DEMO-RELOGIO"));
+    linhas.definir(evento.id, 0, 20_000, null, null);
+  }
+
+  private String existe(String sku) {
+    return produtos.findBySku(sku).filter(p -> p.getTipo() == com.paulo.ecommerce.model.Produto.Tipo.FISICO
+        || p.getEstoque() > 0).map(p -> sku).orElse(null);
   }
 
   /** Até 6 produtos à venda em destaque, variando por tipo; não mexe numa vitrine já escolhida. */
