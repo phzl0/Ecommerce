@@ -138,6 +138,12 @@ public class EventoSemanalService {
     }
   }
 
+  /** XP do evento que a conta juntou no período (pódio da Missão da Comunidade). */
+  @Transactional(readOnly = true)
+  public int xpDoEvento(EventoSemanal evento, Long usuarioId) {
+    return xp(evento, usuarioId);
+  }
+
   private int xp(EventoSemanal evento, Long usuarioId) {
     return (int) Math.min(Integer.MAX_VALUE, xpBruto(evento, usuarioId));
   }

@@ -11,7 +11,7 @@ const FILTROS = [
   ["todos", "Tudo"], ["fisico", "Para receber"], ["cupom", "Cupons"], ["visual", "Visuais"], ["digital", "Digitais"],
 ];
 /** Ações que dependem do cliente: aparecem primeiro e contam no "pedem ação". */
-const PENDENTES = ["escolher", "entregar", "cupom"];
+const PENDENTES = ["escolher", "receber", "entregar", "cupom"];
 const MINIMO_ESPACOS = 8;
 const TIPOS = { Cupom: "Cupom", Tema: "Tema", Avatar: "Avatar", Badge: "Emblema", Wallpaper: "Papel de parede", Fisico: "Produto físico" };
 
@@ -19,6 +19,7 @@ function origemDoBau(origem) {
   if (origem.startsWith("VIP-")) return "Escada VIP";
   if (origem.startsWith("PASSE-")) return "Passe";
   if (origem.startsWith("EVENTO-")) return "Evento";
+  if (origem.startsWith("COMUNIDADE-")) return "Missão da Comunidade";
   return "Recompensa";
 }
 
@@ -26,10 +27,12 @@ function origemDoBau(origem) {
 function montarInventario(bau, colecao) {
   const fisicos = bau.map(i => ({
     chave: `bau-${i.id}`, titulo: i.titulo, imagem: i.imagem, angulos: i.angulos, item: i,
-    categoria: i.fisico ? "fisico" : "visual", tipo: i.fisico ? "Produto físico" : "Selo",
-    destaque: i.fisico ? "lendario" : i.origem.startsWith("VIP-") ? "epico" : "comum", etiqueta: i.fisico,
+    categoria: i.fisico ? "fisico" : i.digital ? "digital" : "visual",
+    tipo: i.fisico ? "Produto físico" : i.digital ? "Produto digital" : "Selo",
+    destaque: i.fisico ? "lendario" : i.digital ? "epico" : i.origem.startsWith("VIP-") ? "epico" : "comum", etiqueta: i.fisico,
     origem: origemDoBau(i.origem),
-    acao: i.estado === "ESCOLHER" ? "escolher" : i.podeSolicitar ? "entregar" : i.pedidoId ? "acompanhar" : "colecao",
+    acao: i.estado === "ESCOLHER" ? "escolher" : i.estado === "RECEBER" ? "receber" : i.podeSolicitar ? "entregar"
+      : i.digital && i.pedidoId ? "digital" : i.pedidoId ? "acompanhar" : "colecao",
   }));
   const beneficios = colecao.filter(r => r.tipo !== "Fisico").map(r => ({
     chave: `passe-${r.id}`, titulo: r.titulo, imagem: null, item: r,
@@ -46,6 +49,9 @@ function detalhe(i) {
   const r = i.item;
   switch (i.acao) {
     case "escolher": return "Escolha qual produto quer receber.";
+    case "receber": return r.digital ? "Clique em Receber: o conteúdo chega na hora em Meus digitais."
+      : "Clique em Receber para guardar o produto; depois, é só pedir a entrega.";
+    case "digital": return "Entregue em Meus digitais.";
     case "entregar": return "Produto e frete grátis. Só falta o endereço.";
     case "acompanhar": return `Entrega: ${orderStatusLabel(r.estado)}`;
     case "colecao": return "Guardado na sua coleção.";
@@ -80,6 +86,11 @@ function Espaco({ i, ocupado, equipar, copiar, escolher }) {
   const r = i.item;
   const acao = {
     escolher: () => html`<${EscolherPremio} item=${r} aoEscolher=${escolher} />`,
+    receber: () => r.escolhas[0]?.disponivel
+      ? html`<button type="button" className="lc-btn lc-btn-primary" disabled=${ocupado !== null}
+          onClick=${() => escolher(r.id, r.escolhas[0].produtoId)}>Receber</button>`
+      : html`<span className="lc-slot-nota">Sem estoque agora. Tente mais tarde.</span>`,
+    digital: () => html`<${AppLink} className="lc-btn lc-btn-soft" href="/conta/digitais">Abrir em Meus digitais<//>`,
     entregar: () => html`<${AppLink} className="lc-btn lc-btn-primary" href=${`/conta/bau/${r.id}/entrega`}>Solicitar entrega<//>`,
     acompanhar: () => html`<${AppLink} className="lc-btn lc-btn-soft" href=${`/pedidos/${r.pedidoId}`}>Acompanhar entrega<//>`,
     cupom: () => html`<span className="lc-slot-cupom"><code>${r.codigo}</code>

@@ -15,5 +15,7 @@ public class EventoComunidadePremio {
   @Column(nullable = false) public Long usuarioId;
   @Column(nullable = false) public int marco;
   @Column(nullable = false) public int xp;
+  @Column(length = 30) public String cupomCodigo;
+  public Long bauItemId;
   @Column(nullable = false) public LocalDateTime criadoEm;
 }

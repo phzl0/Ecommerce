@@ -186,6 +186,14 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
   long comprasAprovadasEntre(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio,
       @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
 
+  /** Mesmas compras, por cliente: [id da conta, número de compras]. Quem aparece aqui participa da missão. */
+  @org.springframework.data.jpa.repository.Query("select p.usuario.id, count(p) from Pedido p where p.pagamento.status = "
+      + "com.paulo.ecommerce.model.Pagamento$StatusPagamento.APROVADO and p.pagamento.pagoEm >= :inicio "
+      + "and p.pagamento.pagoEm < :fim and p.status <> com.paulo.ecommerce.model.Pedido$Status.CANCELADO "
+      + "and p.recompensa = false and p.pedidoOrigemId is null and p.temporadaPasseId is null group by p.usuario.id")
+  java.util.List<Object[]> comprasPorClienteEntre(@org.springframework.data.repository.query.Param("inicio") java.time.LocalDateTime inicio,
+      @org.springframework.data.repository.query.Param("fim") java.time.LocalDateTime fim);
+
   @org.springframework.data.jpa.repository.Query("select count(p) from Pedido p where p.usuario.id in :usuarios "
       + "and p.pagamento.status = com.paulo.ecommerce.model.Pagamento$StatusPagamento.APROVADO and p.pagamento.pagoEm >= :inicio "
       + "and p.pagamento.pagoEm < :fim and p.status <> com.paulo.ecommerce.model.Pedido$Status.CANCELADO "

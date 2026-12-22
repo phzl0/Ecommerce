@@ -89,6 +89,14 @@
                   data-confirm="Remover o nome de exibição deste cliente? Ele será avisado no Correio e poderá escolher outro.">
                 <button type="submit" class="admin-button secondary">Remover nome de exibição</button>
             </form>
+            <div th:if="${v.cliente.fotoPerfil != null}" class="admin-foto-perfil">
+                <p>Foto de perfil (aparece para os colegas de grupo na Missão da Comunidade):</p>
+                <img th:src="@{/admin/clientes/{id}/foto(id=${v.cliente.id})}" alt="Foto de perfil do cliente" width="96" height="96">
+                <form method="post" th:action="@{/admin/clientes/{id}/foto/remover(id=${v.cliente.id})}"
+                      data-confirm="Remover a foto de perfil deste cliente? Ele será avisado no Correio e poderá enviar outra.">
+                    <button type="submit" class="admin-button secondary">Remover foto de perfil</button>
+                </form>
+            </div>
         </section>
 
         <section id="ajuste" class="form-card" aria-labelledby="ajuste-titulo">

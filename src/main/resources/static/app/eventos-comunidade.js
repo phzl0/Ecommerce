@@ -1,98 +1,92 @@
-/** Painel da Missão da Comunidade (22/12/2026) dentro do cartão do evento: termômetro da meta da loja com os
- *  marcos, participar e grupos (criar, entrar por código ou no primeiro grupo aberto com vaga, até a largada).
+/** Painel da Missão da Comunidade (22/12/2026; etapa 4) dentro do cartão do evento: a pista da meta da loja com as
+ *  4 linhas de chegada e o prêmio de cada uma, quem participa (basta comprar 1 produto no período, sem botão), os
+ *  prêmios já recebidos e um card pequeno de grupo, que abre a janela com o pódio (eventos-podio.js).
  *  Estilos em eventos-pagina.css. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
-import { getJson, html, pontos, postJson } from "./common.js";
+import { AppLink, getJson, html, pontos, postJson } from "./common.js";
 import { Icon } from "./experience.js";
+import { JanelaGrupo, nomeLinha, premioLinha } from "./eventos-podio.js";
 
-const MARCOS = [25, 50, 75, 100];
+function Linha({ linha, batida }) {
+  const texto = premioLinha(linha);
+  return html`<li className="lc-com-linha" data-batida=${batida ? "sim" : null} style=${{ "--pos": `${linha.marco}%` }}>
+    <span className="lc-com-bandeira" aria-hidden="true"><${Icon} name=${batida ? "check" : "flame"} /></span>
+    <span className="lc-com-premio">
+      <span className="lc-com-premio-arte">${linha.produtoImagem ? html`<img src=${linha.produtoImagem} alt="" loading="lazy" decoding="async" />`
+        : html`<${Icon} name=${linha.cupomPercentual ? "tag" : "bolt"} />`}</span>
+      <strong>${linha.marco}%</strong><small>${texto}</small>
+    </span>
+    <span className="lc-sr-only">${`${nomeLinha(linha.marco)}: ${texto}${batida ? " (alcançada)" : ""}`}</span>
+  </li>`;
+}
 
 export function PainelComunidade({ evento, auth }) {
   const [dados, setDados] = useState(null);
-  const [ocupado, setOcupado] = useState("");
+  const [janela, setJanela] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
-  const [aviso, setAviso] = useState("");
-  const [nome, setNome] = useState("");
-  const [aberto, setAberto] = useState(true);
-  const [codigo, setCodigo] = useState("");
   const carregar = () => getJson(`/api/events/${evento.id}/community`).then(setDados).catch(() => setErro("Não foi possível carregar a missão."));
   useEffect(() => { carregar(); }, [evento.id, auth.authenticated]);
-  const agir = async (chave, url, corpo, mensagem) => {
-    setOcupado(chave); setErro(""); setAviso("");
-    try {
-      await postJson(url, corpo);
-      await carregar();
-      if (mensagem) setAviso(mensagem);
-    } catch (falha) {
-      setErro(falha.message);
-    } finally {
-      setOcupado("");
-    }
-  };
-  const base = `/api/account/events/${evento.id}/community`;
   if (!dados) return html`<div className="lc-comunidade reserva" aria-hidden="true"></div>`;
   const equipe = auth.authenticated && auth.role && auth.role !== "CLIENTE";
   const grupo = dados.grupo;
+  const linhasLoja = dados.linhas.filter(l => l.marco > 0);
+  const entrarAberto = async () => {
+    setOcupado(true); setErro("");
+    try {
+      await postJson(`/api/account/events/${evento.id}/community/groups/join`, { codigo: "" });
+      await carregar();
+      setJanela("grupo");
+    } catch (falha) {
+      setErro(falha.message);
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   return html`<section className="lc-comunidade" aria-label=${`Missão da Comunidade: ${evento.titulo}`}>
-    <div className="lc-comunidade-meta">
-      <div className="lc-comunidade-numeros">
-        <strong>${pontos(dados.compras)}</strong><span>de ${pontos(dados.meta)} compras da loja</span>
-        <em>${dados.porcentagem}%</em>
-      </div>
+    <header className="lc-comunidade-numeros">
+      <strong>${pontos(dados.compras)}</strong><span>de ${pontos(dados.meta)} compras da loja</span>
+      <em>${dados.porcentagem}%</em>
+      <small><${Icon} name="users" />${`${pontos(dados.participantes)} ${dados.participantes === 1 ? "participante" : "participantes"} · ${pontos(dados.totalGrupos)} ${dados.totalGrupos === 1 ? "grupo" : "grupos"}`}</small>
+    </header>
+    <div className="lc-com-pista">
       <div className="lc-comunidade-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${dados.porcentagem}
-        aria-label="Meta da comunidade">
-        <span style=${{ transform: `scaleX(${dados.porcentagem / 100})` }}></span>
-        ${MARCOS.map(m => html`<i key=${m} style=${{ left: `${m}%` }} data-batido=${dados.marcosBatidos.includes(m) ? "sim" : null}
-          title=${`${m}%: +${pontos(dados.xpMarco)} XP para quem participa`}></i>`)}
-      </div>
-      <ul className="lc-comunidade-marcos">
-        ${MARCOS.map(m => html`<li key=${m} data-batido=${dados.marcosBatidos.includes(m) ? "sim" : null}>
-          <${Icon} name=${dados.marcosBatidos.includes(m) ? "check" : "gift"} /><strong>${m}%</strong><small>+${pontos(dados.xpMarco)} XP</small></li>`)}
-      </ul>
-      <p className="lc-comunidade-info"><${Icon} name="users" /><span>${`${pontos(dados.participantes)} ${dados.participantes === 1 ? "participante" : "participantes"} · ${pontos(dados.totalGrupos)} ${dados.totalGrupos === 1 ? "grupo" : "grupos"}`}</span>
-        ${dados.xpRecebido ? html`<span>· você já recebeu <strong>+${pontos(dados.xpRecebido)} XP</strong></span>` : null}</p>
+        aria-label="Meta da comunidade"><span style=${{ transform: `scaleX(${dados.porcentagem / 100})` }}></span></div>
+      <ol className="lc-com-linhas" aria-label="Linhas de chegada">
+        ${linhasLoja.map(l => html`<${Linha} key=${l.marco} linha=${l} batida=${dados.marcosBatidos.includes(l.marco)} />`)}
+      </ol>
     </div>
 
-    ${!auth.authenticated ? null
-      : equipe ? html`<p className="lc-comunidade-dica">A equipe da loja acompanha, mas não participa.</p>`
-      : !dados.participando ? html`<div className="lc-comunidade-entrar">
-          ${dados.podeParticipar ? html`<button type="button" className="lc-btn lc-btn-primary" disabled=${ocupado !== ""}
-            onClick=${() => agir("participar", `${base}/join`, {}, "Você está na missão! Cada compra aprovada no período soma para a meta.")}>
-            ${ocupado === "participar" ? "Entrando…" : "Participar da missão"}</button>` : html`<p className="lc-comunidade-dica">A missão terminou.</p>`}
-        </div>`
-      : html`<p className="lc-comunidade-dentro"><${Icon} name="check" /><span>Você está participando${grupo ? html` no grupo <strong>${grupo.nome}</strong>.` : " sozinho."}</span></p>`}
+    <div className="lc-com-rodape">
+      <p className="lc-com-participar" data-dentro=${dados.participando ? "sim" : null}>
+        <${Icon} name=${dados.participando ? "check" : "cart"} />
+        ${!auth.authenticated ? html`<span><strong>Para participar, basta comprar 1 produto</strong> no período. <a href="/login?returnUrl=%2Feventos">Entre na sua conta</a>.</span>`
+          : equipe ? html`<span>A equipe da loja acompanha, mas não participa.</span>`
+          : dados.participando ? html`<span><strong>Você está participando</strong> com ${dados.minhasCompras} ${dados.minhasCompras === 1 ? "compra" : "compras"} no período.
+              ${dados.xpRecebido ? html` Já recebeu <strong>+${pontos(dados.xpRecebido)} XP</strong>.` : null}</span>`
+          : dados.podeParticipar ? html`<span><strong>Para participar, basta comprar 1 produto</strong> no período. Você entra sozinho, sem botão.${" "}
+              <${AppLink} href="/catalogo">Ver produtos<//></span>`
+          : html`<span>A missão terminou.</span>`}
+      </p>
 
-    ${auth.authenticated && !equipe && (dados.participando || dados.gruposAbertos) ? grupo ? html`<div className="lc-comunidade-grupo">
-        <header><strong>${grupo.nome}</strong><span>${grupo.membros.length} de ${grupo.membros.length + grupo.vagas} jogadores</span></header>
-        <ul>${grupo.membros.map((m, i) => html`<li key=${i} data-voce=${m.voce ? "sim" : null}><${Icon} name="user" />${m.nome}${m.voce ? " (você)" : ""}</li>`)}</ul>
-        <p>Meta do grupo: <strong>${pontos(grupo.compras)} de ${pontos(grupo.meta)}</strong> compras dos membros
-          ${grupo.metaBatida ? html` · <strong className="lc-comunidade-ok">batida! +${pontos(dados.xpGrupo)} XP</strong>` : html` · vale +${pontos(dados.xpGrupo)} XP para cada um`}</p>
-        ${dados.gruposAbertos ? html`<p className="lc-comunidade-codigo">Código para convidar: <code>${grupo.codigo}</code>
-            <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => navigator.clipboard?.writeText(grupo.codigo).then(() => setAviso("Código copiado."))}>Copiar</button></p>
-          <button type="button" className="lc-comunidade-sair" disabled=${ocupado !== ""}
-            onClick=${() => agir("sair", `${base}/groups/leave`, {}, "Você saiu do grupo e continua na missão.")}>Sair do grupo</button>` : null}
-      </div>`
-      : dados.gruposAbertos ? html`<div className="lc-comunidade-opcoes">
-          <p className="lc-comunidade-dica">${dados.participando ? "" : "Ou entre já com um grupo. "}Até a largada você pode formar um grupo de até ${dados.tamanhoGrupo} jogadores:
-            batida a meta de ${pontos(dados.metaGrupo)} compras entre vocês, cada um ganha +${pontos(dados.xpGrupo)} XP.</p>
-          <form onSubmit=${event => { event.preventDefault(); agir("criar", `${base}/groups`, { nome, aberto }, "Grupo criado. Mande o código para os amigos."); }}>
-            <label>Nome do grupo<input value=${nome} maxLength="40" required minLength="3" onInput=${e => setNome(e.currentTarget.value)} /></label>
-            <label className="lc-comunidade-check"><input type="checkbox" checked=${aberto} onChange=${e => setAberto(e.currentTarget.checked)} />
-              Aceitar jogadores sem código</label>
-            <button type="submit" className="lc-btn lc-btn-primary" disabled=${ocupado !== ""}>${ocupado === "criar" ? "Criando…" : "Criar grupo"}</button>
-          </form>
-          <form onSubmit=${event => { event.preventDefault(); agir("codigo", `${base}/groups/join`, { codigo }, "Você entrou no grupo."); }}>
-            <label>Código de um amigo<input value=${codigo} maxLength="12" required onInput=${e => setCodigo(e.currentTarget.value.toUpperCase())} /></label>
-            <button type="submit" className="lc-btn lc-btn-ghost" disabled=${ocupado !== ""}>Entrar com código</button>
-          </form>
-          <button type="button" className="lc-btn lc-btn-ghost" disabled=${ocupado !== ""}
-            onClick=${() => agir("auto", `${base}/groups/join`, { codigo: "" }, "Você entrou num grupo aberto.")}>Entrar num grupo aberto</button>
-          <small>Sem código, você entra no grupo aberto mais antigo que ainda tem vaga.</small>
-        </div>`
-      : html`<p className="lc-comunidade-dica">Os grupos fecharam na largada; você soma para a meta da loja.</p>` : null}
-
-    ${aviso ? html`<p className="lc-opiniao-aviso" role="status">${aviso}</p>` : null}
+      ${auth.authenticated && !equipe ? grupo ? html`<button type="button" className="lc-com-grupo" onClick=${() => setJanela("grupo")}>
+          <span className="lc-com-grupo-rostos" aria-hidden="true">${grupo.membros.slice(0, 6).map((m, i) => html`<b key=${i} data-voce=${m.voce ? "sim" : null}>${m.nome.slice(0, 1).toUpperCase()}</b>`)}</span>
+          <span><strong>${grupo.nome}</strong><small>${grupo.membros.length} de ${grupo.membros.length + grupo.vagas} · ${grupo.compras} de ${grupo.meta} compras</small></span>
+          <span className="lc-com-grupo-ver">Ver pódio <${Icon} name="right" /></span>
+        </button>`
+        : dados.gruposAbertos ? html`<div className="lc-com-grupo opcoes">
+            <span><strong>Jogue em grupo</strong><small>Até ${dados.tamanhoGrupo} jogadores, prêmio extra para cada um.</small></span>
+            <div>
+              <button type="button" className="lc-btn lc-btn-primary" onClick=${() => setJanela("criar")}>Criar grupo</button>
+              <button type="button" className="lc-btn lc-btn-ghost" onClick=${() => setJanela("codigo")}>Tenho um código</button>
+              <button type="button" className="lc-btn lc-btn-ghost" disabled=${ocupado} onClick=${entrarAberto}>Entrar num grupo aberto</button>
+            </div>
+          </div>`
+        : html`<p className="lc-com-grupo fechado">Os grupos fecharam na largada; quem compra soma para a meta da loja.</p>` : null}
+    </div>
     ${erro ? html`<p className="lc-form-notice error" role="alert">${erro}</p>` : null}
+    ${janela ? html`<${JanelaGrupo} evento=${evento} dados=${dados} modo=${janela} aoMudar=${carregar}
+      aoFechar=${() => setJanela(null)} />` : null}
   </section>`;
 }

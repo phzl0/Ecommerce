@@ -166,8 +166,9 @@ const PASSOS = [
   ["cart", "Compre 1 produto e participe", "Basta uma compra com pagamento aprovado dentro do período. Não precisa se inscrever nem gastar um valor mínimo (a não ser que o evento diga outro)."],
   ["bolt", "Ganhe XP do evento", "Cada real rende XP do evento, multiplicado pelo número do card (2x, 3x). Vale para qualquer produto da loja; os produtos em destaque são só sugestões."],
   ["star", "Sem limite por cliente", "Quanto mais você compra no período, mais XP de evento acumula. O XP do passe da temporada continua contando como sempre."],
-  ["users", "Missões em grupo", "Na Missão da Comunidade a loja inteira soma compras para bater a meta. Até a largada você pode criar um grupo, entrar com o código de um amigo ou num grupo aberto."],
-  ["gift", "Selos e prêmios", "Bateu a meta, ganha o selo do evento. Alguns eventos também dão prêmios digitais e físicos, que vão para o seu Baú para você resgatar."],
+  ["users", "Missão da Comunidade", "A loja inteira soma compras para bater a meta. Em 25%, 50%, 75% e 100% há uma linha de chegada, e cada uma dá um prêmio igual a todos que compraram no período."],
+  ["user", "Grupo de até 6", "Opcional: até a largada, crie um grupo, entre com o código de um amigo ou num grupo aberto. Batida a meta do grupo, cada membro que comprou ganha um prêmio extra. O pódio mostra quem rende mais XP, só como reconhecimento."],
+  ["gift", "Selos, XP, cupons e produtos", "Além do selo, os eventos podem dar XP do passe, cupom pessoal e produtos físicos ou digitais. Produtos vão para o seu Baú: o digital chega na hora em Meus digitais e o físico é entregue de graça."],
   ["clock", "Prazo para resgatar", "O selo e os prêmios ficam prontos até sete dias depois do fim do evento. Depois disso, o que não foi resgatado se perde."],
   ["thumb", "Dê a sua opinião", "Curta e avalie os eventos. A loja usa as notas e os comentários para montar os próximos."],
 ];
@@ -177,6 +178,8 @@ const PERGUNTAS = [
   ["E se eu cancelar ou devolver a compra?", "O XP do evento é recalculado: a compra cancelada ou reembolsada deixa de contar."],
   ["Existe sorteio ou chance de ganhar?", "Não. Toda recompensa é garantida para quem cumpre a regra: fez a meta, ganha o prêmio."],
   ["Dois eventos ao mesmo tempo contam juntos?", "Sim. Uma compra no período conta para todos os eventos que estiverem acontecendo."],
+  ["Quem aparece no pódio do grupo?", "Só os membros do grupo, com o XP do evento de cada um. A foto de perfil aparece apenas para quem está no mesmo grupo."],
+  ["Onde recebo os produtos dos prêmios?", "No Baú (Minha conta → Baú): clique em Receber. O físico pede o endereço para a entrega; o digital fica em Meus digitais."],
 ];
 
 function ComoFunciona() {

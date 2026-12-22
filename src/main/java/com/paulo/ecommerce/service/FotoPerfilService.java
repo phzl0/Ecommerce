@@ -53,6 +53,26 @@ public class FotoPerfilService {
     usuario.setFotoPerfil(null);
   }
 
+  /** Foto de outra conta (pódio do grupo na Missão da Comunidade; quem chama confere que são do mesmo grupo). */
+  public Path abrirDe(Usuario usuario) {
+    if (usuario.getFotoPerfil() == null) throw new com.paulo.ecommerce.exception.RecursoNaoEncontradoException("Foto", 0L);
+    return imagens.caminho(PASTA, usuario.getFotoPerfil());
+  }
+
+  /** Admin tira uma foto imprópria (ela aparece no pódio do grupo). O cliente é avisado no Correio. */
+  @Transactional
+  public boolean removerPeloAdmin(Long usuarioId) {
+    var usuario = usuarios.findLockedById(usuarioId).orElseThrow();
+    if (usuario.getFotoPerfil() == null) return false;
+    apagarDepois(usuario.getFotoPerfil());
+    usuario.setFotoPerfil(null);
+    notificacoes.registrar(usuarioId, "Foto de perfil removida",
+        "Sua foto de perfil não segue as regras da loja e foi removida. Você pode enviar outra em Meu perfil.", "/perfil");
+    return true;
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
+
   @Transactional(readOnly = true)
   public Path abrir(String conta) {
     String f = usuarios.findByEmail(conta).orElseThrow().getFotoPerfil();

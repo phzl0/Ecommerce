@@ -14,10 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Missão da Comunidade (22/12/2026). A loja inteira soma as compras aprovadas no período do evento; cada marco
- * (25%, 50%, 75% e 100% da meta) rende XP do passe a todos os participantes. Quem participa em grupo soma as
- * compras dos membros para a meta do grupo, que rende XP a cada membro. Participar vale até o fim do evento;
- * criar e entrar em grupo, só até a largada (início). "Entrar num grupo" sem código põe a conta no grupo aberto
+ * Missão da Comunidade (22/12/2026). A loja inteira soma as compras aprovadas no período do evento; cada linha de
+ * chegada (25%, 50%, 75% e 100% da meta) rende o prêmio dela (XP e, se houver, cupom ou produto no Baú,
+ * {@link ComunidadeLinhasService}) a todos os participantes. Participa quem comprou ao menos 1 produto no período,
+ * sem botão. Em grupo (até 6 pessoas), os membros somam as compras para a meta do grupo, que rende o prêmio do
+ * grupo a cada membro que comprou. Sem limite por cliente. Criar e entrar em grupo, só até a largada (início). "Entrar num grupo" sem código põe a conta no grupo aberto
  * mais antigo com vaga (ordem de criação, nada de sorteio: regra 7). Os prêmios saem de hora em hora (e na hora,
  * pelo admin), um recibo por cliente e marco; um reembolso depois do prêmio não o tira de quem participou.
  */
@@ -38,6 +39,7 @@ public class ComunidadeService {
   private final PasseService passe;
   private final NotificacaoService notificacoes;
   private final TransactionTemplate transacao;
+  @org.springframework.beans.factory.annotation.Autowired private ComunidadeLinhasService linhas;
 
   public ComunidadeService(EventoSemanalRepository eventos, EventoComunidadeRepository regras, EventoGrupoRepository grupos,
       EventoParticipanteRepository participantes, EventoComunidadePremioRepository premios, PedidoRepository pedidos,
@@ -58,16 +60,20 @@ public class ComunidadeService {
   public record Membro(String nome, boolean voce) {}
   public record Grupo(Long id, String nome, String codigo, boolean aberto, boolean criador, List<Membro> membros,
       int vagas, long compras, int meta, boolean metaBatida) {}
+  public record MeuPremio(int marco, int xp, String cupom, Long bauItemId) {}
   public record Visao(Long eventoId, long compras, int meta, int porcentagem, List<Integer> marcosBatidos,
       long participantes, long totalGrupos, int tamanhoGrupo, int metaGrupo, int xpMarco, int xpGrupo,
-      boolean participando, boolean podeParticipar, boolean gruposAbertos, Grupo grupo, int xpRecebido) {}
+      boolean participando, boolean podeParticipar, boolean gruposAbertos, Grupo grupo, int xpRecebido,
+      long minhasCompras, List<ComunidadeLinhasService.Linha> linhas, List<MeuPremio> meusPremios) {}
+
+  public static final int GRUPO_MAXIMO = 6;
 
   /** Regras de exemplo de um evento de comunidade novo (o admin pode trocar antes de publicar). */
   public static EventoComunidade padrao(Long eventoId) {
     var regra = new EventoComunidade();
     regra.eventoId = eventoId;
     regra.metaPedidos = 20;
-    regra.tamanhoGrupo = 4;
+    regra.tamanhoGrupo = GRUPO_MAXIMO;
     regra.metaGrupoPedidos = 3;
     regra.xpMarco = 10_000;
     regra.xpGrupo = 20_000;
@@ -76,7 +82,7 @@ public class ComunidadeService {
 
   @Transactional
   public void configurar(Long eventoId, int meta, int tamanho, int metaGrupo, int xpMarco, int xpGrupo) {
-    if (meta < 1 || meta > 1_000_000 || tamanho < 2 || tamanho > 10 || metaGrupo < 1 || metaGrupo > 10_000
+    if (meta < 1 || meta > 1_000_000 || tamanho < 2 || tamanho > GRUPO_MAXIMO || metaGrupo < 1 || metaGrupo > 10_000
         || xpMarco < 0 || xpMarco > 200_000 || xpGrupo < 0 || xpGrupo > 200_000)
       throw new IllegalArgumentException("Confira a meta, o tamanho do grupo e o XP dos prêmios.");
     var evento = comunidade(eventoId);
@@ -122,21 +128,16 @@ public class ComunidadeService {
     var minha = usuarioId == null ? null : participantes.findByEventoIdAndUsuarioId(eventoId, usuarioId).orElse(null);
     Grupo grupo = minha == null || minha.grupoId == null ? null : grupos.findById(minha.grupoId)
         .map(g -> grupo(g, regra, evento, usuarioId)).orElse(null);
-    int xpRecebido = usuarioId == null ? 0
-        : premios.findByEventoIdAndUsuarioId(eventoId, usuarioId).stream().mapToInt(p -> p.xp).sum();
+    var recibos = usuarioId == null ? List.<EventoComunidadePremio>of() : premios.findByEventoIdAndUsuarioId(eventoId, usuarioId);
+    int xpRecebido = recibos.stream().mapToInt(p -> p.xp).sum();
+    long minhasCompras = usuarioId == null ? 0 : pedidos.comprasAprovadasEntre(List.of(usuarioId), evento.inicio, evento.fim);
+    long compradores = pedidos.comprasPorClienteEntre(evento.inicio, evento.fim).size();
     return Optional.of(new Visao(eventoId, compras, regra.metaPedidos, porcentagem(compras, regra.metaPedidos),
-        marcosBatidos(compras, regra.metaPedidos), participantes.countByEventoId(eventoId), grupos.countByEventoId(eventoId),
-        regra.tamanhoGrupo, regra.metaGrupoPedidos, regra.xpMarco, regra.xpGrupo, minha != null,
-        agora.isBefore(evento.fim), agora.isBefore(evento.inicio), grupo, xpRecebido));
-  }
-
-  /** Participar sozinho (vale até o fim do evento). */
-  @Transactional
-  public void participar(Long eventoId, String email) {
-    var usuario = cliente(email);
-    var evento = comunidade(eventoId);
-    if (!LocalDateTime.now().isBefore(evento.fim)) throw new IllegalStateException("O evento já terminou.");
-    participante(evento, usuario);
+        marcosBatidos(compras, regra.metaPedidos), compradores, grupos.countByEventoId(eventoId),
+        regra.tamanhoGrupo, regra.metaGrupoPedidos, regra.xpMarco, regra.xpGrupo, minhasCompras > 0,
+        agora.isBefore(evento.fim), agora.isBefore(evento.inicio), grupo, xpRecebido, minhasCompras,
+        linhas.linhas(eventoId, regra), recibos.stream().sorted(java.util.Comparator.comparingInt(p -> p.marco == 0 ? 1000 : p.marco))
+            .map(p -> new MeuPremio(p.marco, p.xp, p.cupomCodigo, p.bauItemId)).toList()));
   }
 
   @Transactional
@@ -215,44 +216,54 @@ public class ComunidadeService {
     var regra = regra(evento);
     long compras = pedidos.comprasAprovadasEntre(evento.inicio, evento.fim);
     var marcos = marcosBatidos(compras, regra.metaPedidos);
+    var tabela = linhas.linhas(eventoId, regra);
+    var grupoDe = new java.util.HashMap<Long, Long>();
+    for (var p : participantes.findByEventoId(eventoId)) if (p.grupoId != null) grupoDe.put(p.usuarioId, p.grupoId);
+    var gruposQueBateram = new java.util.HashMap<Long, Boolean>();
     int entregues = 0;
-    for (var p : participantes.findByEventoId(eventoId)) {
-      boolean grupoBateu = p.grupoId != null && comprasDoGrupo(p.grupoId, evento) >= regra.metaGrupoPedidos;
+    // Participa quem comprou ao menos 1 produto no período (quem só entrou num grupo e não comprou fica de fora).
+    for (var linha : pedidos.comprasPorClienteEntre(evento.inicio, evento.fim)) {
+      Long usuarioId = (Long) linha[0];
+      Long grupoId = grupoDe.get(usuarioId);
+      boolean grupoBateu = grupoId != null && gruposQueBateram.computeIfAbsent(grupoId,
+          g -> comprasDoGrupo(g, evento) >= regra.metaGrupoPedidos);
       try {
-        Integer novos = transacao.execute(status -> premiar(evento, regra, p.usuarioId, marcos, grupoBateu));
+        Integer novos = transacao.execute(status -> premiar(evento, tabela, usuarioId, marcos, grupoBateu));
         entregues += novos == null ? 0 : novos;
       } catch (RuntimeException falha) {
-        log.warn("Prêmio da Missão da Comunidade não entregue (evento {}, conta {}): {}", eventoId, p.usuarioId, falha.getMessage());
+        log.warn("Prêmio da Missão da Comunidade não entregue (evento {}, conta {}): {}", eventoId, usuarioId, falha.getMessage());
       }
     }
     return entregues;
   }
 
-  private int premiar(EventoSemanal evento, EventoComunidade regra, Long usuarioId, List<Integer> marcos, boolean grupoBateu) {
+  private int premiar(EventoSemanal evento, List<ComunidadeLinhasService.Linha> tabela, Long usuarioId, List<Integer> marcos,
+      boolean grupoBateu) {
     var usuario = usuarios.findLockedById(usuarioId).orElseThrow();
-    int novos = 0, xp = 0;
-    for (int marco : marcos) {
-      if (receber(evento, usuario, marco, regra.xpMarco, "Missão da Comunidade: " + marco + "% da meta")) { novos++; xp += regra.xpMarco; }
+    if (usuario.getRole().equipe() || usuario.getExcluidaEm() != null) return 0;
+    var ganhos = new java.util.ArrayList<String>();
+    for (var linha : tabela) {
+      boolean chegou = linha.marco() == EventoComunidadePremio.MARCO_GRUPO ? grupoBateu : marcos.contains(linha.marco());
+      String nome = linha.marco() == EventoComunidadePremio.MARCO_GRUPO ? "meta do grupo" : linha.marco() + "% da meta";
+      if (chegou && receber(evento, usuario, linha, "Missão da Comunidade: " + nome))
+        ganhos.add(ComunidadeLinhasService.resumo(linha) + " (" + nome + ")");
     }
-    if (grupoBateu && receber(evento, usuario, EventoComunidadePremio.MARCO_GRUPO, regra.xpGrupo, "Missão da Comunidade: meta do grupo")) {
-      novos++;
-      xp += regra.xpGrupo;
-    }
-    if (novos > 0) notificacoes.registrar(usuarioId, "Prêmio da Missão da Comunidade",
-        "+" + Pontos.formatar(xp) + " XP no passe", "/eventos");
-    return novos;
+    if (!ganhos.isEmpty()) notificacoes.registrar(usuarioId, "Prêmio da Missão da Comunidade",
+        String.join("; ", ganhos), "/eventos");
+    return ganhos.size();
   }
 
-  private boolean receber(EventoSemanal evento, Usuario usuario, int marco, int xp, String descricao) {
-    if (premios.existsByEventoIdAndUsuarioIdAndMarco(evento.id, usuario.getId(), marco)) return false;
+  private boolean receber(EventoSemanal evento, Usuario usuario, ComunidadeLinhasService.Linha linha, String descricao) {
+    if (premios.existsByEventoIdAndUsuarioIdAndMarco(evento.id, usuario.getId(), linha.marco())) return false;
     var recibo = new EventoComunidadePremio();
     recibo.eventoId = evento.id;
     recibo.usuarioId = usuario.getId();
-    recibo.marco = marco;
-    recibo.xp = xp;
+    recibo.marco = linha.marco();
+    recibo.xp = linha.xp();
     recibo.criadoEm = LocalDateTime.now();
+    linhas.entregarExtras(usuario, evento, linha, recibo, descricao);
     premios.save(recibo);
-    if (xp > 0) passe.creditarBonus(usuario, xp, "COMUNIDADE-" + evento.id + "-" + marco, descricao);
+    if (linha.xp() > 0) passe.creditarBonus(usuario, linha.xp(), "COMUNIDADE-" + evento.id + "-" + linha.marco(), descricao);
     return true;
   }
 
