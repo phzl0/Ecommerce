@@ -22,22 +22,23 @@ class TrilhaPasse {
     this.opcoes = opcoes;
   }
 
-  List<PasseNivelResponse> niveis(List<PasseRecompensaNivel> recompensas, int xpPorNivel, int xpTotal,
+  List<PasseNivelResponse> niveis(List<PasseRecompensaNivel> recompensas, com.paulo.ecommerce.model.CurvaXp curva, int xpTotal,
       boolean premiumAtivo, Set<Long> resgatadas) {
     if (recompensas.isEmpty()) return List.of();
     Map<Long, List<RecompensaOpcao>> porRecompensa = opcoes
         .findByRecompensaIdInOrderByIdAsc(recompensas.stream().map(PasseRecompensaNivel::getId).toList()).stream()
         .collect(Collectors.groupingBy(o -> o.recompensa.getId()));
     return recompensas.stream()
-        .map(r -> nivel(r, xpPorNivel, xpTotal, premiumAtivo, resgatadas, porRecompensa.getOrDefault(r.getId(), List.of())))
+        .map(r -> nivel(r, curva, xpTotal, premiumAtivo, resgatadas, porRecompensa.getOrDefault(r.getId(), List.of())))
         .toList();
   }
 
-  private static PasseNivelResponse nivel(PasseRecompensaNivel recompensa, int xpPorNivel, int xpTotal,
+  private static PasseNivelResponse nivel(PasseRecompensaNivel recompensa, com.paulo.ecommerce.model.CurvaXp curva, int xpTotal,
       boolean premiumAtivo, Set<Long> resgatadas, List<RecompensaOpcao> escolhas) {
-    int xpNecessario = recompensa.getNivel() * xpPorNivel;
-    int xpBaseNivel = xpNecessario - xpPorNivel;
-    int percentual = Math.max(0, Math.min(100, (int) Math.round((xpTotal - xpBaseNivel) * 100.0 / xpPorNivel)));
+    int xpNecessario = curva.necessario(recompensa.getNivel());
+    int xpBaseNivel = curva.necessario(recompensa.getNivel() - 1);
+    int passo = Math.max(1, xpNecessario - xpBaseNivel);
+    int percentual = Math.max(0, Math.min(100, (int) Math.round((xpTotal - xpBaseNivel) * 100.0 / passo)));
     boolean desbloqueado = xpTotal >= xpNecessario;
     boolean resgatado = resgatadas.contains(recompensa.getId());
     boolean premium = recompensa.isPremium();
@@ -46,7 +47,8 @@ class TrilhaPasse {
         resgatado ? recompensa.getCodigo() : null, desbloqueado, resgatado,
         desbloqueado && !resgatado && (!premium || premiumAtivo), percentual,
         escolhas.stream()
-            .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0))
+            .map(o -> new PasseNivelResponse.Opcao(o.produto.getId(), o.produto.nomeCompra(), o.produto.getEstoque() > 0,
+                o.produto.getImagemUrl(), o.produto.visualizador()))
             .toList(),
         categoria(recompensa.getTipoDigital()), destaque(recompensa, escolhas),
         // A foto do cartão acompanha a opção do visualizador 3D, quando houver; senão, a primeira com foto.

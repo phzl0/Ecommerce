@@ -303,7 +303,7 @@ class CommerceIntegrationTest {
             .filter(p -> p.getUsuario().getId().equals(u.getId()))
             .findFirst()
             .orElseThrow();
-    state.setXpTotal(dashboard.totalNiveis() * dashboard.xpPorNivel());
+    state.setXpTotal(state.getTemporada().curva().total());
     progress.saveAndFlush(state);
     var reward =
         dashboard.niveis().stream()

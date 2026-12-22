@@ -31,6 +31,7 @@ export function NavBar({ totalItems, onSearch, auth, categories, notificationPro
 
   return html`
     <header className="lc-nav-shell">
+      <span className="lc-nav-hex" aria-hidden="true"><i></i></span>
       <div className="lc-nav-top">
         <div className="lc-nav-brand-area">
           <${Brand} />

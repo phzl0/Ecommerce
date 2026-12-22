@@ -49,17 +49,30 @@ public class LegalController {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.FidelidadeService fidelidade;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.VipNivelRepository vipNiveis;
   @Value("${app.pass.total-levels:30}") private int totalNiveis;
-  @Value("${app.pass.xp-per-level:100}") private int xpPorNivel;
+  @Value("${app.pass.xp-per-level:20000}") private int xpPorNivel;
   @Value("${app.pass.tutorial-xp:50}") private int tutorialXp;
   @Value("${app.pass.coupon-value:10.00}") private java.math.BigDecimal cupomValor;
   @Value("${app.pass.coupon-minimum:100.00}") private java.math.BigDecimal cupomMinimo;
+
+  /** Temporada nova com a configuração atual (só para descrever a curva de XP). */
+  private com.paulo.ecommerce.model.PasseTemporada temporadaPadrao() {
+    var t = new com.paulo.ecommerce.model.PasseTemporada();
+    t.setTotalNiveis(totalNiveis);
+    t.setXpPorNivel(xpPorNivel);
+    t.setXpNiveis(com.paulo.ecommerce.model.CurvaXp.gerar(totalNiveis, totalNiveis * xpPorNivel));
+    return t;
+  }
 
   /** Regulamento do programa de recompensas: os números vêm da configuração atual, não do texto. */
   @GetMapping("/regulamento")
   public String regulamento(Model model) {
     dados(model);
     model.addAttribute("totalNiveis", totalNiveis);
-    model.addAttribute("xpPorNivel", xpPorNivel);
+    var curva = com.paulo.ecommerce.model.CurvaXp.de(temporadaPadrao());
+    model.addAttribute("xpPrimeiroNivel", com.paulo.ecommerce.service.Pontos.formatar(curva.doNivel(1)));
+    model.addAttribute("xpUltimoNivel", com.paulo.ecommerce.service.Pontos.formatar(curva.doNivel(totalNiveis)));
+    model.addAttribute("xpTotal", com.paulo.ecommerce.service.Pontos.formatar(curva.total()));
+    model.addAttribute("xpPorReal", com.paulo.ecommerce.service.Pontos.formatar(com.paulo.ecommerce.service.PasseService.XP_POR_REAL));
     model.addAttribute("tutorialXp", tutorialXp);
     model.addAttribute("cupomValor", cupomValor);
     model.addAttribute("cupomMinimo", cupomMinimo);

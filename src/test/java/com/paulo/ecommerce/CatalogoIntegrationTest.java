@@ -66,7 +66,8 @@ class CatalogoIntegrationTest {
   assertEquals("Nome comprado · M · Preto",pedido.getItens().get(0).getNomeSnapshot());assertEquals(sku,pedido.getItens().get(0).getSkuSnapshot());
   pagamentos.simularAprovacao(pedido.getId());assertThrows(IllegalStateException.class,()->pagamentos.simularAprovacao(pedido.getId()));
   var xp=historico.findByUsuarioIdAndOrigemTipoAndReferencia(u.getId(),PasseOrigemXpTipo.PURCHASE,"PURCHASE-"+pedido.getId());assertEquals(1,xp.size());assertTrue(xp.get(0).getXpGanho()>=16000);
-  assertTrue(xp.get(0).getXpGanho()<99900);
+  // O bônus é o do momento da compra (2 × 8.000), não o novo (2 × 99.900).
+  assertTrue(xp.get(0).getXpGanho()<=com.paulo.ecommerce.service.PasseService.xpDaCompra(pedido.getTotal())+16000);
   var impacto=impactos.prever(pedido,pedido.getTotal());
   var id=reembolsos.solicitar(pedido.getId(),pedido.getTotal(),"Reembolso catálogo","catalogo-refund-key",impacto.token(),true,"admin");
   reembolsos.confirmarSimulado(pedido.getId(),id,impacto.token(),true,"admin");assertEquals(xp.get(0).getXpGanho(),xp.get(0).getXpEstornado());

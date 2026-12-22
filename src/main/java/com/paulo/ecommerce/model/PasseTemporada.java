@@ -35,8 +35,16 @@ public class PasseTemporada extends BaseEntity {
     @Column(nullable = false)
     private Integer xpPorNivel;
 
+    /** XP de cada nível, separado por vírgula (V58); vazio = todo nível pede xpPorNivel. Ver {@link CurvaXp}. */
+    @Column(name = "xp_niveis", length = 1000)
+    private String xpNiveis;
+
     @Column(nullable = false)
     private Boolean ativa = Boolean.TRUE;
+
+    public String getXpNiveis() { return xpNiveis; }
+    public void setXpNiveis(String xpNiveis) { this.xpNiveis = xpNiveis; }
+    public CurvaXp curva() { return CurvaXp.de(this); }
 
     @Column(nullable = false)
     private LocalDate inicioEm;

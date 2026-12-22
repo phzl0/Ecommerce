@@ -58,6 +58,11 @@ public class PasseMissaoTemplate extends BaseEntity {
     @Column(nullable = false)
     private boolean premium;
     public boolean isPremium() { return premium; }
+    /** Missão lendária: só visual (destaque dourado na tela), V58. */
+    @Column(nullable = false)
+    private boolean lendaria;
+    public boolean isLendaria() { return lendaria; }
+    public void setLendaria(boolean value) { lendaria = value; }
     public void setPremium(boolean value) { premium = value; }
 
     private Long produtoId;
