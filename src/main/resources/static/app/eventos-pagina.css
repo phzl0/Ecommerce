@@ -41,8 +41,8 @@
 .lc-ecard-tipo { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-style: italic; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
 .lc-ecard-tipo svg { width: 16px; height: 16px; }
 .lc-ecard-situacao { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgb(0 0 0 / 30%);
-  color: #fff; font-size: .72rem; font-weight: 800; }
-.lc-ecard-situacao i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: lc-evento-pisca 1.4s ease-in-out infinite; }
+  color: var(--lc-sobre-cor); font-size: .72rem; font-weight: 800; }
+.lc-ecard-situacao i { width: 8px; height: 8px; border-radius: 50%; background: var(--lc-sobre-cor); animation: lc-evento-pisca 1.4s ease-in-out infinite; }
 .lc-ecard-corpo { display: grid; align-content: start; gap: 10px; padding: 14px; }
 .lc-ecard-titulo { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
 .lc-ecard-titulo h3 { margin: 0; font-size: 1.1rem; font-style: italic; font-weight: 900; }
@@ -162,3 +162,43 @@ button.lc-opiniao-curtir { cursor: pointer; }
 .lc-comunidade-sair { justify-self: start; padding: 0; border: 0; background: none; color: var(--lc-muted); font: inherit; font-size: .8rem; text-decoration: underline; cursor: pointer; }
 @media (max-width: 640px) { .lc-comunidade-marcos { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .lc-comunidade-barra > span { transition: none; } }
+
+/* Cards largos, um por linha (22/12/2026): no computador, o conteúdo em duas colunas (título, texto e relógio à
+   esquerda; regras e selo à direita; a Missão da Comunidade ocupa as duas). */
+.lc-evento-cartoes { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  .lc-ecard-corpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 28px; padding: 18px 20px;
+    grid-template-areas: "titulo regras" "texto regras" "tempo selo" "extra extra"; }
+  .lc-ecard-corpo > .lc-ecard-titulo { grid-area: titulo; }
+  .lc-ecard-corpo > p { grid-area: texto; }
+  .lc-ecard-corpo > .lc-relogio, .lc-ecard-corpo > .lc-ecard-tempo { grid-area: tempo; align-self: end; }
+  .lc-ecard-corpo > .lc-evento-regras { grid-area: regras; align-self: start; }
+  .lc-ecard-corpo > .lc-ecard-selo { grid-area: selo; align-self: end; }
+  .lc-ecard-corpo > .lc-comunidade { grid-area: extra; }
+  .lc-ecard-titulo h3 { font-size: 1.35rem; }
+  .lc-ecard-acoes { padding: 0 20px 16px; }
+}
+
+/* Produtos em destaque do evento: faixa branca logo abaixo do card. */
+.lc-evento-vitrine { display: grid; gap: 14px; margin-top: -4px; padding: 16px; border-radius: 12px; background: var(--lc-surface); color: var(--lc-text); }
+.lc-evento-vitrine header { display: flex; align-items: center; gap: 14px; }
+.lc-evento-vitrine header h3 { margin: 0; font-size: 1rem; font-style: italic; font-weight: 900; text-transform: uppercase; }
+.lc-evento-vitrine header p { margin: 2px 0 0; color: var(--lc-muted); font-size: .82rem; }
+.lc-evento-vitrine-selo { display: grid; flex: none; place-items: center; min-width: 76px; padding: 10px 12px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--lc-area), var(--lc-area-2)); color: var(--lc-tier-fg); font-size: 1.05rem; font-style: italic; font-weight: 900;
+  transform: skewX(-8deg); }
+.lc-evento-vitrine-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.lc-evento-vitrine .lc-mission-product-tag:first-child { background: var(--lc-area); color: var(--lc-tier-fg); }
+@media (max-width: 640px) {
+  .lc-evento-vitrine-lista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .lc-evento-vitrine-lista > * { flex: 0 0 150px; scroll-snap-align: start; }
+}
+
+/* Como funciona com 8 passos numerados e perguntas rápidas. */
+.lc-events-main .lc-evento-como li strong em { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%;
+  background: var(--lc-area); color: var(--lc-tier-fg); font-size: .72rem; font-style: normal; }
+.lc-evento-perguntas { display: grid; gap: 8px; margin-top: 16px; }
+.lc-evento-perguntas h3 { margin: 0 0 4px; font-size: .95rem; }
+.lc-evento-perguntas details { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-surface); }
+.lc-evento-perguntas summary { padding: 10px 14px; font-weight: 800; cursor: pointer; }
+.lc-evento-perguntas details p { margin: 0; padding: 0 14px 12px; color: var(--lc-muted); font-size: .85rem; }

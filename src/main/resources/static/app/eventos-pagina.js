@@ -2,7 +2,7 @@
  *  dos quatro eventos fixos e os especiais, eventos acontecendo agora, os que vêm, os encerrados com resgate,
  *  os tipos de evento e "como funciona". Carregado sob demanda (main.js). Estilos em eventos-pagina.css. */
 import { useEffect, useState } from "./vendor/react-bundle.js";
-import { AppLink, currency, html, pontos } from "./common.js";
+import { AppLink, ProductCard, currency, getJson, html, pontos } from "./common.js";
 import { Icon } from "./experience.js";
 import { XpBar, tempoAte } from "./jogo.js";
 import { BannerCarousel } from "./carrossel.js";
@@ -29,6 +29,10 @@ function bannerDoEvento(evento) {
 export function EventsPage({ auth, notifyGain }) {
   const dados = useEventos(auth);
   const opinioes = useOpinioes(auth);
+  const [vitrines, setVitrines] = useState({});
+  useEffect(() => {
+    getJson("/api/events/products").then(lista => setVitrines(Object.fromEntries(lista.map(v => [v.eventoId, v.produtos])))).catch(() => {});
+  }, []);
   const [ocupado, setOcupado] = useState(null);
   const avisar = (titulo, texto) => notifyGain(titulo, texto, "prize");
   const aoResgatar = evento => resgatar(evento, { carregar: dados.carregar, setErro: dados.setErro, setOcupado, avisar });
@@ -40,7 +44,9 @@ export function EventsPage({ auth, notifyGain }) {
     .sort((a, b) => new Date(b.fim) - new Date(a.fim)).slice(0, 4);
   const banners = [BANNER_ABERTURA, ...[...aoVivo, ...proximos].slice(0, 5).map(bannerDoEvento)];
   const cartao = evento => html`<${CartaoEvento} key=${evento.id} evento=${evento} auth=${auth}
-    ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} opiniao=${opinioes.porEvento[evento.id]} aoOpinar=${opinioes.carregar} />`;
+      ocupado=${ocupado} onResgatar=${() => aoResgatar(evento)} opiniao=${opinioes.porEvento[evento.id]} aoOpinar=${opinioes.carregar} />
+    ${vitrines[evento.id]?.length && evento.estado !== "Encerrado"
+      ? html`<${VitrineEvento} key=${`vitrine-${evento.id}`} evento=${evento} produtos=${vitrines[evento.id]} />` : null}`;
   const carregando = dados.eventos === null && !dados.erro;
 
   return html`<main className="lc-events-main">
@@ -60,6 +66,21 @@ export function EventsPage({ auth, notifyGain }) {
       <${ComoFunciona} />
     </section>
   </main>`;
+}
+
+/** Faixa branca com os produtos em destaque do evento e o multiplicador em cada um. Só vitrine: o XP do evento
+ *  vale para qualquer compra do período. */
+function VitrineEvento({ evento, produtos }) {
+  const tipo = tipoDe(evento);
+  const selo = evento.multiplicador > 1 ? `${evento.multiplicador}x XP` : null;
+  return html`<section className="lc-evento-vitrine lc-claro" data-tema=${tipo.tema} aria-label=${`Produtos em destaque: ${evento.titulo}`}>
+    <header>
+      <span className="lc-evento-vitrine-selo">${selo || tipo.rotulo}</span>
+      <div><h3>${evento.estado === "Agendado" ? "Prepare-se para " : "Em destaque no "}${evento.titulo}</h3>
+        <p>${selo ? `Compras no período rendem ${selo} do evento. Vale para qualquer produto da loja.` : "Cada compra no período soma para a meta da missão."}</p></div>
+    </header>
+    <div className="lc-evento-vitrine-lista">${produtos.map(produto => html`<${ProductCard} key=${produto.id} product=${produto} badge=${selo} />`)}</div>
+  </section>`;
 }
 
 function Bloco({ titulo, icone, id, children }) {
@@ -91,8 +112,9 @@ function Relogio({ ate, rotulo }) {
 function Regras({ evento }) {
   return html`<dl className="lc-evento-regras">
     <div><dt>Período</dt><dd>${hora(evento.inicio)} – ${hora(evento.fim)}</dd></div>
-    <div><dt>Compra mínima</dt><dd>${currency(evento.minimoCompra)} em produtos</dd></div>
-    <div><dt>Limite por cliente</dt><dd>${pontos(evento.limiteXp)} XP</dd></div>
+    <div><dt>Para participar</dt><dd>${Number(evento.minimoCompra) > 0
+      ? `Compras a partir de ${currency(evento.minimoCompra)} em produtos` : "Basta comprar 1 produto no período"}</dd></div>
+    <div><dt>Selo</dt><dd>${pontos(evento.metaXp)} XP do evento</dd></div>
   </dl>`;
 }
 
@@ -139,19 +161,33 @@ function CartaoEvento({ evento, auth, ocupado, onResgatar, opiniao, aoOpinar }) 
   </article>`;
 }
 
+const PASSOS = [
+  ["calendar", "Um evento por semana", "Corrida XP, Missão da Comunidade, Semana de Ofertas e Combo Level se revezam no mês. Especiais e sazonais entram por cima, em datas do ano."],
+  ["cart", "Compre 1 produto e participe", "Basta uma compra com pagamento aprovado dentro do período. Não precisa se inscrever nem gastar um valor mínimo (a não ser que o evento diga outro)."],
+  ["bolt", "Ganhe XP do evento", "Cada real rende XP do evento, multiplicado pelo número do card (2x, 3x). Vale para qualquer produto da loja; os produtos em destaque são só sugestões."],
+  ["star", "Sem limite por cliente", "Quanto mais você compra no período, mais XP de evento acumula. O XP do passe da temporada continua contando como sempre."],
+  ["users", "Missões em grupo", "Na Missão da Comunidade a loja inteira soma compras para bater a meta. Até a largada você pode criar um grupo, entrar com o código de um amigo ou num grupo aberto."],
+  ["gift", "Selos e prêmios", "Bateu a meta, ganha o selo do evento. Alguns eventos também dão prêmios digitais e físicos, que vão para o seu Baú para você resgatar."],
+  ["clock", "Prazo para resgatar", "O selo e os prêmios ficam prontos até sete dias depois do fim do evento. Depois disso, o que não foi resgatado se perde."],
+  ["thumb", "Dê a sua opinião", "Curta e avalie os eventos. A loja usa as notas e os comentários para montar os próximos."],
+];
+
+const PERGUNTAS = [
+  ["Preciso me inscrever?", "Não. Comprou um produto durante o evento com o pagamento aprovado, já está participando. Na Missão da Comunidade, entrar num grupo é opcional."],
+  ["E se eu cancelar ou devolver a compra?", "O XP do evento é recalculado: a compra cancelada ou reembolsada deixa de contar."],
+  ["Existe sorteio ou chance de ganhar?", "Não. Toda recompensa é garantida para quem cumpre a regra: fez a meta, ganha o prêmio."],
+  ["Dois eventos ao mesmo tempo contam juntos?", "Sim. Uma compra no período conta para todos os eventos que estiverem acontecendo."],
+];
+
 function ComoFunciona() {
   return html`<section className="lc-evento-bloco lc-evento-como" aria-labelledby="eventos-como">
     <h2 id="eventos-como" className="lc-evento-titulo"><${Icon} name="help" />Como funciona</h2>
-    <ol>
-      <li><span aria-hidden="true"><${Icon} name="calendar" /></span><strong>Um evento por semana</strong>
-        <small>Corrida XP, Comunidade, Ofertas e Combo se revezam no mês; especiais e sazonais entram por cima.</small></li>
-      <li><span aria-hidden="true"><${Icon} name="cart" /></span><strong>Compre durante o evento</strong>
-        <small>Vale a compra com pagamento aprovado dentro do período, acima do mínimo.</small></li>
-      <li><span aria-hidden="true"><${Icon} name="star" /></span><strong>Ganhe XP multiplicado</strong>
-        <small>O XP do evento conta para a meta do selo, até o limite por cliente.</small></li>
-      <li><span aria-hidden="true"><${Icon} name="gift" /></span><strong>Resgate o selo</strong>
-        <small>Bateu a meta, o selo fica pronto. Resgate até sete dias depois do fim.</small></li>
-    </ol>
-    <p>Sem sorteio: quem cumpre a meta ganha o selo. <a href="/regulamento">Ler o regulamento</a></p>
+    <ol>${PASSOS.map(([icone, titulo, texto], i) => html`<li key=${titulo}><span aria-hidden="true"><${Icon} name=${icone} /></span>
+      <strong><em>${i + 1}</em>${titulo}</strong><small>${texto}</small></li>`)}</ol>
+    <div className="lc-evento-perguntas">
+      <h3>Perguntas rápidas</h3>
+      ${PERGUNTAS.map(([pergunta, resposta]) => html`<details key=${pergunta}><summary>${pergunta}</summary><p>${resposta}</p></details>`)}
+    </div>
+    <p>Sem sorteio: quem cumpre a regra ganha. <a href="/regulamento">Ler o regulamento</a></p>
   </section>`;
 }

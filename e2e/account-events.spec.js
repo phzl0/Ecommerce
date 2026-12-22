@@ -86,6 +86,13 @@ test("registers, earns event XP from a local purchase and claims a badge", async
     await expect(event).toContainText(/Termina em/);
     await expect(event.getByRole("link", { name: "Comprar e ganhar XP" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Selos de eventos" })).toHaveCount(0);
+    // Cards largos com a regra de participação e, na demonstração, faixas de produtos com o multiplicador.
+    await expect(event.getByText("Basta comprar 1 produto no período")).toBeVisible();
+    await expect(event.getByText("Limite por cliente")).toHaveCount(0);
+    const vitrine = page.getByRole("region", { name: /^Produtos em destaque: / }).first();
+    await expect(vitrine.getByRole("article").first()).toBeVisible();
+    await expect(vitrine.getByText(/^\dx XP$/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Perguntas rápidas" })).toBeVisible();
     // Curtir e avaliar o evento (etapa 2): a curtida e a média aparecem na loja; o comentário só no admin.
     await event.getByRole("button", { name: /^Curtir Semana XP em Dobro/ }).click();
     await expect(event.getByRole("button", { name: "Descurtir Semana XP em Dobro (1 curtida)" })).toBeVisible();

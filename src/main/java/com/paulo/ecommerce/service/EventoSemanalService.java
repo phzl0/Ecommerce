@@ -29,6 +29,9 @@ public class EventoSemanalService {
     this.notificacoes = notificacoes;
   }
 
+  /** Valor gravado em limite_xp: o medidor do evento não tem mais teto por cliente. */
+  public static final int SEM_LIMITE = Integer.MAX_VALUE;
+
   public record Visao(Long id, String titulo, String descricao, LocalDateTime inicio,
       LocalDateTime fim, int multiplicador, int limiteXp, int metaXp, BigDecimal minimoCompra,
       String selo, String estado, int xp, boolean resgatado, boolean podeResgatar,
@@ -42,7 +45,7 @@ public class EventoSemanalService {
     if (usuarioId != null)
       for (var r : resgates.findByUsuarioIdOrderByResgatadoEmDesc(usuarioId)) resgatadosEm.put(r.eventoId, r.resgatadoEm);
     return eventos.findTop30ByOrderByInicioDesc().stream().map(evento -> {
-      int xp = (int) Math.min(evento.limiteXp, xpBruto(evento, compras));
+      int xp = (int) Math.min(Integer.MAX_VALUE, xpBruto(evento, compras));
       LocalDateTime resgatadoEm = resgatadosEm.get(evento.id);
       boolean resgatado = resgatadoEm != null;
       String estado = agora.isBefore(evento.inicio) ? "Agendado"
@@ -73,10 +76,11 @@ public class EventoSemanalService {
     if (inicio.isBefore(agora.minusMinutes(15)) || !fim.isAfter(agora)
         || !fim.isAfter(inicio) || fim.isAfter(inicio.plusDays(7)))
       throw new IllegalArgumentException("Defina um período futuro ou com início agora, de até sete dias.");
-    if (multiplicador < 1 || multiplicador > 5 || meta < 1 || limite < meta || limite > 10_000_000
+    // Sem limite por cliente desde 22/12/2026: a coluna fica só por compatibilidade com eventos antigos.
+    if (multiplicador < 1 || multiplicador > 5 || meta < 1 || meta > 10_000_000
         || minimo.signum() < 0 || minimo.compareTo(new BigDecimal("999999.99")) > 0
         || minimo.stripTrailingZeros().scale() > 2)
-      throw new IllegalArgumentException("Confira o multiplicador, a meta, o limite de XP e o valor mínimo.");
+      throw new IllegalArgumentException("Confira o multiplicador, a meta de XP e o valor mínimo.");
 
     var evento = new EventoSemanal();
     evento.titulo = titulo;
@@ -84,7 +88,7 @@ public class EventoSemanalService {
     evento.inicio = inicio.isBefore(agora) ? agora : inicio;
     evento.fim = fim;
     evento.multiplicador = multiplicador;
-    evento.limiteXp = limite;
+    evento.limiteXp = SEM_LIMITE;
     evento.metaXp = meta;
     evento.minimoCompra = minimo;
     evento.selo = selo;
@@ -135,7 +139,7 @@ public class EventoSemanalService {
   }
 
   private int xp(EventoSemanal evento, Long usuarioId) {
-    return (int) Math.min(evento.limiteXp, xpBruto(evento, usuarioId));
+    return (int) Math.min(Integer.MAX_VALUE, xpBruto(evento, usuarioId));
   }
 
   private long xpBruto(EventoSemanal evento, Long usuarioId) {
@@ -163,7 +167,7 @@ public class EventoSemanalService {
         if(atual.compareTo(e.minimoCompra)>=0)antes+=pontos(e,atual);
         if(novo.compareTo(e.minimoCompra)>=0)depois+=pontos(e,novo);
       }
-      return new ImpactoReembolsoService.EventoImpacto(e.id,e.titulo,(int)Math.min(e.limiteXp,antes),(int)Math.min(e.limiteXp,depois));
+      return new ImpactoReembolsoService.EventoImpacto(e.id,e.titulo,(int)Math.min(Integer.MAX_VALUE,antes),(int)Math.min(Integer.MAX_VALUE,depois));
     }).filter(e->e.antes()!=e.depois()).toList();
   }
 

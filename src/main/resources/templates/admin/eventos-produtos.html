@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Produtos do evento | LEVEL COMMERCE</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='eventos')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div><span class="admin-eyebrow" th:text="${evento.tipoRotulo}">EVENTO</span>
+            <h1 th:text="${'Produtos em destaque: ' + evento.titulo}">Produtos</h1>
+            <p class="admin-subtitle">Os produtos aparecem na página de eventos com o multiplicador do evento. É só vitrine:
+                o XP do evento vale para qualquer compra do período.</p></div>
+            <a href="/admin/eventos" class="admin-button secondary">Voltar aos eventos</a>
+        </header>
+        <div th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></div>
+        <div th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></div>
+        <section class="form-card">
+            <form method="post" th:action="@{/admin/eventos/{id}/produtos(id=${evento.id})}">
+                <label><span th:text="${'SKUs, um por linha (até ' + maximo + '; vazio tira a vitrine)'}">SKUs</span>
+                    <textarea name="skus" rows="10" th:text="${skus}"></textarea></label>
+                <button type="submit" class="admin-button">Gravar produtos</button>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -3,6 +3,7 @@ package com.paulo.ecommerce.service;
 import com.paulo.ecommerce.model.EventoSemanal;
 import com.paulo.ecommerce.model.TipoEvento;
 import com.paulo.ecommerce.repository.EventoSemanalRepository;
+import com.paulo.ecommerce.repository.ProdutoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -19,10 +20,15 @@ public class EventosDemoService {
   private static final TipoEvento[] FLUXO = {TipoEvento.CORRIDA_XP, TipoEvento.COMUNIDADE, TipoEvento.OFERTAS, TipoEvento.COMBO};
   private final EventoSemanalRepository eventos;
   private final EventoFaixaService faixa;
+  private final EventoProdutosService vitrine;
+  private final ProdutoRepository produtos;
 
-  public EventosDemoService(EventoSemanalRepository eventos, EventoFaixaService faixa) {
+  public EventosDemoService(EventoSemanalRepository eventos, EventoFaixaService faixa, EventoProdutosService vitrine,
+      ProdutoRepository produtos) {
     this.eventos = eventos;
     this.faixa = faixa;
+    this.vitrine = vitrine;
+    this.produtos = produtos;
   }
 
   @Transactional
@@ -39,13 +45,17 @@ public class EventosDemoService {
   }
 
   private void criar(TipoEvento tipo, LocalDateTime inicio, LocalDateTime fim) {
-    if (eventos.existsByTipoAndInicio(tipo, inicio)) return;
+    var existente = eventos.findFirstByTipoAndInicio(tipo, inicio);
+    if (existente.isPresent()) {
+      vitrineDeExemplo(existente.get());
+      return;
+    }
     var evento = new EventoSemanal();
     evento.tipo = tipo;
     evento.inicio = inicio;
     evento.fim = fim;
     evento.minimoCompra = BigDecimal.ZERO;
-    evento.limiteXp = 50_000;
+    evento.limiteXp = EventoSemanalService.SEM_LIMITE;
     evento.metaXp = 2_000;
     switch (tipo) {
       case CORRIDA_XP -> texto(evento, "Corrida XP", "Exemplo: a semana para acelerar no passe. Compras rendem XP em dobro no evento.", 2, "Piloto da Corrida");
@@ -55,7 +65,20 @@ public class EventosDemoService {
       case SAZONAL -> texto(evento, "Fim de Ano LEVEL", "Exemplo de evento sazonal: XP em dobro nas compras de fim de ano.", 2, "Festa de Fim de Ano");
       default -> texto(evento, "Evento especial", "Exemplo de evento especial.", 2, "Convidado Especial");
     }
-    eventos.save(evento);
+    vitrineDeExemplo(eventos.save(evento));
+  }
+
+  /** Até 6 produtos à venda em destaque, variando por tipo; não mexe numa vitrine já escolhida. */
+  private void vitrineDeExemplo(EventoSemanal evento) {
+    if (!vitrine.skus(evento.id).isEmpty()) return;
+    var lista = produtos.findAll().stream()
+        .filter(p -> p.publicado() && p.getProdutoPrincipalId() == null && p.getSku() != null)
+        .sorted(java.util.Comparator.comparing(com.paulo.ecommerce.model.Produto::getId)).toList();
+    if (lista.isEmpty()) return;
+    int inicio = (evento.tipo.ordinal() * 3) % lista.size();
+    var skus = new java.util.ArrayList<String>();
+    for (int i = 0; i < Math.min(6, lista.size()); i++) skus.add(lista.get((inicio + i) % lista.size()).getSku());
+    vitrine.definir(evento.id, String.join("\n", skus));
   }
 
   private static void texto(EventoSemanal evento, String titulo, String descricao, int multiplicador, String selo) {

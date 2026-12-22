@@ -2,6 +2,7 @@ package com.paulo.ecommerce.controller;
 
 import com.paulo.ecommerce.model.TipoEvento;
 import com.paulo.ecommerce.service.EventoOpiniaoService;
+import com.paulo.ecommerce.service.EventoProdutosService;
 import com.paulo.ecommerce.service.EventoSemanalService;
 import com.paulo.ecommerce.repository.PasseTemporadaRepository;
 import java.math.BigDecimal;
@@ -19,11 +20,37 @@ public class AdminEventoController {
   private final EventoSemanalService eventos;
   private final PasseTemporadaRepository temporadas;
   private final EventoOpiniaoService opinioes;
+  private final EventoProdutosService vitrine;
 
-  public AdminEventoController(EventoSemanalService eventos, PasseTemporadaRepository temporadas, EventoOpiniaoService opinioes) {
+  public AdminEventoController(EventoSemanalService eventos, PasseTemporadaRepository temporadas, EventoOpiniaoService opinioes,
+      EventoProdutosService vitrine) {
     this.eventos = eventos;
     this.temporadas = temporadas;
     this.opinioes = opinioes;
+    this.vitrine = vitrine;
+  }
+
+  /** Produtos em destaque do evento (vitrine com o multiplicador na loja; o XP vale para a compra inteira). */
+  @GetMapping("/{id}/produtos")
+  public String produtos(@PathVariable Long id, Model model) {
+    var evento = eventos.listar(null).stream().filter(e -> e.id().equals(id)).findFirst()
+        .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+    model.addAttribute("evento", evento);
+    if (!model.containsAttribute("skus")) model.addAttribute("skus", String.join("\n", vitrine.skus(id)));
+    model.addAttribute("maximo", EventoProdutosService.MAXIMO);
+    return "admin/eventos-produtos";
+  }
+
+  @PostMapping("/{id}/produtos")
+  public String salvarProdutos(@PathVariable Long id, @RequestParam(defaultValue = "") String skus, RedirectAttributes flash) {
+    try {
+      vitrine.definir(id, skus);
+      flash.addFlashAttribute("msg", "Produtos em destaque gravados.");
+    } catch (IllegalArgumentException erro) {
+      flash.addFlashAttribute("erro", erro.getMessage());
+      flash.addFlashAttribute("skus", skus);
+    }
+    return "redirect:/admin/eventos/" + id + "/produtos";
   }
 
   /** Opiniões de um evento: curtidas, notas e comentários (só a equipe lê os comentários). */
@@ -53,7 +80,7 @@ public class AdminEventoController {
   public String publicar(@RequestParam String titulo, @RequestParam String descricao,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime inicio,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fim,
-      @RequestParam int multiplicador, @RequestParam int limite, @RequestParam int meta,
+      @RequestParam int multiplicador, @RequestParam(defaultValue = "0") int limite, @RequestParam int meta,
       @RequestParam BigDecimal minimo, @RequestParam String selo,
       @RequestParam(defaultValue = "ESPECIAL") TipoEvento tipo,
       @RequestParam(defaultValue = "publicar") String acao, Model model, RedirectAttributes flash) {
