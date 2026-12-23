@@ -74,7 +74,7 @@ class MarketplaceVendedorIntegrationTest {
     mvc.perform(post("/api/account/seller").with(cliente).with(csrf()).contentType(MediaType.APPLICATION_JSON)
         .content(json("12.345.678/0001-00", "Loja Vera"))).andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("CNPJ")));
-    String loja = "Loja Vera " + (100000 + new java.util.Random().nextInt(900000));
+    String loja = "Loja Vera " + MarketplaceTeste.sufixo();
     mvc.perform(post("/api/account/seller").with(cliente).with(csrf()).contentType(MediaType.APPLICATION_JSON)
         .content(json(cnpj, loja))).andExpect(status().isOk())
         .andExpect(jsonPath("$.status").value("PENDENTE"))
@@ -120,7 +120,7 @@ class MarketplaceVendedorIntegrationTest {
   void refusedSellerCanResubmit() throws Exception {
     var vera = conta(Usuario.Role.CLIENTE);
     var cliente = user(vera.getEmail()).roles("CLIENTE");
-    String loja = "Recusada " + (100000 + new java.util.Random().nextInt(900000));
+    String loja = "Recusada " + MarketplaceTeste.sufixo();
     mvc.perform(post("/api/account/seller").with(cliente).with(csrf()).contentType(MediaType.APPLICATION_JSON)
         .content(json(cnpjNovo(), loja))).andExpect(status().isOk());
     var id = vendedores.findByUsuarioEmail(vera.getEmail()).orElseThrow().getId();

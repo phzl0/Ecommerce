@@ -38,8 +38,7 @@ public class PedidoService {
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoExpedicaoRepository expedicoes;
   @org.springframework.beans.factory.annotation.Autowired private EstoqueService estoque;
-  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoPacoteRepository pacotes;
-  @org.springframework.beans.factory.annotation.Autowired private VendedorFinanceiroService financeiro;
+  @org.springframework.beans.factory.annotation.Autowired private PacotesPedido pacotes;
   @org.springframework.beans.factory.annotation.Autowired private DigitalService digitais;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.BauItemRepository bauItens;
   private final PedidoRepository pedidoRepository;
@@ -271,19 +270,7 @@ public class PedidoService {
     pedido.setTotal(subtotal.add(pedido.getFrete()));
     pedido.setItens(itens);
     Pedido salvo = pedidoRepository.saveAndFlush(pedido);
-    // Marketplace: um pacote por vendedor que envia o próprio produto (o da LEVEL segue na expedição).
-    itens.stream().filter(i -> i.getVendedor() != null && i.getTipo() == Produto.Tipo.FISICO && i.getEnvioPor() == Produto.Envio.VENDEDOR)
-        .map(ItemPedido::getVendedor).distinct().forEach(v -> {
-          var pacote = new com.paulo.ecommerce.model.PedidoPacote();
-          pacote.pedidoId = pedido.getId();
-          pacote.vendedor = v;
-          var doPacote = itens.stream().filter(i -> i.getVendedor() == v && i.getEnvioPor() == Produto.Envio.VENDEDOR && i.getTipo() == Produto.Tipo.FISICO)
-              .map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList();
-          BigDecimal cheioPacote = doPacote.stream().map(i -> i.produto().getPreco().multiply(BigDecimal.valueOf(i.quantidade()))).reduce(BigDecimal.ZERO, BigDecimal::add);
-          var cotacao = freteService.cotar(pedido.getEstadoEntrega(), doPacote, cheioPacote);
-          pacote.frete = cotacao.valor() == null ? BigDecimal.ZERO : cotacao.valor();
-          pacotes.save(pacote);
-        });
+    pacotes.criar(salvo, itens); // marketplace: um pacote por vendedor que envia
     Map<Long,Integer> totais = new java.util.TreeMap<>();
     for(var item : itens) totais.merge(item.getProduto().getId(),item.getQuantidade(),Math::addExact);
     for(var entry : totais.entrySet()) estoque.reservar(produtoRepository.findLockedById(entry.getKey()).orElseThrow(),entry.getValue(),"PEDIDO:"+salvo.getId());
@@ -413,31 +400,12 @@ public class PedidoService {
     if(status == Pedido.Status.CONFIRMADO && pedido.getTemporadaPasseId()==null) digitais.liberar(pedido);
     if(status == Pedido.Status.CANCELADO) digitais.revogar(pedido);
     if(status == Pedido.Status.ENVIADO) {
-      // Marketplace: o pacote da LEVEL só existe com item físico dela; os dos vendedores precisam ter saído todos.
-      if(pedido.getItens().stream().anyMatch(ItemPedido::enviadoPelaLevel)) {
-        var envio=expedicoes.findById(pedido.getId()).orElseThrow(()->new IllegalStateException("Separe e confira os itens antes de enviar."));
-        if(!("CONFERIDO".equals(envio.etapa) || "ENVIADO".equals(envio.etapa)) || envio.transportadora==null || envio.codigo==null)
-          throw new IllegalStateException("Conferência e rastreamento são obrigatórios para o envio.");
-        if(envio.enviadoEm==null){envio.etapa="ENVIADO";envio.enviadoEm=java.time.LocalDateTime.now();}
-      } else if(expedicoes.findById(pedido.getId()).isEmpty()) {
-        // Só pacotes de vendedores: o registro de envio do pedido nasce aqui, com o rastreio do primeiro pacote,
-        // para a linha do tempo, os prazos de devolução e a entrega funcionarem como nos pedidos da LEVEL.
-        var primeiro=pacotes.findByPedidoIdOrderByIdAsc(pedido.getId()).stream().findFirst().orElse(null);
-        var envio=new com.paulo.ecommerce.model.PedidoExpedicao();envio.pedidoId=pedido.getId();envio.etapa="ENVIADO";envio.enviadoEm=java.time.LocalDateTime.now();
-        if(primeiro!=null){envio.transportadora=primeiro.transportadora;envio.codigo=primeiro.codigo;envio.url=primeiro.url;}
-        expedicoes.save(envio);
-      }
-      if(pacotes.findByPedidoIdOrderByIdAsc(pedido.getId()).stream().anyMatch(x->x.etapa==com.paulo.ecommerce.model.PedidoPacote.Etapa.A_ENVIAR))
-        throw new IllegalStateException("Ainda há pacote de vendedor por enviar.");
+      pacotes.conferirEnvio(pedido); // pacote da LEVEL conferido e os dos vendedores enviados
       if(!acoesOperacionais(pedido).contains(status))throw new IllegalStateException("Pedido não autorizado para envio.");
       if(pedido.isRecompensa()) bauItens.findByPedidoId(pedido.getId()).ifPresent(b -> estoque.consumir("BAU:"+b.id,false));
       else estoque.consumir("PEDIDO:"+pedido.getId(),false);
     }
-    if(status == Pedido.Status.ENTREGUE) {
-      expedicoes.findById(pedido.getId()).ifPresent(e -> { e.etapa="ENTREGUE";e.entregueEm=java.time.LocalDateTime.now(); });
-      pacotes.findByPedidoIdOrderByIdAsc(pedido.getId()).forEach(x -> { x.etapa=com.paulo.ecommerce.model.PedidoPacote.Etapa.ENTREGUE; x.entregueEm=java.time.LocalDateTime.now(); });
-      financeiro.registrarVendas(pedido, java.time.LocalDate.now());
-    }
+    if(status == Pedido.Status.ENTREGUE) pacotes.entregar(pedido);
     pedido.setStatus(status);
     pedidoRepository.save(pedido);
     String titulo = switch (status) {
