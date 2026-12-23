@@ -13,10 +13,11 @@ public class ExpedicaoService {
  private final PedidoExpedicaoRepository expedicoes;
  private final PedidoMovimentacaoRepository historico;
  private final NotificacaoService notificacoes;
- public ExpedicaoService(PedidoService p,PedidoExpedicaoRepository e,PedidoMovimentacaoRepository h,NotificacaoService n) {pedidos=p;expedicoes=e;historico=h;notificacoes=n;}
+ private final PedidoPacoteRepository pacotes;
+ public ExpedicaoService(PedidoService p,PedidoExpedicaoRepository e,PedidoMovimentacaoRepository h,NotificacaoService n,PedidoPacoteRepository pk) {pedidos=p;expedicoes=e;historico=h;notificacoes=n;pacotes=pk;}
  private Pedido preparar(Long id) {
   var p=pedidos.bloquearPedido(id);
-  if(p.getStatus()!=Pedido.Status.CONFIRMADO || p.getTemporadaPasseId()!=null || p.getItens().stream().noneMatch(i->i.getTipo()==Produto.Tipo.FISICO)
+  if(p.getStatus()!=Pedido.Status.CONFIRMADO || p.getTemporadaPasseId()!=null || p.getItens().stream().noneMatch(ItemPedido::enviadoPelaLevel)
      || (!p.isRecompensa() && p.getPedidoOrigemId()==null && (p.getPagamento()==null || p.getPagamento().getStatus()!=Pagamento.StatusPagamento.APROVADO)))
     throw new IllegalStateException("A separação exige um pedido físico confirmado.");
   return p;
@@ -29,7 +30,7 @@ public class ExpedicaoService {
  }
  public void conferir(Long id,Map<Long,Integer> quantidades,String autor) {
   var p=preparar(id);var e=expedicoes.findById(id).orElseThrow(()->new IllegalStateException("Inicie a separação primeiro."));
-  var fisicos=p.getItens().stream().filter(i->i.getTipo()==Produto.Tipo.FISICO).toList();
+  var fisicos=p.getItens().stream().filter(ItemPedido::enviadoPelaLevel).toList();
   if(quantidades.size()!=fisicos.size() || fisicos.stream().anyMatch(i->!i.getQuantidade().equals(quantidades.get(i.getId()))))
     throw new IllegalArgumentException("Confira a quantidade exata de cada item físico do pedido.");
   if("CONFERIDO".equals(e.etapa)) return;
@@ -44,9 +45,20 @@ public class ExpedicaoService {
     if(Objects.equals(transportadora,e.transportadora)&&Objects.equals(codigo,e.codigo)&&Objects.equals(url,e.url)) return;
     throw new IllegalStateException("Use a atualização de rastreamento para corrigir os dados.");
   }
+  if("ENVIADO".equals(e.etapa)) {
+    if(Objects.equals(transportadora,e.transportadora)&&Objects.equals(codigo,e.codigo)&&Objects.equals(url,e.url)) return;
+    throw new IllegalStateException("Use a atualização de rastreamento para corrigir os dados.");
+  }
   preparar(id);
   if(!"CONFERIDO".equals(e.etapa)) throw new IllegalStateException("Conclua a conferência dos itens antes de enviar.");
   e.transportadora=transportadora;e.codigo=codigo;e.url=url;
+  // Marketplace: com pacote de vendedor ainda por enviar, o pacote da LEVEL sai e o pedido espera os outros.
+  if(pacotes.findByPedidoIdOrderByIdAsc(id).stream().anyMatch(x->x.etapa==PedidoPacote.Etapa.A_ENVIAR)) {
+    e.etapa="ENVIADO";e.enviadoEm=LocalDateTime.now();
+    historico.save(new PedidoMovimentacao(id,p.getStatus(),"Pacote da LEVEL enviado"));
+    notificacoes.registrar(p.getUsuario().getId(),"Um pacote foi enviado","Pedido "+p.getNumero()+": o pacote da LEVEL está a caminho.","/pedidos/"+id);
+    return;
+  }
   pedidos.atualizarStatusOperacional(id,Pedido.Status.ENVIADO);
  }
  public void rastreio(Long id,String transportadora,String codigo,String url) {

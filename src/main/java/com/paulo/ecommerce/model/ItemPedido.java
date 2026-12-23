@@ -42,6 +42,18 @@ public class ItemPedido extends BaseEntity  {
     @Column(nullable=false) private int xpExtraSnapshot;
     /** Garantia de fábrica prometida na compra, em meses. */
     @Column(name="garantia_meses") private Integer garantiaMeses;
+    /** Marketplace (snapshot da compra): vendedor terceiro, quem envia e a comissão da categoria naquele momento. */
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "vendedor_id") private Vendedor vendedor;
+    @Enumerated(EnumType.STRING) @Column(name = "envio_por", nullable = false, length = 10) private Produto.Envio envioPor = Produto.Envio.LEVEL;
+    @Column(name = "comissao_percentual", precision = 5, scale = 2) private BigDecimal comissaoPercentual;
+    public Vendedor getVendedor() { return vendedor; }
+    public void setVendedor(Vendedor vendedor) { this.vendedor = vendedor; }
+    public Produto.Envio getEnvioPor() { return envioPor; }
+    public void setEnvioPor(Produto.Envio envioPor) { this.envioPor = envioPor == null ? Produto.Envio.LEVEL : envioPor; }
+    public BigDecimal getComissaoPercentual() { return comissaoPercentual; }
+    public void setComissaoPercentual(BigDecimal comissaoPercentual) { this.comissaoPercentual = comissaoPercentual; }
+    /** Item físico que sai do estoque da LEVEL (dela ou de vendedor no Full). */
+    public boolean enviadoPelaLevel() { return getTipo() == Produto.Tipo.FISICO && envioPor == Produto.Envio.LEVEL; }
     public Integer getGarantiaMeses(){return garantiaMeses;}
     public void setGarantiaMeses(Integer v){garantiaMeses=v;}
     public String getNomeSnapshot(){return nomeSnapshot==null?produto.nomeCompra():nomeSnapshot;}

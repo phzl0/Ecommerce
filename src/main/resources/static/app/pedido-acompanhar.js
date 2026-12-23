@@ -203,6 +203,12 @@ export function OrderOperation({ order, notify, onChanged, focusReview, children
       <${OrderTimeline} steps=${data.etapas} />
       ${data.rastreio.transportadora ? html`<p>${data.rastreio.transportadora} · <strong>${data.rastreio.codigo}</strong></p>` : null}
       ${data.rastreio.url ? html`<a className="lc-btn lc-btn-ghost" href=${data.rastreio.url} target="_blank" rel="noopener noreferrer">Rastrear entrega ↗</a>` : null}
+      ${data.pacotes?.length ? html`<ul className="lc-pacotes" aria-label="Pacotes de vendedores parceiros">
+        ${data.pacotes.map(pc => html`<li key=${pc.loja}><strong>Pacote de ${pc.loja}</strong>
+          <span>${pc.etapa === "A_ENVIAR" ? "Aguardando envio do vendedor" : pc.etapa === "ENVIADO" ? "Enviado" : "Entregue"}</span>
+          ${pc.codigo ? html`<span>${pc.transportadora} · <b>${pc.codigo}</b></span>` : null}
+          ${pc.url ? html`<a href=${pc.url} target="_blank" rel="noopener noreferrer">Rastrear ↗</a>` : null}</li>`)}
+      </ul>` : null}
       ${data.podeConfirmarRecebimento ? html`<div className="lc-receive-confirm">
         <p>Já chegou? Confirme o recebimento para concluir o pedido.</p>
         <button type="button" className="lc-btn lc-btn-primary" disabled=${busy} onClick=${confirmReceipt}>Recebi o pedido</button>

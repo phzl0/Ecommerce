@@ -39,6 +39,7 @@ public class PosVendaService {
  private final ProdutoRepository produtos;
  private final EstoqueService estoque;
  private final NotificacaoService notificacoes;
+ @org.springframework.beans.factory.annotation.Autowired private PedidoPacoteRepository pacotes;
  public PosVendaService(PedidoService p,PedidoDevolucaoRepository d,PedidoAtendimentoRepository m,PedidoExpedicaoRepository e,ProdutoRepository pr,EstoqueService s,NotificacaoService n) {
   pedidos=p;devolucoes=d;mensagens=m;expedicoes=e;produtos=pr;estoque=s;notificacoes=n;
  }
@@ -140,7 +141,9 @@ public class PosVendaService {
   String etapa=e==null?(fisico?(p.getStatus()==Pedido.Status.CONFIRMADO?"NA_FILA":p.getStatus().name()):"SEM_ENVIO"):e.etapa;
   if(p.getStatus()==Pedido.Status.CANCELADO && (e==null || e.enviadoEm==null) && !Set.of("ENVIADO","ENTREGUE").contains(etapa))etapa="CANCELADO";
   var rastreio=new Rastreio(etapa,e==null?null:e.transportadora,e==null?null:e.codigo,e==null?null:e.url,e==null?null:e.enviadoEm,e==null?null:e.entregueEm);
-  var mapa=new LinkedHashMap<String,Object>();mapa.put("rastreio",rastreio);mapa.put("etapas",LinhaDoTempoPedido.montar(p,e,fisico,digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->d.liberadoEm).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null)));mapa.put("fisico",fisico);
+  var mapa=new LinkedHashMap<String,Object>();mapa.put("rastreio",rastreio);
+  // Marketplace: cada vendedor que envia o próprio produto tem o seu pacote e o seu rastreio.
+  mapa.put("pacotes",pacotes.findByPedidoIdOrderByIdAsc(id).stream().map(x->{var v=new LinkedHashMap<String,Object>();v.put("loja",x.vendedor.getNomeLoja());v.put("etapa",x.etapa.name());v.put("transportadora",x.transportadora);v.put("codigo",x.codigo);v.put("url",x.url);v.put("enviadoEm",x.enviadoEm);return v;}).toList());mapa.put("etapas",LinhaDoTempoPedido.montar(p,e,fisico,digitais.findByPedidoIdOrderByIdAsc(id).stream().map(d->d.liberadoEm).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null)));mapa.put("fisico",fisico);
   var conversa=mensagens.findTop100ByPedidoIdAndPublicoTrueOrderByIdDesc(id);var fotosConversa=anexos.de(AnexoCliente.Contexto.ATENDIMENTO,conversa.stream().map(m->m.id).toList());
   mapa.put("mensagens",conversa.stream().map(m->new MensagemView(m.id,m.mensagem,m.cliente?"Você":"Atendimento LEVEL",m.criadoEm,fotosConversa.getOrDefault(m.id,List.of()))).toList());
   var retornos=devolucoes.findByPedidoIdOrderByIdDesc(id);var fotosRetornos=anexos.de(AnexoCliente.Contexto.DEVOLUCAO,retornos.stream().map(d->d.id).toList());

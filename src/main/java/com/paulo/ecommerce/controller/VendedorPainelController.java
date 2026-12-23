@@ -25,13 +25,15 @@ public class VendedorPainelController {
   private final VendedorAnuncioService anuncios;
   private final CategoriaRepository categorias;
   private final ProductImageStorage imagens;
+  private final com.paulo.ecommerce.service.VendedorVendasService vendas;
 
   public VendedorPainelController(VendedorService vendedores, VendedorAnuncioService anuncios,
-      CategoriaRepository categorias, ProductImageStorage imagens) {
+      CategoriaRepository categorias, ProductImageStorage imagens, com.paulo.ecommerce.service.VendedorVendasService vendas) {
     this.vendedores = vendedores;
     this.anuncios = anuncios;
     this.categorias = categorias;
     this.imagens = imagens;
+    this.vendas = vendas;
   }
 
   /** Loja não aprovada (ou de outra pessoa) nunca chega aos métodos. */
@@ -55,6 +57,7 @@ public class VendedorPainelController {
     model.addAttribute("totalAnuncios", lista.size());
     model.addAttribute("ativos", anuncios.ativos(v));
     model.addAttribute("semEstoque", lista.stream().filter(p -> p.getEstoque() == 0).count());
+    model.addAttribute("aEnviar", vendas.aEnviar(v));
     model.addAttribute("pagina", "resumo");
     return "vendedor/resumo";
   }
@@ -133,6 +136,27 @@ public class VendedorPainelController {
       flash.addFlashAttribute("erro", e.getMessage());
     }
     return "redirect:/vendedor/anuncios";
+  }
+
+  @GetMapping("/vendas")
+  public String vendas(Principal conta, Model model) {
+    var v = loja(conta, model);
+    model.addAttribute("vendas", vendas.vendas(v));
+    model.addAttribute("pagina", "vendas");
+    return "vendedor/vendas";
+  }
+
+  @PostMapping("/vendas/{pedidoId}/enviar")
+  public String enviar(@PathVariable Long pedidoId, @RequestParam String transportadora, @RequestParam String codigo,
+      @RequestParam(required = false) String url, Principal conta, RedirectAttributes flash) {
+    var v = loja(conta, null);
+    try {
+      vendas.enviar(v, pedidoId, transportadora, codigo, url);
+      flash.addFlashAttribute("msg", "Rastreio informado. O cliente foi avisado.");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      flash.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/vendedor/vendas";
   }
 
   private String formulario(Model model, VendedorAnuncioService.Formulario form, Produto atual) {
