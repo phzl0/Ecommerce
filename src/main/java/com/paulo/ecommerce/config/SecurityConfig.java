@@ -172,6 +172,9 @@ public class SecurityConfig {
                             ctx.getRequest().getRequestURI().substring(ctx.getRequest().getContextPath().length()))))
                     .requestMatchers("/carrinho/**", "/pedidos/**", "/perfil/**")
                     .hasAnyRole(CONTAS)
+                    // Painel do vendedor do marketplace: conta de cliente; o controlador confere a loja aprovada.
+                    .requestMatchers("/vendedor", "/vendedor/**")
+                    .hasRole("CLIENTE")
                     .anyRequest()
                     .authenticated())
         // ── Login ─────────────────────────────────────

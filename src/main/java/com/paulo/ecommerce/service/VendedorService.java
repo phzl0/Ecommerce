@@ -23,13 +23,15 @@ public class VendedorService {
   private final UsuarioRepository usuarios;
   private final Cifra cifra;
   private final NotificacaoService notificacoes;
+  private final VendedorAnuncioService anuncios;
 
   public VendedorService(VendedorRepository vendedores, UsuarioRepository usuarios, Cifra cifra,
-      NotificacaoService notificacoes) {
+      NotificacaoService notificacoes, VendedorAnuncioService anuncios) {
     this.vendedores = vendedores;
     this.usuarios = usuarios;
     this.cifra = cifra;
     this.notificacoes = notificacoes;
+    this.anuncios = anuncios;
   }
 
   public record Cadastro(String cnpj, String razaoSocial, String nomeLoja, String descricao, String telefone,
@@ -130,9 +132,11 @@ public class VendedorService {
     var v = buscar(id);
     if (v.getStatus() != Status.PENDENTE && v.getStatus() != Status.SUSPENSO)
       throw new IllegalArgumentException("Só um cadastro em análise ou suspenso pode ser aprovado.");
+    boolean voltando = v.getStatus() == Status.SUSPENSO;
     decidir(v, Status.APROVADO, null, admin);
+    if (voltando) anuncios.reexibirTudo(v.getId());
     notificacoes.registrar(v.getUsuario().getId(), "Sua loja foi aprovada",
-        "A loja " + v.getNomeLoja() + " já pode anunciar no marketplace da LEVEL.", "/conta/vender");
+        "A loja " + v.getNomeLoja() + " já pode anunciar no marketplace da LEVEL.", "/vendedor");
   }
 
   @Transactional
@@ -149,6 +153,7 @@ public class VendedorService {
     var v = buscar(id);
     if (v.getStatus() != Status.APROVADO) throw new IllegalArgumentException("Só uma loja aprovada pode ser suspensa.");
     decidir(v, Status.SUSPENSO, texto(motivo, 5, 200, "Motivo"), admin);
+    anuncios.ocultarTudo(v.getId());
     notificacoes.registrar(v.getUsuario().getId(), "Sua loja foi suspensa",
         "Motivo: " + v.getMotivo() + " Seus anúncios saíram da loja.", "/conta/vender");
   }

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title th:text="${titulo + ' — Painel do vendedor'}">Painel do vendedor</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+    <script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script>
+</head>
+<body>
+<aside th:fragment="menu" class="admin-sidebar">
+  <script th:src="@{/js/admin-tema.js(v=${@adminAssets.tema})}"></script>
+  <a class="sidebar-brand" th:href="@{/vendedor}">
+    <img class="sidebar-logo" src="/app/marca.svg" alt="" width="32" height="32">
+    <span><strong th:text="${loja.nomeLoja}">Minha loja</strong><small>Painel do vendedor</small></span>
+  </a>
+  <nav class="sidebar-nav" aria-label="Painel do vendedor">
+    <div class="sidebar-group">
+      <a th:href="@{/vendedor}" th:attr="aria-current=${pagina == 'resumo' ? 'page' : null}">Resumo</a>
+      <a th:href="@{/vendedor/anuncios}" th:attr="aria-current=${pagina == 'anuncios' ? 'page' : null}">Anúncios</a>
+      <a th:href="@{/vendedor/vendas}" th:attr="aria-current=${pagina == 'vendas' ? 'page' : null}">Vendas</a>
+      <a th:href="@{/vendedor/financeiro}" th:attr="aria-current=${pagina == 'financeiro' ? 'page' : null}">Financeiro</a>
+      <a th:href="@{/vendedor/reclamacoes}" th:attr="aria-current=${pagina == 'reclamacoes' ? 'page' : null}">Reclamações</a>
+      <a th:href="@{/loja/{slug}(slug=${loja.slug})}">Ver minha loja</a>
+      <a th:href="@{/}">Voltar para a LEVEL</a>
+    </div>
+  </nav>
+</aside>
+</body>
+</html>

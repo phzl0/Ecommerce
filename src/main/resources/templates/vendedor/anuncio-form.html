@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head(${form.id() == null ? 'Novo anúncio' : 'Editar anúncio'})}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1 th:text="${form.id() == null ? 'Novo anúncio' : 'Editar anúncio'}">Anúncio</h1>
+            <p class="admin-subtitle">Produto físico novo. Use fotos e textos seus ou que você tem direito de usar.</p>
+        </div><a th:if="${atual != null and atual.publicado()}" class="admin-button secondary" th:href="@{/produto/{id}(id=${atual.id})}">Ver na loja</a></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <form class="form-card lc-admin-event-form" method="post" enctype="multipart/form-data" th:action="@{/vendedor/anuncios/salvar}">
+            <input type="hidden" name="id" th:value="${form.id()}">
+            <label class="lc-admin-full">Título<input name="nome" required minlength="10" maxlength="120" th:value="${form.nome()}" placeholder="Mouse Gamer Sem Fio Marca Modelo 25.600 DPI"></label>
+            <label>Marca<input name="marca" maxlength="80" th:value="${form.marca()}"></label>
+            <label>Modelo<input name="modelo" maxlength="80" th:value="${form.modelo()}"></label>
+            <label>Categoria<select name="categoriaId" required>
+                <option value="">Escolha</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome + ' (comissão ' + #numbers.formatDecimal(c.comissaoPercentual, 1, 'POINT', 1, 'COMMA') + '%)'}" th:selected="${c.id == form.categoriaId()}"></option>
+            </select></label>
+            <label>Preço (R$)<input name="preco" type="number" step="0.01" min="1" max="100000" required th:value="${form.preco()}"></label>
+            <label th:if="${form.id() == null}">Estoque inicial<input name="estoque" type="number" min="0" max="100000" required th:value="${form.estoque()}"></label>
+            <label>Quem envia<select name="envioPor">
+                <option value="VENDEDOR" th:selected="${form.envioPor() != null and form.envioPor().name() == 'VENDEDOR'}">Eu envio (informo o rastreio)</option>
+                <option value="LEVEL" th:selected="${form.envioPor() != null and form.envioPor().name() == 'LEVEL'}">Estoque na LEVEL (Full)</option>
+            </select></label>
+            <label>Situação<select name="publicar">
+                <option value="true" th:selected="${form.publicar()}">Ativo na loja</option>
+                <option value="false" th:selected="${!form.publicar()}">Pausado</option>
+            </select></label>
+            <label>Garantia de fábrica (meses)<input name="garantiaMeses" type="number" min="0" max="120" th:value="${form.garantiaMeses()}"></label>
+            <label>Peso com embalagem (kg)<input name="pesoKg" type="number" step="0.001" min="0.001" max="1000" required th:value="${form.pesoKg()}"></label>
+            <label>Comprimento (cm)<input name="comprimentoCm" type="number" step="0.1" min="0.1" max="1000" th:value="${form.comprimentoCm()}"></label>
+            <label>Largura (cm)<input name="larguraCm" type="number" step="0.1" min="0.1" max="1000" th:value="${form.larguraCm()}"></label>
+            <label>Altura (cm)<input name="alturaCm" type="number" step="0.1" min="0.1" max="1000" th:value="${form.alturaCm()}"></label>
+            <label class="lc-admin-full">Resumo (aparece abaixo do título)<input name="descricaoCurta" maxlength="180" th:value="${form.descricaoCurta()}"></label>
+            <label class="lc-admin-full">Descrição<textarea name="descricao" required minlength="30" maxlength="5000" rows="8" th:text="${form.descricao()}"></textarea></label>
+            <label class="lc-admin-full">Características (uma por linha, "Nome: valor")<textarea name="fichaTecnica" rows="6" th:text="${form.fichaTecnica()}" placeholder="Conexão: Sem fio&#10;Sensor: Óptico"></textarea></label>
+            <label class="lc-admin-full"><span th:text="${atual == null ? 'Foto principal' : 'Trocar a foto principal (opcional)'}">Foto</span>
+                <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" th:required="${atual == null}"></label>
+            <img th:if="${atual != null and atual.imagemUrl != null}" th:src="${atual.imagemUrl}" alt="Foto atual" width="120" height="120" style="object-fit:contain">
+            <button class="admin-button">Salvar anúncio</button>
+        </form>
+
+        <section th:if="${atual != null}" class="form-card" aria-labelledby="ajustar-estoque">
+            <h2 id="ajustar-estoque">Estoque: <span th:text="${atual.estoque}"></span> unidade(s)</h2>
+            <form method="post" th:action="@{/vendedor/anuncios/{id}/estoque(id=${atual.id})}" class="lc-admin-event-form">
+                <label>Somar ou tirar<input name="delta" type="number" required min="-100000" max="100000" placeholder="Ex.: 10 ou -2"></label>
+                <label>Motivo<input name="motivo" required minlength="5" maxlength="200" placeholder="Chegou lote novo"></label>
+                <button class="admin-button secondary">Ajustar estoque</button>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

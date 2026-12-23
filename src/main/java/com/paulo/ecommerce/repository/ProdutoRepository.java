@@ -14,6 +14,16 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
       @org.springframework.data.repository.query.Param("value") Long value);
 
   List<Produto> findByProdutoPrincipalIdOrderByIdAsc(Long principal);
+  /** Marketplace: anúncios de um vendedor (só os principais). */
+  List<Produto> findByVendedorIdAndProdutoPrincipalIdIsNullOrderByIdDesc(Long vendedorId);
+  long countByVendedorIdAndAtivoTrue(Long vendedorId);
+  /** Loja suspensa: os anúncios saem da vitrine sem perder a escolha de publicação do vendedor. */
+  @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+  @Query("update Produto p set p.ativo = false where p.vendedor.id = :vendedorId")
+  int ocultarDoVendedor(Long vendedorId);
+  @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+  @Query("update Produto p set p.ativo = true where p.vendedor.id = :vendedorId and p.publicacao = 'PUBLICADO'")
+  int reexibirDoVendedor(Long vendedorId);
   @Query("select p from Produto p where p.id=:principal or p.produtoPrincipalId=:principal order by p.id")
   List<Produto> familia(Long principal);
   /** Famílias inteiras (principal e variações) de vários produtos numa consulta só, com a categoria. */

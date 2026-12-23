@@ -62,6 +62,16 @@ public class Produto extends BaseEntity{
     public void setTipo(Tipo tipo) { this.tipo = tipo; }
 
     public enum Publicacao { RASCUNHO, PUBLICADO, DESATIVADO }
+    /** Quem despacha (marketplace): a LEVEL, com o estoque guardado nela, ou o próprio vendedor. */
+    public enum Envio { LEVEL, VENDEDOR }
+    /** Vendedor terceiro do marketplace; vazio = produto da própria LEVEL. */
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "vendedor_id") private Vendedor vendedor;
+    @Enumerated(EnumType.STRING) @Column(name = "envio_por", nullable = false, length = 10) private Envio envioPor = Envio.LEVEL;
+    public Vendedor getVendedor() { return vendedor; }
+    public void setVendedor(Vendedor vendedor) { this.vendedor = vendedor; }
+    public Envio getEnvioPor() { return envioPor; }
+    public void setEnvioPor(Envio envioPor) { this.envioPor = envioPor == null ? Envio.LEVEL : envioPor; }
+    public boolean deTerceiro() { return vendedor != null; }
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=20)
     private Publicacao publicacao = Publicacao.PUBLICADO;
     private Long produtoPrincipalId;

@@ -98,6 +98,13 @@ public class ProdutoService {
   @Transactional
   @CacheEvict(value = {"produto", "produtos"}, allEntries = true)
   public Produto salvarCadastro(Produto cadastro, Integer estoqueOriginal) {
+    return salvarCadastro(cadastro, estoqueOriginal, "administrador");
+  }
+
+  /** O mesmo cadastro, com o autor do movimento inicial de estoque (o vendedor, no marketplace). */
+  @Transactional
+  @CacheEvict(value = {"produto", "produtos"}, allEntries = true)
+  public Produto salvarCadastro(Produto cadastro, Integer estoqueOriginal, String autor) {
     validarSkuComercial(cadastro);
     validarCatalogo(cadastro);
     validarPromocao(cadastro);
@@ -107,7 +114,7 @@ public class ProdutoService {
     if (cadastro.getGarantiaMeses() != null && cadastro.getGarantiaMeses() == 0) cadastro.setGarantiaMeses(null);
     if (cadastro.getId() == null) {
       cadastro.setAtivo(cadastro.getPublicacao()==Produto.Publicacao.PUBLICADO);
-      var novo=salvar(cadastro); estoque.registrar(novo,novo.getEstoque(),"ENTRADA","Cadastro inicial","administrador");return novo;
+      var novo=salvar(cadastro); estoque.registrar(novo,novo.getEstoque(),"ENTRADA","Cadastro inicial",autor);return novo;
     }
 
     Produto produto = produtoComercialBloqueado(cadastro.getId());
