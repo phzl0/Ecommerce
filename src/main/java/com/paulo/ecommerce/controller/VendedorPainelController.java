@@ -26,6 +26,8 @@ public class VendedorPainelController {
   private final CategoriaRepository categorias;
   private final ProductImageStorage imagens;
   private final com.paulo.ecommerce.service.VendedorVendasService vendas;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.VendedorFinanceiroService financeiro;
+  @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.service.VendedorPosVendaService posVenda;
 
   public VendedorPainelController(VendedorService vendedores, VendedorAnuncioService anuncios,
       CategoriaRepository categorias, ProductImageStorage imagens, com.paulo.ecommerce.service.VendedorVendasService vendas) {
@@ -58,6 +60,7 @@ public class VendedorPainelController {
     model.addAttribute("ativos", anuncios.ativos(v));
     model.addAttribute("semEstoque", lista.stream().filter(p -> p.getEstoque() == 0).count());
     model.addAttribute("aEnviar", vendas.aEnviar(v));
+    model.addAttribute("saldoLiberado", financeiro.extrato(v).disponivel());
     model.addAttribute("pagina", "resumo");
     return "vendedor/resumo";
   }
@@ -157,6 +160,34 @@ public class VendedorPainelController {
       flash.addFlashAttribute("erro", e.getMessage());
     }
     return "redirect:/vendedor/vendas";
+  }
+
+  @GetMapping("/financeiro")
+  public String financeiro(Principal conta, Model model) {
+    var v = loja(conta, model);
+    model.addAttribute("extrato", financeiro.extrato(v));
+    model.addAttribute("pagina", "financeiro");
+    return "vendedor/financeiro";
+  }
+
+  @GetMapping("/reclamacoes")
+  public String reclamacoes(Principal conta, Model model) {
+    var v = loja(conta, model);
+    model.addAttribute("casos", posVenda.casos(v));
+    model.addAttribute("pagina", "reclamacoes");
+    return "vendedor/reclamacoes";
+  }
+
+  @PostMapping("/reclamacoes/{pedidoId}/responder")
+  public String responder(@PathVariable Long pedidoId, @RequestParam String mensagem, Principal conta, RedirectAttributes flash) {
+    var v = loja(conta, null);
+    try {
+      posVenda.responder(v, pedidoId, mensagem);
+      flash.addFlashAttribute("msg", "Resposta enviada ao cliente.");
+    } catch (IllegalArgumentException e) {
+      flash.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/vendedor/reclamacoes";
   }
 
   private String formulario(Model model, VendedorAnuncioService.Formulario form, Produto atual) {

@@ -26,6 +26,8 @@ public class StorefrontService {
     @org.springframework.beans.factory.annotation.Autowired private AnexoService anexos;
     @org.springframework.beans.factory.annotation.Autowired private CompreJuntoService combos;
 
+    @org.springframework.beans.factory.annotation.Autowired private ReputacaoVendedorService reputacao;
+    @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.VendedorRepository vendedoresRepo;
     public StorefrontService(ProdutoService produtoService,
                              CategoriaService categoriaService,
                              AvaliacaoService avaliacaoService) {
@@ -108,6 +110,17 @@ public class StorefrontService {
                 categoriaService.listarTodas().stream().filter(c->termos.stream().allMatch(BuscaService.normalizar(c.getNome())::contains)).limit(3).map(this::toCategory).toList());
     }
 
+    /** Página pública da loja do vendedor (marketplace, etapa 6): reputação e anúncios ativos. Loja suspensa = 404. */
+    public record LojaVendedor(ReputacaoVendedorService.VendedorPublico vendedor, List<StoreProductCardResponse> produtos) {}
+
+    public LojaVendedor lojaVendedor(String slug) {
+        var v = vendedoresRepo.findBySlug(slug).filter(com.paulo.ecommerce.model.Vendedor::aprovado)
+                .orElseThrow(() -> new com.paulo.ecommerce.exception.RecursoNaoEncontradoException("Loja", 0L));
+        var lista = produtos.findByVendedorIdAndProdutoPrincipalIdIsNullOrderByIdDesc(v.getId()).stream()
+                .filter(Produto::publicado).limit(60).toList();
+        return new LojaVendedor(reputacao.publico(v), cards(lista));
+    }
+
     /** Cards na ordem pedida, para "vistos recentemente" e o histórico da conta (até 60). O que saiu da loja não volta. */
     public List<StoreProductCardResponse> porIds(List<Long> ids){
         if(ids.size()>60)throw new IllegalArgumentException("Peça até 60 produtos.");
@@ -168,7 +181,9 @@ public class StorefrontService {
                 java.util.stream.IntStream.rangeClosed(1,5).mapToObj(n->avaliacoes.stream().filter(a->a.getNota()==6-n).count()).toList(),
                 produto.getGarantiaMeses()!=null?produto.getGarantiaMeses():raiz.getGarantiaMeses(),
                 compreJunto(produto, raiz),
-                produto.visualizador().isEmpty() ? raiz.visualizador() : produto.visualizador()
+                produto.visualizador().isEmpty() ? raiz.visualizador() : produto.visualizador(),
+                raiz.getVendedor() == null ? null : reputacao.publicoPorId(raiz.getVendedor().getId()),
+                raiz.getEnvioPor().name()
         );
     }
 

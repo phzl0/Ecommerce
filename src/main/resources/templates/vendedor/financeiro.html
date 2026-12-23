@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head('Financeiro')}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1>Financeiro</h1>
+            <p class="admin-subtitle" th:text="${'Cada venda entra quando o cliente confirma o recebimento e fica disponível ' + extrato.diasLiberacao() + ' dia(s) depois. A LEVEL transfere o saldo disponível e anexa o comprovante.'}"></p>
+        </div></header>
+        <section class="admin-metrics" aria-label="Seu saldo">
+            <article class="metric-card"><span>Disponível</span><strong th:text="${'R$ ' + #numbers.formatDecimal(extrato.disponivel(), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></article>
+            <article class="metric-card"><span>A liberar</span><strong th:text="${'R$ ' + #numbers.formatDecimal(extrato.aLiberar(), 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></article>
+        </section>
+        <section class="form-card" aria-labelledby="extrato">
+            <h2 id="extrato">Extrato</h2>
+            <p th:if="${extrato.linhas().empty}">Ainda não há vendas entregues.</p>
+            <div class="admin-table-wrap" th:unless="${extrato.linhas().empty}" tabindex="0" role="region" aria-label="Extrato">
+            <table class="admin-table">
+                <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Comissão</th><th>Frete</th><th>Você recebe</th><th>Libera em</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${extrato.linhas()}">
+                    <td th:text="${#temporals.format(l.criadoEm(),'dd/MM/yyyy')}"></td>
+                    <td th:text="${l.tipo()}"></td>
+                    <td th:text="${l.descricao()}"></td>
+                    <td th:text="${#numbers.formatDecimal(l.bruto(), 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td th:text="${#numbers.formatDecimal(l.comissao(), 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td th:text="${#numbers.formatDecimal(l.frete(), 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td><strong th:text="${#numbers.formatDecimal(l.liquido(), 1, 'POINT', 2, 'COMMA')}"></strong></td>
+                    <td th:text="${l.repassado() ? 'Repassado' : #temporals.format(l.liberarEm(),'dd/MM/yyyy')}"></td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+        <section class="form-card" aria-labelledby="repasses">
+            <h2 id="repasses">Repasses recebidos</h2>
+            <p th:if="${extrato.repasses().empty}">Nenhum repasse ainda.</p>
+            <ul><li th:each="r : ${extrato.repasses()}" th:text="${#temporals.format(r.pagoEm,'dd/MM/yyyy') + ' · R$ ' + #numbers.formatDecimal(r.valor, 1, 'POINT', 2, 'COMMA') + ' · comprovante ' + r.comprovante}"></li></ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

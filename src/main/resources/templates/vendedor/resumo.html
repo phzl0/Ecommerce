@@ -15,7 +15,7 @@
             <article class="metric-card"><span>Ativos na loja</span><strong th:text="${ativos}">0</strong></article>
             <article class="metric-card"><span>Sem estoque</span><strong th:text="${semEstoque}">0</strong></article>
             <article class="metric-card" th:if="${aEnviar != null}"><span>Vendas para enviar</span><strong th:text="${aEnviar}">0</strong></article>
-            <article class="metric-card" th:if="${saldoLiberado != null}"><span>Saldo a receber</span><strong th:text="${saldoLiberado}">R$ 0,00</strong></article>
+            <article class="metric-card" th:if="${saldoLiberado != null}"><span>Saldo a receber</span><strong th:text="${'R$ ' + #numbers.formatDecimal(saldoLiberado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></article>
         </section>
     </main>
 </div>

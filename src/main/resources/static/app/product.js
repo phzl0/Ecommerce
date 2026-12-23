@@ -1,3 +1,4 @@
+import { vendasTexto } from "./vendedor-selo.js";
 import { BuyTogether } from "./compre-junto.js";
 import { CompareButton } from "./comparar.js";
 import { useEffect, useRef, useState } from "./vendor/react-bundle.js";
@@ -218,11 +219,14 @@ export function ProductDetailPage({ productId, onAddToCart, onBuyNow, auth, noti
               <button className="lc-btn lc-btn-soft" disabled=${!available}
                 onClick=${() => { productInteraction.current = true; onAddToCart(chosen, quantity); }}><${Icon} name="cart" />Adicionar ao carrinho</button>
             </div>
-            <p className="lc-pdp-seller">Vendido e entregue por <strong>${BRAND}</strong></p>
+            ${product.vendedor ? html`<p className="lc-pdp-seller">Vendido por <${AppLink} href=${`/loja/${product.vendedor.slug}`}><strong>${product.vendedor.nome}</strong><//>
+                ${product.envioPor === "LEVEL" ? html` · <span className="lc-pdp-full">Enviado pelo FULL da LEVEL</span>` : null}
+                <small>${vendasTexto(product.vendedor.vendas)}</small></p>`
+              : html`<p className="lc-pdp-seller">Vendido e entregue por <strong>${BRAND}</strong></p>`}
             ${product.xpExtra > 0 ? html`<p className="lc-form-notice">Ganhe +${pontos(product.xpExtra)} XP extra por unidade após o pagamento aprovado. Reembolsos revertem o progresso correspondente.</p>` : null}
             <${Guarantees} product=${product} />
           </div>
-          <${StoreCard} />
+          <${StoreCard} product=${product} />
           <${PaymentCard} />
         </div></aside>
         <div className="lc-pdp-sections">

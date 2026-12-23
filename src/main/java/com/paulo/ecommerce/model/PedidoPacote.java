@@ -16,6 +16,8 @@ public class PedidoPacote {
   @Column(length = 100) public String transportadora;
   @Column(length = 80) public String codigo;
   @Column(length = 1000) public String url;
+  /** Frete que o cliente pagou por este pacote; vai para o vendedor, que posta. */
+  @Column(nullable = false, precision = 10, scale = 2) public java.math.BigDecimal frete = java.math.BigDecimal.ZERO;
   @Column(name = "enviado_em") public LocalDateTime enviadoEm;
   @Column(name = "entregue_em") public LocalDateTime entregueEm;
 }

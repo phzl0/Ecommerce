@@ -39,6 +39,7 @@ public class PedidoService {
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoExpedicaoRepository expedicoes;
   @org.springframework.beans.factory.annotation.Autowired private EstoqueService estoque;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoPacoteRepository pacotes;
+  @org.springframework.beans.factory.annotation.Autowired private VendedorFinanceiroService financeiro;
   @org.springframework.beans.factory.annotation.Autowired private DigitalService digitais;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.BauItemRepository bauItens;
   private final PedidoRepository pedidoRepository;
@@ -276,6 +277,11 @@ public class PedidoService {
           var pacote = new com.paulo.ecommerce.model.PedidoPacote();
           pacote.pedidoId = pedido.getId();
           pacote.vendedor = v;
+          var doPacote = itens.stream().filter(i -> i.getVendedor() == v && i.getEnvioPor() == Produto.Envio.VENDEDOR && i.getTipo() == Produto.Tipo.FISICO)
+              .map(i -> new FreteService.Item(i.getProduto(), i.getQuantidade())).toList();
+          BigDecimal cheioPacote = doPacote.stream().map(i -> i.produto().getPreco().multiply(BigDecimal.valueOf(i.quantidade()))).reduce(BigDecimal.ZERO, BigDecimal::add);
+          var cotacao = freteService.cotar(pedido.getEstadoEntrega(), doPacote, cheioPacote);
+          pacote.frete = cotacao.valor() == null ? BigDecimal.ZERO : cotacao.valor();
           pacotes.save(pacote);
         });
     Map<Long,Integer> totais = new java.util.TreeMap<>();
@@ -430,6 +436,7 @@ public class PedidoService {
     if(status == Pedido.Status.ENTREGUE) {
       expedicoes.findById(pedido.getId()).ifPresent(e -> { e.etapa="ENTREGUE";e.entregueEm=java.time.LocalDateTime.now(); });
       pacotes.findByPedidoIdOrderByIdAsc(pedido.getId()).forEach(x -> { x.etapa=com.paulo.ecommerce.model.PedidoPacote.Etapa.ENTREGUE; x.entregueEm=java.time.LocalDateTime.now(); });
+      financeiro.registrarVendas(pedido, java.time.LocalDate.now());
     }
     pedido.setStatus(status);
     pedidoRepository.save(pedido);

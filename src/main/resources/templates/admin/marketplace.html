@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Repasses do marketplace — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='marketplace')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">MARKETPLACE</span><h1>Repasses</h1>
+            <p class="admin-subtitle">Saldo dos vendedores: vendas entregues, menos a comissão da categoria, mais o frete dos pacotes que eles postam. Faça a transferência fora da loja e registre aqui com o comprovante.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <section class="form-card" aria-labelledby="liberacao">
+            <h2 id="liberacao">Liberação do saldo</h2>
+            <form method="post" th:action="@{/admin/marketplace/liberacao}" class="lc-admin-event-form">
+                <label>Dias depois da entrega (exemplo: 7, o prazo de arrependimento)<input type="number" name="dias" min="0" max="60" required th:value="${diasLiberacao}"></label>
+                <button class="admin-button secondary">Salvar</button>
+            </form>
+        </section>
+
+        <section class="form-card" aria-labelledby="saldos">
+            <h2 id="saldos">Saldos em aberto</h2>
+            <p th:if="${saldos.empty}">Nenhum vendedor com saldo em aberto.</p>
+            <article class="admin-service-entry" th:each="s : ${saldos}" th:attr="data-saldo=${s.vendedorId()}">
+                <h3 th:text="${s.nomeLoja()}"></h3>
+                <p class="table-subtext" th:text="${'Disponível R$ ' + #numbers.formatDecimal(s.disponivel(), 1, 'POINT', 2, 'COMMA') + ' · a liberar R$ ' + #numbers.formatDecimal(s.aLiberar(), 1, 'POINT', 2, 'COMMA') + ' · recebe em ' + s.recebimentoFinal()}"></p>
+                <form th:if="${s.disponivel().signum() > 0}" method="post" th:action="@{/admin/marketplace/repasses}" class="lc-admin-event-form"
+                      th:attr="data-confirm=${'Registrar o repasse de R$ ' + #numbers.formatDecimal(s.disponivel(), 1, 'POINT', 2, 'COMMA') + ' para ' + s.nomeLoja() + '? Faça a transferência antes.'}">
+                    <input type="hidden" name="vendedorId" th:value="${s.vendedorId()}">
+                    <label>Comprovante (id da transferência ou do Pix)<input name="comprovante" required minlength="4" maxlength="200"></label>
+                    <button class="admin-button">Registrar repasse</button>
+                </form>
+            </article>
+        </section>
+
+        <section class="form-card" aria-labelledby="historico">
+            <h2 id="historico">Últimos repasses</h2>
+            <p th:if="${repasses.empty}">Nenhum repasse registrado.</p>
+            <ul><li th:each="r : ${repasses}" th:text="${#temporals.format(r.pagoEm,'dd/MM/yyyy HH:mm') + ' · ' + nomes.get(r.vendedorId) + ' · R$ ' + #numbers.formatDecimal(r.valor, 1, 'POINT', 2, 'COMMA') + ' · ' + r.comprovante + ' · por ' + r.pagoPor}"></li></ul>
+        </section>
+    </main>
+</div>
+</body>
+</html>

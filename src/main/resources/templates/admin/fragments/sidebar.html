@@ -30,6 +30,7 @@
       <a th:if="${@acessoEquipe.ve('/admin/digitais')}" th:href="@{/admin/digitais}" th:attr="aria-current=${activePage == 'digitais' ? 'page' : null}">Produtos digitais</a>
       <a th:if="${@acessoEquipe.ve('/admin/categorias')}" th:href="@{/admin/categorias}" th:attr="aria-current=${activePage == 'categorias' ? 'page' : null}">Categorias</a>
       <a th:if="${@acessoEquipe.ve('/admin/vendedores')}" th:href="@{/admin/vendedores}" th:attr="aria-current=${activePage == 'vendedores' ? 'page' : null}">Vendedores do marketplace</a>
+      <a th:if="${@acessoEquipe.ve('/admin/marketplace')}" th:href="@{/admin/marketplace}" th:attr="aria-current=${activePage == 'marketplace' ? 'page' : null}">Repasses do marketplace</a>
     </div>
     <div class="sidebar-group" th:if="${@acessoEquipe.ve('/admin/fidelidade') or @acessoEquipe.ve('/admin/eventos') or @acessoEquipe.ve('/admin/cupons') or @acessoEquipe.ve('/admin/anuncios') or @acessoEquipe.ve('/admin/frete')}">
       <span>Engajamento</span>

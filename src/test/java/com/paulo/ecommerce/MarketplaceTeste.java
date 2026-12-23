@@ -21,7 +21,7 @@ final class MarketplaceTeste {
       com.paulo.ecommerce.repository.VendedorRepository repo) {
     var u = conta(usuarios, Usuario.Role.CLIENTE);
     vendedores.solicitar(u.getEmail(), new VendedorService.Cadastro(MarketplaceVendedorIntegrationTest.cnpjNovo(),
-        "Loja Teste LTDA", "Loja " + UUID.randomUUID().toString().substring(0, 8), null, null, "pix-teste-0000"));
+        "Loja Teste LTDA", "Loja Numero " + (100000 + new java.util.Random().nextInt(900000)), null, null, "pix-teste-0000"));
     var v = repo.findByUsuarioEmail(u.getEmail()).orElseThrow();
     vendedores.aprovar(v.getId(), "dono@example.test");
     return repo.findById(v.getId()).orElseThrow();

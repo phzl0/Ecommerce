@@ -4,6 +4,7 @@ import { PaymentLogos } from "./pagamento.js";
 import { JanelaVisualizador } from "./ver-de-perto.js";
 import { rememberPlace, rememberedPlace } from "./sacola-blocos.js";
 import { AppLink, BRAND, currency, getJson, html, navigate } from "./common.js";
+import { SeloLoja, Termometro, vendasTexto } from "./vendedor-selo.js";
 
 const NO_PHOTO = "/images/sem-foto.png";
 const fallback = event => { if (!event.currentTarget.src.endsWith(NO_PHOTO)) event.currentTarget.src = NO_PHOTO; };
@@ -132,7 +133,22 @@ export function Guarantees({ product }) {
   </ul>`;
 }
 
-export function StoreCard() {
+/** Vendido por: o vendedor terceiro com reputação, no formato do Mercado Livre; sem ele, a própria LEVEL. */
+export function StoreCard({ product }) {
+  const v = product?.vendedor;
+  if (v) return html`<section className="lc-pdp-card lc-pdp-vendedor" aria-label="Informações do vendedor">
+    <div className="lc-pdp-store"><span aria-hidden="true">${v.nome.slice(0, 1).toUpperCase()}</span>
+      <div><strong>${v.nome}</strong><${SeloLoja} vendedor=${v} /></div></div>
+    <${Termometro} nivel=${v.nivel} rotulo=${v.nivelRotulo} />
+    <ul className="lc-pdp-vendedor-dados">
+      <li><strong>${vendasTexto(v.vendas)}</strong><small>entregues</small></li>
+      <li><strong>${v.nivelRotulo}</strong><small>reputação</small></li>
+      <li><strong>${v.anuncios}</strong><small>${v.anuncios === 1 ? "produto" : "produtos"}</small></li>
+    </ul>
+    <p className="lc-pdp-muted">${product.envioPor === "LEVEL" ? "Armazenado e enviado pela LEVEL (Full)." : "Enviado pelo vendedor, com rastreio no seu pedido."}
+      A LEVEL acompanha a compra e garante a devolução.</p>
+    <${AppLink} href=${`/loja/${v.slug}`} className="lc-btn lc-btn-soft">Ir para a loja<//>
+  </section>`;
   return html`<section className="lc-pdp-card" aria-label="Loja">
     <div className="lc-pdp-store"><span aria-hidden="true">L</span><strong>${BRAND}</strong></div>
     <p className="ok">Venda e entrega pela própria loja</p>

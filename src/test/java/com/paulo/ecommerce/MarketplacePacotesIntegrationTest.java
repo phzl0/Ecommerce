@@ -37,6 +37,10 @@ class MarketplacePacotesIntegrationTest {
   @Autowired FreteService frete;
   @Autowired PosVendaService posVenda;
   @Autowired ItemPedidoRepository itens;
+  @Autowired VendedorFinanceiroService financeiro;
+  @Autowired VendedorLancamentoRepository lancamentos;
+  @Autowired ImpactoReembolsoService impactos;
+  @Autowired PedidoReclamacaoRepository reclamacoes;
 
   private Produto produto(Vendedor v, Categoria c, String preco, Produto.Envio por) {
     var p = new Produto(); p.setNome("Produto " + UUID.randomUUID().toString().substring(0, 6)); p.setPreco(new BigDecimal(preco));
@@ -119,6 +123,82 @@ class MarketplacePacotesIntegrationTest {
     assertEquals("SO123", registro.codigo);
     pedidos.atualizarStatus(o.getId(), Pedido.Status.ENTREGUE);
     assertNotNull(posVenda.acompanhar(o.getId(), cliente.getEmail()).get("prazoDevolucaoAte"), "prazo de devolução conta da entrega");
+  }
+
+  @Test
+  void deliveredSaleBecomesBalanceAfterReleaseDaysAndOwnerRegistersTransfer() throws Exception {
+    var loja = MarketplaceTeste.lojaAprovada(usuarios, vendedorService, vendedores);
+    var cat = MarketplaceTeste.categoria(categorias, "10");
+    var doVendedor = produto(loja, cat, "200.00", Produto.Envio.VENDEDOR);
+    var cliente = MarketplaceTeste.conta(usuarios, Usuario.Role.CLIENTE);
+    var o = comprarEPagar(cliente, doVendedor);
+    var vendas = new VendedorVendasServiceAcesso(mvc, loja);
+    vendas.enviar(o.getId(), "Correios", "FIN1");
+    assertTrue(lancamentos.findTop200ByVendedorIdOrderByIdDesc(loja.getId()).isEmpty(), "nada antes da entrega");
+
+    financeiro.definirDiasLiberacao(0, "dono@example.test");
+    try {
+      pedidos.atualizarStatus(o.getId(), Pedido.Status.ENTREGUE);
+      var extrato = financeiro.extrato(loja);
+      BigDecimal fretePacote = pacotes.findByPedidoIdAndVendedorId(o.getId(), loja.getId()).orElseThrow().frete;
+      assertEquals(0, new BigDecimal("180.00").add(fretePacote).compareTo(extrato.disponivel()), "200 − 10% + frete do pacote");
+      // Entregar de novo não duplica.
+      financeiro.registrarVendas(pedidoRepo.findById(o.getId()).orElseThrow(), java.time.LocalDate.now());
+      assertEquals(1, lancamentos.findTop200ByVendedorIdOrderByIdDesc(loja.getId()).size());
+
+      var dono = user("dono@example.test").roles("ADMIN");
+      mvc.perform(get("/admin/marketplace").with(dono)).andExpect(status().isOk())
+          .andExpect(content().string(org.hamcrest.Matchers.containsString(loja.getNomeLoja())));
+      mvc.perform(get("/admin/marketplace").with(user("op@example.test").roles("OPERACAO"))).andExpect(status().isForbidden());
+      mvc.perform(post("/admin/marketplace/repasses").with(dono).with(csrf()).param("vendedorId", loja.getId().toString()).param("comprovante", "x"))
+          .andExpect(flash().attribute("erro", org.hamcrest.Matchers.containsString("comprovante")));
+      mvc.perform(post("/admin/marketplace/repasses").with(dono).with(csrf()).param("vendedorId", loja.getId().toString()).param("comprovante", "PIX-E2E-123"))
+          .andExpect(status().is3xxRedirection());
+      assertEquals(0, financeiro.extrato(loja).disponivel().signum());
+      mvc.perform(post("/admin/marketplace/repasses").with(dono).with(csrf()).param("vendedorId", loja.getId().toString()).param("comprovante", "PIX-E2E-124"))
+          .andExpect(flash().attribute("erro", "Não há saldo disponível para repassar."));
+      mvc.perform(get("/vendedor/financeiro").with(user(loja.getUsuario().getEmail()).roles("CLIENTE"))).andExpect(status().isOk())
+          .andExpect(content().string(org.hamcrest.Matchers.containsString("PIX-E2E-123")));
+    } finally {
+      financeiro.definirDiasLiberacao(7, "dono@example.test");
+    }
+  }
+
+  @Test
+  void refundAfterDeliveryDiscountsSellerAndSellerAnswersCustomer() throws Exception {
+    var loja = MarketplaceTeste.lojaAprovada(usuarios, vendedorService, vendedores);
+    var cat = MarketplaceTeste.categoria(categorias, "10");
+    var doVendedor = produto(loja, cat, "100.00", Produto.Envio.LEVEL);
+    var cliente = MarketplaceTeste.conta(usuarios, Usuario.Role.CLIENTE);
+    var o = comprarEPagar(cliente, doVendedor);
+    var item = itens.findByPedidoIdOrderByIdAsc(o.getId()).get(0);
+    envio.iniciar(o.getId());
+    envio.conferir(o.getId(), Map.of(item.getId(), 1), "op@example.test");
+    envio.enviar(o.getId(), "Correios", "FULL1", null);
+    assertEquals(Pedido.Status.ENVIADO, pedidoRepo.findById(o.getId()).orElseThrow().getStatus(), "Full sai com a LEVEL");
+    pedidos.atualizarStatus(o.getId(), Pedido.Status.ENTREGUE);
+    var venda = lancamentos.findByPedidoIdAndTipo(o.getId(), VendedorLancamento.Tipo.VENDA).get(0);
+    assertEquals(0, new BigDecimal("90.00").compareTo(venda.liquido), "Full: sem frete para o vendedor");
+
+    // Reembolso de metade do pedido: estorno de metade da venda (e da comissão).
+    var pedido = pedidoRepo.findById(o.getId()).orElseThrow();
+    BigDecimal metade = pedido.getTotal().divide(new BigDecimal("2"), 2, java.math.RoundingMode.HALF_UP);
+    var aviso = impactos.prever(pedido, metade);
+    impactos.aplicar(pedidoRepo.findById(o.getId()).orElseThrow(), metade, aviso.token());
+    var estorno = lancamentos.findByPedidoIdAndTipo(o.getId(), VendedorLancamento.Tipo.ESTORNO).get(0);
+    assertEquals(0, new BigDecimal("-45.00").compareTo(estorno.liquido));
+
+    // O vendedor responde pelo painel; o cliente vê com o nome da loja. Outro vendedor não responde.
+    var vendedor = user(loja.getUsuario().getEmail()).roles("CLIENTE");
+    mvc.perform(get("/vendedor/reclamacoes").with(vendedor)).andExpect(status().isOk());
+    mvc.perform(post("/vendedor/reclamacoes/" + o.getId() + "/responder").with(vendedor).with(csrf())
+        .param("mensagem", "Olá! Já estamos verificando o seu pedido.")).andExpect(status().is3xxRedirection());
+    @SuppressWarnings("unchecked")
+    var conversa = (List<PosVendaService.MensagemView>) posVenda.acompanhar(o.getId(), cliente.getEmail()).get("mensagens");
+    assertEquals(loja.getNomeLoja(), conversa.get(0).autor());
+    var outra = MarketplaceTeste.lojaAprovada(usuarios, vendedorService, vendedores);
+    mvc.perform(post("/vendedor/reclamacoes/" + o.getId() + "/responder").with(user(outra.getUsuario().getEmail()).roles("CLIENTE")).with(csrf())
+        .param("mensagem", "Mensagem de outra loja")).andExpect(flash().attribute("erro", "Pedido não encontrado."));
   }
 
   /** Envio pelo painel, como o vendedor faria. */

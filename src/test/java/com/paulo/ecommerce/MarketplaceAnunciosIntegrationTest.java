@@ -76,10 +76,22 @@ class MarketplaceAnunciosIntegrationTest {
     mvc.perform(get("/vendedor").with(user(semLoja.getEmail()).roles("CLIENTE"))).andExpect(redirectedUrl("/conta/vender"));
     mvc.perform(get("/vendedor").with(user("op@example.test").roles("OPERACAO"))).andExpect(status().isForbidden());
 
+    // Na loja: o detalhe mostra o vendedor (sem dados privados) e a loja pública lista o anúncio.
+    mvc.perform(get("/api/store/products/" + p.getId())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.vendedor.nome").value(loja.getNomeLoja()))
+        .andExpect(jsonPath("$.vendedor.nivel").value(0))
+        .andExpect(jsonPath("$.vendedor.cnpj").doesNotExist())
+        .andExpect(jsonPath("$.envioPor").value("VENDEDOR"));
+    mvc.perform(get("/api/store/sellers/" + loja.getSlug())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.produtos.length()").value(1))
+        .andExpect(jsonPath("$.vendedor.nivelRotulo").value("Sem reputação ainda"));
+    mvc.perform(get("/loja/" + loja.getSlug())).andExpect(status().isOk());
+
     // Suspensão esconde; a nova aprovação devolve só o que estava publicado.
     vendedorService.suspender(loja.getId(), "Teste de suspensão", "dono@example.test");
     assertFalse(produtos.findById(p.getId()).orElseThrow().publicado());
     mvc.perform(get("/vendedor").with(vendedor)).andExpect(redirectedUrl("/conta/vender"));
+    mvc.perform(get("/api/store/sellers/" + loja.getSlug())).andExpect(status().isNotFound());
     vendedorService.aprovar(loja.getId(), "dono@example.test");
     assertTrue(produtos.findById(p.getId()).orElseThrow().publicado());
 

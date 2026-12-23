@@ -70,6 +70,7 @@ const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
 const BenefitsPage = sobDemanda(() => import("./bau.js"), "BenefitsPage");
 const PublicProfilePage = sobDemanda(() => import("./jogador.js"), "PublicProfilePage");
+const SellerStorePage = sobDemanda(() => import("./loja-vendedor.js"), "SellerStorePage");
 // Tour guiado do passe (etapa 7): só baixa enquanto houver um tour salvo nesta aba (mesmo nome de CHAVE_TOUR em tutorial.js).
 const TourGuiado = sobDemanda(() => import("./tutorial.js"), "TourGuiado");
 const lerTour = () => readStorage("level-commerce-tour", null, sessionStorage);
@@ -87,7 +88,7 @@ const PAGE_TITLES = {
 /** null = a própria página define (produto e catálogo). */
 const pageTitle = path => PAGE_TITLES[path] ?? (path.startsWith("/pedidos/") ? "Detalhes da compra"
   : /^\/(produto|catalogo)/.test(path) ? null : path.startsWith("/conta/bau/") ? "Entrega da recompensa"
-  : path.startsWith("/jogador/") ? "Perfil de jogador" : "");
+  : path.startsWith("/jogador/") ? "Perfil de jogador" : path.startsWith("/loja/") ? "Loja" : "");
 function useRoute() {
   const getRoute = () =>
     `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -102,7 +103,7 @@ function useRoute() {
   return route;
 }
 
-const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil)/;
+const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil|loja\/)/;
 
 function App() {
   const route = useRoute();
@@ -288,6 +289,7 @@ function App() {
       return html`<${PassPage} auth=${auth} route=${route} notify=${notify} notifyGain=${notifyGain} products=${uniqueProducts} />`;
     }
     if (path.startsWith("/jogador/")) return html`<${PublicProfilePage} route=${route} />`;
+    if (path.startsWith("/loja/")) return html`<${SellerStorePage} route=${route} auth=${auth} />`;
     if (path === "/passe/historico") return html`<${PassHistoryPage} auth=${auth} />`;
     if (path === "/passe/missoes") return html`<${PassMissionsPage} auth=${auth} demoProducts=${homeData?.destaques || []} />`;
     if (path === "/eventos") return html`<${EventsPage} auth=${auth} notifyGain=${notifyGain} />`;
