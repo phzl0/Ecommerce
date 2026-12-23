@@ -27,6 +27,7 @@ class MarketplaceAnunciosIntegrationTest {
   @Autowired CategoriaRepository categorias;
   @Autowired ProdutoRepository produtos;
   @Autowired EstoqueMovimentoRepository movimentos;
+  @Autowired com.paulo.ecommerce.service.MarketplaceDemoService demo;
 
   static MockMultipartFile foto() throws Exception {
     var img = new java.awt.image.BufferedImage(40, 40, java.awt.image.BufferedImage.TYPE_INT_RGB);
@@ -100,5 +101,18 @@ class MarketplaceAnunciosIntegrationTest {
         .andExpect(status().is3xxRedirection());
     assertFalse(produtos.findById(p.getId()).orElseThrow().publicado());
     assertEquals(0, new BigDecimal("499.90").compareTo(produtos.findById(p.getId()).orElseThrow().getPreco()));
+  }
+
+  @Test
+  void demoStoreHasSixModelProductsAndIsIdempotent() throws Exception {
+    demo.preparar();
+    demo.preparar();
+    var loja = vendedores.findBySlug("arena-parceira-exemplo").orElseThrow();
+    var lista = produtos.findByVendedorIdAndProdutoPrincipalIdIsNullOrderByIdDesc(loja.getId());
+    assertEquals(6, lista.size());
+    assertTrue(lista.stream().allMatch(p -> p.getImagemUrl().startsWith("/app/demo/mkt-")));
+    assertTrue(lista.stream().allMatch(p -> p.getDescricao().startsWith("Exemplo")));
+    mvc.perform(get("/api/store/sellers/arena-parceira-exemplo")).andExpect(status().isOk())
+        .andExpect(jsonPath("$.produtos.length()").value(6));
   }
 }
