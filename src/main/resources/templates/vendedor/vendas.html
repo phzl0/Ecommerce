@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head('Vendas')}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1>Vendas</h1>
+            <p class="admin-subtitle">Só pedidos pagos. Nos produtos que você envia, poste o pacote e informe o rastreio aqui. Os do Full saem da LEVEL.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <p th:if="${vendas.empty}">Nenhuma venda paga ainda.</p>
+        <article class="form-card admin-service-entry" th:each="v : ${vendas}" th:attr="data-venda=${v.pedidoId()}">
+            <h2><span th:text="${'Pedido ' + v.numero()}"></span> <span class="badge" th:text="${v.status()}"></span>
+                <span class="badge" th:if="${v.etapaPacote() != null}" th:text="${v.etapaPacote() == 'A_ENVIAR' ? 'Você precisa enviar' : (v.etapaPacote() == 'ENVIADO' ? 'Enviado' : 'Entregue')}"></span></h2>
+            <p class="table-subtext" th:text="${#temporals.format(v.data(),'dd/MM/yyyy HH:mm') + ' · cliente ' + v.cliente()}"></p>
+            <ul>
+                <li th:each="l : ${v.linhas()}" th:text="${l.quantidade() + 'x ' + l.nome() + ' · R$ ' + #numbers.formatDecimal(l.total(), 1, 'POINT', 2, 'COMMA') + ' · ' + l.envio() + (l.comissaoPercentual() != null ? ' · comissão ' + #numbers.formatDecimal(l.comissaoPercentual(), 1, 'POINT', 1, 'COMMA') + '%' : '')}"></li>
+            </ul>
+            <p th:if="${v.endereco() != null}"><b>Enviar para:</b> <span th:text="${v.endereco()}"></span></p>
+            <p th:if="${v.codigo() != null}" class="table-subtext" th:text="${'Rastreio: ' + v.transportadora() + ' · ' + v.codigo()}"></p>
+            <form th:if="${v.voceEnvia() and v.status() == 'CONFIRMADO'}" method="post" th:action="@{/vendedor/vendas/{id}/enviar(id=${v.pedidoId()})}" class="lc-admin-event-form">
+                <label>Transportadora<input name="transportadora" required maxlength="100" th:value="${v.transportadora()}" placeholder="Correios"></label>
+                <label>Código de rastreio<input name="codigo" required maxlength="80" th:value="${v.codigo()}"></label>
+                <label>Link de rastreio (opcional)<input name="url" type="url" maxlength="1000" th:value="${v.url()}"></label>
+                <button class="admin-button" th:text="${v.etapaPacote() == 'A_ENVIAR' ? 'Informar envio' : 'Corrigir rastreio'}">Informar envio</button>
+            </form>
+        </article>
+    </main>
+</div>
+</body>
+</html>

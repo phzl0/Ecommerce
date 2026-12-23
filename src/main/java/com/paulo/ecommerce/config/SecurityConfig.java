@@ -112,7 +112,7 @@ public class SecurityConfig {
                         "/sacola",
                         "/conta",
                         "/conta/beneficios", "/conta/vip", "/conta/digitais", "/conta/bau/{id}/entrega",
-                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/conta/reclamacoes", "/ajuda", "/confirmar-email", "/confirmar-troca-email",
+                        "/conta/endereco", "/conta/favoritos", "/conta/correio", "/conta/privacidade", "/conta/opinioes", "/conta/perguntas", "/conta/comunicacoes", "/conta/cupons", "/conta/historico", "/conta/reclamacoes", "/conta/vender", "/ajuda", "/confirmar-email", "/confirmar-troca-email",
                         "/checkout",
                         "/login",
                         "/cadastro",
@@ -125,6 +125,7 @@ public class SecurityConfig {
                         "/passe/historico",
                         "/passe/premium",
                         "/jogador/*",
+                        "/loja/*",
                         "/termos",
                         "/privacidade",
                         "/regulamento",
@@ -172,6 +173,9 @@ public class SecurityConfig {
                             ctx.getRequest().getRequestURI().substring(ctx.getRequest().getContextPath().length()))))
                     .requestMatchers("/carrinho/**", "/pedidos/**", "/perfil/**")
                     .hasAnyRole(CONTAS)
+                    // Painel do vendedor do marketplace: conta de cliente; o controlador confere a loja aprovada.
+                    .requestMatchers("/vendedor", "/vendedor/**")
+                    .hasRole("CLIENTE")
                     .anyRequest()
                     .authenticated())
         // ── Login ─────────────────────────────────────

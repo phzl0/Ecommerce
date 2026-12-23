@@ -38,12 +38,14 @@ public class ImpactoReembolsoService {
  }
  @Transactional(readOnly=true)
  public Aviso prever(Pedido p,BigDecimal valor) {return plano(p,valor).aviso;}
+ @org.springframework.beans.factory.annotation.Autowired private VendedorFinanceiroService financeiro;
  @Transactional
  public Aviso aplicar(Pedido p,BigDecimal valor,String token) {
   // Trava a conta como todo crédito de XP e VIP: um ganho ao mesmo tempo não desfaz o estorno.
   usuarios.findLockedById(p.getUsuario().getId()).orElseThrow();
   var plano=plano(p,valor);
   if(!plano.aviso.token.equals(token))throw new IllegalStateException("O progresso mudou. Revise o novo impacto e confirme novamente.");
+  financeiro.estornarReembolso(p,valor); // marketplace: o reembolso desconta do repasse do vendedor
   for(var a:plano.xp){a.registro.setXpEstornado(a.estorno);a.registro.setEstornado(a.cancelado);}
   for(var a:plano.missoes){a.registro.setProgressoAtual(a.progresso);a.registro.setConcluida(a.completa);a.registro.setRecompensaEntregue(a.completa);}
   for(var a:plano.vip){a.registro.pontosEstornados=a.estorno;a.registro.estornado=a.cancelado;}

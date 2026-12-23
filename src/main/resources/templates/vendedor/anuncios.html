@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head('Anúncios')}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1>Anúncios</h1>
+            <p class="admin-subtitle">Pausar tira o anúncio da loja sem apagar. O estoque muda por ajuste com motivo, como na LEVEL.</p>
+        </div><a class="admin-button" th:href="@{/vendedor/anuncios/novo}">Anunciar produto</a></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <p th:if="${anuncios.empty}">Você ainda não tem anúncios. <a th:href="@{/vendedor/anuncios/novo}">Anuncie o primeiro produto</a>.</p>
+        <div class="admin-table-wrap" th:unless="${anuncios.empty}" tabindex="0" role="region" aria-label="Seus anúncios">
+        <table class="admin-table">
+            <thead><tr><th>Produto</th><th>Preço</th><th>Estoque</th><th>Envio</th><th>Situação</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${anuncios}" th:attr="data-anuncio=${p.id}">
+                <td><a th:href="@{/vendedor/anuncios/{id}(id=${p.id})}" th:text="${p.nome}"></a><br><small class="table-subtext" th:text="${p.sku}"></small></td>
+                <td th:text="${'R$ ' + #numbers.formatDecimal(p.preco, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td th:text="${p.estoque}"></td>
+                <td th:text="${p.envioPor.name() == 'LEVEL' ? 'Pela LEVEL (Full)' : 'Por você'}"></td>
+                <td th:text="${p.publicado() ? 'Ativo' : (p.publicacao.name() == 'PUBLICADO' ? 'Fora da loja' : 'Pausado')}"></td>
+                <td>
+                    <form method="post" th:action="@{/vendedor/anuncios/{id}/publicar(id=${p.id})}">
+                        <input type="hidden" name="publicar" th:value="${p.publicacao.name() != 'PUBLICADO'}">
+                        <button class="btn-link" th:text="${p.publicacao.name() == 'PUBLICADO' ? 'Pausar' : 'Ativar'}"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

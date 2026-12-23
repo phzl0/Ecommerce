@@ -220,6 +220,17 @@ public class AdminController {
     return "redirect:/admin/categorias";
   }
 
+  @PostMapping("/categorias/{id}/comissao")
+  public String comissaoCategoria(@PathVariable Long id, @RequestParam java.math.BigDecimal comissao, RedirectAttributes flash) {
+    try {
+      categoriaService.definirComissao(id, comissao);
+      flash.addFlashAttribute("msg", "Comissão do marketplace atualizada.");
+    } catch (IllegalArgumentException e) {
+      flash.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/admin/categorias";
+  }
+
   @PostMapping("/categorias/{id}/deletar")
   public String deletarCategoria(@PathVariable Long id, RedirectAttributes redirectAttributes) {
     categoriaService.deletar(id);

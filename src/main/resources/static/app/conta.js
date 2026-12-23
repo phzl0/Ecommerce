@@ -22,6 +22,7 @@ const menu = [
   ["/perfil?aba=seguranca", "Segurança", "lock"],
   ["/conta/endereco", "Endereços", "pin"],
   ["/conta/comunicacoes", "Comunicações", "megaphone"],
+  ["/conta/vender", "Vender na LEVEL", "box"],
   ["/conta/privacidade", "Privacidade", "shield"],
 ];
 

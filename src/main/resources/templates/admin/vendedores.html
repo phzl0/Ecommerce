@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vendedores — Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css(v=${@adminAssets.css})}">
+<script th:src="@{/js/admin.js(v=${@adminAssets.js})}" defer></script></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{admin/fragments/sidebar :: sidebar(activePage='vendedores')}"></div>
+    <main class="admin-main">
+        <div th:replace="~{admin/fragments/sidebar :: topbar}"></div>
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">MARKETPLACE</span><h1>Vendedores</h1>
+            <p class="admin-subtitle">Só empresas (CNPJ, MEI incluso). Um cadastro só anuncia depois de aprovado aqui. A comissão de cada venda vem da categoria do produto (Categorias).</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+
+        <form method="get" class="form-card" aria-label="Filtrar vendedores">
+            <label>Situação
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">Todas</option>
+                    <option th:each="s : ${situacoes}" th:value="${s.name()}" th:text="${s.rotulo}" th:selected="${s.name() == filtro}"></option>
+                </select>
+            </label>
+            <noscript><button class="admin-button secondary">Filtrar</button></noscript>
+        </form>
+
+        <section class="form-card" aria-labelledby="lista-vendedores">
+            <h2 id="lista-vendedores">Cadastros</h2>
+            <p th:if="${vendedores.empty}">Nenhum cadastro de vendedor nesta situação.</p>
+            <article class="admin-service-entry" th:each="v : ${vendedores}" th:attr="data-vendedor=${v.id}">
+                <h3><span th:text="${v.nomeLoja}"></span> <span class="badge" th:text="${v.statusRotulo}"></span>
+                    <span class="badge" th:if="${v.lojaOficial}">Loja oficial</span></h3>
+                <p class="table-subtext" th:text="${v.razaoSocial + ' · CNPJ ' + v.cnpj + ' · ' + v.email}"></p>
+                <p class="table-subtext" th:text="${'Pedido em ' + #temporals.format(v.criadoEm,'dd/MM/yyyy HH:mm') + ' · recebe em ' + v.recebimentoFinal + (v.telefone != null ? ' · ' + v.telefone : '')}"></p>
+                <p th:if="${v.descricao != null}" th:text="${v.descricao}"></p>
+                <p th:if="${v.motivo != null}" class="table-subtext" th:text="${'Motivo: ' + v.motivo}"></p>
+                <p th:if="${v.decididoEm != null}" class="table-subtext" th:text="${'Decidido em ' + #temporals.format(v.decididoEm,'dd/MM/yyyy HH:mm') + ' por ' + v.decididoPor}"></p>
+                <div class="lc-admin-actions">
+                    <form th:if="${v.status == 'PENDENTE' or v.status == 'SUSPENSO'}" method="post" th:action="@{/admin/vendedores/{id}/aprovar(id=${v.id})}">
+                        <button class="admin-button">Aprovar</button>
+                    </form>
+                    <form th:if="${v.status == 'PENDENTE'}" method="post" th:action="@{/admin/vendedores/{id}/recusar(id=${v.id})}">
+                        <label>Motivo da recusa<input name="motivo" required minlength="5" maxlength="200"></label>
+                        <button class="admin-button secondary">Recusar</button>
+                    </form>
+                    <form th:if="${v.status == 'APROVADO'}" method="post" th:action="@{/admin/vendedores/{id}/suspender(id=${v.id})}" data-confirm="Suspender esta loja? Os anúncios dela saem da vitrine.">
+                        <label>Motivo da suspensão<input name="motivo" required minlength="5" maxlength="200"></label>
+                        <button class="admin-button secondary">Suspender</button>
+                    </form>
+                    <form th:if="${v.status == 'APROVADO'}" method="post" th:action="@{/admin/vendedores/{id}/oficial(id=${v.id})}">
+                        <input type="hidden" name="oficial" th:value="${!v.lojaOficial}">
+                        <button class="admin-button secondary" th:text="${v.lojaOficial ? 'Retirar selo de loja oficial' : 'Marcar como loja oficial'}"></button>
+                    </form>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head('Reclamações')}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1>Reclamações, trocas e devoluções</h1>
+            <p class="admin-subtitle">Responda dentro do prazo. Sem resposta, ou se o cliente pedir, a LEVEL media e pode reembolsar o cliente, descontando do seu saldo.</p>
+        </div></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <p th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></p>
+        <p th:if="${casos.empty}">Nenhuma reclamação ou devolução nos seus pedidos.</p>
+        <article class="form-card admin-service-entry" th:each="c : ${casos}">
+            <h2><span th:text="${c.tipo() + ' · pedido ' + c.numero()}"></span> <span class="badge" th:text="${c.estado()}"></span>
+                <span class="badge" th:if="${c.atrasado()}">Prazo vencido</span></h2>
+            <p th:text="${c.relato()}"></p>
+            <p th:if="${c.responderAte() != null}" class="table-subtext" th:text="${'Responder até ' + #temporals.format(c.responderAte(),'dd/MM/yyyy HH:mm')}"></p>
+            <ul th:unless="${c.mensagens().empty}"><li th:each="m : ${c.mensagens()}" th:text="${m}"></li></ul>
+            <form method="post" th:action="@{/vendedor/reclamacoes/{id}/responder(id=${c.pedidoId()})}" class="lc-admin-event-form">
+                <label class="lc-admin-full">Sua resposta ao cliente<textarea name="mensagem" required minlength="5" maxlength="2000" rows="3"></textarea></label>
+                <button class="admin-button">Responder</button>
+            </form>
+        </article>
+    </main>
+</div>
+</body>
+</html>

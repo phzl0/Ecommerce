@@ -18,6 +18,7 @@
         </div>
 
         <div th:if="${msg}" class="alert alert-sucesso" th:text="${msg}"></div>
+        <div th:if="${erro}" class="alert alert-erro" role="alert" th:text="${erro}"></div>
 
         <div class="categorias-admin-layout">
 
@@ -47,6 +48,7 @@
                         <th>Nome</th>
                         <th>Descrição</th>
                         <th>Produtos</th>
+                        <th>Comissão do marketplace <small>(exemplo)</small></th>
                         <th></th>
                     </tr>
                     </thead>
@@ -55,6 +57,13 @@
                         <td th:text="${cat.nome}"></td>
                         <td th:text="${cat.descricao != null ? cat.descricao : '—'}"></td>
                         <td th:text="${cat.totalProdutos}"></td>
+                        <td>
+                            <form th:action="@{/admin/categorias/{id}/comissao(id=${cat.id})}" method="post" class="lc-admin-inline">
+                                <label><span class="sr-only" th:text="${'Comissão de ' + cat.nome + ' em %'}"></span>
+                                <input type="number" name="comissao" min="0" max="50" step="0.01" required style="width:6rem" th:value="${cat.comissaoPercentual}"> %</label>
+                                <button type="submit" class="btn-link">Salvar</button>
+                            </form>
+                        </td>
                         <td>
                             <form th:action="@{/admin/categorias/{id}/deletar(id=${cat.id})}"
                                   method="post"

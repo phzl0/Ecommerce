@@ -51,7 +51,7 @@ export function MenuPerfil({ auth, route, admin }) {
   const grupos = [
     [["/pedidos", "Compras"], ["/conta/favoritos", "Favoritos"], ["/conta/digitais", "Produtos digitais"], ["/conta/correio", "Correio"]],
     [["/passe", "Passe mensal"], ["/passe/missoes", "Missões"], ["/conta/beneficios", "Meu Baú"], ["/conta/vip", "Meu VIP"]],
-    [["/conta", "Minha conta"], ["/conta/endereco", "Endereços"], ["/ajuda", "Ajuda"]],
+    [["/conta", "Minha conta"], ["/conta/endereco", "Endereços"], ["/conta/vender", "Vender na LEVEL"], ["/ajuda", "Ajuda"]],
   ];
   return html`<details className="lc-nav-popover lc-account-popover lc-menu-perfil" ref=${menu.ref} onKeyDown=${menu.onKeyDown}>
     <summary aria-label="Minha conta"><${Avatar} auth=${auth} className="lc-avatar-mini" />

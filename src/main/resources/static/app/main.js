@@ -47,6 +47,7 @@ const ComunicacoesPage = sobDemanda(() => import("./conta-opinioes.js"), "Comuni
 const ReclamacoesPage = sobDemanda(() => import("./conta-opinioes.js"), "ReclamacoesPage");
 const CuponsPage = sobDemanda(() => import("./conta-cupons.js"), "CuponsPage");
 const HistoricoPage = sobDemanda(() => import("./conta-cupons.js"), "HistoricoPage");
+const VenderPage = sobDemanda(() => import("./conta-vender.js"), "VenderPage");
 const CartPage = sobDemanda(() => import("./compra.js"), "CartPage");
 const CompleteRegistration = sobDemanda(() => import("./compra.js"), "CompleteRegistration");
 const CheckoutPage = sobDemanda(() => import("./checkout.js"), "CheckoutPage");
@@ -69,6 +70,7 @@ const VipPage = sobDemanda(() => import("./vip.js"), "VipPage");
 const DigitalProductsPage = sobDemanda(() => import("./colecao.js"), "DigitalProductsPage");
 const BenefitsPage = sobDemanda(() => import("./bau.js"), "BenefitsPage");
 const PublicProfilePage = sobDemanda(() => import("./jogador.js"), "PublicProfilePage");
+const SellerStorePage = sobDemanda(() => import("./loja-vendedor.js"), "SellerStorePage");
 // Tour guiado do passe (etapa 7): só baixa enquanto houver um tour salvo nesta aba (mesmo nome de CHAVE_TOUR em tutorial.js).
 const TourGuiado = sobDemanda(() => import("./tutorial.js"), "TourGuiado");
 const lerTour = () => readStorage("level-commerce-tour", null, sessionStorage);
@@ -79,14 +81,14 @@ const PAGE_TITLES = {
   "/": "", "/ofertas": "Ofertas", "/sacola": "Meu carrinho", "/checkout": "Finalizar compra", "/ajuda": "Central de ajuda", "/conta/correio": "Correio", "/comparar": "Comparar produtos",
   "/pedidos": "Minhas compras", "/pagamento/retorno": "Pagamento", "/perfil": "Meus dados", "/conta": "Minha conta",
   "/conta/favoritos": "Favoritos", "/conta/endereco": "Endereços", "/conta/digitais": "Produtos digitais", "/conta/vip": "Meu VIP",
-  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/conta/cupons": "Cupons", "/conta/reclamacoes": "Reclamações", "/conta/historico": "Histórico", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
+  "/conta/beneficios": "Meu Baú", "/conta/privacidade": "Privacidade", "/conta/opinioes": "Opiniões", "/conta/perguntas": "Perguntas", "/conta/comunicacoes": "Comunicações", "/conta/cupons": "Cupons", "/conta/reclamacoes": "Reclamações", "/conta/historico": "Histórico", "/conta/vender": "Vender na LEVEL", "/confirmar-email": "Confirmar e-mail", "/confirmar-troca-email": "Trocar e-mail",
   "/passe": "PassLevel", "/passe/missoes": "Missões", "/passe/historico": "Histórico de XP", "/eventos": "Eventos", "/login": "Entrar", "/cadastro": "Criar conta",
   "/recuperar-senha": "Recuperar senha", "/redefinir-senha": "Nova senha",
 };
 /** null = a própria página define (produto e catálogo). */
 const pageTitle = path => PAGE_TITLES[path] ?? (path.startsWith("/pedidos/") ? "Detalhes da compra"
   : /^\/(produto|catalogo)/.test(path) ? null : path.startsWith("/conta/bau/") ? "Entrega da recompensa"
-  : path.startsWith("/jogador/") ? "Perfil de jogador" : "");
+  : path.startsWith("/jogador/") ? "Perfil de jogador" : path.startsWith("/loja/") ? "Loja" : "");
 function useRoute() {
   const getRoute = () =>
     `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -101,7 +103,7 @@ function useRoute() {
   return route;
 }
 
-const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil)/;
+const LIGHT_PAGES = /^\/($|catalogo|produtos?(\/|$)|ofertas|comparar|sacola|checkout|pagamento|pedidos|conta(\/|$)|perfil|loja\/)/;
 
 function App() {
   const route = useRoute();
@@ -263,6 +265,7 @@ function App() {
     if (path === "/conta/cupons") return html`<${CuponsPage} notify=${notify} onUseCoupon=${code => { setCartCoupon(code); navigate("/sacola"); }} />`;
     if (path === "/conta/reclamacoes") return html`<${ReclamacoesPage} />`;
     if (path === "/conta/historico") return html`<${HistoricoPage} notify=${notify} />`;
+    if (path === "/conta/vender") return html`<${VenderPage} notify=${notify} />`;
     if (path === "/conta/favoritos") return html`<${FavoritesPage} auth=${auth} />`;
     if (path === "/confirmar-email") return html`<${ConfirmEmailPage} auth=${auth} onConfirmed=${refreshAuth} />`;
     if (path === "/confirmar-troca-email") return html`<${ConfirmEmailChangePage} onConfirmed=${refreshAuth} />`;
@@ -286,6 +289,7 @@ function App() {
       return html`<${PassPage} auth=${auth} route=${route} notify=${notify} notifyGain=${notifyGain} products=${uniqueProducts} />`;
     }
     if (path.startsWith("/jogador/")) return html`<${PublicProfilePage} route=${route} />`;
+    if (path.startsWith("/loja/")) return html`<${SellerStorePage} route=${route} auth=${auth} />`;
     if (path === "/passe/historico") return html`<${PassHistoryPage} auth=${auth} />`;
     if (path === "/passe/missoes") return html`<${PassMissionsPage} auth=${auth} demoProducts=${homeData?.destaques || []} />`;
     if (path === "/eventos") return html`<${EventsPage} auth=${auth} notifyGain=${notifyGain} />`;

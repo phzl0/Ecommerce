@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{vendedor/fragments/menu :: head('Resumo')}"></head>
+<body class="admin-body">
+<div class="admin-layout">
+    <div th:replace="~{vendedor/fragments/menu :: menu}"></div>
+    <main class="admin-main">
+        <header class="admin-header"><div>
+            <span class="admin-eyebrow">PAINEL DO VENDEDOR</span><h1 th:text="${loja.nomeLoja}">Minha loja</h1>
+            <p class="admin-subtitle">Toda compra na sua loja também rende XP, missões e VIP para o cliente da LEVEL.</p>
+        </div><a class="admin-button" th:href="@{/vendedor/anuncios/novo}">Anunciar produto</a></header>
+        <p th:if="${msg}" class="alert alert-sucesso" role="status" th:text="${msg}"></p>
+        <section class="admin-metrics" aria-label="Seus números">
+            <article class="metric-card"><span>Anúncios</span><strong th:text="${totalAnuncios}">0</strong></article>
+            <article class="metric-card"><span>Ativos na loja</span><strong th:text="${ativos}">0</strong></article>
+            <article class="metric-card"><span>Sem estoque</span><strong th:text="${semEstoque}">0</strong></article>
+            <article class="metric-card" th:if="${aEnviar != null}"><span>Vendas para enviar</span><strong th:text="${aEnviar}">0</strong></article>
+            <article class="metric-card" th:if="${saldoLiberado != null}"><span>Saldo a receber</span><strong th:text="${'R$ ' + #numbers.formatDecimal(saldoLiberado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong></article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

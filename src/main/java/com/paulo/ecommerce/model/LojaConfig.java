@@ -22,6 +22,8 @@ public class LojaConfig {
   @Column(name = "avaliacao_digital_dias", nullable = false) public int avaliacaoDigitalDias = 3;
   /** Margem bruta mínima (% sobre o preço de venda) que uma promoção precisa manter. */
   @Column(name = "margem_minima_promocao", nullable = false) public int margemMinimaPromocao = 20;
+  /** Marketplace: dias depois da entrega para o dinheiro do vendedor ficar disponível (exemplo: 7). */
+  @Column(name = "marketplace_dias_liberacao", nullable = false) public int marketplaceDiasLiberacao = 7;
   @Column(name = "atualizado_em") public LocalDateTime atualizadoEm;
   @Column(name = "atualizado_por", length = 254) public String atualizadoPor;
 

@@ -25,7 +25,7 @@ Ordem de foco:
 
 1. **Nunca faça commit direto em `main` ou `develop`.** Crie uma branch por tarefa: `feat/...`, `fix/...`, `chore/...`, e abra PR para `develop`.
 2. **Antes de terminar qualquer tarefa, rode `sh mvnw test`.** Se mexeu em fluxo de tela, rode também os testes e2e (seção 4). Não entregue com teste falhando.
-3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V65`.
+3. **Mudança de banco = nova migração Flyway.** Nunca edite uma migração já existente (`V1`…`V19`). Nunca use `ddl-auto=update`. Próxima migração: `V69`.
 4. **Não toque no `.env`, em credenciais nem em chaves.** Não imprima segredos em log, teste ou commit.
 5. **Nunca rode `docker compose down -v`** nem nada que apague volumes ou o banco local.
 6. **Não implemente decisões de negócio por conta própria.** Se a tarefa depende de algo da seção 8, pare e pergunte.
@@ -382,6 +382,22 @@ Fechamento do e-commerce, decididas em 15/12/2026:
   - **Moedas D, P e S** (`Moeda` em `passe-premium.js`, cores `--lc-moeda-*`): moedas próprias da loja, só ilustração marcada "Exemplo"; nomes e valores reais ainda não definidos pelo cliente.
   - Trilha com fundo meio escuro animado (`--lc-trilha-*`, fim de `passe-trilha.css`); o botão do visualizador na trilha é um olho pequeno e só aparece nos lendários.
   - PassLevel do início: o card do lendário deu lugar ao mini mapa do progresso (`passe-minimapa.js`, com a compra do Premium embaixo para quem não tem); a moeda "R$ 1" virou a frase "Compras também sobem o passe" com um exemplo (`XP_POR_REAL` em `passe-inicio.js`, igual ao do servidor).
+- **Marketplace com vendedores terceiros (decidido em 22/12/2026; antecipa o que o Notion, página 21, deixava para V2/V3):**
+  - Só empresa (CNPJ, MEI incluso), aprovada pelo dono antes do primeiro anúncio. A conta do vendedor continua sendo conta de cliente.
+  - Comissão por categoria (`categorias.comissao_percentual`, Admin → Categorias; 12% de exemplo até os valores oficiais).
+  - Envio escolhido por anúncio: o vendedor envia (rastreio no painel dele) ou o estoque fica na LEVEL (tipo Full). Pedido com vendedores diferentes = um pacote por vendedor.
+  - XP, missões, eventos e VIP valem igual em produto de terceiro; o custo fica com a LEVEL.
+  - Repasse manual (o admin marca pago, com comprovante) X dias depois da entrega confirmada (exemplo: 7, editável). Split automático do Mercado Pago é `⏳ SERVIDOR`.
+  - Pós-venda: o vendedor responde no painel dele, com os prazos atuais; a LEVEL media e pode reembolsar, descontando do repasse.
+  - Produtos de modelo vindos do ML: produtos reais com ficha e preço parecidos, descrição própria e ilustração "EXEMPLO" (nada de foto ou texto copiado).
+  - **Etapa 1 (base):** `vendedores` (V65; `Vendedor`, `VendedorService`). CNPJ validado pelos dígitos (`Cnpj`), cifrado, com índice HMAC único; dados de recebimento cifrados, mostrados só com os 4 últimos caracteres. "Vender na LEVEL" em `/conta/vender` (`conta-vender.js`, `/api/account/seller`): pedir, acompanhar, corrigir e reenviar depois de recusado. Equipe não vende. Admin → Vendedores do marketplace (`/admin/vendedores`, só o dono): aprovar, recusar ou suspender com motivo (o vendedor é avisado no Correio) e selo de loja oficial.
+  - **Etapa 2 (anúncios, V66):** `produtos.vendedor_id` e `envio_por` (`LEVEL` = Full, `VENDEDOR`). Painel do vendedor em Thymeleaf (`/vendedor/**`, `VendedorPainelController`, `templates/vendedor/`, só com loja aprovada; senão volta a `/conta/vender`). Anúncio só físico e sem variações (`VendedorAnuncioService`); SKU `V{id}-…`; XP extra, destaque e custo não são do vendedor. Estoque só por ajuste com motivo, autor = e-mail do vendedor. Suspender esconde os anúncios; reaprovar devolve os que estavam publicados.
+  - **Etapa 3 (pacotes, V67):** o item guarda vendedor, envio e comissão (snapshot). Um `pedido_pacotes` por vendedor que envia; Full entra na expedição da LEVEL (`PedidoRepository.filaExpedicao` e `ExpedicaoService` só olham `envioPor = LEVEL`). Frete somado por pacote (`FreteService.cotar`, grupo 0 = LEVEL/Full); com um grupo só, igual a antes. O pedido vira Enviado quando todos os pacotes saíram (`VendedorVendasService.enviar`); o cliente vê os pacotes no acompanhamento.
+  - **Etapa 4 (financeiro, V68):** na entrega, um lançamento por item (`vendedor_lancamentos`: preço normal × quantidade − comissão gravada, mais o frete do pacote quando o vendedor envia), liberado `loja_config.marketplace_dias_liberacao` dias depois (padrão 7, Admin → Repasses do marketplace). O dono registra o repasse com comprovante (`vendedor_repasses`, `VendedorFinanceiroService.repassar`); o vendedor vê o extrato em `/vendedor/financeiro`.
+  - **Etapa 5 (pós-venda):** `/vendedor/reclamacoes` lista as reclamações e as devoluções dos itens dele e responde no atendimento do pedido (autor `loja:<nome>`, o cliente vê o nome da loja). Reembolso confirmado, manual ou pelo provedor, estorna do vendedor na mesma proporção (`ImpactoReembolsoService.aplicar` → `estornarReembolso`).
+  - **Etapa 6 (loja):** reputação em `ReputacaoVendedorService` (termômetro de 5 faixas pela taxa de reclamações, devoluções e cancelamentos pagos sobre pedidos concluídos; menos de 5 = "Sem reputação ainda"; "LEVEL Líder" = faixa 5 e 50 unidades entregues, só reconhecimento). O detalhe do produto traz `vendedor` (nunca CNPJ, e-mail ou recebimento) e `envioPor`; a página do produto mostra "Vendido por", Full e o cartão do vendedor (`StoreCard` em `produto-blocos.js`, `vendedor-selo.js`). Loja pública em `/loja/{slug}` (`loja-vendedor.js`, `GET /api/store/sellers/{slug}`; suspensa = 404).
+  - **Etapa 7 (exemplo):** `MarketplaceDemoService` (só com `DEMO_DATA_ENABLED`) cria a loja "Arena Parceira (exemplo)", sem login utilizável, e 6 produtos reais vendidos no ML (mouse, teclado, headset, controle, monitor e mousepad) com ficha e preço de referência parecidos, descrição própria começando por "Exemplo" e ilustrações `demo/mkt-*.svg` marcadas "EXEMPLO".
+  - **Limites conhecidos:** reembolso antes da entrega não gera lançamento (ainda não havia); cupom da LEVEL não reduz o valor do vendedor; o frete do pacote não é estornado no reembolso; anúncio de vendedor sem variações e sem produto digital.
 - **Dados falsos** (CNPJ e contatos do rodapé, banners, textos de exemplo): corrigidos só na etapa final, junto do deploy.
 
 ---
@@ -479,6 +495,7 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | HSTS e TLS | Segurança (17/12/2026) | O Spring envia HSTS sozinho em HTTPS; conferir no domínio final com o Caddy e, estável, cadastrar o domínio no preload. TLS só 1.2+ |
 | Alertas de dependências | Segurança (17/12/2026) | Ligar o Dependabot (alertas e atualizações de segurança) nas configurações do GitHub |
 | Código de postagem automático na devolução | PR #38 | Hoje a loja digita o código; gerar pela API de envio (Melhor Envio/Correios) |
+| Repasse automático ao vendedor (split) | Marketplace (22/12/2026) | Hoje o repasse é manual com comprovante; o split do Mercado Pago exige conta de marketplace e credenciais reais |
 
 ### Antes do deploy (não depende de servidor, mas precisa ser revisto)
 
@@ -487,4 +504,5 @@ Não bloqueiam o trabalho local. Ao criar uma pendência nova deste tipo, acresc
 | Dados falsos da vitrine | Trocar CNPJ, endereço, contatos, banners e promessas de exemplo pelos reais |
 | Tabela de frete | Trocar os valores de exemplo (V20) pelos custos reais em Admin → Frete |
 | Imagens e banners de exemplo | Trocar as ilustrações de `static/app/demo` pelas fotos reais (envio no admin) e os banners de exemplo de `StorefrontService` (promoção, lançamento, parceria NovaForge e CineVerso) por campanhas reais. Prévia de link com imagem SVG não aparece no WhatsApp: produto real precisa de foto em JPG/WebP |
+| Marketplace | Comissão por categoria (12% de exemplo), dias de liberação do repasse (7 de exemplo) e a loja "Arena Parceira (exemplo)" com seus 6 produtos: definir os valores oficiais e tirar o exemplo (desligar `DEMO_DATA_ENABLED`) |
 | Regulamento do programa | Revisão jurídica, valores oficiais de XP/VIP/prêmios e o prazo de aviso de encerramento ("A DEFINIR") em `/regulamento` |

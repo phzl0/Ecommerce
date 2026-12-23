@@ -44,7 +44,7 @@ public class LojaAssets {
     ROTAS.put("/conta/privacidade", "privacidade.js");
     ROTAS.put("/conta/correio", "");
     ROTAS.put("/conta/favoritos", "");
-    ROTAS.put("/produto/", "product.js");
+    ROTAS.put("/produto/", "product.js,vendedor-selo.js");
     ROTAS.put("/catalogo", "catalog.js");
     ROTAS.put("/produtos", "catalog.js");
     ROTAS.put("/ofertas", "ofertas.js");
@@ -54,6 +54,7 @@ public class LojaAssets {
     ROTAS.put("/pedidos", "pedidos.js");
     ROTAS.put("/pagamento/retorno", "pedidos.js");
     ROTAS.put("/jogador/", "jogador.js,molduras.js");
+    ROTAS.put("/loja/", "loja-vendedor.js,vendedor-selo.js");
     ROTAS.put("/passe/missoes", "missoes.js");
     ROTAS.put("/passe/historico", "passe-historico.js");
     ROTAS.put("/passe", "passe.js");
@@ -64,6 +65,7 @@ public class LojaAssets {
     ROTAS.put("/conta/comunicacoes", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/reclamacoes", "conta-opinioes.js,conta.js");
     ROTAS.put("/conta/cupons", "conta-cupons.js,conta.js");
+    ROTAS.put("/conta/vender", "conta-vender.js,conta.js");
     ROTAS.put("/conta/historico", "conta-cupons.js,conta.js");
     ROTAS.put("/conta/vip", "vip.js,conta.js");
     ROTAS.put("/conta/beneficios", "bau.js,conta.js");

@@ -26,7 +26,10 @@ public record StoreProductDetailResponse(
         List<Caracteristica> fichaTecnica, List<Long> notasPorEstrela, Integer garantiaMeses,
         CompreJunto compreJunto,
         /** Fotos por ângulo (frente, esquerda, direita, cima, baixo) do visualizador 3D; vazio se desligado. */
-        java.util.Map<String, String> visualizador
+        java.util.Map<String, String> visualizador,
+        /** Marketplace: vendedor terceiro (null = vendido pela LEVEL) e quem envia (LEVEL ou VENDEDOR). */
+        com.paulo.ecommerce.service.ReputacaoVendedorService.VendedorPublico vendedor,
+        String envioPor
 ) {
  /** Sugestões do compre junto com o preço que valem quando levadas com este produto; null se não houver. */
  public record CompreJunto(int desconto, List<ItemCombo> itens) {}

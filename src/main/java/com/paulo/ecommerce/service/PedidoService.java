@@ -38,6 +38,7 @@ public class PedidoService {
   @org.springframework.beans.factory.annotation.Autowired private NotificacaoService notificacoes;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.PedidoExpedicaoRepository expedicoes;
   @org.springframework.beans.factory.annotation.Autowired private EstoqueService estoque;
+  @org.springframework.beans.factory.annotation.Autowired private PacotesPedido pacotes;
   @org.springframework.beans.factory.annotation.Autowired private DigitalService digitais;
   @org.springframework.beans.factory.annotation.Autowired private com.paulo.ecommerce.repository.BauItemRepository bauItens;
   private final PedidoRepository pedidoRepository;
@@ -244,6 +245,12 @@ public class PedidoService {
       item.setQuantidade(linha.quantidade());
       item.setPrecoUnitario(checkoutForm.isPix() ? linha.precoPix() : linha.precoNormal());
       item.setPrecosDaCompra(linha.precoNormal(), linha.precoPix());
+      if (produto.getVendedor() != null) {
+        // Marketplace: de quem é, quem envia e a comissão da categoria ficam gravados na compra.
+        item.setVendedor(produto.getVendedor());
+        item.setEnvioPor(produto.getEnvioPor());
+        item.setComissaoPercentual(produto.getCategoria() == null ? new BigDecimal("12.00") : produto.getCategoria().getComissaoPercentual());
+      }
       itens.add(item);
     }
 
@@ -263,6 +270,7 @@ public class PedidoService {
     pedido.setTotal(subtotal.add(pedido.getFrete()));
     pedido.setItens(itens);
     Pedido salvo = pedidoRepository.saveAndFlush(pedido);
+    pacotes.criar(salvo, itens); // marketplace: um pacote por vendedor que envia
     Map<Long,Integer> totais = new java.util.TreeMap<>();
     for(var item : itens) totais.merge(item.getProduto().getId(),item.getQuantidade(),Math::addExact);
     for(var entry : totais.entrySet()) estoque.reservar(produtoRepository.findLockedById(entry.getKey()).orElseThrow(),entry.getValue(),"PEDIDO:"+salvo.getId());
@@ -392,17 +400,12 @@ public class PedidoService {
     if(status == Pedido.Status.CONFIRMADO && pedido.getTemporadaPasseId()==null) digitais.liberar(pedido);
     if(status == Pedido.Status.CANCELADO) digitais.revogar(pedido);
     if(status == Pedido.Status.ENVIADO) {
-      var envio=expedicoes.findById(pedido.getId()).orElseThrow(()->new IllegalStateException("Separe e confira os itens antes de enviar."));
-      if(!"CONFERIDO".equals(envio.etapa) || envio.transportadora==null || envio.codigo==null)
-        throw new IllegalStateException("Conferência e rastreamento são obrigatórios para o envio.");
+      pacotes.conferirEnvio(pedido); // pacote da LEVEL conferido e os dos vendedores enviados
       if(!acoesOperacionais(pedido).contains(status))throw new IllegalStateException("Pedido não autorizado para envio.");
-      envio.etapa="ENVIADO";envio.enviadoEm=java.time.LocalDateTime.now();
       if(pedido.isRecompensa()) bauItens.findByPedidoId(pedido.getId()).ifPresent(b -> estoque.consumir("BAU:"+b.id,false));
       else estoque.consumir("PEDIDO:"+pedido.getId(),false);
     }
-    if(status == Pedido.Status.ENTREGUE) expedicoes.findById(pedido.getId()).ifPresent(e -> {
-      e.etapa="ENTREGUE";e.entregueEm=java.time.LocalDateTime.now();
-    });
+    if(status == Pedido.Status.ENTREGUE) pacotes.entregar(pedido);
     pedido.setStatus(status);
     pedidoRepository.save(pedido);
     String titulo = switch (status) {

@@ -73,6 +73,30 @@ public class FreteService {
     }
     FreteConfig cfg = config();
     FreteRegiao r = regioes.findById(regiao).orElseGet(() -> padrao(regiao));
+    // Marketplace: cada vendedor que envia o próprio produto é um pacote com frete próprio; o resto sai da LEVEL.
+    var pacotes = new java.util.LinkedHashMap<Long, List<Item>>();
+    for (Item i : fisicos) {
+      var p = i.produto();
+      Long chave = p.getVendedor() != null && p.getEnvioPor() == Produto.Envio.VENDEDOR ? p.getVendedor().getId() : 0L;
+      pacotes.computeIfAbsent(chave, k -> new java.util.ArrayList<>()).add(i);
+    }
+    if (pacotes.size() == 1) return cotarPacote(cfg, r, regiao, fisicos, subtotal);
+    BigDecimal total = BigDecimal.ZERO;
+    Integer min = null, max = null;
+    boolean todosGratis = true;
+    for (var grupo : pacotes.values()) {
+      BigDecimal cheio = grupo.stream().map(i -> i.produto().getPreco().multiply(BigDecimal.valueOf(i.quantidade())))
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
+      var c = cotarPacote(cfg, r, regiao, grupo, cheio);
+      total = total.add(c.valor());
+      min = min == null ? c.prazoMin() : Math.max(min, c.prazoMin());
+      max = max == null ? c.prazoMax() : Math.max(max, c.prazoMax());
+      todosGratis &= c.gratis();
+    }
+    return new Cotacao(total.setScale(2, RoundingMode.HALF_UP), min, max, regiao, todosGratis);
+  }
+
+  private Cotacao cotarPacote(FreteConfig cfg, FreteRegiao r, String regiao, List<Item> fisicos, BigDecimal subtotal) {
     int prazoMin = cfg.diasPostagem + r.prazoMinDias;
     int prazoMax = cfg.diasPostagem + r.prazoMaxDias;
     if (cfg.gratisAcima != null && subtotal.compareTo(cfg.gratisAcima) >= 0)

@@ -100,6 +100,11 @@ public class StorefrontApiController {
         com.paulo.ecommerce.service.EstimativaEntrega.antesDoPagamento(c.prazoMin(), c.prazoMax(), frete.config().getHoraCorte(), java.time.LocalDateTime.now()));
   }
 
+  @GetMapping("/sellers/{slug}")
+  public com.paulo.ecommerce.service.StorefrontService.LojaVendedor loja(@PathVariable String slug) {
+    return storefrontService.lojaVendedor(slug);
+  }
+
   @GetMapping("/products/{id}")
   public StoreProductDetailResponse produto(@PathVariable Long id) {
     return storefrontService.carregarProduto(id);
